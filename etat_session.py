@@ -61,11 +61,33 @@ def changer_parcours_actif():
         "pregnancy" if parcours_actif.type == "conception" else "conception"
     )
     candidat = profil.changer_parcours(nouveau_type, date.today())
+    mettre_transition_en_attente(candidat)
+    st.session_state["confirmer_changement_parcours"] = False
+
+
+def mettre_transition_en_attente(candidat: UserProfile):
     st.session_state["transition_en_attente"] = (
         candidat,
         exporter_profil(candidat),
     )
-    st.session_state["confirmer_changement_parcours"] = False
+
+
+def reprendre_parcours_archive(origine_id: str):
+    if st.session_state.get("transition_en_attente") is not None:
+        return
+
+    profil = st.session_state["profil"]
+    try:
+        candidat = profil.reprendre_parcours(
+            origine_id,
+            date.today(),
+            commentaire=st.session_state.get(f"commentaire_reprise_{origine_id}"),
+        )
+    except ValueError as erreur:
+        st.session_state["erreur_transition"] = str(erreur)
+        return
+
+    mettre_transition_en_attente(candidat)
 
 def reprendre_reperes_conception():
     profil = st.session_state["profil"]

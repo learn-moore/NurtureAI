@@ -120,7 +120,7 @@ transition = st.session_state.get("transition_en_attente")
 
 if transition is not None:
     candidat, export_candidat = transition
-    st.info("Enregistrement du changement de parcours en cours…")
+    st.info("Enregistrement du parcours en cours…")
 
     retour = afficher_stockage_navigateur(
         export_candidat,
@@ -145,6 +145,9 @@ if transition is not None:
         )
         remplacer_profil_session(candidat)
 
+        if ancien_parcours is None:
+            st.session_state["message_reprise"] = "La reprise a été enregistrée."
+
         if ancien_parcours is not None and isinstance(
             ancien_parcours.details, ConceptionJourney
         ):
@@ -158,6 +161,10 @@ if transition is not None:
         )
 
     st.rerun()
+
+message_reprise = st.session_state.pop("message_reprise", None)
+if message_reprise:
+    st.success(message_reprise)
 
 erreur_transition = st.session_state.pop("erreur_transition", None)
 if erreur_transition:

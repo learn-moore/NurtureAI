@@ -139,6 +139,10 @@ Le stockage local ne signifie pas que tous les traitements restent sur l’appar
 
 Conserver les exports dans un emplacement privé et ne pas les ajouter au dépôt Git. Utiliser des données fictives pour les démonstrations du projet.
 
+## Reprendre un parcours terminé
+
+Dans **Mon suivi**, ouvrir le parcours terminé depuis **Historique des parcours**. S’il n’y a pas de parcours actif, ajouter éventuellement un commentaire et choisir **Reprendre ce parcours**. La reprise crée un suivi du même type avec des repères à renseigner. Le suivi obtenu devient actif après confirmation de la sauvegarde et affiche le parcours d’origine. Les rendez-vous restent associés à l’archive.
+
 ## Extraire un document pour la revue du corpus
 
 Depuis la racine du projet, avec l’environnement virtuel activé, lancer le pilote sur l’un des exemples fictifs.

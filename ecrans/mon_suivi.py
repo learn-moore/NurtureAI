@@ -8,6 +8,7 @@ from etat_session import (
     reprendre_reperes_conception,
     reprendre_reperes_grossesse,
     demarrer_nouveau_parcours,
+    reprendre_parcours_archive,
 )
 from calculs import (
     estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle, calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse,
@@ -950,6 +951,9 @@ profil = st.session_state["profil"]
 if not profil.journeys:
     st.write("Aucun parcours enregistré.")
 else:
+    numeros_parcours = {
+        parcours.id: numero for numero, parcours in enumerate(profil.journeys, start=1)
+    }
     for numero, journey in enumerate(profil.journeys, start=1):
         with st.expander(
             f"Parcours {numero} : {LIBELLES_PARCOURS[journey.type]}"
@@ -967,6 +971,11 @@ else:
                     "Fin du suivi :",
                     journey.end_date.strftime("%d/%m/%Y"),
                 )
+
+            if journey.resumed_from_id is not None:
+                st.caption(f"Reprise du parcours {numeros_parcours[journey.resumed_from_id]}.")
+                if journey.resume_note:
+                    st.text(journey.resume_note)
 
             if isinstance(journey.details, ConceptionJourney):
                 if journey.details.last_period_date is not None:
@@ -993,6 +1002,26 @@ else:
                     )
 
             if journey.status == "completed":
+                if profil.active_journey_id is None:
+                    with st.form(f"reprise_archive_{journey.id}"):
+                        st.caption(
+                            "La reprise crée un suivi du même type, avec des repères à renseigner. "
+                            "Les rendez-vous restent dans l’archive."
+                        )
+                        st.text_area(
+                            "Commentaire de reprise (facultatif)",
+                            max_chars=500,
+                            key=f"commentaire_reprise_{journey.id}",
+                        )
+                        st.form_submit_button(
+                            "Reprendre ce parcours",
+                            key=f"reprendre_archive_{journey.id}",
+                            on_click=reprendre_parcours_archive,
+                            args=(journey.id,),
+                        )
+                else:
+                    st.caption("Terminez le suivi actif pour reprendre ce parcours.")
+
                 st.write("Rendez-vous de ce parcours")
                 st.caption("Fiches archivées en lecture seule.")
 

@@ -1990,9 +1990,10 @@ def test_fiche_archivee_consultable_sans_modification(nouveau_parcours):
     assert "01/12/2026" in textes
     assert "Notes du nouveau parcours" not in textes
     assert len(archive.get("download_button")) == 1
-    assert [bouton.key for bouton in archive.button] == [
-        f"consulter_calendrier_archive_{fiche.journey_id}"
-    ]
+    boutons_attendus = [f"consulter_calendrier_archive_{fiche.journey_id}"]
+    if not nouveau_parcours:
+        boutons_attendus.insert(0, f"reprendre_archive_{fiche.journey_id}")
+    assert [bouton.key for bouton in archive.button] == boutons_attendus
     assert len(archive.checkbox) == 0
 
     archive.button(key=f"consulter_calendrier_archive_{fiche.journey_id}").click().run()
@@ -3579,3 +3580,54 @@ def test_graphique_timeline_reutilise_les_fenetres_editoriales(datation_disponib
     else:
         assert all(fiche[2] == "Position indéterminée" for fiche in trace["customdata"])
         assert "shapes" not in specification["layout"]
+
+
+@pytest.mark.parametrize("sauvegarde_acceptee", [True, False])
+def test_reprise_archive_attend_la_sauvegarde(
+    simuler_stockage_navigateur, sauvegarde_acceptee
+):
+    jour = date.today() - timedelta(days=1)
+    profil = UserProfile().demarrer_parcours("conception", jour)
+    origine = profil.active_journey_id
+    profil = profil.renseigner_reperes_actifs(
+        ConceptionJourney(last_period_date=jour)
+    )
+    fiche = Appointment(journey_id=origine, date=jour)
+    profil = profil.ajouter_rendez_vous(fiche).terminer_parcours_actif(jour)
+    archive, = profil.journeys
+
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.run()
+    app.text_area(key=f"commentaire_reprise_{archive.id}").set_value("Suivi fictif repris")
+    app.button(key=f"reprendre_archive_{archive.id}").click().run()
+
+    assert not app.exception
+    assert app.session_state["profil"] == profil
+    candidat, _ = app.session_state["transition_en_attente"]
+    reprise = candidat.journeys[-1]
+    app.run()
+    assert app.session_state["transition_en_attente"][0] == candidat
+
+    if sauvegarde_acceptee:
+        confirmer_ecriture_transition(app, simuler_stockage_navigateur)
+
+        assert app.session_state["profil"] == candidat
+        assert candidat.active_journey_id == reprise.id
+        assert candidat.journeys[0] == archive
+        assert candidat.appointments == (fiche,)
+        assert reprise.details is None
+        assert reprise.resumed_from_id == archive.id
+        assert "La reprise a été enregistrée." in [message.value for message in app.success]
+        assert "Reprise du parcours 1." in [message.value for message in app.caption]
+        assert "Suivi fictif repris" in [element.value for element in app.text]
+        assert not any(bouton.key == f"reprendre_archive_{archive.id}" for bouton in app.button)
+    else:
+        simuler_stockage_navigateur["erreur_operation"] = "Écriture refusée pour le test."
+        app.run()
+
+        assert not app.exception
+        assert app.session_state["profil"] == profil
+        assert "transition_en_attente" not in app.session_state
+        assert "Écriture refusée pour le test." in [message.value for message in app.error]
+        assert app.button(key=f"reprendre_archive_{archive.id}")
