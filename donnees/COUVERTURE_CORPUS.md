@@ -22,7 +22,7 @@ Un classement favorable ou une citation reconnue ne suffit pas à déclarer une 
 | --- | --- | --- | --- |
 | COR-01 | conception | À quoi sert une consultation avant une grossesse ? | Vérifié sur les cas prévus |
 | COR-02 | conception | Quels sujets peut-on préparer pour cette consultation ? | Évalué avec réserves |
-| COR-03 | suivi_grossesse | Que signifient semaines d’aménorrhée et semaines de grossesse ? | Prêt pour essai |
+| COR-03 | suivi_grossesse | Que signifient semaines d’aménorrhée et semaines de grossesse ? | Vérifié sur les cas prévus |
 | COR-04 | suivi_grossesse | À quoi sert la première consultation de grossesse en France ? | Vérifié sur les cas prévus |
 | COR-05 | nutrition | Où trouver des recommandations alimentaires institutionnelles pour la grossesse ? | Vérifié sur les cas prévus |
 | COR-06 | nutrition | Quelles précautions alimentaires générales sont recommandées pendant la grossesse ? | En revue |
@@ -43,7 +43,7 @@ Le passage nutrition_listeriose_prevention a également été examiné sur une q
 
 ## COR-03 · Recette V2
 
-Le passage `grossesse_definitions_sa_sg` est actif. Les trois premières formulations ci-dessous le retrouvent en tête. L’attribution à la NLM et la version MeSH 2027 sont conservées dans les références. Les tests emploient un fournisseur simulé. La fidélité de la génération distante reste à vérifier.
+Le passage `grossesse_definitions_sa_sg` est actif. Les trois premières formulations ci-dessous le retrouvent en tête. L’attribution à la NLM et la version MeSH 2027 sont conservées dans les références. Les tests automatiques emploient un fournisseur simulé. Le porteur du projet a aussi confirmé en navigateur local que les quatre essais Groq ci-dessous ont donné les réponses attendues sur le lot `36f8631`.
 
 | Question | Résultat attendu lors de la recette distante |
 | --- | --- |

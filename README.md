@@ -139,6 +139,18 @@ Le stockage local ne signifie pas que tous les traitements restent sur l’appar
 
 Conserver les exports dans un emplacement privé et ne pas les ajouter au dépôt Git. Utiliser des données fictives pour les démonstrations du projet.
 
+## Préparer une revue depuis un PDF
+
+Depuis la racine du projet, avec l’environnement virtuel activé, lancer le pilote sur le PDF fictif de test.
+
+```bash
+python extraire_pdf_corpus.py tests/fixtures/exemple_extraction.pdf
+```
+
+La commande affiche un JSON avec le nom du document et le texte de chaque page, numérotée à partir de 1. L’option `--url-source` ajoute une URL à la provenance. Une page sans texte extractible porte la valeur `null`. Les PDF chiffrés sont refusés et l’outil ne fait pas de reconnaissance de texte sur les images.
+
+Comparer les extraits au PDF et vérifier la source et les conditions de réutilisation avant de préparer un passage du corpus. L’extraction reste un support de revue locale.
+
 ## Essayer la recherche documentaire
 
 Depuis la racine du projet, avec l’environnement virtuel activé :
