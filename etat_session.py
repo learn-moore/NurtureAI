@@ -205,6 +205,7 @@ def remplacer_profil_session(profil: UserProfile):
         if parcours_actif is not None and parcours_actif.type == "pregnancy"
         else "Projet de conception"
     )
+    st.session_state["dernier_ecran_suivi"] = st.session_state["ecran_consulte"]
 
 
 def appliquer_import(profil_importe: UserProfile):

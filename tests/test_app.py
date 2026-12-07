@@ -2077,8 +2077,43 @@ def test_restauration_meme_profil_efface_brouillons_rdv(
         key=f"notes_{cle_edition}"
     ).value == fiche.notes
 
+def test_navigation_calendrier_conserve_le_profil_et_le_suivi(monkeypatch):
+    import stockage_navigateur
+
+    profil = UserProfile().demarrer_parcours("pregnancy", date(2026, 1, 1))
+    profil = profil.renseigner_reperes_actifs(
+        PregnancyJourney(
+            dating_method="due_date",
+            estimated_due_date=date(2026, 10, 20),
+        )
+    )
+    monkeypatch.setattr(
+        stockage_navigateur,
+        "lire_sauvegarde_initiale",
+        lambda: {"lecture": "ok", "texte": exporter_profil(profil)},
+    )
+    app = AppTest.from_file("../app.py").run()
+    assert not app.exception
+    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+
+    app.switch_page("ecrans/page_calendrier.py").run()
+
+    assert not app.exception
+    assert app.selectbox(key="calendrier_parcours").value == profil.active_journey_id
+    app.date_input(key="calendrier_mois").set_value(date(2026, 10, 1)).run()
+    assert "20 ; DPA renseignée" in app.table[0].value.to_numpy().flatten()
+
+    app.switch_page("ecrans/mon_suivi.py").run()
+
+    assert not app.exception
+    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert app.session_state["profil"] == profil
+    assert "DPA renseignée : 20/10/2026" in [element.value for element in app.markdown]
+
+
 def test_calendrier_sans_parcours():
     app = AppTest.from_file("../app.py").run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     assert not app.exception
     assert "Aucun parcours disponible pour le calendrier." in [
@@ -2117,7 +2152,7 @@ def test_calendrier_consulte_archive_sans_changer_actif():
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     assert app.selectbox(
         key="calendrier_parcours"
@@ -2142,6 +2177,7 @@ def test_calendrier_consulte_archive_sans_changer_actif():
 def test_calendrier_date_absente_ou_mois_vide(mois):
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
     app.date_input(key="calendrier_mois").set_value(mois).run()
 
     assert not app.exception
@@ -2163,6 +2199,7 @@ def test_calendrier_date_absente_ou_mois_vide(mois):
 def test_navigation_mois_change_annee(depart, bouton, attendu):
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     profil = app.session_state["profil"]
     fiche = Appointment(
@@ -2193,6 +2230,7 @@ def test_navigation_mois_change_annee(depart, bouton, attendu):
 def test_navigation_mois_limites(limite, bouton):
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
     app.date_input(key="calendrier_mois").set_value(limite).run()
 
     assert not app.exception
@@ -2202,6 +2240,7 @@ def test_navigation_mois_limites(limite, bouton):
 def test_navigation_mois_desactivee_sans_date():
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
     app.date_input(key="calendrier_mois").set_value(None).run()
 
     assert not app.exception
@@ -2225,7 +2264,7 @@ def test_grille_calendrier_affiche_nombre_rendez_vous(nombre_fiches):
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.date_input(
         key="calendrier_mois"
@@ -2276,7 +2315,7 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.selectbox(
         key="calendrier_parcours"
@@ -2315,7 +2354,7 @@ def test_calendrier_conception_sans_date_ne_projette_pas_regles():
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     assert not app.exception
 
@@ -2365,7 +2404,7 @@ def test_calendrier_affiche_dpa_sans_modifier_profil(
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.date_input(
         key="calendrier_mois"
@@ -2404,7 +2443,7 @@ def test_calendrier_message_mois_vide_tient_compte_dpa(
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.date_input(
         key="calendrier_mois"
@@ -2452,7 +2491,7 @@ def test_calendrier_prochaines_regles_et_rendez_vous(
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.date_input(
         key="calendrier_mois"
