@@ -182,27 +182,34 @@ def test_recherche_sur_corpus_retenu(
     assert resultats
     assert resultats[0]["passage"]["id"] == premier_attendu
 
-def test_passage_sa_sg_provisoire_exclu():
-    corpus = charger_corpus(CHEMIN)
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Que signifient semaines d’aménorrhée et semaines de grossesse ?",
+        "Quelle différence entre SA et SG ?",
+        "L’écart entre SA et SG permet-il de connaître exactement la date de fécondation ?",
+    ],
+)
+def test_passage_sa_sg_retrouve_avec_attribution(question):
+    import json
+
+    from citations_documentaires import retrouver_sources_citees
+    from contexte_documentaire import construire_contexte
+
+    resultat, *_ = rechercher_corpus(question, charger_corpus(CHEMIN))
+    passage = resultat["passage"]
     identifiant = "grossesse_definitions_sa_sg"
-    passage = next(
-        passage
-        for passage in corpus
-        if passage["id"] == identifiant
-    )
+    assert passage["id"] == identifiant
+    assert passage["editorial_status"] == "approved"
+    assert passage["reuse_status"] == "approved"
+    assert passage["usage"] == "rag"
 
-    assert passage["editorial_status"] == "draft"
-    assert passage["reuse_status"] == "to_review"
-    assert passage["usage"] == "cross_check"
-
-    question = "Que signifient semaines d’aménorrhée et semaines de grossesse ?"
-
-    # Le passage correspond à la question.
-    assert rechercher_passages(question, (passage,))
-
-    # Il reste exclu des résultats utilisables par l’assistant.
-    resultats = rechercher_corpus(question, corpus)
-    assert identifiant not in {
-        resultat["passage"]["id"]
-        for resultat in resultats
-    }
+    contexte = construire_contexte((resultat,))
+    document, = json.loads(contexte)
+    assert document["id"] == identifiant
+    source, = retrouver_sources_citees(f"Source [{identifiant}].", contexte)
+    assert source["source"] == "National Library of Medicine (NLM), MeSH"
+    assert source["url"] == "https://meshb.nlm.nih.gov/record/ui?ui=D005865"
+    assert "MeSH 2027" in source["source_version"]
+    assert "Synthèse française rédigée par NurtureAI" in source["reuse_notice"]
+    assert "terms_and_conditions_mesh.html" in source["reuse_notice"]

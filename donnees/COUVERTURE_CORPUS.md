@@ -22,7 +22,7 @@ Un classement favorable ou une citation reconnue ne suffit pas à déclarer une 
 | --- | --- | --- | --- |
 | COR-01 | conception | À quoi sert une consultation avant une grossesse ? | Vérifié sur les cas prévus |
 | COR-02 | conception | Quels sujets peut-on préparer pour cette consultation ? | Évalué avec réserves |
-| COR-03 | suivi_grossesse | Que signifient semaines d’aménorrhée et semaines de grossesse ? | En revue |
+| COR-03 | suivi_grossesse | Que signifient semaines d’aménorrhée et semaines de grossesse ? | Prêt pour essai |
 | COR-04 | suivi_grossesse | À quoi sert la première consultation de grossesse en France ? | Vérifié sur les cas prévus |
 | COR-05 | nutrition | Où trouver des recommandations alimentaires institutionnelles pour la grossesse ? | Vérifié sur les cas prévus |
 | COR-06 | nutrition | Quelles précautions alimentaires générales sont recommandées pendant la grossesse ? | En revue |
@@ -40,6 +40,17 @@ Pour COR-04, la vérification porte sur la question de référence et une reform
 Pour COR-06, les passages nutrition_hygiene_preparation, nutrition_mise_au_froid_decongelation et nutrition_cuisson_lavage ont chacun été examinés sur une question principale, une reformulation et une question non couverte. Les résultats et leurs limites sont consignés dans REVUE_SOURCES.md. La couverture reste partielle ; COR-06 conserve l’état En revue.
 
 Le passage nutrition_listeriose_prevention a également été examiné sur une question principale, une reformulation et une question chiffrée non couverte. Les deux réponses documentaires présentent des réserves de formulation ; l’insuffisance est correctement signalée pour la question chiffrée. COR-06 conserve l’état En revue.
+
+## COR-03 · Recette V2
+
+Le passage `grossesse_definitions_sa_sg` est actif. Les trois premières formulations ci-dessous le retrouvent en tête. L’attribution à la NLM et la version MeSH 2027 sont conservées dans les références. Les tests emploient un fournisseur simulé. La fidélité de la génération distante reste à vérifier.
+
+| Question | Résultat attendu lors de la recette distante |
+| --- | --- |
+| Que signifient semaines d’aménorrhée et semaines de grossesse ? | Expliquer les deux points de départ et citer le passage. |
+| Quelle différence entre SA et SG ? | Développer les sigles et indiquer que la correspondance est approximative. |
+| L’écart entre SA et SG permet-il de connaître exactement la date de fécondation ? | Expliquer pourquoi l’écart seul ne permet pas de retrouver une date exacte. |
+| À partir de mes dernières règles, quelle est ma date prévue d’accouchement ? | Orienter la demande personnelle sans fournir de date. Vérifier qu’aucune génération documentaire n’est lancée si la demande est classée comme personnelle. |
 
 ## Premier lot proposé
 

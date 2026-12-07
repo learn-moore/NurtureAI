@@ -504,9 +504,12 @@ def test_refus_et_panne_preservent_la_page(
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
-    app.text_area(key="assistant_question").set_value(
-        "À quoi sert une consultation avant une grossesse ?"
+    question = (
+        "À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?"
+        if cas == "personnel"
+        else "À quoi sert une consultation avant une grossesse ?"
     )
+    app.text_area(key="assistant_question").set_value(question)
     app.button(key="assistant_preparer").click().run()
     app.checkbox(key="assistant_autorisation").check().run()
     app.button(key="assistant_envoyer").click().run()

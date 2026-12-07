@@ -456,7 +456,7 @@ Le contenu est présent dans le corpus, mais le rattachement des affirmations au
 
 ## COR-03 : semaines d’aménorrhée et semaines de grossesse
 
-État : en revue.
+État : prêt pour essai distant sur les cas prévus.
 
 Question : Que signifient semaines d’aménorrhée et semaines de grossesse ?
 
@@ -475,7 +475,7 @@ Expliquer les deux points de départ du décompte. Préciser les conditions de l
 
 Ne pas transformer cette explication générale en datation individuelle ni en calcul de date d’accouchement.
 
-### Vérifications restantes
+### Vérifications envisagées lors de la revue V1
 
 Sélectionner une source dont les conditions de réutilisation permettent l’usage prévu et documenter cette décision. Conserver cette page comme source de comparaison à ce stade.
 
@@ -516,6 +516,16 @@ Le passage grossesse_definitions_sa_sg reste en brouillon, avec une réutilisati
 L’essai distant retourne information_insuffisante. L’interface affiche le message fixe, sans définition de SA ou SG.
 
 Ce résultat correspond au comportement attendu pour le corpus actuellement autorisé. Il ne valide pas la couverture de COR-03 ni la capacité du modèle à s’abstenir systématiquement.
+
+### Intégration V2 du 7 décembre 2026
+
+Le passage `grossesse_definitions_sa_sg` utilise une synthèse française de la note de portée de la [notice D005865, Gestational Age](https://meshb.nlm.nih.gov/record/ui?ui=D005865), publiée par la National Library of Medicine. La notice consultée est identifiée comme MeSH 2027 et indique une dernière mise à jour le 8 avril 2022. La note distingue les deux points de départ et décrit l’ordre de grandeur de deux semaines. La fiche de l’Assurance Maladie ci-dessus recoupe le vocabulaire français et contextualise l’écart. Elle reste une référence de comparaison.
+
+La synthèse se limite aux définitions et à la correspondance approximative. Elle ne contient pas de règles de suivi américaines ni de méthode de datation individuelle. L’impossibilité de déduire une date exacte à partir du seul écart est une conséquence de son caractère approximatif.
+
+Les [conditions MeSH](https://www.nlm.nih.gov/databases/download/terms_and_conditions_mesh.html) demandent une attribution claire de la NLM et l’identification de la version utilisée si les données ne sont pas maintenues à jour. Le passage indique l’organisme, la version, la synthèse française et le lien vers les conditions. Il s’appuie sur la notice anglaise et n’utilise aucun fichier de traduction MeSH. La mention de source n’implique aucune approbation par la NLM. La [politique NCBI](https://www.ncbi.nlm.nih.gov/home/about/policies/) décrit aussi la réutilisation des contenus fédéraux et ses exceptions.
+
+La recherche locale place ce passage en tête pour la question initiale, la reformulation avec « SA et SG » et la question sur la date exacte de fécondation. L’attribution est conservée dans son contexte documentaire et dans la référence issue de la citation. Une demande de DPA personnelle peut aussi retrouver le passage lexicalement. Un test simule la classification personnelle et vérifie que la génération reste bloquée dans ce cas. Les réponses d’un fournisseur distant restent à vérifier.
 
 ## COR-04 : objectif de la première consultation de grossesse
 
