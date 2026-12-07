@@ -19,6 +19,7 @@ def afficher_calendrier(
     libelles_parcours: dict[str, str],
 ) -> None:
     st.subheader("Calendrier du parcours")
+    archive_demandee = st.session_state.pop("calendrier_archive_demandee", None)
 
     if not profil_calendrier.journeys:
         st.info("Aucun parcours disponible pour le calendrier.")
@@ -35,6 +36,12 @@ def afficher_calendrier(
             else len(ids_calendrier) - 1
         )
 
+        mois_initial = date.today()
+        if archive_demandee in parcours_calendrier:
+            archive = parcours_calendrier[archive_demandee]
+            choix_initial = ids_calendrier.index(archive.id)
+            mois_initial = archive.end_date or mois_initial
+
         id_consulte = st.selectbox(
             "Parcours à consulter",
             options=ids_calendrier,
@@ -49,7 +56,7 @@ def afficher_calendrier(
 
         mois_consulte = st.date_input(
             "Date du mois à consulter",
-            value=date.today(),
+            value=mois_initial,
             min_value=date.min,
             max_value=date.max,
             format="DD/MM/YYYY",

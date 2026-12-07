@@ -1990,8 +1990,22 @@ def test_fiche_archivee_consultable_sans_modification(nouveau_parcours):
     assert "01/12/2026" in textes
     assert "Notes du nouveau parcours" not in textes
     assert len(archive.get("download_button")) == 1
-    assert len(archive.button) == 0
+    assert [bouton.key for bouton in archive.button] == [
+        f"consulter_calendrier_archive_{fiche.journey_id}"
+    ]
     assert len(archive.checkbox) == 0
+
+    archive.button(key=f"consulter_calendrier_archive_{fiche.journey_id}").click().run()
+
+    assert not app.exception
+    assert app.selectbox(key="calendrier_parcours").value == fiche.journey_id
+    assert app.date_input(key="calendrier_mois").value == date(2026, 9, 28)
+
+    app.switch_page("ecrans/page_calendrier.py").run()
+
+    assert not app.exception
+    assert app.selectbox(key="calendrier_parcours").value == fiche.journey_id
+    assert app.date_input(key="calendrier_mois").value == date(2026, 9, 28)
     assert app.session_state["profil"] == profil
 
 

@@ -985,6 +985,13 @@ else:
                 st.write("Rendez-vous de ce parcours")
                 st.caption("Fiches archivées en lecture seule.")
 
+                if st.button(
+                    "Consulter ce parcours dans Calendrier",
+                    key=f"consulter_calendrier_archive_{journey.id}",
+                ):
+                    st.session_state["calendrier_archive_demandee"] = journey.id
+                    st.switch_page("ecrans/page_calendrier.py")
+
                 fiches_archivees = sorted(
                     (
                         fiche for fiche in profil.appointments
