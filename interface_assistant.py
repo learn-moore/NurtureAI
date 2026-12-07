@@ -221,7 +221,10 @@ def afficher_assistant():
             if "source_version" in source:
                 st.text(source["source_version"])
 
-            st.text(source["url"])
+            st.link_button(
+                "Consulter la source",
+                source["url"],
+            )
 
             if "reuse_notice" in source:
                 st.text(source["reuse_notice"])

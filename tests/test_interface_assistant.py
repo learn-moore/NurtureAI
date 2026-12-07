@@ -431,9 +431,14 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     assert reponse in [
         element.value for element in app.markdown
     ]
-    assert "https://www.has-sante.fr/jcms/c_1360649/" in [
-        element.value for element in app.text
+    liens_sources = [
+        (element.proto.label, element.proto.url)
+        for element in app.get("link_button")
     ]
+    assert (
+        "Consulter la source",
+        "https://www.has-sante.fr/jcms/c_1360649/",
+    ) in liens_sources
 
     app.run()
 
