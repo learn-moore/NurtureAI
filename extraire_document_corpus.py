@@ -12,6 +12,9 @@ from docx.text.paragraph import Paragraph
 from lxml.etree import XMLSyntaxError
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.exc import PackageNotFoundError as PresentationIntrouvable
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
@@ -111,27 +114,58 @@ def extraire_feuilles_excel(path: Path) -> list[dict]:
     return feuilles
 
 
+def extraire_formes_powerpoint(formes):
+    for forme in formes:
+        if forme.shape_type == MSO_SHAPE_TYPE.GROUP:
+            yield from extraire_formes_powerpoint(forme.shapes)
+        elif forme.has_table:
+            yield {
+                "forme": forme.shape_id,
+                "type": "tableau",
+                "lignes": [[cellule.text for cellule in ligne.cells] for ligne in forme.table.rows],
+            }
+        elif forme.has_text_frame and (texte := forme.text.strip()):
+            yield {"forme": forme.shape_id, "type": "texte", "texte": texte}
+
+
+def extraire_diapos_powerpoint(path: Path) -> list[dict]:
+    """Conserve les blocs de texte et tableaux avec leur diapositive."""
+    with path.open("rb") as fichier:
+        presentation = Presentation(fichier)
+
+    return [
+        {
+            "diapositive": numero,
+            "blocs": list(extraire_formes_powerpoint(diapositive.shapes)),
+        }
+        for numero, diapositive in enumerate(presentation.slides, start=1)
+    ]
+
+
 def main(format_impose: str | None = None) -> None:
     arguments = argparse.ArgumentParser(
-        description="Extraire un PDF, un DOCX ou un XLSX en JSON pour une revue documentaire."
+        description="Extraire un document en JSON pour une revue documentaire."
     )
-    arguments.add_argument("document", type=Path, help="Fichier PDF, DOCX ou XLSX local.")
+    arguments.add_argument("document", type=Path, help="Fichier PDF, DOCX, XLSX ou PPTX local.")
     arguments.add_argument("--url-source", help="URL à conserver avec la provenance.")
     options = arguments.parse_args()
 
     extension = format_impose or options.document.suffix.lower()
+    extracteurs = {
+        ".pdf": ("pages", extraire_pages),
+        ".docx": ("blocs", extraire_blocs_word),
+        ".xlsx": ("feuilles", extraire_feuilles_excel),
+        ".pptx": ("diapositives", extraire_diapos_powerpoint),
+    }
+    if extension not in extracteurs:
+        arguments.error("Le document doit être au format PDF, DOCX, XLSX ou PPTX.")
+
+    cle, extraire = extracteurs[extension]
     try:
-        if extension == ".pdf":
-            contenu = {"pages": extraire_pages(options.document)}
-        elif extension == ".docx":
-            contenu = {"blocs": extraire_blocs_word(options.document)}
-        elif extension == ".xlsx":
-            contenu = {"feuilles": extraire_feuilles_excel(options.document)}
-        else:
-            arguments.error("Le document doit être au format PDF, DOCX ou XLSX.")
+        contenu = extraire(options.document)
     except (
         OSError, PdfReadError, PackageNotFoundError, InvalidFileException,
-        BadZipFile, XMLSyntaxError, ValueError,
+        PresentationIntrouvable, BadZipFile, XMLSyntaxError, ValueError,
     ) as erreur:
         arguments.exit(1, f"Extraction impossible : {erreur}\n")
 
@@ -139,7 +173,7 @@ def main(format_impose: str | None = None) -> None:
         {
             "document": options.document.name,
             "url_source": options.url_source,
-            **contenu,
+            cle: contenu,
         },
         ensure_ascii=False,
         indent=2,

@@ -110,3 +110,39 @@ def test_extraction_excel_ne_recalcule_pas_une_formule_sans_valeur_enregistree(t
     reperes = json.loads(resultat.stdout)["feuilles"][0]
     total = next(cellule for cellule in reperes["cellules"] if cellule["cellule"] == "B4")
     assert total == {"cellule": "B4", "valeur": None, "formule": "=SUM(B2:B3)"}
+
+
+def test_extraction_powerpoint_conserve_les_diapos_et_les_tableaux():
+    url = "https://example.org/presentation-fictive.pptx"
+    resultat = subprocess.run(
+        [sys.executable, SCRIPT, EXEMPLES / "exemple_extraction.pptx", "--url-source", url],
+        check=True, capture_output=True, text=True,
+    )
+    extraction = json.loads(resultat.stdout)
+
+    assert extraction["document"] == "exemple_extraction.pptx"
+    assert extraction["url_source"] == url
+    introduction, donnees = extraction["diapositives"]
+    assert introduction["diapositive"] == 1
+    assert donnees["diapositive"] == 2
+    assert introduction["blocs"][1]["texte"] == "Une première diapositive avec du texte accentué."
+    avant, tableau, apres = donnees["blocs"]
+    assert avant["texte"] == "Tableau de repères fictifs"
+    assert tableau["type"] == "tableau"
+    assert tableau["lignes"] == [["Repère", "Valeur"], ["Exemple fictif", "28 jours"]]
+    assert apres["texte"] == "Texte placé après le tableau."
+    assert len({bloc["forme"] for bloc in donnees["blocs"]}) == 3
+
+
+def test_extraction_powerpoint_refuse_un_fichier_invalide(tmp_path):
+    chemin = tmp_path / "invalide.pptx"
+    chemin.write_text("Document fictif sans structure PowerPoint.")
+
+    resultat = subprocess.run(
+        [sys.executable, SCRIPT, chemin],
+        capture_output=True, text=True,
+    )
+
+    assert resultat.returncode == 1
+    assert resultat.stdout == ""
+    assert "Extraction impossible" in resultat.stderr
