@@ -139,6 +139,8 @@ else:
         ):
             st.write(f"Type : {types_rdv[fiche.appointment_type]}")
             st.write(f"Date : {date_affichee}")
+            if fiche.copied_from_id is not None:
+                st.caption("Fiche copiée depuis le parcours d’origine.")
             if fiche.topics:
                 themes_affiches = ", ".join(
                     libelles_themes_rdv[theme]

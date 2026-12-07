@@ -3631,3 +3631,49 @@ def test_reprise_archive_attend_la_sauvegarde(
         assert "transition_en_attente" not in app.session_state
         assert "Écriture refusée pour le test." in [message.value for message in app.error]
         assert app.button(key=f"reprendre_archive_{archive.id}")
+
+
+def test_copie_fiche_archivee_vers_le_suivi_repris():
+    jour = date.today() - timedelta(days=1)
+    profil = UserProfile().demarrer_parcours("conception", jour)
+    origine = profil.active_journey_id
+    source = Appointment(
+        journey_id=origine,
+        appointment_type="preconception",
+        date=jour,
+        notes="Note fictive",
+        questions=("Question fictive ?",),
+        topics=("nutrition",),
+    )
+    profil = profil.ajouter_rendez_vous(source).terminer_parcours_actif(jour)
+    profil = profil.reprendre_parcours(origine, date.today())
+
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.run()
+    cle = f"copier_fiche_archivee_{source.id}"
+    app.button(key=cle).click().run()
+
+    assert not app.exception
+    nouveau = app.session_state["profil"]
+    originale, copie = nouveau.appointments
+    assert originale == source
+    assert copie.date is None
+    assert copie.id != source.id
+    assert copie.journey_id == profil.active_journey_id
+    assert copie.copied_from_id == source.id
+    assert (copie.appointment_type, copie.notes, copie.questions, copie.topics) == (
+        source.appointment_type, source.notes, source.questions, source.topics
+    )
+    assert nouveau.copier_fiche_archivee(source.id) == nouveau
+    assert importer_profil(exporter_profil(nouveau)) == nouveau
+    assert not any(bouton.key == cle for bouton in app.button)
+
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
+    assert not app.exception
+    assert "Fiche 1 : Consultation préconceptionnelle (Date à définir)" in [
+        element.label for element in app.expander
+    ]
+    assert "Fiche copiée depuis le parcours d’origine." in [
+        element.value for element in app.caption
+    ]

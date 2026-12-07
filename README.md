@@ -143,6 +143,9 @@ Conserver les exports dans un emplacement privé et ne pas les ajouter au dépô
 
 Dans **Mon suivi**, ouvrir le parcours terminé depuis **Historique des parcours**. S’il n’y a pas de parcours actif, ajouter éventuellement un commentaire et choisir **Reprendre ce parcours**. La reprise crée un suivi du même type avec des repères à renseigner. Le suivi obtenu devient actif après confirmation de la sauvegarde et affiche le parcours d’origine. Les rendez-vous restent associés à l’archive.
 
+Depuis l’archive à l’origine du suivi actif, **Copier cette fiche sans date** crée une fiche à compléter dans **Mes rendez-vous**. La copie reprend le type de rendez-vous, les thèmes, les notes et les questions. Sa date reste à définir.
+
+
 ## Extraire un document pour la revue du corpus
 
 Depuis la racine du projet, avec l’environnement virtuel activé, lancer le pilote sur l’un des exemples fictifs.

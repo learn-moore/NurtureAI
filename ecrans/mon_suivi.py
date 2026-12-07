@@ -947,6 +947,13 @@ else:
 st.subheader("Historique des parcours")
 
 profil = st.session_state["profil"]
+actif = next(
+    (parcours for parcours in profil.journeys if parcours.id == profil.active_journey_id),
+    None,
+)
+message_copie = st.session_state.pop("message_copie_archive", None)
+if message_copie:
+    st.success(message_copie)
 
 if not profil.journeys:
     st.write("Aucun parcours enregistré.")
@@ -1050,6 +1057,21 @@ else:
 
                 for fiche_archivee in fiches_archivees:
                     st.text(exporter_fiche_texte(fiche_archivee))
+
+                    if actif is not None and actif.resumed_from_id == journey.id:
+                        deja_copiee = any(
+                            fiche.journey_id == actif.id and fiche.copied_from_id == fiche_archivee.id
+                            for fiche in profil.appointments
+                        )
+                        if deja_copiee:
+                            st.caption("Cette fiche a été copiée dans Mes rendez-vous.")
+                        elif st.button(
+                            "Copier cette fiche sans date",
+                            key=f"copier_fiche_archivee_{fiche_archivee.id}",
+                        ):
+                            st.session_state["profil"] = profil.copier_fiche_archivee(fiche_archivee.id)
+                            st.session_state["message_copie_archive"] = "La copie sans date est disponible dans Mes rendez-vous."
+                            st.rerun()
 
                     st.download_button(
                         label="Télécharger cette fiche archivée (.txt)",

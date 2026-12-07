@@ -18,6 +18,10 @@ def exporter_profil(profil: UserProfile) -> str:
         "profil": asdict(profil),
     }
 
+    for fiche in donnees["profil"]["appointments"]:
+        if fiche["copied_from_id"] is None:
+            del fiche["copied_from_id"]
+
     return json.dumps(
         donnees,
         default=convertir_date,
@@ -63,7 +67,7 @@ def importer_profil(texte: str) -> UserProfile:
         ),
         active_journey_id=identifiant_actif,
         appointments=tuple(
-            lire_rendez_vous(element)
+            lire_rendez_vous(element, version=export["schema_version"])
             for element in fiches
         ),
     )
@@ -348,7 +352,7 @@ def lire_horodatage(valeur: object, nom_champ: str) -> datetime:
     return instant
 
 
-def lire_rendez_vous(donnees: object) -> Appointment:
+def lire_rendez_vous(donnees: object, *, version: int = 4) -> Appointment:
     if not isinstance(donnees, dict):
         raise ValueError("Un rendez-vous doit être un objet JSON.")
 
@@ -364,7 +368,8 @@ def lire_rendez_vous(donnees: object) -> Appointment:
         "updated_at",
     }
 
-    if set(donnees) != champs:
+    optionnels = {"copied_from_id"} if version >= 4 else set()
+    if not champs <= set(donnees) <= champs | optionnels:
         raise ValueError(
             "Les champs du rendez-vous sont incomplets ou inconnus."
         )
@@ -372,6 +377,10 @@ def lire_rendez_vous(donnees: object) -> Appointment:
     for champ in ("questions", "topics"):
         if not isinstance(donnees[champ], list):
             raise ValueError(f"Le champ {champ} doit être une liste.")
+
+    origine = donnees.get("copied_from_id")
+    if origine is not None:
+        origine = lire_identifiant(origine, "copied_from_id")
 
     return Appointment(
         id=lire_identifiant(donnees["id"], "id"),
@@ -383,4 +392,5 @@ def lire_rendez_vous(donnees: object) -> Appointment:
         topics=tuple(donnees["topics"]),
         created_at=lire_horodatage(donnees["created_at"], "created_at"),
         updated_at=lire_horodatage(donnees["updated_at"], "updated_at"),
+        copied_from_id=origine,
     )

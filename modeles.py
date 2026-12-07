@@ -202,6 +202,22 @@ class UserProfile:
                 "Chaque rendez-vous doit référencer un parcours existant."
             )
 
+        self._verifier_copies_rendez_vous()
+
+    def _verifier_copies_rendez_vous(self) -> None:
+        parcours_par_id = {parcours.id: parcours for parcours in self.journeys}
+        fiches_par_id = {fiche.id: fiche for fiche in self.appointments}
+        copies = set()
+        for fiche in self.appointments:
+            if fiche.copied_from_id is None:
+                continue
+            source = fiches_par_id.get(fiche.copied_from_id)
+            origine = parcours_par_id[fiche.journey_id].resumed_from_id
+            cle = (fiche.journey_id, fiche.copied_from_id)
+            if source is None or source.journey_id != origine or cle in copies:
+                raise ValueError("La copie doit désigner une fiche unique du parcours d’origine.")
+            copies.add(cle)
+
     def _verifier_reprises(self) -> None:
         parcours_par_id = {parcours.id: parcours for parcours in self.journeys}
         reprises = {
@@ -256,6 +272,30 @@ class UserProfile:
             self,
             appointments=self.appointments + (fiche,),
         )
+
+    def copier_fiche_archivee(self, origine_id: str) -> "UserProfile":
+        actif = next(
+            (parcours for parcours in self.journeys if parcours.id == self.active_journey_id),
+            None,
+        )
+        source = next((fiche for fiche in self.appointments if fiche.id == origine_id), None)
+        if actif is None or source is None or source.journey_id != actif.resumed_from_id:
+            raise ValueError("Choisissez une fiche du parcours d’origine du suivi actif.")
+
+        if any(
+            fiche.journey_id == actif.id and fiche.copied_from_id == source.id
+            for fiche in self.appointments
+        ):
+            return self
+
+        return self.ajouter_rendez_vous(Appointment(
+            journey_id=actif.id,
+            appointment_type=source.appointment_type,
+            notes=source.notes,
+            questions=source.questions,
+            topics=source.topics,
+            copied_from_id=source.id,
+        ))
 
     def supprimer_rendez_vous(self, identifiant: str) -> "UserProfile":
         fiche_cible = next(
@@ -444,6 +484,7 @@ class Appointment:
     topics: tuple[str, ...] = ()
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime | None = None
+    copied_from_id: str | None = None
 
     def __post_init__(self):
         if self.appointment_type not in (
@@ -458,7 +499,10 @@ class Appointment:
         if self.date is not None and type(self.date) is not date:
             raise ValueError("La date du rendez-vous doit être une date ou None.")
 
-        for identifiant in (self.id, self.journey_id):
+        identifiants = (self.id, self.journey_id)
+        if self.copied_from_id is not None:
+            identifiants += (self.copied_from_id,)
+        for identifiant in identifiants:
             if not isinstance(identifiant, str):
                 raise ValueError("Les identifiants doivent être des UUID textuels.")
 
