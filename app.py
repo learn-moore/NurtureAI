@@ -24,7 +24,8 @@ from ecrans import LIBELLES_PARCOURS
 
 page = st.navigation(
     [
-        st.Page("ecrans/mon_suivi.py", title="Mon suivi", default=True),
+        st.Page("ecrans/accueil.py", title="Accueil", default=True),
+        st.Page("ecrans/mon_suivi.py", title="Mon suivi"),
         st.Page(
             "ecrans/page_calendrier.py",
             title="Calendrier",
