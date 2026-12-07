@@ -288,6 +288,7 @@ def apercu_assistant():
             interface_assistant.CONSIGNES_CLASSIFICATION
         ),
         "modele": interface_assistant.MODELE,
+        "modele_classification": interface_assistant.MODELE,
     }
 
 def test_execution_transmet_apercu_exact(
@@ -344,6 +345,8 @@ def test_execution_transmet_apercu_exact(
         ("messages", ()),
         ("consignes_classification", "Anciennes consignes fictives"),
         ("modele", "ancien-modele-fictif"),
+        ("modele", "openai/gpt-oss-120b"),
+        ("modele_classification", "openai/gpt-oss-120b"),
     ],
 )
 def test_apercu_incompatible_bloque_envoi(
@@ -1423,7 +1426,7 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
 
     import etat_session
 
-    def repondre_apres_effacement(apercu, *, cle_api):
+    def repondre_apres_effacement(apercu, *, cle_api, modele_selectionne):
         assert cle_api == "cle-fictive"
 
         # Simule la confirmation d’effacement pendant l’appel.
@@ -1495,3 +1498,117 @@ def test_proposition_rendez_vous_tardive_ignoree_apres_effacement():
     assert f"preparation_rdv_resultat_{fiche.id}" not in app.session_state
     assert not app.text_area
     assert app.session_state["profil"].appointments == ()
+
+@pytest.mark.parametrize(
+    "modele",
+    [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+    ],
+)
+def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
+    monkeypatch, modele
+):
+    import json
+    import assistant_groq
+
+    appels = []
+
+    def appel_simule(messages, *, cle_api, modele):
+        appels.append((modele, messages))
+        if len(appels) == 1:
+            return "GENERAL_INFORMATION"
+        return json.dumps({
+            "type": "reponse",
+            "texte": "Échanger sur le projet de grossesse [conception_consultation_objectif].",
+        })
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+
+    selecteur = app.selectbox(key="assistant_modele")
+    assert selecteur.value == "openai/gpt-oss-20b"
+    assert selecteur.options == ["GPT-OSS 20B", "GPT-OSS 120B", "Qwen 3.8 27B (préversion)"]
+    app.text_area(key="assistant_question").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    )
+    app.button(key="assistant_preparer").click().run()
+    app.checkbox(key="assistant_autorisation").check().run()
+    assert appels == []
+
+    app.selectbox(key="assistant_modele").set_value(modele).run()
+
+    assert not app.exception
+    assert not app.json
+    assert "assistant_apercu" not in app.session_state
+    assert not app.session_state["assistant_autorisation"]
+    assert appels == []
+
+    app.button(key="assistant_preparer").click().run()
+    assert not app.checkbox(key="assistant_autorisation").value
+    assert app.button(key="assistant_envoyer").disabled
+    libelles = [element.value for element in app.caption]
+    assert "Classification · openai/gpt-oss-20b via Groq." in libelles
+    assert f"Génération documentaire · {modele} via Groq." in libelles
+
+    app.checkbox(key="assistant_autorisation").check().run()
+    assert appels == []
+
+    app.button(key="assistant_envoyer").click().run()
+    assert not app.exception
+    assert [modele_utilise for modele_utilise, _ in appels] == [
+        "openai/gpt-oss-20b", modele,
+    ]
+    assert app.session_state["assistant_resultat"]["statut"] == "references_controlees"
+
+    app.selectbox(key="assistant_modele").set_value("openai/gpt-oss-20b").run()
+    assert "assistant_resultat" not in app.session_state
+    assert len(appels) == 2
+
+
+def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
+    import assistant_groq
+
+    appels = []
+
+    def appel_simule(messages, *, cle_api, modele):
+        appels.append(modele)
+        if len(appels) == 1:
+            return "GENERAL_INFORMATION"
+        raise assistant_groq.RequeteGroqRefusee("Modèle indisponible pour cette clé.")
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.selectbox(key="assistant_modele").set_value("qwen/qwen3.8-27b").run()
+    app.text_area(key="assistant_question").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    )
+    app.button(key="assistant_preparer").click().run()
+    app.checkbox(key="assistant_autorisation").check().run()
+    app.button(key="assistant_envoyer").click().run()
+
+    assert not app.exception
+    assert appels == ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+    assert app.session_state["assistant_resultat"]["statut"] == "requete_refusee"
+    assert app.selectbox(key="assistant_modele").value == "qwen/qwen3.8-27b"
+
+
+@pytest.mark.parametrize("ancien_modele", ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"])
+def test_modele_retire_invalide_ancien_apercu_et_consentement(apercu_assistant, ancien_modele):
+    app = AppTest.from_function(page_assistant)
+    app.session_state["assistant_question_brouillon"] = apercu_assistant["question"]
+    app.session_state["assistant_modele"] = ancien_modele
+    app.session_state["assistant_dernier_modele"] = ancien_modele
+    app.session_state["assistant_autorisation"] = True
+    app.session_state["assistant_apercu"] = {**apercu_assistant, "modele": ancien_modele}
+    app.run()
+
+    assert not app.exception
+    assert app.selectbox(key="assistant_modele").value == "openai/gpt-oss-20b"
+    assert not app.session_state["assistant_autorisation"]
+    assert "assistant_apercu" not in app.session_state
+    assert not app.json

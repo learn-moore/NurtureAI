@@ -16,6 +16,7 @@ def traiter_demande_groq(
     *,
     cle_api: str,
     modele: str,
+    modele_classification: str | None = None,
     urgence_signalee: bool = False,
     mode: str = "laboratoire",
 ) -> dict:
@@ -35,7 +36,11 @@ def traiter_demande_groq(
 
     classer = partial(
         classer_demande_experimentale,
-        generer=appel_distant,
+        generer=partial(
+            generer_reponse_groq,
+            cle_api=cle_api,
+            modele=modele if modele_classification is None else modele_classification,
+        ),
     )
 
     try:

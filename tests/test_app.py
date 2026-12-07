@@ -3219,6 +3219,8 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     app.switch_page("ecrans/page_assistant.py").run()
     assert not app.exception
 
+    modele = "qwen/qwen3.8-27b"
+    app.selectbox(key="assistant_modele").set_value(modele).run()
     question = "À quoi sert une consultation avant une grossesse ?"
     app.text_area(key="assistant_question").set_value(question)
     app.button(key="assistant_preparer").click().run()
@@ -3261,6 +3263,7 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     assert not app.exception
     assert len(appels) == 2
     assert app.text_area(key="assistant_question").value == question
+    assert app.selectbox(key="assistant_modele").value == modele
     assert reponse in [element.value for element in app.markdown]
     assert not app.checkbox(key="assistant_autorisation").value
     assert app.button(key="assistant_envoyer").disabled

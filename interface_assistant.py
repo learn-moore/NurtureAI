@@ -25,6 +25,11 @@ CHEMIN_CORPUS = (
     / "corpus_medical.json"
 )
 MODELE = "openai/gpt-oss-20b"
+MODELES_GENERATION_GROQ = {
+    MODELE: "GPT-OSS 20B",
+    "openai/gpt-oss-120b": "GPT-OSS 120B",
+    "qwen/qwen3.8-27b": "Qwen 3.8 27B (préversion)",
+}
 
 
 def effacer_apercu_assistant():
@@ -33,7 +38,7 @@ def effacer_apercu_assistant():
     st.session_state["assistant_autorisation"] = False
 
 
-def executer_apercu_assistant(apercu, *, cle_api):
+def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
     messages_attendus = preparer_messages(
         apercu["question"],
         rechercher_corpus(
@@ -46,7 +51,9 @@ def executer_apercu_assistant(apercu, *, cle_api):
     if (
         messages_attendus != apercu["messages"]
         or apercu["consignes_classification"] != CONSIGNES_CLASSIFICATION
-        or apercu["modele"] != MODELE
+        or apercu.get("modele_classification") != MODELE
+        or modele_selectionne not in MODELES_GENERATION_GROQ
+        or apercu.get("modele") != modele_selectionne
     ):
         raise ValueError(
             "L’aperçu ne correspond plus à la configuration courante."
@@ -56,7 +63,8 @@ def executer_apercu_assistant(apercu, *, cle_api):
         apercu["question"],
         apercu["corpus"],
         cle_api=cle_api,
-        modele=apercu["modele"],
+        modele=modele_selectionne,
+        modele_classification=MODELE,
         mode="medical",
     )
 
@@ -87,6 +95,22 @@ def afficher_assistant():
             on_change=effacer_apercu_assistant,
         )
         st.session_state["assistant_question_brouillon"] = question
+
+        dernier_modele = st.session_state.get("assistant_dernier_modele")
+        if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
+            st.session_state["assistant_modele"] = (
+                dernier_modele if dernier_modele in MODELES_GENERATION_GROQ else MODELE
+            )
+
+        modele = st.selectbox(
+            "Modèle de génération chez Groq",
+            options=list(MODELES_GENERATION_GROQ),
+            format_func=MODELES_GENERATION_GROQ.__getitem__,
+            key="assistant_modele",
+            help="Qwen 3.8 est en préversion.",
+            on_change=effacer_apercu_assistant,
+        )
+        st.session_state["assistant_dernier_modele"] = modele
 
         preparer = st.button(
             "Préparer un aperçu local",
@@ -126,7 +150,8 @@ def afficher_assistant():
                 "messages": messages,
                 "corpus": corpus,
                 "consignes_classification": CONSIGNES_CLASSIFICATION,
-                "modele": MODELE,
+                "modele": modele,
+                "modele_classification": MODELE,
             }
 
         apercu = st.session_state.get("assistant_apercu")
@@ -134,7 +159,11 @@ def afficher_assistant():
         if apercu is None:
             return
 
-        if apercu["question"] != question.strip():
+        if (
+            apercu["question"] != question.strip()
+            or apercu.get("modele") != modele
+            or apercu.get("modele_classification") != MODELE
+        ):
             effacer_apercu_assistant()
             return
 
@@ -163,7 +192,8 @@ def afficher_assistant():
             "[Conditions de traitement des données par Groq](https://console.groq.com/docs/your-data)"
         )
 
-        st.caption(f"Modèle : {apercu['modele']}.")
+        st.caption(f"Classification · {apercu['modele_classification']} via Groq.")
+        st.caption(f"Génération documentaire · {apercu['modele']} via Groq.")
 
         autorisation = st.checkbox(
             "J’autorise l’envoi de cette question et des passages présentés à Groq, jusqu’à deux appels par clic d’envoi.",
@@ -196,6 +226,7 @@ def afficher_assistant():
                     resultat = executer_apercu_assistant(
                         apercu,
                         cle_api=cle,
+                        modele_selectionne=modele,
                     )
             except ValueError:
                 st.error(
