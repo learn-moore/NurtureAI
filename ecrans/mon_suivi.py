@@ -834,6 +834,7 @@ else:
                 "Suivi commencé le :",
                 journey.start_date.strftime("%d/%m/%Y"),
             )
+            st.page_link("ecrans/mes_rendez_vous.py", label="Ouvrir Mes rendez-vous")
 
             reperes_actifs = journey.details
             aujourd_hui = date.today()

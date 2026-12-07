@@ -2369,8 +2369,54 @@ def test_grille_calendrier_affiche_nombre_rendez_vous(nombre_fiches):
     assert grille.iloc[4]["Dim"] == ""
     assert app.session_state["profil"] == profil
 
+def test_calendrier_affiche_un_rendez_vous_cree_depuis_un_suivi_conception():
+    import json
+
+    date_rdv = date.today() - timedelta(days=9)
+    app = AppTest.from_file("../app.py").run()
+    app.button(key="accueil_demarrer_suivi").click().run()
+    app.switch_page("ecrans/mon_suivi.py").run()
+
+    assert not app.exception
+    assert "Ouvrir Mes rendez-vous" in [
+        element.proto.label for element in app.get("page_link")
+    ]
+    app.date_input(key="conception_dernieres_regles").set_value(date_rdv)
+    next(
+        bouton for bouton in app.button if bouton.label == "Calculer mes repères"
+    ).click().run()
+    app.button(key="enregistrer_reperes_conception").click().run()
+
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
+    assert not app.exception
+    profil = app.session_state["profil"]
+    parcours, = profil.journeys
+    assert parcours.type == "conception"
+    app.selectbox(key=f"type_rdv_{parcours.id}").set_value("preconception")
+    app.date_input(key=f"date_rdv_{parcours.id}").set_value(date_rdv)
+    app.button(key="creer_rendez_vous").click().run()
+
+    assert not app.exception
+    fiche, = app.session_state["profil"].appointments
+    assert fiche.journey_id == parcours.id
+    assert fiche.appointment_type == "preconception"
+    assert fiche.date == date_rdv
+
+    app.switch_page("ecrans/page_calendrier.py").run()
+    app.date_input(key="calendrier_mois").set_value(date_rdv).run()
+
+    assert not app.exception
+    graphique, = app.get("plotly_chart")
+    trace, = json.loads(graphique.proto.spec)["data"]
+    assert f"{date_rdv:%d/%m/%Y}<br>Début des règles déclaré<br>1 rendez-vous" in [
+        info for semaine in trace["customdata"] for info in semaine
+    ]
+
+
 @pytest.mark.parametrize("archive", [False, True])
 def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
+    import json
+
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
@@ -2415,6 +2461,16 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
     )
     assert grille.iloc[4]["Mar"] == "29 ; Jour de règles estimé"
 
+    graphique, = app.get("plotly_chart")
+    trace, = json.loads(graphique.proto.spec)["data"]
+    assert trace["z"][4][0] == 1
+    assert trace["z"][4][1] == 2
+    assert trace["z"][4][6] is None
+    assert trace["text"][4][0] == "28<br>📅 1"
+    assert trace["customdata"][4][0] == (
+        "28/09/2026<br>Début des règles déclaré<br>1 rendez-vous"
+    )
+
     app.date_input(
         key="calendrier_mois"
     ).set_value(date(2026, 10, 1)).run()
@@ -2425,6 +2481,11 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
     assert grille.iloc[0]["Jeu"] == "1 ; Jour de règles estimé"
     assert grille.iloc[0]["Ven"] == "2 ; Jour de règles estimé"
     assert grille.iloc[0]["Sam"] == "3"
+
+    graphique, = app.get("plotly_chart")
+    trace, = json.loads(graphique.proto.spec)["data"]
+    assert trace["z"][0][3:6] == [2, 2, 0]
+    assert trace["customdata"][0][3] == "01/10/2026<br>Jour de règles estimé"
     assert app.session_state["profil"] == profil
 
 

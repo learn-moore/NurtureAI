@@ -35,7 +35,7 @@ parcours_rdv = next(
 
 if parcours_rdv is None:
     st.info("Démarrez un parcours pour créer une fiche de rendez-vous.")
-    st.page_link("ecrans/mon_suivi.py", label="Ouvrir Mon suivi")
+    st.page_link("ecrans/accueil.py", label="Démarrer un suivi depuis Accueil")
 else:
     st.caption(f"Nouvelle fiche pour le parcours actif : {LIBELLES_PARCOURS[parcours_rdv.type]}.")
 

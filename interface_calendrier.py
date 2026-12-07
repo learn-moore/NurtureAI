@@ -1,8 +1,10 @@
 from datetime import date
 
+import plotly.graph_objects as go
 import streamlit as st
 
 from calendrier import (
+    EvenementCalendrier,
     construire_grille_mois,
     dpa_du_mois,
     prochaines_regles_du_mois,
@@ -12,6 +14,89 @@ from calendrier import (
 from etat_session import changer_mois_calendrier
 from fiches_rendez_vous import LIBELLES_TYPES as types_rdv
 from modeles import ConceptionJourney, PregnancyJourney, UserProfile
+
+
+def afficher_grille_graphique(
+    grille: tuple[tuple[date | None, ...], ...],
+    jours_semaine: tuple[str, ...],
+    evenements_par_jour: dict[date, EvenementCalendrier],
+    rendez_vous_par_jour: dict[date, int],
+) -> None:
+    couleurs = []
+    libelles = []
+    details = []
+    for semaine in grille:
+        couleurs_semaine = []
+        libelles_semaine = []
+        details_semaine = []
+        for jour in semaine:
+            if jour is None:
+                couleurs_semaine.append(None)
+                libelles_semaine.append("")
+                details_semaine.append("")
+                continue
+
+            evenement = evenements_par_jour.get(jour)
+            nombre = rendez_vous_par_jour.get(jour, 0)
+            code_couleur = 0
+            info = [f"{jour:%d/%m/%Y}"]
+            if evenement is not None:
+                code_couleur = 1 if evenement.nature == "declared" else 2
+                info.append(evenement.libelle)
+            if nombre:
+                info.append(f"{nombre} rendez-vous")
+            couleurs_semaine.append(code_couleur)
+            libelles_semaine.append(f"{jour.day}<br>📅 {nombre}" if nombre else str(jour.day))
+            details_semaine.append("<br>".join(info))
+
+        couleurs.append(couleurs_semaine)
+        libelles.append(libelles_semaine)
+        details.append(details_semaine)
+
+    figure = go.Figure(
+        go.Heatmap(
+            x=list(range(len(jours_semaine))),
+            y=list(range(len(grille))),
+            z=couleurs,
+            zmin=0,
+            zmax=2,
+            colorscale=[(0, "#EAF0F7"), (0.5, "#DBC9F3"), (1, "#FFD8BA")],
+            text=libelles,
+            texttemplate="%{text}",
+            textfont=dict(color="#17273B", size=13),
+            customdata=details,
+            hovertemplate="%{customdata}<extra></extra>",
+            hoverongaps=False,
+            showscale=False,
+            xgap=3,
+            ygap=3,
+        )
+    )
+    figure.update_xaxes(
+        side="top",
+        tickmode="array",
+        tickvals=list(range(len(jours_semaine))),
+        ticktext=list(jours_semaine),
+        fixedrange=True,
+        showgrid=False,
+        zeroline=False,
+    )
+    figure.update_yaxes(
+        autorange="reversed",
+        visible=False,
+        fixedrange=True,
+    )
+    figure.update_layout(
+        height=42 + 47 * len(grille),
+        margin=dict(t=32, r=4, b=4, l=4),
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
+    st.caption("🟣 Repère déclaré · 🟠 Repère estimé · 📅 Rendez-vous saisis")
+    st.plotly_chart(
+        figure,
+        config={"displayModeBar": False},
+        key="grille_calendrier_mensuel",
+    )
 
 
 def afficher_calendrier(
@@ -154,12 +239,16 @@ def afficher_calendrier(
             jours_semaine = (
                 "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"
             )
-            lignes_grille = []
-
-            for semaine in construire_grille_mois(
+            grille = construire_grille_mois(
                 mois_consulte.year,
                 mois_consulte.month,
-            ):
+            )
+            afficher_grille_graphique(
+                grille, jours_semaine, evenements_par_jour, rendez_vous_par_jour
+            )
+
+            lignes_grille = []
+            for semaine in grille:
                 ligne = {}
 
                 for libelle, jour in zip(jours_semaine, semaine):
@@ -179,7 +268,8 @@ def afficher_calendrier(
 
                 lignes_grille.append(ligne)
 
-            st.table(lignes_grille)
+            with st.expander("Calendrier en texte"):
+                st.table(lignes_grille)
 
             st.caption("RDV : rendez-vous saisis. Le nombre entre parenthèses indique combien de rendez-vous sont prévus ce jour-là.")
             if isinstance(parcours_consulte.details, ConceptionJourney):
