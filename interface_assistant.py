@@ -3,6 +3,7 @@ import streamlit as st
 
 from pathlib import Path
 from datetime import datetime, timezone
+from uuid import uuid4
 
 from corpus_documentaire import charger_corpus
 from intentions import MESSAGE_URGENCE, reperer_declaration_urgence
@@ -35,7 +36,7 @@ MODELES_GENERATION_GROQ = {
 def effacer_apercu_assistant():
     st.session_state.pop("assistant_apercu", None)
     st.session_state.pop("assistant_resultat", None)
-    st.session_state["assistant_autorisation"] = False
+    st.session_state.pop("assistant_autorisation", None)
 
 
 def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
@@ -74,104 +75,112 @@ def afficher_assistant():
     st.caption(
         "Informations générales sur la conception et la grossesse. Cet assistant ne peut pas évaluer une situation médicale personnelle."
     )
+    st.caption(
+        "Saisissez une question fictive pour préparer un aperçu local. "
+        "L’envoi à Groq demande une confirmation distincte."
+    )
 
-    with st.expander("Préparer une question"):
-        st.info(
-            "Cette étape prépare uniquement un aperçu local. Aucune donnée n’est envoyée à un fournisseur IA."
+    dernier_modele = st.session_state.get("assistant_dernier_modele")
+    if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
+        st.session_state["assistant_modele"] = (
+            dernier_modele if dernier_modele in MODELES_GENERATION_GROQ else MODELE
         )
-        st.caption(
-            "Utilisez des questions fictives pour cette démonstration. Le profil et les rendez-vous ne sont pas ajoutés à la question."
-        )
 
-        if "assistant_question" not in st.session_state:
-            st.session_state["assistant_question"] = st.session_state.get(
-                "assistant_question_brouillon", ""
-            )
+    modele = st.selectbox(
+        "Modèle de génération chez Groq",
+        options=list(MODELES_GENERATION_GROQ),
+        format_func=MODELES_GENERATION_GROQ.__getitem__,
+        key="assistant_modele",
+        help="Qwen 3.8 est en préversion.",
+        on_change=effacer_apercu_assistant,
+    )
+    st.session_state["assistant_dernier_modele"] = modele
 
-        question = st.text_area(
-            "Votre question générale",
+    echange = st.container()
+    with st.container():
+        saisie = st.chat_input(
+            "Poser une question",
             max_chars=2000,
-            key="assistant_question",
-            on_change=effacer_apercu_assistant,
+            key="assistant_saisie_chat",
         )
-        st.session_state["assistant_question_brouillon"] = question
 
-        dernier_modele = st.session_state.get("assistant_dernier_modele")
-        if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
-            st.session_state["assistant_modele"] = (
-                dernier_modele if dernier_modele in MODELES_GENERATION_GROQ else MODELE
+    with echange:
+        afficher_echange_assistant(
+            saisie,
+            modele,
+            modele_modifie=dernier_modele in MODELES_GENERATION_GROQ and modele != dernier_modele,
+        )
+
+
+def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifie: bool):
+    if saisie is not None:
+        effacer_apercu_assistant()
+        st.session_state["assistant_question_soumise"] = saisie.strip()
+        if not saisie.strip():
+            st.warning("Saisissez une question pour préparer l’aperçu.")
+            return
+
+    question = st.session_state.get("assistant_question_soumise")
+    if not question:
+        return
+
+    with st.chat_message("user"):
+        st.text(question)
+
+    if reperer_declaration_urgence(question):
+        st.warning(MESSAGE_URGENCE)
+        return
+
+    renouveler_apercu = saisie is not None or modele_modifie
+    if renouveler_apercu:
+        try:
+            corpus = charger_corpus(CHEMIN_CORPUS)
+            resultats = rechercher_corpus(question, corpus)
+            messages = preparer_messages(
+                question,
+                resultats,
+                mode="medical",
             )
-
-        modele = st.selectbox(
-            "Modèle de génération chez Groq",
-            options=list(MODELES_GENERATION_GROQ),
-            format_func=MODELES_GENERATION_GROQ.__getitem__,
-            key="assistant_modele",
-            help="Qwen 3.8 est en préversion.",
-            on_change=effacer_apercu_assistant,
-        )
-        st.session_state["assistant_dernier_modele"] = modele
-
-        preparer = st.button(
-            "Préparer un aperçu local",
-            key="assistant_preparer",
-            on_click=effacer_apercu_assistant,
-        )
-
-        if preparer:
-            if not question.strip():
-                st.warning("Saisissez une question pour préparer l’aperçu.")
-                return
-
-            if reperer_declaration_urgence(question):
-                st.warning(MESSAGE_URGENCE)
-                return
-
-            try:
-                corpus = charger_corpus(CHEMIN_CORPUS)
-                resultats = rechercher_corpus(question, corpus)
-                messages = preparer_messages(
-                    question,
-                    resultats,
-                    mode="medical",
-                )
-            except ValueError:
-                st.error("L’aperçu documentaire ne peut pas être préparé.")
-                return
-
-            if not messages:
-                st.info(
-                    "Aucun contexte documentaire ne peut être préparé pour cette question."
-                )
-                return
-
-            st.session_state["assistant_apercu"] = {
-                "question": question.strip(),
-                "messages": messages,
-                "corpus": corpus,
-                "consignes_classification": CONSIGNES_CLASSIFICATION,
-                "modele": modele,
-                "modele_classification": MODELE,
-            }
-
-        apercu = st.session_state.get("assistant_apercu")
-
-        if apercu is None:
+        except ValueError:
+            st.error("L’aperçu documentaire ne peut pas être préparé.")
             return
 
-        if (
-            apercu["question"] != question.strip()
-            or apercu.get("modele") != modele
-            or apercu.get("modele_classification") != MODELE
-        ):
-            effacer_apercu_assistant()
+        if not messages:
+            st.info(
+                "Aucun contexte documentaire ne peut être préparé pour cette question."
+            )
             return
 
+        st.session_state["assistant_apercu"] = {
+            "question": question.strip(),
+            "messages": messages,
+            "corpus": corpus,
+            "consignes_classification": CONSIGNES_CLASSIFICATION,
+            "modele": modele,
+            "modele_classification": MODELE,
+            "id_envoi": uuid4().hex,
+        }
+
+    apercu = st.session_state.get("assistant_apercu")
+
+    if apercu is None:
+        return
+
+    if (
+        apercu["question"] != question.strip()
+        or apercu.get("modele") != modele
+        or apercu.get("modele_classification") != MODELE
+        or not apercu.get("id_envoi")
+    ):
+        effacer_apercu_assistant()
+        return
+
+    with st.expander("Voir l’aperçu technique"):
         st.caption(
             "Documents proposés par la recherche locale. Leur présence ne garantit pas qu’ils répondent à la question. "
             "Cet aperçu ne constitue pas une réponse médicale."
         )
-        st.json(list(apercu["messages"]))
+        st.json(list(apercu["messages"]), expanded=False)
 
         with st.expander("Consignes de classification"):
             st.code(
@@ -195,54 +204,51 @@ def afficher_assistant():
         st.caption(f"Classification · {apercu['modele_classification']} via Groq.")
         st.caption(f"Génération documentaire · {apercu['modele']} via Groq.")
 
-        autorisation = st.checkbox(
-            "J’autorise l’envoi de cette question et des passages présentés à Groq, jusqu’à deux appels par clic d’envoi.",
-            key="assistant_autorisation",
-        )
-        envoyer = st.button(
-            "Envoyer à Groq",
-            key="assistant_envoyer",
-            disabled=not autorisation,
-        )
-        st.caption(
-            "Cocher l’autorisation ne déclenche aucun appel. Chaque clic d’envoi autorisé peut déclencher jusqu’à deux appels."
-        )
+    st.caption(
+        "Ce bouton autorise l’envoi à Groq de cette question et, si elle est admissible, "
+        "des extraits du corpus affichés dans l’aperçu."
+    )
+    envoyer = st.button(
+        "Autoriser et envoyer à Groq",
+        key=f"assistant_envoyer_{apercu['id_envoi']}",
+        type="primary",
+    )
 
-        if envoyer and autorisation:
-            st.session_state.pop("assistant_resultat", None)
+    if envoyer and not renouveler_apercu:
+        st.session_state.pop("assistant_resultat", None)
 
-            try:
-                cle = st.secrets["GROQ_API_KEY"]
-            except (FileNotFoundError, KeyError):
-                st.error("Le service IA n’est pas configuré.")
-                return
-
-            if not isinstance(cle, str) or not cle.strip():
-                st.error("La configuration du service IA est invalide.")
-                return
-
-            try:
-                with st.spinner("Traitement en cours…"):
-                    resultat = executer_apercu_assistant(
-                        apercu,
-                        cle_api=cle,
-                        modele_selectionne=modele,
-                    )
-            except ValueError:
-                st.error(
-                    "La demande ne peut pas être envoyée. Préparez un nouvel aperçu avant de réessayer."
-                )
-                return
-
-            if st.session_state.get("assistant_apercu") is not apercu:
-                return
-            st.session_state["assistant_resultat"] = resultat
-
-        resultat = st.session_state.get("assistant_resultat")
-
-        if resultat is None:
+        try:
+            cle = st.secrets["GROQ_API_KEY"]
+        except (FileNotFoundError, KeyError):
+            st.error("Le service IA n’est pas configuré.")
             return
 
+        if not isinstance(cle, str) or not cle.strip():
+            st.error("La configuration du service IA est invalide.")
+            return
+
+        try:
+            with st.spinner("Traitement en cours…"):
+                resultat = executer_apercu_assistant(
+                    apercu,
+                    cle_api=cle,
+                    modele_selectionne=modele,
+                )
+        except ValueError:
+            st.error(
+                "La demande ne peut pas être envoyée. Saisissez à nouveau votre question pour réessayer."
+            )
+            return
+
+        if st.session_state.get("assistant_apercu") is not apercu:
+            return
+        st.session_state["assistant_resultat"] = resultat
+
+    resultat = st.session_state.get("assistant_resultat")
+    if resultat is None:
+        return
+
+    with st.chat_message("assistant"):
         st.caption(f"Statut : {resultat['statut']}")
         st.markdown(resultat["reponse"], unsafe_allow_html=False)
 
@@ -271,6 +277,7 @@ def afficher_assistant():
             st.caption(
                 "La présence des références ne prouve pas que chaque affirmation est étayée."
             )
+
 
 def effacer_apercu_rendez_vous(identifiant):
     cles = {

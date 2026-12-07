@@ -272,13 +272,11 @@ Ces essais vérifient le fonctionnement de la chaîne. Ils ne valident ni la qua
 
 ## Assistant dans l’application principale
 
-Dans app.py, ouvrir Assistant documentaire, puis Préparer une question.
+Dans le menu, ouvrir **Assistant** et saisir une question fictive dans le champ de chat. Valider la saisie prépare l’aperçu local. La question et la réponse apparaissent dans des bulles. Le volet **Voir l’aperçu technique** rend consultables les messages documentaires et les consignes de classification. Le profil et les rendez-vous ne sont pas ajoutés automatiquement. Les données personnelles saisies dans la question feraient toutefois partie du contenu destiné au fournisseur.
 
-La préparation de l’aperçu est locale. Elle présente les messages documentaires et les consignes de classification sans appel distant. Le profil et les rendez-vous ne sont pas ajoutés automatiquement. Les données personnelles saisies dans la question font toutefois partie du contenu destiné au fournisseur.
+Cliquer sur **Autoriser et envoyer à Groq** pour consentir à l’envoi de cette question. Ce clic peut faire jusqu’à deux appels. Le premier classifie la demande. Le second génère la réponse documentaire si la classification l’autorise. La configuration `GROQ_API_KEY` décrite plus haut s’applique à cet écran.
 
-L’envoi utilise Groq et nécessite une autorisation cochée, puis un clic sur Envoyer à Groq. Chaque clic autorisé peut déclencher jusqu’à deux appels : classification, puis génération documentaire si elle est autorisée. La configuration GROQ_API_KEY décrite plus haut s’applique également à cet écran.
-
-L’aperçu et la réponse sont conservés dans la session. Une interaction sans changement de question ne relance pas la génération. Modifier la question ou préparer un nouvel aperçu retire l’autorisation et efface l’ancienne réponse. Remplacer le profil par import ou restauration efface également la session de l’assistant.
+La session conserve le dernier échange et ses sources. Valider une nouvelle question remplace cet échange et demande un nouveau consentement. Changer de modèle prépare automatiquement un nouvel aperçu local et demande un nouveau clic d’envoi. Remplacer le profil par import ou restauration efface la session de l’assistant.
 
 Une déclaration explicite d’urgence reconnue par la règle locale affiche le message d’aide avant la recherche documentaire. Cette règle ne détecte pas toutes les urgences.
 

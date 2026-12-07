@@ -13,6 +13,13 @@ def page_assistant():
     st.text("Suite de la page accessible.")
 
 
+def bouton_envoi_assistant(app):
+    return next(
+        bouton for bouton in app.button
+        if bouton.label == "Autoriser et envoyer à Groq"
+    )
+
+
 @pytest.mark.parametrize(
     "question, message_attendu",
     [
@@ -39,8 +46,7 @@ def test_saisie_bloquee_avant_recherche(
     assert not app.exception
     assert not app.json
 
-    app.text_area(key="assistant_question").set_value(question)
-    app.button[0].click().run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
 
     assert not app.exception
     assert message_attendu in [
@@ -77,8 +83,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     app = AppTest.from_function(page_assistant).run()
     app.session_state["profil"] = profil
 
-    app.text_area(key="assistant_question").set_value(question)
-    app.button[0].click().run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
 
     assert not app.exception
     assert len(app.json) == 1
@@ -118,10 +123,9 @@ def test_corpus_invalide_affiche_message_controle(monkeypatch):
     )
 
     app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button[0].click().run()
+    ).run()
 
     assert not app.exception
     assert [element.value for element in app.error] == [
@@ -141,10 +145,9 @@ def test_corpus_vide_ne_prepare_aucun_message(monkeypatch):
     )
 
     app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button[0].click().run()
+    ).run()
 
     assert not app.exception
     assert not app.json
@@ -157,10 +160,9 @@ def test_corpus_vide_ne_prepare_aucun_message(monkeypatch):
 
 def test_apercu_conserve_sans_nouvelle_recherche(monkeypatch):
     app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
+    ).run()
 
     assert not app.exception
     assert len(app.json) == 1
@@ -182,91 +184,42 @@ def test_apercu_conserve_sans_nouvelle_recherche(monkeypatch):
     assert app.json[0].value == apercu_initial
 
 @pytest.mark.parametrize(
-    "nouvelle_question",
+    "nouvelle_question, attendu_apercu",
     [
-        "",
-        "Quels sujets préparer avant une grossesse ?",
-        "C’est une urgence médicale pour moi.",
+        ("   ", False),
+        ("Quels sujets préparer avant une grossesse ?", True),
+        ("C’est une urgence médicale pour moi.", False),
     ],
 )
-def test_modifier_question_efface_apercu(
-    monkeypatch,
-    nouvelle_question,
+def test_nouvelle_question_remplace_apercu_et_retire_autorisation(
+    monkeypatch, nouvelle_question, attendu_apercu
 ):
-    app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
-        "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
+    import json
+    import assistant_groq
 
-    assert not app.exception
+    def appel_interdit(*args, **kwargs):
+        pytest.fail("La saisie du chat ne doit pas appeler Groq.")
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
+    app = AppTest.from_function(page_assistant).run()
+    app.chat_input(key="assistant_saisie_chat").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    ).run()
     assert len(app.json) == 1
 
-    def chargement_interdit(*args, **kwargs):
-        pytest.fail("Modifier la question ne doit pas lancer la recherche.")
-
-    monkeypatch.setattr(
-        interface_assistant,
-        "charger_corpus",
-        chargement_interdit,
-    )
-
-    app.text_area(key="assistant_question").set_value(
-        nouvelle_question
-    ).run()
+    app.chat_input(key="assistant_saisie_chat").set_value(nouvelle_question).run()
 
     assert not app.exception
-    assert not app.json
-    assert "assistant_apercu" not in app.session_state
+    if attendu_apercu:
+        documents = json.loads(app.json[0].value)
+        assert json.loads(documents[1]["content"])["question"] == nouvelle_question
+    else:
+        assert not app.json
+        assert "assistant_apercu" not in app.session_state
     assert "Suite de la page accessible." in [
         element.value for element in app.text
     ]
 
-@pytest.mark.parametrize("modifier_question", [False, True])
-def test_nouvel_apercu_retire_autorisation(
-    monkeypatch,
-    modifier_question,
-):
-    import assistant_groq
-
-    def appel_interdit(*args, **kwargs):
-        pytest.fail("Aucun appel distant ne doit être effectué.")
-
-    monkeypatch.setattr(
-        assistant_groq,
-        "generer_reponse_groq",
-        appel_interdit,
-    )
-
-    app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
-        "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
-
-    assert not app.exception
-    assert not app.checkbox(key="assistant_autorisation").value
-    apercu_initial = app.json[0].value
-
-    app.checkbox(key="assistant_autorisation").check().run()
-
-    assert not app.exception
-    assert app.checkbox(key="assistant_autorisation").value
-    assert app.json[0].value == apercu_initial
-
-    if modifier_question:
-        app.text_area(key="assistant_question").set_value(
-            "Quels sujets préparer pour une consultation avant une grossesse ?"
-        ).run()
-
-        assert not app.exception
-        assert not app.json
-
-    app.button(key="assistant_preparer").click().run()
-
-    assert not app.exception
-    assert len(app.json) == 1
-    assert not app.checkbox(key="assistant_autorisation").value
 
 @pytest.fixture
 def apercu_assistant():
@@ -410,33 +363,30 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     assert not app.exception
     assert appels == []
 
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
+    ).run()
 
     assert not app.exception
     assert appels == []
-    assert app.button(key="assistant_envoyer").disabled
     apercu = json.loads(app.json[0].value)
+    assert "Voir l’aperçu technique" in [element.label for element in app.expander]
 
-    app.checkbox(key="assistant_autorisation").check().run()
-
-    assert not app.exception
-    assert appels == []
-    assert not app.button(key="assistant_envoyer").disabled
-
-    app.button(key="assistant_envoyer").click().run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert len(appels) == 2
     assert list(appels[1]) == apercu
-    assert reponse in [
-        element.value for element in app.markdown
+    question, bulle_assistant = app.chat_message
+    assert question.name == "user"
+    assert "À quoi sert une consultation avant une grossesse ?" in [
+        element.value for element in question.text
     ]
+    assert bulle_assistant.name == "assistant"
+    assert reponse in [element.value for element in bulle_assistant.markdown]
     liens_sources = [
         (element.proto.label, element.proto.url)
-        for element in app.get("link_button")
+        for element in bulle_assistant.get("link_button")
     ]
     assert (
         "Consulter la source",
@@ -451,13 +401,13 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
         element.value for element in app.markdown
     ]
 
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "Quels sujets préparer avant une grossesse ?"
     ).run()
 
     assert not app.exception
     assert len(appels) == 2
-    assert not app.json
+    assert len(app.json) == 1
     assert "assistant_resultat" not in app.session_state
     assert reponse not in [
         element.value for element in app.markdown
@@ -512,10 +462,8 @@ def test_refus_et_panne_preservent_la_page(
         if cas == "personnel"
         else "À quoi sert une consultation avant une grossesse ?"
     )
-    app.text_area(key="assistant_question").set_value(question)
-    app.button(key="assistant_preparer").click().run()
-    app.checkbox(key="assistant_autorisation").check().run()
-    app.button(key="assistant_envoyer").click().run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert len(appels) == nombre_appels
@@ -558,11 +506,9 @@ def test_configuration_invalide_bloque_envoi(
     app.secrets["GROQ_API_KEY"] = cle_invalide
     app.run()
 
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
-    app.checkbox(key="assistant_autorisation").check().run()
+    ).run()
 
     app.session_state["assistant_resultat"] = {
         "statut": "references_controlees",
@@ -570,7 +516,7 @@ def test_configuration_invalide_bloque_envoi(
         "sources": (),
     }
 
-    app.button(key="assistant_envoyer").click().run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert "La configuration du service IA est invalide." in [
@@ -1449,12 +1395,10 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
-    app.checkbox(key="assistant_autorisation").check().run()
-    app.button(key="assistant_envoyer").click().run()
+    ).run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert "assistant_apercu" not in app.session_state
@@ -1463,7 +1407,7 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
         element.value for element in app.markdown
     ]
 
-    assert "assistant_question" not in app.session_state
+    assert "assistant_question_soumise" not in app.session_state
     assert "assistant_autorisation" not in app.session_state
 
 def test_proposition_rendez_vous_tardive_ignoree_apres_effacement():
@@ -1531,32 +1475,25 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
     selecteur = app.selectbox(key="assistant_modele")
     assert selecteur.value == "openai/gpt-oss-20b"
     assert selecteur.options == ["GPT-OSS 20B", "GPT-OSS 120B", "Qwen 3.8 27B (préversion)"]
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
-    app.checkbox(key="assistant_autorisation").check().run()
+    ).run()
     assert appels == []
+    ancien_bouton = bouton_envoi_assistant(app).key
 
     app.selectbox(key="assistant_modele").set_value(modele).run()
 
     assert not app.exception
-    assert not app.json
-    assert "assistant_apercu" not in app.session_state
-    assert not app.session_state["assistant_autorisation"]
+    assert len(app.json) == 1
+    assert bouton_envoi_assistant(app).key != ancien_bouton
     assert appels == []
-
-    app.button(key="assistant_preparer").click().run()
-    assert not app.checkbox(key="assistant_autorisation").value
-    assert app.button(key="assistant_envoyer").disabled
     libelles = [element.value for element in app.caption]
     assert "Classification · openai/gpt-oss-20b via Groq." in libelles
     assert f"Génération documentaire · {modele} via Groq." in libelles
 
-    app.checkbox(key="assistant_autorisation").check().run()
     assert appels == []
 
-    app.button(key="assistant_envoyer").click().run()
+    bouton_envoi_assistant(app).click().run()
     assert not app.exception
     assert [modele_utilise for modele_utilise, _ in appels] == [
         "openai/gpt-oss-20b", modele,
@@ -1584,12 +1521,10 @@ def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.selectbox(key="assistant_modele").set_value("qwen/qwen3.8-27b").run()
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
-    app.checkbox(key="assistant_autorisation").check().run()
-    app.button(key="assistant_envoyer").click().run()
+    ).run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert appels == ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
@@ -1600,7 +1535,7 @@ def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
 @pytest.mark.parametrize("ancien_modele", ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"])
 def test_modele_retire_invalide_ancien_apercu_et_consentement(apercu_assistant, ancien_modele):
     app = AppTest.from_function(page_assistant)
-    app.session_state["assistant_question_brouillon"] = apercu_assistant["question"]
+    app.session_state["assistant_question_soumise"] = apercu_assistant["question"]
     app.session_state["assistant_modele"] = ancien_modele
     app.session_state["assistant_dernier_modele"] = ancien_modele
     app.session_state["assistant_autorisation"] = True
@@ -1609,6 +1544,30 @@ def test_modele_retire_invalide_ancien_apercu_et_consentement(apercu_assistant, 
 
     assert not app.exception
     assert app.selectbox(key="assistant_modele").value == "openai/gpt-oss-20b"
-    assert not app.session_state["assistant_autorisation"]
+    assert "assistant_autorisation" not in app.session_state
     assert "assistant_apercu" not in app.session_state
     assert not app.json
+
+
+def test_saisie_simultanee_a_un_clic_envoi_repart_sans_autorisation(monkeypatch):
+    import assistant_groq
+
+    def appel_interdit(*args, **kwargs):
+        pytest.fail("L’autorisation portait sur une autre question.")
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.chat_input(key="assistant_saisie_chat").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    ).run()
+    ancien_bouton = bouton_envoi_assistant(app).key
+
+    nouvelle_question = "Quelle différence entre SA et SG ?"
+    app.chat_input(key="assistant_saisie_chat").set_value(nouvelle_question)
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert app.chat_message[0].text[0].value == nouvelle_question
+    assert bouton_envoi_assistant(app).key != ancien_bouton

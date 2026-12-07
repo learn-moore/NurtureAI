@@ -3183,6 +3183,13 @@ def test_aide_urgence_accessible_pendant_lecture_profil(monkeypatch):
 
     assert len(app.radio) == 0
 
+def bouton_envoi_assistant(app):
+    return next(
+        bouton for bouton in app.button
+        if bouton.label == "Autoriser et envoyer à Groq"
+    )
+
+
 def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_edition):
     import json
     import assistant_groq
@@ -3219,20 +3226,23 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     app.switch_page("ecrans/page_assistant.py").run()
     assert not app.exception
 
+    elements_page = list(app.main)
+    saisie = app.chat_input(key="assistant_saisie_chat")
+    mes_donnees = next(element for element in app.subheader if element.value == "Mes données")
+    assert elements_page.index(saisie) < elements_page.index(mes_donnees)
+
     modele = "qwen/qwen3.8-27b"
     app.selectbox(key="assistant_modele").set_value(modele).run()
     question = "À quoi sert une consultation avant une grossesse ?"
-    app.text_area(key="assistant_question").set_value(question)
-    app.button(key="assistant_preparer").click().run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
 
     assert not app.exception
     assert len(app.json) == 1
     apercu = json.loads(app.json[0].value)
 
-    app.checkbox(key="assistant_autorisation").check().run()
     assert appels == []
 
-    app.button(key="assistant_envoyer").click().run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert len(appels) == 2
@@ -3256,20 +3266,19 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
 
     app.switch_page("ecrans/mon_suivi.py").run()
     assert not app.exception
-    assert all(element.key != "assistant_question" for element in app.text_area)
+    assert not app.chat_input
 
     app.switch_page("ecrans/page_assistant.py").run()
 
     assert not app.exception
     assert len(appels) == 2
-    assert app.text_area(key="assistant_question").value == question
+    assert app.chat_message[0].name == "user"
+    assert app.chat_message[0].text[0].value == question
     assert app.selectbox(key="assistant_modele").value == modele
     assert reponse in [element.value for element in app.markdown]
-    assert not app.checkbox(key="assistant_autorisation").value
-    assert app.button(key="assistant_envoyer").disabled
 
     # Une nouvelle question retire la réponse et l’autorisation.
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "Quels sujets préparer avant une grossesse ?"
     ).run()
 
@@ -3279,16 +3288,12 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
         element.value for element in app.markdown
     ]
 
-    app.button(key="assistant_preparer").click().run()
-
-    assert not app.exception
-    assert not app.checkbox(key="assistant_autorisation").value
+    assert len(app.json) == 1
 
     # Le traitement local d’urgence laisse la page accessible.
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "C’est une urgence médicale pour moi."
     ).run()
-    app.button(key="assistant_preparer").click().run()
 
     assert not app.exception
     assert len(appels) == 2
