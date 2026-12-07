@@ -274,333 +274,311 @@ if parcours == "Projet de conception":
             on_click=effacer_reperes_conception,
         )
 else:
-    suivi_grossesse = st.session_state["suivi_grossesse"]
+    onglet_resume, onglet_timeline = st.tabs(["Résumé", "Timeline"])
 
-    libelles_datation = {
-        "dernieres_regles": "Date des dernières règles",
-        "dpa": "Date prévue d'accouchement connue",
-    }
+    with onglet_resume:
+        suivi_grossesse = st.session_state["suivi_grossesse"]
 
-    if suivi_grossesse is not None and "methode_datation_grossesse" not in st.session_state:
+        libelles_datation = {
+            "dernieres_regles": "Date des dernières règles",
+            "dpa": "Date prévue d'accouchement connue",
+        }
 
-        st.session_state["methode_datation_grossesse"] = suivi_grossesse["methode_datation"]
+        if suivi_grossesse is not None and "methode_datation_grossesse" not in st.session_state:
 
-        if suivi_grossesse["methode_datation"] == "dernieres_regles":
-            cle_date = "date_regles_grossesse"
-        else:
-            cle_date = "date_accouchement_grossesse"
+            st.session_state["methode_datation_grossesse"] = suivi_grossesse["methode_datation"]
 
-        st.session_state[cle_date] = suivi_grossesse["date_reference"]
+            if suivi_grossesse["methode_datation"] == "dernieres_regles":
+                cle_date = "date_regles_grossesse"
+            else:
+                cle_date = "date_accouchement_grossesse"
+
+            st.session_state[cle_date] = suivi_grossesse["date_reference"]
 
 
-    methode_datation = st.radio(
-        "Quel repère souhaitez-vous utiliser ?",
-        options = list(libelles_datation),
-        format_func = lambda identifiant: libelles_datation[identifiant],
-        key = "methode_datation_grossesse",
-    )
-
-    for cle in ["date_regles_grossesse", "date_accouchement_grossesse"]:
-        if cle not in st.session_state:
-            st.session_state[cle] = None
-
-    if "terme_reference_grossesse" not in st.session_state:
-        st.session_state["terme_reference_grossesse"] = (
-            suivi_grossesse.get("term_reference_days")
-            if suivi_grossesse is not None
-            else None
+        methode_datation = st.radio(
+            "Quel repère souhaitez-vous utiliser ?",
+            options = list(libelles_datation),
+            format_func = lambda identifiant: libelles_datation[identifiant],
+            key = "methode_datation_grossesse",
         )
 
-    with st.form("formulaire_grossesse"):
-        if methode_datation == "dernieres_regles":
-            date_reference = st.date_input(
-                "Premier jour de vos dernières règles",
-                max_value=date.today(),
-                format="DD/MM/YYYY",
-                key="date_regles_grossesse",
-            )
-        else:
-            date_reference = st.date_input(
-                "Date prévue d'accouchement",
-                format="DD/MM/YYYY",
-                key="date_accouchement_grossesse",
+        for cle in ["date_regles_grossesse", "date_accouchement_grossesse"]:
+            if cle not in st.session_state:
+                st.session_state[cle] = None
+
+        if "terme_reference_grossesse" not in st.session_state:
+            st.session_state["terme_reference_grossesse"] = (
+                suivi_grossesse.get("term_reference_days")
+                if suivi_grossesse is not None
+                else None
             )
 
-        duree_reference = st.selectbox(
-            "Convention de calcul du terme (40 ou 41 SA)",
-            options=[None, 280, 287],
-            format_func=lambda valeur: {
-                None: "Je ne sais pas",
-                280: "40 SA",
-                287: "41 SA",
-            }[valeur],
-            key="terme_reference_grossesse",
-            help=(
-                "Choix explicite pour simuler les repères. Si la convention de votre suivi est inconnue, gardez « Je ne sais pas ». Une DPA saisie est conservée telle quelle."
-            ),
-        )
-
-        grossesse_envoyee = st.form_submit_button("Valider mes repères")
-
-    if grossesse_envoyee:
-        if date_reference is None:
-            st.error("Renseignez une date pour continuer.")
-        else:
-            st.session_state["suivi_grossesse"] = {
-                "methode_datation": methode_datation,
-                "date_reference": date_reference,
-                "term_reference_days": duree_reference,
-            }
-
-    suivi_grossesse = st.session_state["suivi_grossesse"]
-
-    if suivi_grossesse is not None:
-        age_sa_jours = None
-        dpa_affichee = None
-
-        st.caption("Repères issus de la dernières saisie validée.")
-        st.write(
-            "Repère choisi :",
-            libelles_datation[suivi_grossesse["methode_datation"]],
-            )
-        st.write(
-            "Date renseignée :",
-            suivi_grossesse["date_reference"].strftime("%d/%m/%Y"),
-            )
-
-        if suivi_grossesse["methode_datation"] == "dernieres_regles":
-            semaines, jours = calculer_age_depuis_dernieres_regles(
-                suivi_grossesse["date_reference"], date.today(),
-            )
-
-            age_sa_jours = semaines * 7 + jours
-
-            st.metric(
-                "Âge estimé depuis les dernières règles",
-                f"{semaines} SA + {jours} jours",
-            )
-
-            terme_dpa = suivi_grossesse.get("term_reference_days")
-
-            if terme_dpa is not None:
-                dpa_estimee = estimer_dpa(
-                    suivi_grossesse["date_reference"],
-                    terme_reference_jours=terme_dpa,
-                )
-
-                dpa_affichee = dpa_estimee
-
-                st.write(f"DPA estimée : {dpa_estimee:%d/%m/%Y}")
-
-                st.caption(
-                    f"Estimation depuis les dernières règles avec une durée de {terme_dpa // 7} SA. Elle ne remplace pas une datation médicale."
+        with st.form("formulaire_grossesse"):
+            if methode_datation == "dernieres_regles":
+                date_reference = st.date_input(
+                    "Premier jour de vos dernières règles",
+                    max_value=date.today(),
+                    format="DD/MM/YYYY",
+                    key="date_regles_grossesse",
                 )
             else:
-                st.info("DPA non estimée : aucune durée de référence renseignée.")
+                date_reference = st.date_input(
+                    "Date prévue d'accouchement",
+                    format="DD/MM/YYYY",
+                    key="date_accouchement_grossesse",
+                )
 
-            age_sg = estimer_semaines_grossesse(
-                suivi_grossesse["date_reference"],
-                date.today(),
+            duree_reference = st.selectbox(
+                "Convention de calcul du terme (40 ou 41 SA)",
+                options=[None, 280, 287],
+                format_func=lambda valeur: {
+                    None: "Je ne sais pas",
+                    280: "40 SA",
+                    287: "41 SA",
+                }[valeur],
+                key="terme_reference_grossesse",
+                help=(
+                    "Choix explicite pour simuler les repères. Si la convention de votre suivi est inconnue, gardez « Je ne sais pas ». Une DPA saisie est conservée telle quelle."
+                ),
             )
 
-            if age_sg is None:
-                st.info("Estimation en SG non affichable avant 2 SA.")
+            grossesse_envoyee = st.form_submit_button("Valider mes repères")
+
+        if grossesse_envoyee:
+            if date_reference is None:
+                st.error("Renseignez une date pour continuer.")
             else:
-                semaines_sg, jours_sg = age_sg
+                st.session_state["suivi_grossesse"] = {
+                    "methode_datation": methode_datation,
+                    "date_reference": date_reference,
+                    "term_reference_days": duree_reference,
+                }
+
+        suivi_grossesse = st.session_state["suivi_grossesse"]
+
+        if suivi_grossesse is not None:
+            age_sa_jours = None
+            dpa_affichee = None
+
+            st.caption("Repères issus de la dernières saisie validée.")
+            st.write(
+                "Repère choisi :",
+                libelles_datation[suivi_grossesse["methode_datation"]],
+                )
+            st.write(
+                "Date renseignée :",
+                suivi_grossesse["date_reference"].strftime("%d/%m/%Y"),
+                )
+
+            if suivi_grossesse["methode_datation"] == "dernieres_regles":
+                semaines, jours = calculer_age_depuis_dernieres_regles(
+                    suivi_grossesse["date_reference"], date.today(),
+                )
+
+                age_sa_jours = semaines * 7 + jours
 
                 st.metric(
-                    "Semaines de grossesse estimées",
-                    f"{semaines_sg} SG + {jours_sg} jours",
+                    "Âge estimé depuis les dernières règles",
+                    f"{semaines} SA + {jours} jours",
                 )
 
-            st.caption(
-                "SA : semaines d’aménorrhée, comptées depuis le premier jour des dernières règles. SG : semaines de grossesse estimées ici en retirant 14 jours. " \
-                "Ce décalage conventionnel peut ne pas correspondre à la date réelle de fécondation et ne remplace pas une datation médicale. "
-                "[Source : Assurance Maladie] (https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/premiers-symptomes-grossesse)"
-            )
-        else:
-            dpa_affichee = suivi_grossesse["date_reference"]
-            duree_validee = suivi_grossesse.get("term_reference_days")
+                terme_dpa = suivi_grossesse.get("term_reference_days")
 
-            if duree_validee is None:
-                st.info("DPA conservée. Le calcul des SA nécessite une convention renseignée.")
-            else:
-                try:
-                    semaines, jours = calculer_age_depuis_dpa(
+                if terme_dpa is not None:
+                    dpa_estimee = estimer_dpa(
                         suivi_grossesse["date_reference"],
-                        date.today(),
-                        terme_reference_jours=duree_validee,
-                    )
-                except ValueError as erreur:
-                    st.warning(str(erreur))
-                else:
-                    age_sa_jours = semaines * 7 + jours
-
-                    st.metric(
-                        "Âge estimé à partir de la DPA",
-                        f"{semaines} SA + {jours} jours",
+                        terme_reference_jours=terme_dpa,
                     )
 
-                    age_sg = convertir_sa_en_sg(semaines, jours)
+                    dpa_affichee = dpa_estimee
 
-                    if age_sg is None:
-                        st.info("Estimation en SG non affichable avant 2 SA.")
-                    else:
-                        semaines_sg, jours_sg = age_sg
-
-                        st.metric(
-                            "Semaines de grossesse estimées",
-                            f"{semaines_sg} SG + {jours_sg} jours",
-                        )
+                    st.write(f"DPA estimée : {dpa_estimee:%d/%m/%Y}")
 
                     st.caption(
-                        f"Convention renseignée : {duree_validee // 7} SA. Les SG sont estimées en retirant 14 jours aux SA. "
-                        "Ce calcul ne détermine pas la date réelle de fécondation, ne modifie pas votre DPA et ne remplace pas une datation médicale."
-                    )
-
-        if dpa_affichee is not None and dpa_affichee < date.today():
-            st.info(
-                "La DPA affichée est passée. Ce repère de calendrier ne permet pas de conclure à un accouchement ou à un problème de santé. "
-                "Votre parcours reste inchangé."
-            )
-
-        if age_sa_jours is not None:
-            trimestre = determiner_trimestre(
-                age_sa_jours,
-                debut_deuxieme=14 * 7,
-                debut_troisieme=28 * 7,
-            )
-
-            st.write(f"Trimestre estimé : {trimestre}")
-
-            st.caption(
-                "Repère pédagogique : deuxième trimestre à 14 SA, troisième à 28 SA. Ces seuils ne définissent pas le calendrier de vos examens. "
-                "[Source : ACOG](https://www.acog.org/womens-health/faqs/how-your-fetus-grows-during-pregnancy)"
-            )
-
-        duree_progression = suivi_grossesse.get("term_reference_days")
-
-        if age_sa_jours is not None and duree_progression is not None:
-            progression = calculer_progression_grossesse(
-                age_sa_jours,
-                terme_reference_jours=duree_progression,
-            )
-
-            st.progress(
-                progression,
-                text=f"Progression chronologique indicative : {progression:.0%}",
-            )
-
-            st.caption(
-                "Cette proportion compare l’âge estimé à la durée de référence renseignée. Elle ne représente ni un état de santé ni une probabilité d’accouchement. "
-                "Atteindre 100 % ne termine pas votre parcours."
-            )
-
-        with st.expander("Réinitialiser la saisie grossesse"):
-            confirmation_effacement = st.checkbox(
-                "Je confirme vouloir vider la saisie temporaire. Les repères enregistrés dans les parcours seront conservés.",
-                key = "confirmer_effacement_grossesse",
-            )
-
-            st.button(
-                "Réinitialiser la saisie grossesse",
-                disabled = not confirmation_effacement,
-                key = "effacer_reperes_grossesse",
-                on_click = effacer_reperes_grossesse,
-            )
-
-    profil = st.session_state["profil"]
-
-    parcours_actif = next(
-        (
-            journey
-            for journey in profil.journeys
-            if journey.id == profil.active_journey_id
-        ),
-        None,
-    )
-
-    if (
-        suivi_grossesse is not None
-        and parcours_actif is not None
-        and parcours_actif.type == "pregnancy"
-    ):
-        if st.button(
-            "Enregistrer les repères validés dans le parcours actif",
-            key="enregistrer_reperes_grossesse",
-        ):
-            try:
-                if suivi_grossesse["methode_datation"] == "dernieres_regles":
-                    reperes = PregnancyJourney(
-                        dating_method="last_period",
-                        last_period_date=suivi_grossesse["date_reference"],
-                        term_reference_days=suivi_grossesse.get(
-                            "term_reference_days"
-                        ),
-                        dating_rule_version=(
-                            "sa-reference-v1"
-                            if suivi_grossesse.get("term_reference_days") is not None
-                            else None
-                        ),
+                        f"Estimation depuis les dernières règles avec une durée de {terme_dpa // 7} SA. Elle ne remplace pas une datation médicale."
                     )
                 else:
-                    reperes = PregnancyJourney(
-                        dating_method="due_date",
-                        estimated_due_date=suivi_grossesse["date_reference"],
-                        term_reference_days=suivi_grossesse.get(
-                            "term_reference_days"
-                        ),
-                        dating_rule_version=(
-                            "sa-reference-v1"
-                            if suivi_grossesse.get("term_reference_days")
-                            is not None
-                            else None
-                        ),
+                    st.info("DPA non estimée : aucune durée de référence renseignée.")
+
+                age_sg = estimer_semaines_grossesse(
+                    suivi_grossesse["date_reference"],
+                    date.today(),
+                )
+
+                if age_sg is None:
+                    st.info("Estimation en SG non affichable avant 2 SA.")
+                else:
+                    semaines_sg, jours_sg = age_sg
+
+                    st.metric(
+                        "Semaines de grossesse estimées",
+                        f"{semaines_sg} SG + {jours_sg} jours",
                     )
 
-                nouveau_profil = profil.renseigner_reperes_actifs(reperes)
-            except ValueError as erreur:
-                st.error(str(erreur))
+                st.caption(
+                    "SA : semaines d’aménorrhée, comptées depuis le premier jour des dernières règles. SG : semaines de grossesse estimées ici en retirant 14 jours. " \
+                    "Ce décalage conventionnel peut ne pas correspondre à la date réelle de fécondation et ne remplace pas une datation médicale. "
+                    "[Source : Assurance Maladie] (https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/premiers-symptomes-grossesse)"
+                )
             else:
-                st.session_state["profil"] = nouveau_profil
-                st.success("Repères enregistrés dans le parcours actif.")
+                dpa_affichee = suivi_grossesse["date_reference"]
+                duree_validee = suivi_grossesse.get("term_reference_days")
 
-    if (
-        parcours_actif is not None
-        and isinstance(parcours_actif.details, PregnancyJourney)
-    ):
-        st.button(
-            "Reprendre les repères grossesse enregistrés",
-            key="reprendre_reperes_grossesse",
-            on_click=reprendre_reperes_grossesse,
+                if duree_validee is None:
+                    st.info("DPA conservée. Le calcul des SA nécessite une convention renseignée.")
+                else:
+                    try:
+                        semaines, jours = calculer_age_depuis_dpa(
+                            suivi_grossesse["date_reference"],
+                            date.today(),
+                            terme_reference_jours=duree_validee,
+                        )
+                    except ValueError as erreur:
+                        st.warning(str(erreur))
+                    else:
+                        age_sa_jours = semaines * 7 + jours
+
+                        st.metric(
+                            "Âge estimé à partir de la DPA",
+                            f"{semaines} SA + {jours} jours",
+                        )
+
+                        age_sg = convertir_sa_en_sg(semaines, jours)
+
+                        if age_sg is None:
+                            st.info("Estimation en SG non affichable avant 2 SA.")
+                        else:
+                            semaines_sg, jours_sg = age_sg
+
+                            st.metric(
+                                "Semaines de grossesse estimées",
+                                f"{semaines_sg} SG + {jours_sg} jours",
+                            )
+
+                        st.caption(
+                            f"Convention renseignée : {duree_validee // 7} SA. Les SG sont estimées en retirant 14 jours aux SA. "
+                            "Ce calcul ne détermine pas la date réelle de fécondation, ne modifie pas votre DPA et ne remplace pas une datation médicale."
+                        )
+
+            if dpa_affichee is not None and dpa_affichee < date.today():
+                st.info(
+                    "La DPA affichée est passée. Ce repère de calendrier ne permet pas de conclure à un accouchement ou à un problème de santé. "
+                    "Votre parcours reste inchangé."
+                )
+
+            if age_sa_jours is not None:
+                trimestre = determiner_trimestre(
+                    age_sa_jours,
+                    debut_deuxieme=14 * 7,
+                    debut_troisieme=28 * 7,
+                )
+
+                st.write(f"Trimestre estimé : {trimestre}")
+
+                st.caption(
+                    "Repère pédagogique : deuxième trimestre à 14 SA, troisième à 28 SA. Ces seuils ne définissent pas le calendrier de vos examens. "
+                    "[Source : ACOG](https://www.acog.org/womens-health/faqs/how-your-fetus-grows-during-pregnancy)"
+                )
+
+            duree_progression = suivi_grossesse.get("term_reference_days")
+
+            if age_sa_jours is not None and duree_progression is not None:
+                progression = calculer_progression_grossesse(
+                    age_sa_jours,
+                    terme_reference_jours=duree_progression,
+                )
+
+                st.progress(
+                    progression,
+                    text=f"Progression chronologique indicative : {progression:.0%}",
+                )
+
+                st.caption(
+                    "Cette proportion compare l’âge estimé à la durée de référence renseignée. Elle ne représente ni un état de santé ni une probabilité d’accouchement. "
+                    "Atteindre 100 % ne termine pas votre parcours."
+                )
+
+            with st.expander("Réinitialiser la saisie grossesse"):
+                confirmation_effacement = st.checkbox(
+                    "Je confirme vouloir vider la saisie temporaire. Les repères enregistrés dans les parcours seront conservés.",
+                    key = "confirmer_effacement_grossesse",
+                )
+
+                st.button(
+                    "Réinitialiser la saisie grossesse",
+                    disabled = not confirmation_effacement,
+                    key = "effacer_reperes_grossesse",
+                    on_click = effacer_reperes_grossesse,
+                )
+
+        profil = st.session_state["profil"]
+
+        parcours_actif = next(
+            (
+                journey
+                for journey in profil.journeys
+                if journey.id == profil.active_journey_id
+            ),
+            None,
         )
 
-        st.caption("Cette action remplace la méthode et les champs du formulaire par les repères du parcours actif.")
+        if (
+            suivi_grossesse is not None
+            and parcours_actif is not None
+            and parcours_actif.type == "pregnancy"
+        ):
+            if st.button(
+                "Enregistrer les repères validés dans le parcours actif",
+                key="enregistrer_reperes_grossesse",
+            ):
+                try:
+                    if suivi_grossesse["methode_datation"] == "dernieres_regles":
+                        reperes = PregnancyJourney(
+                            dating_method="last_period",
+                            last_period_date=suivi_grossesse["date_reference"],
+                            term_reference_days=suivi_grossesse.get(
+                                "term_reference_days"
+                            ),
+                            dating_rule_version=(
+                                "sa-reference-v1"
+                                if suivi_grossesse.get("term_reference_days") is not None
+                                else None
+                            ),
+                        )
+                    else:
+                        reperes = PregnancyJourney(
+                            dating_method="due_date",
+                            estimated_due_date=suivi_grossesse["date_reference"],
+                            term_reference_days=suivi_grossesse.get(
+                                "term_reference_days"
+                            ),
+                            dating_rule_version=(
+                                "sa-reference-v1"
+                                if suivi_grossesse.get("term_reference_days")
+                                is not None
+                                else None
+                            ),
+                        )
 
-    st.subheader("Les étapes de mon suivi grossesse")
+                    nouveau_profil = profil.renseigner_reperes_actifs(reperes)
+                except ValueError as erreur:
+                    st.error(str(erreur))
+                else:
+                    st.session_state["profil"] = nouveau_profil
+                    st.success("Repères enregistrés dans le parcours actif.")
 
-    with st.expander("Déclaration de grossesse"):
-        st.write(
-            "La déclaration est une démarche de début de grossesse. "
-            "Demandez lors du premier rendez-vous prénatal si elle sera transmise "
-            "en ligne ou si un formulaire vous sera remis."
-        )
-        st.markdown(
-            "[Consulter les démarches selon votre régime]"
-            "(https://www.service-public.gouv.fr/particuliers/vosdroits/F968)"
-        )
-        st.caption("Source : Service Public / DILA, fiche vérifiée le 30 octobre 2026.")
+        if (
+            parcours_actif is not None
+            and isinstance(parcours_actif.details, PregnancyJourney)
+        ):
+            st.button(
+                "Reprendre les repères grossesse enregistrés",
+                key="reprendre_reperes_grossesse",
+                on_click=reprendre_reperes_grossesse,
+            )
 
-    with st.expander("Préparation à la naissance et à la parentalité"):
-        st.write(
-            "Les séances permettent d’aborder la naissance et les premiers jours avec le bébé. "
-            "Lors du suivi, demandez à votre sage-femme ou à votre médecin quels thèmes "
-            "seront abordés et comment organiser les séances."
-        )
-        st.markdown(
-            "[Consulter le guide de l’Assurance Maladie sur la préparation à la naissance]"
-            "(https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/preparation-parentalite)"
-        )
+            st.caption("Cette action remplace la méthode et les champs du formulaire par les repères du parcours actif.")
 
     profil_timeline = st.session_state["profil"]
     grossesse_active = next(
@@ -612,187 +590,214 @@ else:
         None,
     )
 
-    if grossesse_active is None:
-        st.info("Démarrez un parcours grossesse pour consulter ses étapes de suivi.")
-    else:
-        st.caption(
-            "Les étapes utilisent les repères enregistrés du parcours actif. Une période passée ne signifie pas qu’un examen a été réalisé."
-        )
+    with onglet_timeline:
+        st.subheader("Les étapes de mon suivi grossesse")
 
-        try:
-            elements_timeline = construire_timeline(
-                grossesse_active.details,
-                date.today(),
+        with st.expander("Déclaration de grossesse"):
+            st.write(
+                "La déclaration est une démarche de début de grossesse. "
+                "Demandez lors du premier rendez-vous prénatal si elle sera transmise "
+                "en ligne ou si un formulaire vous sera remis."
             )
-        except ValueError:
-            st.warning(
-                "Les étapes de suivi sont indisponibles. Vérifiez les repères enregistrés ; si le problème persiste, le contenu doit être vérifié."
+            st.markdown(
+                "[Consulter les démarches selon votre régime]"
+                "(https://www.service-public.gouv.fr/particuliers/vosdroits/F968)"
             )
+            st.caption("Source : Service Public / DILA, fiche vérifiée le 30 octobre 2026.")
+
+        with st.expander("Préparation à la naissance et à la parentalité"):
+            st.write(
+                "Les séances permettent d’aborder la naissance et les premiers jours avec le bébé. "
+                "Lors du suivi, demandez à votre sage-femme ou à votre médecin quels thèmes "
+                "seront abordés et comment organiser les séances."
+            )
+            st.markdown(
+                "[Consulter le guide de l’Assurance Maladie sur la préparation à la naissance]"
+                "(https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/preparation-parentalite)"
+            )
+
+        if grossesse_active is None:
+            st.info("Démarrez un parcours grossesse pour consulter ses étapes de suivi.")
         else:
-            if not elements_timeline:
-                st.info("Aucune fiche de suivi disponible pour le moment.")
-
-            repere = choisir_etape_a_mettre_en_avant(elements_timeline)
-
-            if repere is not None:
-                titre_repere = (
-                    "Repère actuel"
-                    if repere["position"] == "current"
-                    else "Prochaine période disponible"
-                )
-
-                st.write(f"**{titre_repere}**")
-                st.text(repere["etape"]["title"])
-                st.caption("Repère parmi les fiches disponibles. Consultez le détail et les sources ci-dessous.")
-
-            elif elements_timeline:
-                if any(
-                    element["position"] == "unknown"
-                    for element in elements_timeline
-                ):
-                    st.info("Complétez les repères de datation enregistrés pour situer les étapes de suivi.")
-                else:
-                    st.info("Aucune prochaine période dans les fiches disponibles. Cela ne signifie pas que le suivi est terminé.")
-
-            libelles_positions = {
-                "upcoming": "Période à venir",
-                "current": "Période en cours",
-                "past": "Période passée",
-                "unknown": "Position indéterminée",
-            }
-
-            for element in elements_timeline:
-                etape = element["etape"]
-                position = element["position"]
-
-                with st.expander(etape["title"]):
-                    st.caption(libelles_positions[position])
-
-                    if position == "unknown":
-                        st.info("Les repères enregistrés ne permettent pas de situer cette étape dans le temps.")
-
-                    for champ, titre in (
-                        ("when", "Quand ?"),
-                        ("why", "Pourquoi ?"),
-                        ("how", "Comment cela se déroule généralement ?"),
-                    ):
-                        st.write(f"**{titre}**")
-                        st.text(etape[champ])
-
-                    st.write("**Questions possibles**")
-
-                    for numero, question in enumerate(
-                        etape["questions"],
-                        start=1,
-                    ):
-                        st.text(f"{numero}. {question}")
-
-                    source = etape["source"]
-                    st.text(source["title"])
-                    st.caption(
-                        f"Source : {source['name']} ; "
-                        f"consultée le {source['retrieved_at']}."
-                    )
-                    st.link_button(
-                        "Consulter la source",
-                        source["url"],
-                    )
-                    for secondaire in etape.get(
-                        "secondary_sources", []
-                    ):
-                        st.write("**Source secondaire**")
-                        st.text(secondaire["title"])
-                        st.caption(
-                            f"{secondaire['name']} ; "
-                            f"consultée le {secondaire['retrieved_at']}. "
-                            "Référence de recoupement ; "
-                            "son texte n’est pas reproduit."
-                        )
-                        st.link_button(
-                            "Consulter la référence secondaire",
-                            secondaire["url"],
-                        )
-                        st.link_button(
-                            "Conditions de réutilisation",
-                            secondaire["terms_url"],
-                        )
-
-    st.subheader("Ma fiche de la semaine")
-    st.caption("Couverture partielle : fiches à 9, 20, 24 et 32 SA révolues.")
-
-    if grossesse_active is None:
-        st.info("Démarrez un parcours grossesse pour consulter les fiches hebdomadaires.")
-    else:
-        st.caption("Cette fiche utilise les repères enregistrés du parcours actif.")
-
-        try:
-            jours_fiche = calculer_jours_sa_timeline(
-                grossesse_active.details,
-                date.today(),
+            st.caption(
+                "Les étapes utilisent les repères enregistrés du parcours actif. Une période passée ne signifie pas qu’un examen a été réalisé."
             )
 
-            fiche_semaine = None
-
-            if jours_fiche is not None:
-                fiche_semaine = selectionner_fiche_semaine(
-                    charger_fiches_hebdomadaires(),
-                    jours_fiche,
+            try:
+                elements_timeline = construire_timeline(
+                    grossesse_active.details,
+                    date.today(),
                 )
-        except ValueError:
-            st.warning("La fiche hebdomadaire est indisponible : les repères ou le contenu doivent être vérifiés.")
-        else:
-            if jours_fiche is None:
-                st.info("Complétez les repères enregistrés pour déterminer la semaine SA.")
-            elif fiche_semaine is None:
-                st.info(f"Aucune fiche disponible pour {jours_fiche // 7} SA révolues.")
+            except ValueError:
+                st.warning(
+                    "Les étapes de suivi sont indisponibles. Vérifiez les repères enregistrés ; si le problème persiste, le contenu doit être vérifié."
+                )
             else:
-                st.caption(f"{jours_fiche // 7} SA révolues.")
-                st.text(fiche_semaine["title"])
-                st.text(fiche_semaine["body"])
+                if not elements_timeline:
+                    st.info("Aucune fiche de suivi disponible pour le moment.")
 
-                attribution = fiche_semaine.get("attribution")
-                mode = attribution["mode"] if attribution is not None else None
+                repere = choisir_etape_a_mettre_en_avant(elements_timeline)
 
-                if mode == "licence":
-                    st.text(attribution["text"]) # type: ignore
-                    st.link_button(
-                        "Licence de la fiche hebdomadaire",
-                        attribution["url"], # type: ignore
-                    )
-                else:
-                    source = fiche_semaine["source"]
-                    st.text(source["title"])
-                    st.caption(
-                        f"Source : {source['name']} ; "
-                        f"consultée le {source['retrieved_at']}."
-                    )
-                    st.link_button(
-                        "Source de la fiche hebdomadaire",
-                        source["url"],
+                if repere is not None:
+                    titre_repere = (
+                        "Repère actuel"
+                        if repere["position"] == "current"
+                        else "Prochaine période disponible"
                     )
 
-                    if mode == "reference":
-                        st.link_button(
-                            attribution["text"], # type: ignore
-                            attribution["url"], # type: ignore
+                    st.write(f"**{titre_repere}**")
+                    st.text(repere["etape"]["title"])
+                    st.caption("Repère parmi les fiches disponibles. Consultez le détail et les sources ci-dessous.")
+
+                elif elements_timeline:
+                    if any(
+                        element["position"] == "unknown"
+                        for element in elements_timeline
+                    ):
+                        st.info("Complétez les repères de datation enregistrés pour situer les étapes de suivi.")
+                    else:
+                        st.info("Aucune prochaine période dans les fiches disponibles. Cela ne signifie pas que le suivi est terminé.")
+
+                libelles_positions = {
+                    "upcoming": "Période à venir",
+                    "current": "Période en cours",
+                    "past": "Période passée",
+                    "unknown": "Position indéterminée",
+                }
+
+                for element in elements_timeline:
+                    etape = element["etape"]
+                    position = element["position"]
+
+                    with st.expander(etape["title"]):
+                        st.caption(libelles_positions[position])
+
+                        if position == "unknown":
+                            st.info("Les repères enregistrés ne permettent pas de situer cette étape dans le temps.")
+
+                        for champ, titre in (
+                            ("when", "Quand ?"),
+                            ("why", "Pourquoi ?"),
+                            ("how", "Comment cela se déroule généralement ?"),
+                        ):
+                            st.write(f"**{titre}**")
+                            st.text(etape[champ])
+
+                        st.write("**Questions possibles**")
+
+                        for numero, question in enumerate(
+                            etape["questions"],
+                            start=1,
+                        ):
+                            st.text(f"{numero}. {question}")
+
+                        source = etape["source"]
+                        st.text(source["title"])
+                        st.caption(
+                            f"Source : {source['name']} ; "
+                            f"consultée le {source['retrieved_at']}."
                         )
-
-                secondaires = fiche_semaine.get("secondary_sources", [])
-
-                if secondaires:
-                    with st.expander("Références complémentaires"):
-                        st.caption("Documents utilisés pour recouper les informations de cette fiche.")
-
-                        for secondaire in secondaires:
+                        st.link_button(
+                            "Consulter la source",
+                            source["url"],
+                        )
+                        for secondaire in etape.get(
+                            "secondary_sources", []
+                        ):
+                            st.write("**Source secondaire**")
                             st.text(secondaire["title"])
                             st.caption(
                                 f"{secondaire['name']} ; "
-                                f"consultée le {secondaire['retrieved_at']}."
+                                f"consultée le {secondaire['retrieved_at']}. "
+                                "Référence de recoupement ; "
+                                "son texte n’est pas reproduit."
                             )
                             st.link_button(
-                                f"Consulter : {secondaire['title']}",
+                                "Consulter la référence secondaire",
                                 secondaire["url"],
                             )
+                            st.link_button(
+                                "Conditions de réutilisation",
+                                secondaire["terms_url"],
+                            )
+
+    with onglet_resume:
+        st.subheader("Ma fiche de la semaine")
+        st.caption("Couverture partielle : fiches à 9, 20, 24 et 32 SA révolues.")
+
+        if grossesse_active is None:
+            st.info("Démarrez un parcours grossesse pour consulter les fiches hebdomadaires.")
+        else:
+            st.caption("Cette fiche utilise les repères enregistrés du parcours actif.")
+
+            try:
+                jours_fiche = calculer_jours_sa_timeline(
+                    grossesse_active.details,
+                    date.today(),
+                )
+
+                fiche_semaine = None
+
+                if jours_fiche is not None:
+                    fiche_semaine = selectionner_fiche_semaine(
+                        charger_fiches_hebdomadaires(),
+                        jours_fiche,
+                    )
+            except ValueError:
+                st.warning("La fiche hebdomadaire est indisponible : les repères ou le contenu doivent être vérifiés.")
+            else:
+                if jours_fiche is None:
+                    st.info("Complétez les repères enregistrés pour déterminer la semaine SA.")
+                elif fiche_semaine is None:
+                    st.info(f"Aucune fiche disponible pour {jours_fiche // 7} SA révolues.")
+                else:
+                    st.caption(f"{jours_fiche // 7} SA révolues.")
+                    st.text(fiche_semaine["title"])
+                    st.text(fiche_semaine["body"])
+
+                    attribution = fiche_semaine.get("attribution")
+                    mode = attribution["mode"] if attribution is not None else None
+
+                    if mode == "licence":
+                        st.text(attribution["text"]) # type: ignore
+                        st.link_button(
+                            "Licence de la fiche hebdomadaire",
+                            attribution["url"], # type: ignore
+                        )
+                    else:
+                        source = fiche_semaine["source"]
+                        st.text(source["title"])
+                        st.caption(
+                            f"Source : {source['name']} ; "
+                            f"consultée le {source['retrieved_at']}."
+                        )
+                        st.link_button(
+                            "Source de la fiche hebdomadaire",
+                            source["url"],
+                        )
+
+                        if mode == "reference":
+                            st.link_button(
+                                attribution["text"], # type: ignore
+                                attribution["url"], # type: ignore
+                            )
+
+                    secondaires = fiche_semaine.get("secondary_sources", [])
+
+                    if secondaires:
+                        with st.expander("Références complémentaires"):
+                            st.caption("Documents utilisés pour recouper les informations de cette fiche.")
+
+                            for secondaire in secondaires:
+                                st.text(secondaire["title"])
+                                st.caption(
+                                    f"{secondaire['name']} ; "
+                                    f"consultée le {secondaire['retrieved_at']}."
+                                )
+                                st.link_button(
+                                    f"Consulter : {secondaire['title']}",
+                                    secondaire["url"],
+                                )
 
 
 st.subheader("Mon parcours actif")

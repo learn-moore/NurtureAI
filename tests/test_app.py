@@ -2587,20 +2587,29 @@ def test_affichage_timeline_grossesse(monkeypatch, cas):
         element.value for element in app.subheader
     ]
 
+    resume, onglet_timeline = app.tabs
+    assert (resume.label, onglet_timeline.label) == ("Résumé", "Timeline")
+    assert [element.value for element in resume.subheader] == [
+        "Ma fiche de la semaine"
+    ]
+    assert [element.value for element in onglet_timeline.subheader] == [
+        "Les étapes de mon suivi grossesse"
+    ]
+
     if cas == "vide":
         assert (
             "Aucune fiche de suivi disponible pour le moment."
-        ) in [element.value for element in app.info]
+        ) in [element.value for element in onglet_timeline.info]
 
     elif cas == "erreur":
         assert any(
             "Les étapes de suivi sont indisponibles." in element.value
-            for element in app.warning
+            for element in onglet_timeline.warning
         )
 
     else:
         fiche = next(
-            element for element in app.expander
+            element for element in onglet_timeline.expander
             if element.label == "Étape fictive de test"
         )
 
