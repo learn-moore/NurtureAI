@@ -139,18 +139,21 @@ Le stockage local ne signifie pas que tous les traitements restent sur l’appar
 
 Conserver les exports dans un emplacement privé et ne pas les ajouter au dépôt Git. Utiliser des données fictives pour les démonstrations du projet.
 
-## Préparer une revue depuis un PDF ou un document Word
+## Préparer une revue depuis un PDF, un document Word ou un classeur Excel
 
 Depuis la racine du projet, avec l’environnement virtuel activé, lancer le pilote sur l’un des exemples fictifs.
 
 ```bash
 python extraire_document_corpus.py tests/fixtures/exemple_extraction.pdf
 python extraire_document_corpus.py tests/fixtures/exemple_extraction.docx
+python extraire_document_corpus.py tests/fixtures/exemple_extraction.xlsx
 ```
 
 L’option `--url-source` ajoute une URL à la provenance. Pour un PDF, le JSON indique le numéro physique et le texte de chaque page. Une page sans texte extractible porte la valeur `null`. Les PDF chiffrés sont refusés. La commande `extraire_pdf_corpus.py` produit le même JSON PDF que le pilote commun.
 
 Pour Word, la sortie conserve l’ordre des paragraphes et des tableaux du corps principal, le numéro de bloc et la hiérarchie des titres Word standard. Les tableaux simples restent structurés en lignes et cellules. Le pilote couvre le texte de ces blocs. Les images, en-têtes, pieds de page, notes et tableaux imbriqués restent à vérifier à la lecture de l’original.
+
+Pour Excel, le JSON indique le nom de la feuille, sa visibilité et l’adresse des cellules renseignées. Les nombres et booléens gardent leur type et les dates sont exprimées en ISO. Une cellule avec formule comporte son expression et sa dernière valeur enregistrée. Si cette valeur manque, elle apparaît comme `null`. La commande ne recalcule pas le classeur.
 
 Comparer les extraits au document et vérifier la source et les conditions de réutilisation avant de préparer un passage du corpus. L’extraction reste un support de revue locale.
 

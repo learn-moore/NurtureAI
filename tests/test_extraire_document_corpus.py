@@ -63,3 +63,50 @@ def test_extraction_word_refuse_un_fichier_invalide(tmp_path):
     assert resultat.returncode == 1
     assert resultat.stdout == ""
     assert "Extraction impossible" in resultat.stderr
+
+
+def test_extraction_excel_conserve_feuilles_cellules_et_formule():
+    url = "https://example.org/classeur-fictif.xlsx"
+    resultat = subprocess.run(
+        [sys.executable, SCRIPT, EXEMPLES / "exemple_extraction.xlsx", "--url-source", url],
+        check=True, capture_output=True, text=True,
+    )
+    extraction = json.loads(resultat.stdout)
+
+    assert extraction["document"] == "exemple_extraction.xlsx"
+    assert extraction["url_source"] == url
+    reperes, controles = extraction["feuilles"]
+    assert [reperes["feuille"], controles["feuille"]] == ["Repères fictifs", "Contrôles"]
+    cellules = {cellule["cellule"]: cellule for cellule in reperes["cellules"]}
+    assert cellules["B3"]["valeur"] == 0
+    assert cellules["B4"] == {
+        "cellule": "B4", "valeur": 3, "formule": "=SUM(B2:B3)"
+    }
+    assert cellules["B5"]["valeur"] == "2026-11-01T00:00:00"
+    cellules_controle = {cellule["cellule"]: cellule for cellule in controles["cellules"]}
+    assert cellules_controle["B2"]["valeur"] is False
+
+
+def test_extraction_excel_ne_recalcule_pas_une_formule_sans_valeur_enregistree(tmp_path):
+    from xml.etree import ElementTree
+    from zipfile import ZipFile
+
+    source = EXEMPLES / "exemple_extraction.xlsx"
+    sans_cache = tmp_path / "sans_cache.xlsx"
+    with ZipFile(source) as original, ZipFile(sans_cache, "w") as copie:
+        for fichier in original.namelist():
+            contenu = original.read(fichier)
+            if fichier == "xl/worksheets/sheet1.xml":
+                feuille = ElementTree.fromstring(contenu)
+                cellule = feuille.find(".//{*}c[@r='B4']")
+                cellule.remove(cellule.find("{*}v"))
+                contenu = ElementTree.tostring(feuille)
+            copie.writestr(fichier, contenu)
+
+    resultat = subprocess.run(
+        [sys.executable, SCRIPT, sans_cache],
+        check=True, capture_output=True, text=True,
+    )
+    reperes = json.loads(resultat.stdout)["feuilles"][0]
+    total = next(cellule for cellule in reperes["cellules"] if cellule["cellule"] == "B4")
+    assert total == {"cellule": "B4", "valeur": None, "formule": "=SUM(B2:B3)"}
