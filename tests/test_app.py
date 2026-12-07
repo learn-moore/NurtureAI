@@ -1414,6 +1414,7 @@ def test_dpa_depassee_sans_cloture(
 def test_creer_et_afficher_fiche_rendez_vous(date_rdv):
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     identifiant = app.session_state["profil"].active_journey_id
 
@@ -1456,6 +1457,7 @@ def test_creer_et_afficher_fiche_rendez_vous(date_rdv):
 
 def test_creation_rendez_vous_absente_sans_parcours():
     app = AppTest.from_file("../app.py").run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     assert not app.exception
     assert all(
@@ -1490,7 +1492,7 @@ def test_liste_rendez_vous_filtre_et_trie():
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     assert not app.exception
 
@@ -1515,6 +1517,7 @@ def test_liste_rendez_vous_filtre_et_trie():
 def test_notes_rendez_vous_saisies_et_affichees(notes):
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     identifiant = app.session_state["profil"].active_journey_id
     champ = app.text_area(key=f"notes_rdv_{identifiant}")
@@ -1554,6 +1557,7 @@ def test_notes_rendez_vous_saisies_et_affichees(notes):
 def test_themes_rendez_vous_saisis_et_affiches(themes, libelle):
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     identifiant = app.session_state["profil"].active_journey_id
     champ = app.multiselect(key=f"themes_rdv_{identifiant}")
@@ -1606,6 +1610,7 @@ def test_themes_rendez_vous_saisis_et_affiches(themes, libelle):
 def test_questions_rendez_vous_et_reinitialisation(texte, attendu):
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
     identifiant = app.session_state["profil"].active_journey_id
 
     app.text_area(
@@ -1646,6 +1651,7 @@ def test_questions_rendez_vous_et_reinitialisation(texte, attendu):
 def test_questions_invalides_conservent_saisie(texte):
     app = AppTest.from_file("../app.py").run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
     identifiant = app.session_state["profil"].active_journey_id
 
     app.text_area(
@@ -1710,7 +1716,7 @@ def test_telechargements_correspondent_aux_fiches(monkeypatch):
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     assert not app.exception
     assert len(appels) == 2
@@ -1742,7 +1748,7 @@ def test_suppression_fiche_confirmee(nombre_fiches):
 
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     cible = fiches[0]
     cle_confirmation = f"confirmer_suppression_rdv_{cible.id}"
@@ -1810,7 +1816,7 @@ def test_modifier_fiche_depuis_interface(fiche_pour_edition):
     profil, fiche = fiche_pour_edition
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     cle = f"edition_rdv_{fiche.id}_{fiche.updated_at.isoformat()}"
     app.checkbox(key=cle).check().run()
@@ -1850,12 +1856,24 @@ def test_modifier_fiche_depuis_interface(fiche_pour_edition):
         element.value for element in app.success
     ]
 
+    app.switch_page("ecrans/mon_suivi.py").run()
+    assert not app.exception
+    assert all(bouton.key != "creer_rendez_vous" for bouton in app.button)
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
+
+    assert not app.exception
+    assert app.session_state["profil"] == resultat
+    fiche_affichee = next(
+        element for element in app.expander if element.label.startswith("Fiche 1 :")
+    )
+    assert modifiee.notes in [element.value for element in fiche_affichee.text]
+
 
 def test_edition_invalide_et_abandon(fiche_pour_edition):
     profil, fiche = fiche_pour_edition
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     cle = f"edition_rdv_{fiche.id}_{fiche.updated_at.isoformat()}"
     app.checkbox(key=cle).check().run()
@@ -2017,7 +2035,7 @@ def test_restauration_meme_profil_efface_brouillons_rdv(
     profil, fiche = fiche_pour_edition
     app = AppTest.from_file("../app.py").run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     cle_creation = f"notes_rdv_{profil.active_journey_id}"
     cle_edition = f"edition_rdv_{fiche.id}_{fiche.updated_at.isoformat()}"
@@ -3189,7 +3207,7 @@ def test_quota_rendez_vous_preserve_edition_manuelle(
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     app.checkbox(key=f"preparation_rdv_notes_{fiche.id}").check().run()
     app.button(key=f"preparation_rdv_preparer_{fiche.id}").click().run()
