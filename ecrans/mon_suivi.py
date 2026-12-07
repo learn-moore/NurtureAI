@@ -20,6 +20,7 @@ from timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calcu
 from fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
 from ecrans import LIBELLES_PARCOURS
 from interface_cycle import afficher_diagramme_cycle
+from interface_timeline import LIBELLES_POSITIONS, afficher_graphique_timeline
 
 
 ecrans_suivi = ["Projet de conception", "Grossesse en cours"]
@@ -621,9 +622,14 @@ else:
             )
 
             try:
+                aujourd_hui_timeline = date.today()
                 elements_timeline = construire_timeline(
                     grossesse_active.details,
-                    date.today(),
+                    aujourd_hui_timeline,
+                )
+                jours_sa_timeline = calculer_jours_sa_timeline(
+                    grossesse_active.details,
+                    aujourd_hui_timeline,
                 )
             except ValueError:
                 st.warning(
@@ -655,19 +661,14 @@ else:
                     else:
                         st.info("Aucune prochaine période dans les fiches disponibles. Cela ne signifie pas que le suivi est terminé.")
 
-                libelles_positions = {
-                    "upcoming": "Période à venir",
-                    "current": "Période en cours",
-                    "past": "Période passée",
-                    "unknown": "Position indéterminée",
-                }
+                afficher_graphique_timeline(elements_timeline, jours_sa_timeline)
 
                 for element in elements_timeline:
                     etape = element["etape"]
                     position = element["position"]
 
                     with st.expander(etape["title"]):
-                        st.caption(libelles_positions[position])
+                        st.caption(LIBELLES_POSITIONS[position])
 
                         if position == "unknown":
                             st.info("Les repères enregistrés ne permettent pas de situer cette étape dans le temps.")

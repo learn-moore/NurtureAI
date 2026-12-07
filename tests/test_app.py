@@ -2635,7 +2635,9 @@ def test_affichage_timeline_grossesse(monkeypatch, cas):
             {
                 "position": "unknown",
                 "etape": {
+                    "id": "etape_fictive",
                     "title": "Étape fictive de test",
+                    "window": {"start": 77, "end": 97},
                     "when": "Période de test.",
                     "why": "Objectif de test.",
                     "how": "Description de test.",
@@ -3476,3 +3478,34 @@ def test_diagramme_cycle_affiche_la_fertilite_sur_demande(duree_cycle):
             element.value for element in app.markdown
         )
     assert app.session_state["profil"] == profil
+
+
+@pytest.mark.parametrize("datation_disponible", [False, True])
+def test_graphique_timeline_reutilise_les_fenetres_editoriales(datation_disponible):
+    import json
+
+    aujourd_hui = date.today()
+    profil = UserProfile().demarrer_parcours("pregnancy", aujourd_hui)
+    reperes = PregnancyJourney(
+        dating_method="due_date",
+        estimated_due_date=aujourd_hui + timedelta(days=199),
+        term_reference_days=280 if datation_disponible else None,
+        dating_rule_version="sa-reference-v1" if datation_disponible else None,
+    )
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil.renseigner_reperes_actifs(reperes)
+    app.radio(key="ecran_consulte").set_value("Grossesse en cours").run()
+
+    assert not app.exception
+    _, onglet_timeline = app.tabs
+    graphique, = onglet_timeline.get("plotly_chart")
+    specification = json.loads(graphique.proto.spec)
+    trace, = specification["data"]
+    assert trace["base"] == [77, 140, 210]
+    assert trace["x"] == [21, 35, 35]
+    if datation_disponible:
+        assert trace["customdata"][0][2] == "Période en cours"
+        assert specification["layout"]["shapes"][0]["x0"] == 81
+    else:
+        assert all(fiche[2] == "Position indéterminée" for fiche in trace["customdata"])
+        assert "shapes" not in specification["layout"]
