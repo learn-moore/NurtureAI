@@ -1,6 +1,7 @@
 import pytest
 from datetime import date, timedelta
 from calculs import estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle
+from calculs import preparer_reperes_diagramme_cycle
 from calculs import calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse, calculer_age_depuis_dpa
 from calculs import determiner_trimestre, calculer_progression_grossesse, estimer_dpa
 
@@ -316,3 +317,45 @@ def test_dpa_estimee_et_age_sa_coherents(terme):
 
     assert age_sa == (9, 2)
 
+
+
+@pytest.mark.parametrize(
+    "jour, jour_dans_cycle",
+    [(1, 1), (10, 10), (28, 28), (29, None), (30, None)],
+)
+def test_reperes_diagramme_cycle_sans_reboucler(jour, jour_dans_cycle):
+    reperes = preparer_reperes_diagramme_cycle(
+        date(2026, 11, 1),
+        date(2026, 11, jour),
+        duree_cycle=28,
+        duree_regles=5,
+    )
+
+    assert reperes is not None
+    assert reperes.debut_regles_declare == date(2026, 11, 1)
+    assert list(reperes.jours_regles_estimes) == [2, 3, 4, 5]
+    assert reperes.duree_cycle == 28
+    assert reperes.jour_cycle == jour
+    assert reperes.jour_dans_cycle_de_reference == jour_dans_cycle
+    assert reperes.prochaines_regles_estimees == date(2026, 11, 29)
+
+
+@pytest.mark.parametrize("dernieres_regles", [None, date(2026, 11, 11)])
+def test_reperes_diagramme_cycle_sans_date_de_depart_utilisable(dernieres_regles):
+    assert preparer_reperes_diagramme_cycle(
+        dernieres_regles,
+        date(2026, 11, 10),
+        duree_cycle=28,
+        duree_regles=5,
+    ) is None
+
+
+def test_reperes_diagramme_cycle_en_bordure_des_dates():
+    reperes = preparer_reperes_diagramme_cycle(
+        date.max, date.max, duree_cycle=1, duree_regles=1
+    )
+
+    assert reperes is not None
+    assert not reperes.jours_regles_estimes
+    assert reperes.jour_dans_cycle_de_reference == 1
+    assert reperes.prochaines_regles_estimees is None

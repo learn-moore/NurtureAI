@@ -11,7 +11,8 @@ from etat_session import (
 )
 from calculs import (
     estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle, calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse,
-    calculer_age_depuis_dpa, convertir_sa_en_sg, determiner_trimestre, calculer_progression_grossesse, estimer_dpa
+    calculer_age_depuis_dpa, convertir_sa_en_sg, determiner_trimestre, calculer_progression_grossesse, estimer_dpa,
+    preparer_reperes_diagramme_cycle,
 )
 from modeles import ConceptionJourney, PregnancyJourney
 from fiches_rendez_vous import exporter_fiche_texte
@@ -837,19 +838,26 @@ else:
             aujourd_hui = date.today()
 
             if isinstance(reperes_actifs, ConceptionJourney):
-                ddr = reperes_actifs.last_period_date
-                if ddr is not None and ddr <= aujourd_hui:
-                    jour_cycle = calculer_jour_cycle(ddr, aujourd_hui)
-                    prochaines_regles = estimer_prochaines_regles(
-                        ddr, reperes_actifs.average_cycle_length
-                    )
-                    st.metric("Jour du cycle (suivi actif)", jour_cycle)
-                    st.metric(
-                        "Prochaines règles estimées (suivi actif)",
-                        prochaines_regles.strftime("%d/%m/%Y"),
-                    )
-                    if prochaines_regles < aujourd_hui:
-                        st.caption("La date estimée est passée. Actualisez les repères si de nouvelles règles ont commencé.")
+                reperes_cycle = preparer_reperes_diagramme_cycle(
+                    reperes_actifs.last_period_date,
+                    aujourd_hui,
+                    duree_cycle=reperes_actifs.average_cycle_length,
+                    duree_regles=reperes_actifs.period_length,
+                )
+                if reperes_cycle is None:
+                    st.info("Renseignez le début des dernières règles pour afficher les repères du cycle.")
+                else:
+                    st.metric("Jour du cycle (suivi actif)", reperes_cycle.jour_cycle)
+                    prochaines_regles = reperes_cycle.prochaines_regles_estimees
+                    if prochaines_regles is None:
+                        st.caption("La date estimée dépasse la plage de dates disponible.")
+                    else:
+                        st.metric(
+                            "Prochaines règles estimées (suivi actif)",
+                            prochaines_regles.strftime("%d/%m/%Y"),
+                        )
+                    if reperes_cycle.jour_dans_cycle_de_reference is None:
+                        st.caption("Actualisez les repères si de nouvelles règles ont commencé.")
 
             elif isinstance(reperes_actifs, PregnancyJourney):
                 dpa = reperes_actifs.estimated_due_date

@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 def estimer_prochaines_regles(
@@ -33,6 +34,46 @@ def valider_durees_cycle(
         raise ValueError(
             "La durée des règles ne peut pas dépasser la durée du cycle."
         )
+
+@dataclass(frozen=True)
+class ReperesDiagrammeCycle:
+    debut_regles_declare: date
+    jours_regles_estimes: range
+    duree_cycle: int
+    jour_cycle: int
+    prochaines_regles_estimees: date | None
+
+    @property
+    def jour_dans_cycle_de_reference(self) -> int | None:
+        if self.jour_cycle <= self.duree_cycle:
+            return self.jour_cycle
+        return None
+
+
+def preparer_reperes_diagramme_cycle(
+    dernieres_regles: date | None,
+    date_reference: date,
+    *,
+    duree_cycle: int,
+    duree_regles: int,
+) -> ReperesDiagrammeCycle | None:
+    if dernieres_regles is None or dernieres_regles > date_reference:
+        return None
+
+    valider_durees_cycle(duree_cycle, duree_regles)
+    try:
+        prochaines_regles = estimer_prochaines_regles(dernieres_regles, duree_cycle)
+    except OverflowError:
+        prochaines_regles = None
+
+    return ReperesDiagrammeCycle(
+        debut_regles_declare=dernieres_regles,
+        jours_regles_estimes=range(2, duree_regles + 1),
+        duree_cycle=duree_cycle,
+        jour_cycle=calculer_jour_cycle(dernieres_regles, date_reference),
+        prochaines_regles_estimees=prochaines_regles,
+    )
+
 
 def calculer_age_depuis_dernieres_regles(
     dernieres_regles: date,
