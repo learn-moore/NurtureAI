@@ -3393,3 +3393,47 @@ def test_metriques_actives_visibles_depuis_autre_ecran(type_actif):
     assert attendu.items() <= mesures.items()
     if type_actif == "pregnancy":
         assert app.get("progress")[0].proto.text.endswith("4%")
+
+
+@pytest.mark.parametrize("jour_cycle", [None, 10, 29])
+def test_diagramme_cycle_affiche_les_reperes_enregistres(jour_cycle):
+    import json
+
+    aujourd_hui = date.today()
+    debut = (
+        aujourd_hui - timedelta(days=jour_cycle - 1)
+        if jour_cycle is not None
+        else None
+    )
+    profil = UserProfile().demarrer_parcours("conception", aujourd_hui)
+    profil = profil.renseigner_reperes_actifs(
+        ConceptionJourney(last_period_date=debut)
+    )
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.run()
+
+    assert not app.exception
+    graphiques = app.get("plotly_chart")
+    if jour_cycle is None:
+        assert not graphiques
+        assert any("Renseignez le début des dernières règles" in info.value for info in app.info)
+        return
+
+    graphique, = graphiques
+    traces = json.loads(graphique.proto.spec)["data"]
+    assert [trace["name"] for trace in traces[:3]] == [
+        "Début des règles déclaré (J1)",
+        "Jours de règles estimés",
+        "Reste du cycle de référence",
+    ]
+    prochaine_date = debut + timedelta(days=28)
+    assert traces[-1]["name"] == f"Prochaines règles estimées le {prochaine_date:%d/%m/%Y}"
+    assert traces[-1]["marker"]["symbol"] == "diamond"
+    if jour_cycle == 10:
+        assert traces[3]["name"] == "Jour actuel (J10)"
+        assert traces[3]["marker"]["symbol"] == "circle"
+    else:
+        assert len(traces) == 4
+        assert any("Actualisez les repères" in caption.value for caption in app.caption)
+    assert app.session_state["profil"] == profil

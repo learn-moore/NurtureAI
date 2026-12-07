@@ -19,6 +19,7 @@ from fiches_rendez_vous import exporter_fiche_texte
 from timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calculer_jours_sa_timeline
 from fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
 from ecrans import LIBELLES_PARCOURS
+from interface_cycle import afficher_diagramme_cycle
 
 
 ecrans_suivi = ["Projet de conception", "Grossesse en cours"]
@@ -858,6 +859,7 @@ else:
                         )
                     if reperes_cycle.jour_dans_cycle_de_reference is None:
                         st.caption("Actualisez les repères si de nouvelles règles ont commencé.")
+                    afficher_diagramme_cycle(reperes_cycle)
 
             elif isinstance(reperes_actifs, PregnancyJourney):
                 dpa = reperes_actifs.estimated_due_date
