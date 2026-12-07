@@ -289,6 +289,7 @@ def apercu_assistant():
         ),
         "modele": interface_assistant.MODELE,
         "modele_classification": interface_assistant.MODELE,
+        "fournisseur": "Groq",
     }
 
 def test_execution_transmet_apercu_exact(
@@ -347,6 +348,7 @@ def test_execution_transmet_apercu_exact(
         ("modele", "ancien-modele-fictif"),
         ("modele", "openai/gpt-oss-120b"),
         ("modele_classification", "openai/gpt-oss-120b"),
+        ("fournisseur", "OpenAI"),
     ],
 )
 def test_apercu_incompatible_bloque_envoi(
@@ -1426,7 +1428,7 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
 
     import etat_session
 
-    def repondre_apres_effacement(apercu, *, cle_api, modele_selectionne):
+    def repondre_apres_effacement(apercu, *, cle_api, modele_selectionne, fournisseur_selectionne):
         assert cle_api == "cle-fictive"
 
         # Simule la confirmation d’effacement pendant l’appel.

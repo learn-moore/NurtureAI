@@ -53,7 +53,7 @@ with st.expander("À propos de NurtureAI"):
     )
     st.markdown(
         "**Confidentialité.** Le profil est sauvegardé dans ce navigateur lorsque l’enregistrement réussit. En cas d’utilisation de l’IA, "
-        "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. « Mes données » permet d’exporter le profil "
+        "l’aperçu présente les données qui peuvent être transmises au fournisseur choisi après autorisation. « Mes données » permet d’exporter le profil "
         "ou de l’effacer."
     )
     st.markdown(

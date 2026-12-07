@@ -272,13 +272,21 @@ Ces essais vérifient le fonctionnement de la chaîne. Ils ne valident ni la qua
 
 ## Assistant dans l’application principale
 
-Dans app.py, ouvrir Assistant documentaire, puis Préparer une question.
+Dans le menu de l’application, ouvrir Assistant, puis Préparer une question.
 
 La préparation de l’aperçu est locale. Elle présente les messages documentaires et les consignes de classification sans appel distant. Le profil et les rendez-vous ne sont pas ajoutés automatiquement. Les données personnelles saisies dans la question font toutefois partie du contenu destiné au fournisseur.
 
-L’envoi utilise Groq et nécessite une autorisation cochée, puis un clic sur Envoyer à Groq. Chaque clic autorisé peut déclencher jusqu’à deux appels : classification, puis génération documentaire si elle est autorisée. La configuration GROQ_API_KEY décrite plus haut s’applique également à cet écran.
+Le fournisseur peut être Groq ou OpenAI. Après l’aperçu, cocher l’autorisation puis cliquer sur le bouton d’envoi au fournisseur affiché. Chaque clic autorisé peut faire jusqu’à deux appels chez ce fournisseur. Le premier classifie la demande. Le second génère la réponse documentaire si la classification l’autorise. Pour Groq, utiliser la configuration `GROQ_API_KEY` décrite plus haut.
 
-L’aperçu et la réponse sont conservés dans la session. Une interaction sans changement de question ne relance pas la génération. Modifier la question ou préparer un nouvel aperçu retire l’autorisation et efface l’ancienne réponse. Remplacer le profil par import ou restauration efface également la session de l’assistant.
+Pour essayer OpenAI, ajouter la clé de projet API aux secrets Streamlit côté serveur. En local, elle se place dans `.streamlit/secrets.toml`, ignoré par Git.
+
+```toml
+OPENAI_API_KEY = "votre-cle-api"
+```
+
+Le pilote OpenAI utilise GPT-5.4 mini dans sa version datée, via l’API Responses. L’API est facturée séparément de ChatGPT. L’application demande à l’API de ne pas stocker la réponse pour une récupération ultérieure, avec `store=False`. Consulter les [conditions de traitement des données API](https://developers.openai.com/api/docs/guides/your-data) affichées dans l’aperçu. Utiliser uniquement des questions fictives pour la recette.
+
+La session conserve le brouillon, l’aperçu et la réponse. Modifier la question, le fournisseur ou le modèle retire l’autorisation et efface l’ancienne réponse. Préparer un nouvel aperçu réinitialise également l’autorisation. Remplacer le profil par import ou restauration efface la session de l’assistant.
 
 Une déclaration explicite d’urgence reconnue par la règle locale affiche le message d’aide avant la recherche documentaire. Cette règle ne détecte pas toutes les urgences.
 

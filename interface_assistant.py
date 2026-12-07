@@ -3,6 +3,7 @@ import streamlit as st
 
 from pathlib import Path
 from datetime import datetime, timezone
+from dataclasses import dataclass
 
 from corpus_documentaire import charger_corpus
 from intentions import MESSAGE_URGENCE, reperer_declaration_urgence
@@ -10,6 +11,7 @@ from messages_assistant import preparer_messages
 from recherche_documentaire import rechercher_corpus
 from classification_intentions import CONSIGNES_CLASSIFICATION
 from assistant_groq import traiter_demande_groq
+from assistant_openai import traiter_demande_openai
 from fiches_rendez_vous import PreparationRendezVousUrgente
 from messages_assistant import preparer_messages_rendez_vous
 from preparation_rendez_vous import enregistrer_questions_relues, controler_et_proposer_questions
@@ -32,13 +34,39 @@ MODELES_GENERATION_GROQ = {
 }
 
 
+MODELE_OPENAI = "gpt-5.4-mini-2026-03-17"
+
+
+@dataclass(frozen=True)
+class FournisseurAssistant:
+    modeles: dict[str, str]
+    modele_classification: str
+    nom_secret: str
+    url_donnees: str
+
+
+FOURNISSEURS_ASSISTANT = {
+    "Groq": FournisseurAssistant(
+        MODELES_GENERATION_GROQ, MODELE,
+        "GROQ_API_KEY", "https://console.groq.com/docs/your-data",
+    ),
+    "OpenAI": FournisseurAssistant(
+        {MODELE_OPENAI: "GPT-5.4 mini"}, MODELE_OPENAI,
+        "OPENAI_API_KEY", "https://developers.openai.com/api/docs/guides/your-data",
+    ),
+}
+
+
 def effacer_apercu_assistant():
     st.session_state.pop("assistant_apercu", None)
     st.session_state.pop("assistant_resultat", None)
     st.session_state["assistant_autorisation"] = False
 
 
-def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
+def executer_apercu_assistant(
+    apercu, *, cle_api, modele_selectionne=MODELE, fournisseur_selectionne="Groq",
+):
+    fournisseur = FOURNISSEURS_ASSISTANT.get(fournisseur_selectionne)
     messages_attendus = preparer_messages(
         apercu["question"],
         rechercher_corpus(
@@ -49,22 +77,29 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
     )
 
     if (
-        messages_attendus != apercu["messages"]
+        fournisseur is None
+        or fournisseur_selectionne != apercu.get("fournisseur")
+        or messages_attendus != apercu["messages"]
         or apercu["consignes_classification"] != CONSIGNES_CLASSIFICATION
-        or apercu.get("modele_classification") != MODELE
-        or modele_selectionne not in MODELES_GENERATION_GROQ
+        or apercu.get("modele_classification") != fournisseur.modele_classification
+        or modele_selectionne not in fournisseur.modeles
         or apercu.get("modele") != modele_selectionne
     ):
         raise ValueError(
             "L’aperçu ne correspond plus à la configuration courante."
         )
 
-    return traiter_demande_groq(
+    traiter = (
+        traiter_demande_openai
+        if fournisseur_selectionne == "OpenAI"
+        else traiter_demande_groq
+    )
+    return traiter(
         apercu["question"],
         apercu["corpus"],
         cle_api=cle_api,
         modele=modele_selectionne,
-        modele_classification=MODELE,
+        modele_classification=fournisseur.modele_classification,
         mode="medical",
     )
 
@@ -96,18 +131,38 @@ def afficher_assistant():
         )
         st.session_state["assistant_question_brouillon"] = question
 
+        dernier_fournisseur = st.session_state.get("assistant_dernier_fournisseur")
+        if st.session_state.get("assistant_fournisseur") not in FOURNISSEURS_ASSISTANT:
+            st.session_state["assistant_fournisseur"] = (
+                dernier_fournisseur
+                if dernier_fournisseur in FOURNISSEURS_ASSISTANT
+                else "Groq"
+            )
+
+        nom_fournisseur = st.selectbox(
+            "Fournisseur IA",
+            options=list(FOURNISSEURS_ASSISTANT),
+            key="assistant_fournisseur",
+            on_change=effacer_apercu_assistant,
+        )
+        st.session_state["assistant_dernier_fournisseur"] = nom_fournisseur
+        fournisseur = FOURNISSEURS_ASSISTANT[nom_fournisseur]
+
         dernier_modele = st.session_state.get("assistant_dernier_modele")
-        if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
+        if st.session_state.get("assistant_modele") not in fournisseur.modeles:
             st.session_state["assistant_modele"] = (
-                dernier_modele if dernier_modele in MODELES_GENERATION_GROQ else MODELE
+                dernier_modele
+                if dernier_modele in fournisseur.modeles
+                else next(iter(fournisseur.modeles))
             )
 
         modele = st.selectbox(
-            "Modèle de génération chez Groq",
-            options=list(MODELES_GENERATION_GROQ),
-            format_func=MODELES_GENERATION_GROQ.__getitem__,
+            f"Modèle de génération chez {nom_fournisseur}",
+            options=list(fournisseur.modeles),
+            format_func=fournisseur.modeles.__getitem__,
             key="assistant_modele",
-            help="Qwen 3.8 est en préversion.",
+            help="Qwen 3.8 est en préversion." if nom_fournisseur == "Groq" else None,
+            disabled=len(fournisseur.modeles) == 1,
             on_change=effacer_apercu_assistant,
         )
         st.session_state["assistant_dernier_modele"] = modele
@@ -150,8 +205,9 @@ def afficher_assistant():
                 "messages": messages,
                 "corpus": corpus,
                 "consignes_classification": CONSIGNES_CLASSIFICATION,
+                "fournisseur": nom_fournisseur,
                 "modele": modele,
-                "modele_classification": MODELE,
+                "modele_classification": fournisseur.modele_classification,
             }
 
         apercu = st.session_state.get("assistant_apercu")
@@ -161,8 +217,9 @@ def afficher_assistant():
 
         if (
             apercu["question"] != question.strip()
+            or apercu.get("fournisseur") != nom_fournisseur
             or apercu.get("modele") != modele
-            or apercu.get("modele_classification") != MODELE
+            or apercu.get("modele_classification") != fournisseur.modele_classification
         ):
             effacer_apercu_assistant()
             return
@@ -180,7 +237,7 @@ def afficher_assistant():
             )
 
         st.write(
-            "Le traitement distant prévu utilise Groq. Un premier appel transmet les consignes de classification "
+            f"Le traitement distant prévu utilise {nom_fournisseur}. Un premier appel transmet les consignes de classification "
             "et votre question. Si la demande est autorisée, un second appel peut transmettre les consignes documentaires, "
             "votre question et les passages présentés dans l’aperçu."
         )
@@ -189,18 +246,19 @@ def afficher_assistant():
             "écrivez dans la question feraient partie de l’envoi."
         )
         st.markdown(
-            "[Conditions de traitement des données par Groq](https://console.groq.com/docs/your-data)"
+            f"[Conditions de traitement des données par {nom_fournisseur}]({fournisseur.url_donnees})"
         )
 
-        st.caption(f"Classification · {apercu['modele_classification']} via Groq.")
-        st.caption(f"Génération documentaire · {apercu['modele']} via Groq.")
+        st.caption(f"Classification · {apercu['modele_classification']} via {nom_fournisseur}.")
+        st.caption(f"Génération documentaire · {apercu['modele']} via {nom_fournisseur}.")
 
         autorisation = st.checkbox(
-            "J’autorise l’envoi de cette question et des passages présentés à Groq, jusqu’à deux appels par clic d’envoi.",
+            f"J’autorise l’envoi de cette question et des passages présentés à {nom_fournisseur}, "
+            "jusqu’à deux appels par clic d’envoi.",
             key="assistant_autorisation",
         )
         envoyer = st.button(
-            "Envoyer à Groq",
+            f"Envoyer à {nom_fournisseur}",
             key="assistant_envoyer",
             disabled=not autorisation,
         )
@@ -212,7 +270,7 @@ def afficher_assistant():
             st.session_state.pop("assistant_resultat", None)
 
             try:
-                cle = st.secrets["GROQ_API_KEY"]
+                cle = st.secrets[fournisseur.nom_secret]
             except (FileNotFoundError, KeyError):
                 st.error("Le service IA n’est pas configuré.")
                 return
@@ -227,6 +285,7 @@ def afficher_assistant():
                         apercu,
                         cle_api=cle,
                         modele_selectionne=modele,
+                        fournisseur_selectionne=nom_fournisseur,
                     )
             except ValueError:
                 st.error(
