@@ -3437,3 +3437,42 @@ def test_diagramme_cycle_affiche_les_reperes_enregistres(jour_cycle):
         assert len(traces) == 4
         assert any("Actualisez les repères" in caption.value for caption in app.caption)
     assert app.session_state["profil"] == profil
+
+
+@pytest.mark.parametrize("duree_cycle", [19, 28])
+def test_diagramme_cycle_affiche_la_fertilite_sur_demande(duree_cycle):
+    import json
+
+    aujourd_hui = date.today()
+    debut = aujourd_hui - timedelta(days=9)
+    profil = UserProfile().demarrer_parcours("conception", aujourd_hui)
+    profil = profil.renseigner_reperes_actifs(
+        ConceptionJourney(last_period_date=debut, average_cycle_length=duree_cycle)
+    )
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.run()
+
+    graphique, = app.get("plotly_chart")
+    traces = json.loads(graphique.proto.spec)["data"]
+    assert all("simulée" not in trace["name"] for trace in traces)
+
+    app.toggle(key="conception_diagramme_simulation").set_value(True).run()
+
+    assert not app.exception
+    graphique, = app.get("plotly_chart")
+    traces = json.loads(graphique.proto.spec)["data"]
+    if duree_cycle == 19:
+        assert all("simulée" not in trace["name"] for trace in traces)
+        assert any("six jours" in info.value for info in app.info)
+    else:
+        arc, ovulation = traces[-2:]
+        assert arc["name"] == "Fenêtre fertile simulée"
+        assert arc["width"] == pytest.approx([6 / 28 * 360])
+        assert ovulation["name"] == "Ovulation simulée"
+        assert ovulation["marker"]["symbol"] == "star"
+        assert ovulation["theta"] == pytest.approx([13.5 / 28 * 360])
+        assert "J9 à J14 inclus." in " ".join(
+            element.value for element in app.markdown
+        )
+    assert app.session_state["profil"] == profil

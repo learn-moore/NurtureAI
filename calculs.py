@@ -36,6 +36,33 @@ def valider_durees_cycle(
         )
 
 @dataclass(frozen=True)
+class FenetreFertileSimulee:
+    jour_ovulation: int
+    debut: date
+    ovulation: date
+
+    @property
+    def premier_jour(self) -> int:
+        return self.jour_ovulation - 5
+
+
+def simuler_fenetre_fertile(
+    debut_cycle: date, duree_cycle: int
+) -> FenetreFertileSimulee | None:
+    """Applique la convention pédagogique du simulateur."""
+    jour_ovulation = duree_cycle - 14
+    if jour_ovulation < 6:
+        return None
+
+    ovulation = debut_cycle + timedelta(days=jour_ovulation - 1)
+    return FenetreFertileSimulee(
+        jour_ovulation=jour_ovulation,
+        debut=ovulation - timedelta(days=5),
+        ovulation=ovulation,
+    )
+
+
+@dataclass(frozen=True)
 class ReperesDiagrammeCycle:
     debut_regles_declare: date
     jours_regles_estimes: range

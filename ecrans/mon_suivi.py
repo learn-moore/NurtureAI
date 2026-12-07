@@ -1,5 +1,5 @@
 import streamlit as st
-from datetime import date, timedelta
+from datetime import date
 from etat_session import (
     effacer_reperes_grossesse,
     effacer_reperes_conception,
@@ -12,7 +12,7 @@ from etat_session import (
 from calculs import (
     estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle, calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse,
     calculer_age_depuis_dpa, convertir_sa_en_sg, determiner_trimestre, calculer_progression_grossesse, estimer_dpa,
-    preparer_reperes_diagramme_cycle,
+    preparer_reperes_diagramme_cycle, simuler_fenetre_fertile,
 )
 from modeles import ConceptionJourney, PregnancyJourney
 from fiches_rendez_vous import exporter_fiche_texte
@@ -220,30 +220,29 @@ if parcours == "Projet de conception":
                 step=1,
                 key="simulateur_duree_cycle",
             )
-        jour_ovulation_simule = duree_simulee - 14
         if debut_simule is None:
             st.info("Saisissez une date pour afficher la simulation.")
-        elif jour_ovulation_simule < 6:
-            st.info(
-                "La convention ne peut pas placer ses six jours dans ce cycle. "
-                "Aucune date n’est affichée pour cette durée."
-            )
         else:
             try:
-                ovulation_simulee = debut_simule + timedelta(days=jour_ovulation_simule - 1)
+                fenetre = simuler_fenetre_fertile(debut_simule, duree_simulee)
             except OverflowError:
                 st.info("La durée saisie dépasse la plage de dates du simulateur.")
             else:
-                debut_fenetre = ovulation_simulee - timedelta(days=5)
-                st.write(f"Premier jour du cycle simulé : {debut_simule:%d/%m/%Y}")
-                st.write(
-                    f"Ovulation simulée : {ovulation_simulee:%d/%m/%Y} "
-                    f"(jour {jour_ovulation_simule})"
-                )
-                st.write(
-                    f"Fenêtre fertile simulée : du {debut_fenetre:%d/%m/%Y} "
-                    f"au {ovulation_simulee:%d/%m/%Y} inclus."
-                )
+                if fenetre is None:
+                    st.info(
+                        "La convention ne peut pas placer ses six jours dans ce cycle. "
+                        "Aucune date n’est affichée pour cette durée."
+                    )
+                else:
+                    st.write(f"Premier jour du cycle simulé : {debut_simule:%d/%m/%Y}")
+                    st.write(
+                        f"Ovulation simulée : {fenetre.ovulation:%d/%m/%Y} "
+                        f"(jour {fenetre.jour_ovulation})"
+                    )
+                    st.write(
+                        f"Fenêtre fertile simulée : du {fenetre.debut:%d/%m/%Y} "
+                        f"au {fenetre.ovulation:%d/%m/%Y} inclus."
+                    )
         st.caption(
             "Le premier jour des règles compte comme jour 1. La simulation place "
             "l’ovulation au jour égal à la durée du cycle moins 14 et affiche les "

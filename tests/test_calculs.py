@@ -1,7 +1,7 @@
 import pytest
 from datetime import date, timedelta
 from calculs import estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle
-from calculs import preparer_reperes_diagramme_cycle
+from calculs import preparer_reperes_diagramme_cycle, simuler_fenetre_fertile
 from calculs import calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse, calculer_age_depuis_dpa
 from calculs import determiner_trimestre, calculer_progression_grossesse, estimer_dpa
 
@@ -359,3 +359,19 @@ def test_reperes_diagramme_cycle_en_bordure_des_dates():
     assert not reperes.jours_regles_estimes
     assert reperes.jour_dans_cycle_de_reference == 1
     assert reperes.prochaines_regles_estimees is None
+
+
+@pytest.mark.parametrize("duree, jours", [(19, None), (20, (1, 6)), (28, (9, 14))])
+def test_simuler_fenetre_fertile(duree, jours):
+    debut = date(2026, 11, 1)
+    fenetre = simuler_fenetre_fertile(debut, duree)
+
+    if jours is None:
+        assert fenetre is None
+        return
+
+    assert fenetre is not None
+    premier, dernier = jours
+    assert (fenetre.premier_jour, fenetre.jour_ovulation) == jours
+    assert fenetre.debut == date(2026, 11, premier)
+    assert fenetre.ovulation == date(2026, 11, dernier)
