@@ -3070,7 +3070,7 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     assert not app.exception
     profil_initial, fiche_fictive = fiche_pour_edition
     app.session_state["profil"] = profil_initial
-    app.run()
+    app.switch_page("ecrans/page_assistant.py").run()
     assert not app.exception
 
     question = "À quoi sert une consultation avant une grossesse ?"
@@ -3106,14 +3106,18 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
         assert valeur not in messages_transmis
     assert reponse in [element.value for element in app.markdown]
 
-    # Changer d’écran ne doit ni effacer ni régénérer la réponse.
-    app.radio(key="ecran_consulte").set_value(
-        "Grossesse en cours"
-    ).run()
+    app.switch_page("ecrans/mon_suivi.py").run()
+    assert not app.exception
+    assert all(element.key != "assistant_question" for element in app.text_area)
+
+    app.switch_page("ecrans/page_assistant.py").run()
 
     assert not app.exception
     assert len(appels) == 2
+    assert app.text_area(key="assistant_question").value == question
     assert reponse in [element.value for element in app.markdown]
+    assert not app.checkbox(key="assistant_autorisation").value
+    assert app.button(key="assistant_envoyer").disabled
 
     # Une nouvelle question retire la réponse et l’autorisation.
     app.text_area(key="assistant_question").set_value(

@@ -75,12 +75,19 @@ def afficher_assistant():
             "Utilisez des questions fictives pour cette démonstration. Le profil et les rendez-vous ne sont pas ajoutés à la question."
         )
 
+        if "assistant_question" not in st.session_state:
+            st.session_state["assistant_question"] = st.session_state.get(
+                "assistant_question_brouillon", ""
+            )
+
         question = st.text_area(
             "Votre question générale",
             max_chars=2000,
             key="assistant_question",
             on_change=effacer_apercu_assistant,
         )
+        st.session_state["assistant_question_brouillon"] = question
+
         preparer = st.button(
             "Préparer un aperçu local",
             key="assistant_preparer",

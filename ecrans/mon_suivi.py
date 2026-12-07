@@ -17,10 +17,7 @@ from modeles import ConceptionJourney, PregnancyJourney, Appointment, THEMES_REN
 from fiches_rendez_vous import exporter_fiche_texte, LIBELLES_TYPES as types_rdv, LIBELLES_THEMES as libelles_themes_rdv
 from timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calculer_jours_sa_timeline
 from fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
-from interface_assistant import (
-    afficher_assistant,
-    afficher_preparation_rendez_vous,
-)
+from interface_assistant import afficher_preparation_rendez_vous
 from ecrans import LIBELLES_PARCOURS
 
 
@@ -1298,5 +1295,3 @@ else:
                         "Fiche supprimée du profil."
                     )
                     st.rerun()
-
-afficher_assistant()

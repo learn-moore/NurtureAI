@@ -30,6 +30,7 @@ page = st.navigation(
             title="Calendrier",
             url_path="calendrier",
         ),
+        st.Page("ecrans/page_assistant.py", title="Assistant", url_path="assistant"),
     ],
 )
 
