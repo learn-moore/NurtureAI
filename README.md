@@ -139,17 +139,20 @@ Le stockage local ne signifie pas que tous les traitements restent sur l’appar
 
 Conserver les exports dans un emplacement privé et ne pas les ajouter au dépôt Git. Utiliser des données fictives pour les démonstrations du projet.
 
-## Préparer une revue depuis un PDF
+## Préparer une revue depuis un PDF ou un document Word
 
-Depuis la racine du projet, avec l’environnement virtuel activé, lancer le pilote sur le PDF fictif de test.
+Depuis la racine du projet, avec l’environnement virtuel activé, lancer le pilote sur l’un des exemples fictifs.
 
 ```bash
-python extraire_pdf_corpus.py tests/fixtures/exemple_extraction.pdf
+python extraire_document_corpus.py tests/fixtures/exemple_extraction.pdf
+python extraire_document_corpus.py tests/fixtures/exemple_extraction.docx
 ```
 
-La commande affiche un JSON avec le nom du document et le texte de chaque page, numérotée à partir de 1. L’option `--url-source` ajoute une URL à la provenance. Une page sans texte extractible porte la valeur `null`. Les PDF chiffrés sont refusés et l’outil ne fait pas de reconnaissance de texte sur les images.
+L’option `--url-source` ajoute une URL à la provenance. Pour un PDF, le JSON indique le numéro physique et le texte de chaque page. Une page sans texte extractible porte la valeur `null`. Les PDF chiffrés sont refusés. La commande `extraire_pdf_corpus.py` produit le même JSON PDF que le pilote commun.
 
-Comparer les extraits au PDF et vérifier la source et les conditions de réutilisation avant de préparer un passage du corpus. L’extraction reste un support de revue locale.
+Pour Word, la sortie conserve l’ordre des paragraphes et des tableaux du corps principal, le numéro de bloc et la hiérarchie des titres Word standard. Les tableaux simples restent structurés en lignes et cellules. Le pilote couvre le texte de ces blocs. Les images, en-têtes, pieds de page, notes et tableaux imbriqués restent à vérifier à la lecture de l’original.
+
+Comparer les extraits au document et vérifier la source et les conditions de réutilisation avant de préparer un passage du corpus. L’extraction reste un support de revue locale.
 
 ## Essayer la recherche documentaire
 
