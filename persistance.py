@@ -13,7 +13,7 @@ def convertir_date(valeur):
 
 def exporter_profil(profil: UserProfile) -> str:
     donnees = {
-        "schema_version": 3,
+        "schema_version": 4,
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "profil": asdict(profil),
     }
@@ -31,7 +31,7 @@ def importer_profil(texte: str) -> UserProfile:
 
     champs_attendus = {"id", "journeys", "active_journey_id"}
 
-    if export["schema_version"] == 3:
+    if export["schema_version"] >= 3:
         champs_attendus.add("appointments")
 
     if set(donnees) != champs_attendus:
@@ -58,7 +58,7 @@ def importer_profil(texte: str) -> UserProfile:
     return UserProfile(
         id=lire_identifiant(donnees["id"], "id"),
         journeys=tuple(
-            lire_parcours(element)
+            lire_parcours(element, version=export["schema_version"])
             for element in donnees["journeys"]
         ),
         active_journey_id=identifiant_actif,
@@ -79,7 +79,7 @@ def lire_export(texte: str) -> dict:
 
     version = donnees.get("schema_version")
 
-    if type(version) is not int or version not in (1, 2, 3):
+    if type(version) is not int or version not in (1, 2, 3, 4):
         raise ValueError("Version d’export non prise en charge.")
 
     if not isinstance(donnees.get("profil"), dict):
@@ -224,7 +224,7 @@ def lire_identifiant(valeur: object, nom_champ: str) -> str:
     return valeur
 
 
-def lire_parcours(donnees: object) -> Journey:
+def lire_parcours(donnees: object, *, version: int = 4) -> Journey:
     if not isinstance(donnees, dict):
         raise ValueError("Un parcours doit être un objet JSON.")
 
@@ -236,6 +236,9 @@ def lire_parcours(donnees: object) -> Journey:
         "end_date",
         "details",
     }
+
+    if version >= 4:
+        champs_attendus.update(("resumed_from_id", "resume_note"))
 
     if set(donnees) != champs_attendus:
         raise ValueError("Les champs du parcours sont incomplets ou inconnus.")
@@ -254,6 +257,10 @@ def lire_parcours(donnees: object) -> Journey:
         else:
             details = lire_reperes_grossesse(donnees["details"])
 
+    origine = donnees.get("resumed_from_id")
+    if origine is not None:
+        origine = lire_identifiant(origine, "resumed_from_id")
+
     return Journey(
         id=lire_identifiant(donnees["id"], "id"),
         type=donnees["type"],
@@ -265,6 +272,8 @@ def lire_parcours(donnees: object) -> Journey:
             obligatoire=False,
         ),
         details=details,
+        resumed_from_id=origine,
+        resume_note=donnees.get("resume_note"),
     )
 
 def etat_ecriture_transition(

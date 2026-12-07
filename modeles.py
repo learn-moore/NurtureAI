@@ -76,8 +76,25 @@ class Journey:
     status: Literal["active", "completed"] = "active"
     end_date: date | None = None
     details: ConceptionJourney | PregnancyJourney | None = None
+    resumed_from_id: str | None = None
+    resume_note: str | None = None
 
     def __post_init__(self):
+        if self.resumed_from_id is not None and (
+            not isinstance(self.resumed_from_id, str)
+            or not self.resumed_from_id.strip()
+            or self.resumed_from_id == self.id
+        ):
+            raise ValueError("Le parcours d’origine est invalide.")
+
+        if self.resume_note is not None and (
+            self.resumed_from_id is None
+            or not isinstance(self.resume_note, str)
+            or not self.resume_note.strip()
+            or len(self.resume_note) > 500
+        ):
+            raise ValueError("Le commentaire de reprise doit contenir de 1 à 500 caractères.")
+
         if self.type not in ("conception", "pregnancy"):
             raise ValueError("Type de parcours inconnu.")
 
@@ -145,6 +162,8 @@ class UserProfile:
         if len(identifiants) != len(set(identifiants)):
             raise ValueError("Les identifiants des parcours doivent être uniques.")
 
+        self._verifier_reprises()
+
         actifs = [parcours for parcours in self.journeys if parcours.status == "active"]
 
         if len(actifs) > 1:
@@ -182,6 +201,35 @@ class UserProfile:
             raise ValueError(
                 "Chaque rendez-vous doit référencer un parcours existant."
             )
+
+    def _verifier_reprises(self) -> None:
+        parcours_par_id = {parcours.id: parcours for parcours in self.journeys}
+        reprises = {
+            parcours.id: parcours.resumed_from_id
+            for parcours in self.journeys
+            if parcours.resumed_from_id is not None
+        }
+        for identifiant, origine in reprises.items():
+            source = parcours_par_id.get(origine)
+            parcours = parcours_par_id[identifiant]
+            if (
+                source is None
+                or source.status != "completed"
+                or source.type != parcours.type
+                or source.end_date is None
+                or source.end_date > parcours.start_date
+            ):
+                raise ValueError("La reprise doit référencer un parcours terminé du même type.")
+
+        verifies = set()
+        for identifiant in reprises:
+            chemin = set()
+            while identifiant in reprises and identifiant not in verifies:
+                if identifiant in chemin:
+                    raise ValueError("Les liens de reprise forment une boucle.")
+                chemin.add(identifiant)
+                identifiant = reprises[identifiant]
+            verifies.update(chemin)
 
     def _verifier_parcours_modifiable(self, journey_id: str) -> None:
         parcours = next(
@@ -293,6 +341,33 @@ class UserProfile:
             start_date=start_date,
         )
 
+        return replace(
+            self,
+            journeys=self.journeys + (parcours,),
+            active_journey_id=parcours.id,
+        )
+
+    def reprendre_parcours(
+        self, origine_id: str, start_date: date, *, commentaire: str | None = None
+    ) -> "UserProfile":
+        if self.active_journey_id is not None:
+            raise ValueError("Terminez le parcours actif avant de reprendre une archive.")
+
+        origine = next((parcours for parcours in self.journeys if parcours.id == origine_id), None)
+        if origine is None or origine.status != "completed":
+            raise ValueError("Choisissez un parcours terminé à reprendre.")
+
+        if commentaire is not None:
+            if not isinstance(commentaire, str):
+                raise ValueError("Le commentaire de reprise doit être du texte.")
+            commentaire = commentaire.strip() or None
+
+        parcours = Journey(
+            type=origine.type,
+            start_date=start_date,
+            resumed_from_id=origine.id,
+            resume_note=commentaire,
+        )
         return replace(
             self,
             journeys=self.journeys + (parcours,),

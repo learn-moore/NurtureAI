@@ -22,7 +22,7 @@ def test_export_contient_parcours_et_reperes():
     texte = exporter_profil(profil)
     donnees = json.loads(texte)
 
-    assert donnees["schema_version"] == 3
+    assert donnees["schema_version"] == 4
     assert donnees["profil"]["id"] == profil.id
     assert donnees["profil"]["active_journey_id"] == profil.active_journey_id
 
@@ -40,7 +40,7 @@ def test_lire_export_reconnait_un_export_du_projet():
 
     donnees = lire_export(texte)
 
-    assert donnees["schema_version"] == 3
+    assert donnees["schema_version"] == 4
     assert donnees["profil"]["id"] == profil.id
 
 
@@ -349,7 +349,7 @@ def test_import_version_1_preserve_grossesse():
 
     nouvel_export = exporter_profil(profil)
 
-    assert json.loads(nouvel_export)["schema_version"] == 3
+    assert json.loads(nouvel_export)["schema_version"] == 4
     assert importer_profil(nouvel_export) == profil
 
 @pytest.mark.parametrize("duree", [None, 280, 287])
@@ -452,7 +452,7 @@ def test_export_import_profil_avec_rendez_vous(
 ):
     texte = exporter_profil(profil_avec_rendez_vous)
 
-    assert json.loads(texte)["schema_version"] == 3
+    assert json.loads(texte)["schema_version"] == 4
     assert importer_profil(texte) == profil_avec_rendez_vous
 
 
@@ -502,3 +502,80 @@ def test_transition_conserve_rendez_vous_archives(
     assert nouveau.appointments[0].journey_id != nouveau.active_journey_id
     assert importer_profil(exporter_profil(nouveau)) == nouveau
 
+
+
+def test_reprises_successives_conservent_archive_et_rendez_vous(profil_avec_rendez_vous):
+    date_reprise = date(2026, 10, 1)
+    profil = profil_avec_rendez_vous.terminer_parcours_actif(date_reprise)
+    archive, = profil.journeys
+
+    premier = profil.reprendre_parcours(
+        archive.id, date_reprise, commentaire="  Prolonger le suivi  "
+    )
+    reprise = premier.journeys[-1]
+    assert reprise.resumed_from_id == archive.id
+    assert reprise.resume_note == "Prolonger le suivi"
+    assert reprise.type == archive.type
+    assert reprise.details is None
+    assert premier.active_journey_id == reprise.id
+
+    second = premier.terminer_parcours_actif(date_reprise).reprendre_parcours(
+        archive.id, date_reprise
+    )
+    assert second.journeys[0] == archive
+    assert second.journeys[-1].resumed_from_id == archive.id
+    assert second.journeys[-1].resume_note is None
+    assert second.appointments == profil_avec_rendez_vous.appointments
+    assert importer_profil(exporter_profil(second)) == second
+
+
+def test_reprise_refuse_un_autre_parcours_actif(profil_avec_rendez_vous):
+    date_reprise = date(2026, 10, 1)
+    profil = profil_avec_rendez_vous.terminer_parcours_actif(date_reprise)
+    archive, = profil.journeys
+    profil = profil.demarrer_parcours("pregnancy", date_reprise)
+
+    with pytest.raises(ValueError, match="Terminez le parcours actif"):
+        profil.reprendre_parcours(archive.id, date_reprise)
+
+
+@pytest.mark.parametrize("anomalie", ["archive_inconnue", "type_different", "date_incoherente", "boucle"])
+def test_import_refuse_une_filiation_incoherente(profil_avec_rendez_vous, anomalie):
+    jour = date(2026, 10, 1)
+    profil = profil_avec_rendez_vous.terminer_parcours_actif(jour)
+    origine = profil.journeys[0]
+    profil = profil.reprendre_parcours(origine.id, jour).terminer_parcours_actif(jour)
+    donnees = json.loads(exporter_profil(profil))
+    archive, reprise = donnees["profil"]["journeys"]
+
+    if anomalie == "archive_inconnue":
+        reprise["resumed_from_id"] = "11111111-1111-4111-8111-111111111111"
+    elif anomalie == "type_different":
+        reprise["type"] = "conception" if archive["type"] == "pregnancy" else "pregnancy"
+    elif anomalie == "date_incoherente":
+        reprise["start_date"] = "2026-09-30"
+    else:
+        archive["start_date"] = jour.isoformat()
+        archive["resumed_from_id"] = reprise["id"]
+
+    with pytest.raises(ValueError, match="boucle|parcours terminé du même type"):
+        importer_profil(json.dumps(donnees))
+
+
+def test_import_version_3_conserve_parcours_et_rendez_vous(profil_avec_rendez_vous):
+    donnees = json.loads(exporter_profil(profil_avec_rendez_vous))
+    donnees["schema_version"] = 3
+    for parcours in donnees["profil"]["journeys"]:
+        del parcours["resumed_from_id"]
+        del parcours["resume_note"]
+
+    assert importer_profil(json.dumps(donnees)) == profil_avec_rendez_vous
+
+
+@pytest.mark.parametrize("commentaire", [42, "a" * 501])
+def test_reprise_refuse_un_commentaire_invalide(profil_avec_rendez_vous, commentaire):
+    jour = date(2026, 10, 1)
+    profil = profil_avec_rendez_vous.terminer_parcours_actif(jour)
+
+    with pytest.raises(ValueError, match="commentaire"):
+        profil.reprendre_parcours(profil.journeys[0].id, jour, commentaire=commentaire)
