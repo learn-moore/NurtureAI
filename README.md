@@ -276,7 +276,7 @@ Dans le menu, ouvrir **Assistant** et saisir une question fictive dans le champ 
 
 Cliquer sur **Autoriser et envoyer à Groq** pour consentir à l’envoi de cette question. Ce clic peut faire jusqu’à deux appels. Le premier classifie la demande. Le second génère la réponse documentaire si la classification l’autorise. La configuration `GROQ_API_KEY` décrite plus haut s’applique à cet écran.
 
-La session conserve le dernier échange et ses sources. Valider une nouvelle question remplace cet échange et demande un nouveau consentement. Changer de modèle prépare automatiquement un nouvel aperçu local et demande un nouveau clic d’envoi. Remplacer le profil par import ou restauration efface la session de l’assistant.
+La conversation conserve les échanges et leurs sources pendant la session. Sous chaque réponse documentaire, les références numérotées pointent vers les liens du bloc « Sources documentaires ». Chaque question est traitée avec les passages trouvés pour elle. Les échanges précédents restent dans la conversation affichée. Changer de modèle prépare automatiquement un nouvel aperçu local et demande un nouveau clic d’envoi. Remplacer le profil par import ou restauration efface la session de l’assistant.
 
 Une déclaration explicite d’urgence reconnue par la règle locale affiche le message d’aide avant la recherche documentaire. Cette règle ne détecte pas toutes les urgences.
 

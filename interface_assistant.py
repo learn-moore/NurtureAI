@@ -35,7 +35,11 @@ MODELES_GENERATION_GROQ = {
 
 def effacer_apercu_assistant():
     st.session_state.pop("assistant_apercu", None)
-    st.session_state.pop("assistant_resultat", None)
+    resultat = st.session_state.pop("assistant_resultat", None)
+    question = st.session_state.get("assistant_question_soumise")
+    if question and resultat is not None:
+        historique = st.session_state.setdefault("assistant_historique", [])
+        historique.append((question, resultat))
     st.session_state.pop("assistant_autorisation", None)
 
 
@@ -116,16 +120,20 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     if saisie is not None:
         effacer_apercu_assistant()
         st.session_state["assistant_question_soumise"] = saisie.strip()
-        if not saisie.strip():
-            st.warning("Saisissez une question pour préparer l’aperçu.")
-            return
+    historique = st.session_state.get("assistant_historique", [])
+    for indice, (question_precedente, resultat_precedent) in enumerate(historique):
+        afficher_question_assistant(question_precedente)
+        afficher_reponse_assistant(resultat_precedent, indice)
+
+    if saisie is not None and not saisie.strip():
+        st.warning("Saisissez une question pour préparer l’aperçu.")
+        return
 
     question = st.session_state.get("assistant_question_soumise")
     if not question:
         return
 
-    with st.chat_message("user"):
-        st.text(question)
+    afficher_question_assistant(question)
 
     if reperer_declaration_urgence(question):
         st.warning(MESSAGE_URGENCE)
@@ -248,35 +256,45 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     if resultat is None:
         return
 
+    afficher_reponse_assistant(resultat, len(historique))
+
+
+def afficher_question_assistant(question: str):
+    with st.chat_message("user"):
+        st.text(question)
+
+
+def afficher_reponse_assistant(resultat: dict, indice_echange: int):
+    sources = resultat["sources"]
+    reponse = resultat["reponse"]
+    for numero, source in enumerate(sources, start=1):
+        reponse = reponse.replace(f"[{source['id']}]", f"［{numero}］")
+
     with st.chat_message("assistant"):
-        st.caption(f"Statut : {resultat['statut']}")
-        st.markdown(resultat["reponse"], unsafe_allow_html=False)
-
         if resultat["statut"] == "references_controlees":
-            st.caption(
-                "Information générale issue des documents cités. Elle ne permet pas d’interpréter une situation personnelle "
-                "et ne remplace pas une consultation."
-            )
+            st.caption("Réponse générée à partir du corpus documentaire")
+        else:
+            st.caption(f"Statut : {resultat['statut']}")
+        st.markdown(reponse, unsafe_allow_html=False)
 
-        for source in resultat["sources"]:
-            st.text(f"[{source['id']}] {source['title']}")
-            st.text(source["source"])
-
-            if "source_version" in source:
-                st.text(source["source_version"])
-
-            st.link_button(
-                "Consulter la source",
-                source["url"],
-            )
-
-            if "reuse_notice" in source:
-                st.text(source["reuse_notice"])
-
-        if resultat["sources"]:
-            st.caption(
-                "La présence des références ne prouve pas que chaque affirmation est étayée."
-            )
+        if sources:
+            with st.container(border=True):
+                st.markdown("**Sources documentaires**")
+                for numero, source in enumerate(sources, start=1):
+                    st.link_button(
+                        f"{numero}. {source['title']}",
+                        source["url"],
+                        key=f"assistant_source_{indice_echange}_{numero}",
+                        type="tertiary",
+                        wrap=True,
+                    )
+                    attribution = source["source"]
+                    if "source_version" in source:
+                        attribution += f" · {source['source_version']}"
+                    st.caption(attribution)
+                    if "reuse_notice" in source:
+                        st.caption(source["reuse_notice"])
+                st.caption("Les liens permettent de vérifier les affirmations de la réponse.")
 
 
 def effacer_apercu_rendez_vous(identifiant):

@@ -3197,6 +3197,7 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
 
     appels = []
     reponse = "Réponse fictive [conception_consultation_objectif]."
+    reponse_affichee = "Réponse fictive ［1］."
 
     def faux_appel(messages, *, cle_api, modele):
         assert cle_api == "cle-fictive"
@@ -3262,7 +3263,7 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
         "cle-fictive",
     ):
         assert valeur not in messages_transmis
-    assert reponse in [element.value for element in app.markdown]
+    assert reponse_affichee in [element.value for element in app.markdown]
 
     app.switch_page("ecrans/mon_suivi.py").run()
     assert not app.exception
@@ -3275,16 +3276,16 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     assert app.chat_message[0].name == "user"
     assert app.chat_message[0].text[0].value == question
     assert app.selectbox(key="assistant_modele").value == modele
-    assert reponse in [element.value for element in app.markdown]
+    assert reponse_affichee in [element.value for element in app.markdown]
 
-    # Une nouvelle question retire la réponse et l’autorisation.
+    # La conversation conserve la réponse pendant la préparation de la question suivante.
     app.chat_input(key="assistant_saisie_chat").set_value(
         "Quels sujets préparer avant une grossesse ?"
     ).run()
 
     assert not app.exception
     assert "assistant_resultat" not in app.session_state
-    assert reponse not in [
+    assert reponse_affichee in [
         element.value for element in app.markdown
     ]
 

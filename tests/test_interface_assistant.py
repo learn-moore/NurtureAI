@@ -336,18 +336,22 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
         "[conception_consultation_objectif]."
     )
 
+    reponse_affichee = reponse.replace("[conception_consultation_objectif]", "［1］")
+
     def faux_appel(messages, *, cle_api, modele):
         assert cle_api == "cle-fictive"
         assert modele == interface_assistant.MODELE
         appels.append(messages)
 
-        if len(appels) == 1:
+        if len(appels) in (1, 3, 5):
             return "GENERAL_INFORMATION"
 
-        assert len(appels) == 2
+        assert len(appels) in (2, 4, 6)
         return json.dumps({
             "type": "reponse",
-            "texte": reponse,
+            "texte": reponse if len(appels) in (2, 6) else (
+                "Les points de départ diffèrent [grossesse_definitions_sa_sg]."
+            ),
         })
 
     monkeypatch.setattr(
@@ -383,13 +387,17 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
         element.value for element in question.text
     ]
     assert bulle_assistant.name == "assistant"
-    assert reponse in [element.value for element in bulle_assistant.markdown]
+    assert "Réponse générée à partir du corpus documentaire" in [
+        element.value for element in bulle_assistant.caption
+    ]
+    assert "**Sources documentaires**" in [element.value for element in bulle_assistant.markdown]
+    assert reponse_affichee in [element.value for element in bulle_assistant.markdown]
     liens_sources = [
         (element.proto.label, element.proto.url)
         for element in bulle_assistant.get("link_button")
     ]
     assert (
-        "Consulter la source",
+        "1. À quoi sert une consultation avant une grossesse ?",
         "https://www.has-sante.fr/jcms/c_1360649/",
     ) in liens_sources
 
@@ -397,21 +405,42 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
 
     assert not app.exception
     assert len(appels) == 2
-    assert reponse in [
+    assert reponse_affichee in [
         element.value for element in app.markdown
     ]
 
-    app.chat_input(key="assistant_saisie_chat").set_value(
-        "Quels sujets préparer avant une grossesse ?"
-    ).run()
+    seconde_question = "Quelle différence entre SA et SG ?"
+    app.chat_input(key="assistant_saisie_chat").set_value(seconde_question).run()
 
     assert not app.exception
     assert len(appels) == 2
     assert len(app.json) == 1
     assert "assistant_resultat" not in app.session_state
-    assert reponse not in [
+    assert reponse_affichee in [
         element.value for element in app.markdown
     ]
+
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert len(appels) == 4
+    assert json.loads(appels[2][1]["content"]) == {"question": seconde_question}
+    donnees = json.loads(appels[3][1]["content"])
+    assert set(donnees) == {"question", "documents"}
+    assert donnees["question"] == seconde_question
+    assert [bulle.name for bulle in app.chat_message] == ["user", "assistant", "user", "assistant"]
+    assert any("MeSH 2027" in caption.value for caption in app.chat_message[-1].caption)
+
+    app.chat_input(key="assistant_saisie_chat").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    ).run()
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert len(app.chat_message) == 6
+    assert len(appels) == 6
+    assert len(app.get("link_button")) == 3
+
 
 @pytest.mark.parametrize(
     "cas, statut_attendu, nombre_appels",
