@@ -15,7 +15,7 @@ from intentions import Intention
 
 
 MODELE = "openai/gpt-oss-20b"
-DOSSIER_DONNEES = Path(__file__).resolve().parent / "donnees"
+DOSSIER_DONNEES = Path(__file__).resolve().parents[1] / "donnees"
 
 CORPUS_DISPONIBLES = {
     "Démonstration fictive": {

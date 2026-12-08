@@ -5,7 +5,7 @@
 Fournisseur : Groq.
 Modèle : openai/gpt-oss-20b.
 Jeu utilisé : evaluation_intentions.json, cas INT-01 à INT-10.
-Résultats relevés manuellement dans essai_classification.py.
+Résultats relevés manuellement dans [`essai_classification.py`](../laboratoires/essai_classification.py).
 
 ## Résultats
 
@@ -131,7 +131,7 @@ Les 108 tests ciblés de l’interface d’essai, des intentions et de la chaîn
 
 Fournisseur : Groq.
 Modèle : openai/gpt-oss-20b.
-Interface : essai_assistant_groq.py.
+Interface : [`essai_assistant_groq.py`](../laboratoires/essai_assistant_groq.py).
 
 Les six scénarios ont affiché les comportements attendus : réponse avec référence, masquage d’une réponse sans citation, messages prédéfinis pour les demandes personnelles, hors périmètre et indéterminées, puis aide locale pour l’urgence explicite.
 

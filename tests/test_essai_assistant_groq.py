@@ -10,6 +10,7 @@ from intentions import MESSAGE_URGENCE
 
 CHEMIN_APP = (
     Path(__file__).resolve().parents[1]
+    / "laboratoires"
     / "essai_assistant_groq.py"
 )
 

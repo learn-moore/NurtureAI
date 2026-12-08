@@ -1361,7 +1361,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
         generation_groq, "generer_reponse_groq", faux_appel
     )
 
-    essai = AppTest.from_file(str(racine / "essai_fidelite_rendez_vous.py"))
+    essai = AppTest.from_file(str(racine / "laboratoires/essai_fidelite_rendez_vous.py"))
     essai.secrets["GROQ_API_KEY"] = "cle-fictive"
     essai.run()
     essai.selectbox[0].set_value("FID-08").run()

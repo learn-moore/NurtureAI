@@ -7,6 +7,7 @@ from streamlit.testing.v1 import AppTest
 
 CHEMIN_APP = (
     Path(__file__).resolve().parents[1]
+    / "laboratoires"
     / "essai_assistant.py"
 )
 

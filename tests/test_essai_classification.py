@@ -15,6 +15,7 @@ from assistant_documentaire import GenerationIndisponible
 
 CHEMIN_APP = (
     Path(__file__).resolve().parents[1]
+    / "laboratoires"
     / "essai_classification.py"
 )
 

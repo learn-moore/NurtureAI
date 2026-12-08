@@ -7,7 +7,7 @@ import generation_groq
 from assistant_documentaire import GenerationIndisponible
 
 
-CHEMIN_APP = Path(__file__).resolve().parents[1] / "essai_groq.py"
+CHEMIN_APP = Path(__file__).resolve().parents[1] / "laboratoires/essai_groq.py"
 
 
 def test_essai_attend_autorisation_et_clic(monkeypatch):

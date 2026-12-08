@@ -172,7 +172,7 @@ Le chemin de destination est obligatoire ; un fichier existant à cet emplacemen
 
 ## Essayer la génération avec Groq
 
-Le script `essai_groq.py` propose six questions prédéfinies sur le corpus fictif et utilise le modèle `openai/gpt-oss-20b` via Groq. Chaque changement de question réinitialise l’autorisation d’envoi. Lorsqu’aucun passage n’est trouvé, le bouton reste désactivé, même si l’autorisation est cochée.
+Le script `laboratoires/essai_groq.py` propose six questions prédéfinies sur le corpus fictif et utilise le modèle `openai/gpt-oss-20b` via Groq. Chaque changement de question réinitialise l’autorisation d’envoi. Lorsqu’aucun passage n’est trouvé, le bouton reste désactivé, même si l’autorisation est cochée.
 
 Configurer localement `.streamlit/secrets.toml` :
 
@@ -185,7 +185,7 @@ Ce fichier doit rester exclu de Git. Ne jamais publier une clé réelle.
 Lancer depuis la racine du projet :
 
 ```bash
-python -m streamlit run essai_groq.py
+python -m streamlit run laboratoires/essai_groq.py
 ```
 
 La page présente les messages avant envoi. L’appel nécessite une autorisation cochée puis un clic explicite. Aucun appel n’est effectué à l’ouverture.
@@ -226,7 +226,7 @@ Ces fonctions sont testées, mais aucun classifieur de demandes n’est encore i
 Une page indépendante permet d’exécuter treize scénarios fictifs :
 
 ```bash
-streamlit run essai_assistant.py
+python -m streamlit run laboratoires/essai_assistant.py
 ```
 
 Elle utilise un classifieur et un générateur simulés, sans clé API ni appel à un service distant.
@@ -253,7 +253,7 @@ Les premiers essais intégrés ont produit une réponse documentaire fidèle, un
 ## Essai documentaire : conception et suivi de grossesse
 
 ```bash
-streamlit run essai_assistant_groq.py
+python -m streamlit run laboratoires/essai_assistant_groq.py
 ```
 
 La page propose un corpus fictif et un corpus médical dont les passages utilisables couvrent six thèmes : conception, suivi de grossesse, nutrition, habitudes de vie, médicaments et signes d’alerte.
@@ -298,6 +298,16 @@ Une proposition acceptée par le contrôle s’ouvre dans une zone de relecture 
 
 La préparation manuelle et l’export restent disponibles sans IA.
 
+## Évaluation des intentions et de la fidélité
+
+Depuis la racine du dépôt, lance la référence locale de classification, puis ouvre au besoin les deux laboratoires Streamlit. La première commande n’utilise aucune API. Les deux laboratoires utilisent Groq après confirmation.
+
+```bash
+python -m laboratoires.essai_intentions
+python -m streamlit run laboratoires/essai_classification.py
+python -m streamlit run laboratoires/essai_fidelite_rendez_vous.py
+```
+
 ## Organisation du dépôt
 
 | Zone | Points d’entrée |
@@ -307,7 +317,7 @@ La préparation manuelle et l’export restent disponibles sans IA.
 | Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](persistance.py) et [stockage_navigateur.py](stockage_navigateur.py). |
 | Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](assistant_documentaire.py), [generation_groq.py](generation_groq.py) et [preparation_rendez_vous.py](preparation_rendez_vous.py). |
 | Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [extraire_document_corpus.py](extraire_document_corpus.py). |
-| Laboratoires | [laboratoires/](laboratoires/) pour la recherche locale. Les autres scripts `essai_*.py` sont à la racine. Les commandes figurent dans les sections d’essai du README. |
+| Laboratoires | [laboratoires/](laboratoires/) pour les essais manuels de recherche, d’assistant, de classification et de fidélité. Le laboratoire de stockage `essai_stockage.py`, présent dans certains espaces de travail, est ignoré par Git. Les commandes figurent dans les sections d’essai du README. |
 | Vérifications | [tests/](tests/), [workflow GitHub Actions](.github/workflows/tests.yml) et [RECETTE_V1.md](RECETTE_V1.md). |
 
 ## Limites

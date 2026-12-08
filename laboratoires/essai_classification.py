@@ -23,7 +23,7 @@ from generation_groq import (
 
 MODELE = "openai/gpt-oss-20b"
 CHEMIN = (
-    Path(__file__).resolve().parent
+    Path(__file__).resolve().parents[1]
     / "donnees"
     / "evaluation_intentions.json"
 )
