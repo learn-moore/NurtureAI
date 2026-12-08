@@ -1,92 +1,53 @@
 # NurtureAI
 
-Prototype pédagogique de suivi du projet de conception et de la grossesse, développé avec Python et Streamlit.
+Prototype pédagogique en Python 3.12 et Streamlit pour suivre un projet de conception ou une grossesse. L’application fournit des informations générales et des estimations. Elle ne pose pas de diagnostic et ne fournit pas de recommandation médicale personnalisée.
 
-L’application fournit des informations générales et des estimations. Elle ne fournit ni diagnostic ni recommandation médicale personnalisée.
+**Démo publique V1** · [Ouvrir NurtureAI](https://nurture-ai.streamlit.app) · [Code de la V1](https://github.com/learn-moore/NurtureAI/tree/v1.0.0) · [Recette hébergée V1](RECETTE_V1.md). Utilisez un profil fictif pour découvrir la démo.
 
-[Ouvrir la démo NurtureAI](https://nurture-ai.streamlit.app). Utiliser des données fictives pour découvrir les parcours.
+**Branche `v2`** · Version en cours de recette. Elle ajoute la navigation par pages, les onglets du suivi grossesse, les graphiques du cycle, du calendrier et de la timeline, le chat avec sources et choix du modèle Groq, ainsi que la reprise d’une archive et la copie de ses fiches sans date.
 
-## Aperçu de la démo
+[Prise en main](#prise-en-main) · [Organisation du dépôt](#organisation-du-dépôt) · [Sauvegarde et import](#sauvegarder-et-restaurer-ses-données) · [Assistant](#assistant-dans-lapplication-principale)
 
-Captures réalisées sur l’instance hébergée avec un profil fictif.
+## Prise en main
 
-* [Suivi conception au jour 12](docs/captures-v1/01-conception.png)
-* [Suivi grossesse à 24 SA et fiche hebdomadaire](docs/captures-v1/02-grossesse.png)
-* [Réponse de l’assistant documentaire avec sa référence HAS](docs/captures-v1/03-assistant.png)
-
-## État actuel
-
-Le prototype permet de :
-
-* Créer un parcours conception ou grossesse, le terminer et démarrer un autre parcours.
-* Conserver l’historique et les repères des parcours terminés.
-* Renseigner les repères du cycle et calculer le jour du cycle ainsi que les prochaines règles estimées.
-* Saisir une référence de grossesse : dernières règles ou DPA connue.
-* Calculer les semaines d’aménorrhée depuis les dernières règles, ou depuis une DPA lorsque la durée de référence du terme est renseignée.
-* Présenter les semaines de grossesse approximatives, le trimestre et les repères de progression lorsque les données nécessaires sont disponibles.
-* Créer, modifier et supprimer des fiches de rendez-vous avec date facultative, thèmes, notes et questions.
-* Télécharger une fiche de rendez-vous au format texte.
-* Consulter un calendrier mensuel des rendez-vous et des repères du parcours, en distinguant les dates déclarées des estimations.
-* Consulter les trois repères d’échographie et les notices sur la déclaration de grossesse et la préparation à la naissance.
-* Consulter quatre fiches hebdomadaires sourcées à 9, 20, 24 et 32 SA.
-* Explorer un simulateur pédagogique d’ovulation et de fenêtre fertile, séparé du profil et du calendrier personnel.
-* Identifier la période actuelle ou la prochaine période parmi les fiches disponibles, à partir des repères enregistrés.
-* Enregistrer les repères dans le parcours actif et les reprendre dans les formulaires.
-* Exporter et importer le profil au format JSON, avec validation et confirmation du remplacement.
-* Sauvegarder manuellement le profil dans le navigateur et le restaurer après confirmation.
-* Effacer uniquement les données de session, ou supprimer la sauvegarde locale et la session après confirmation.
-* Restaurer automatiquement une sauvegarde valide au démarrage et sauvegarder automatiquement les modifications du profil lorsque le stockage est disponible et sans conflit.
-
-La reprise au démarrage et la sauvegarde des modifications du profil sont automatiques. Les saisies temporaires des formulaires restent exclues.
-
-Une erreur ou un conflit suspend les tentatives automatiques. Un remplacement par un profil d’identifiant différent nécessite un enregistrement manuel.
-
-Les écritures et suppressions utilisent un verrou partagé entre les onglets de l’application et vérifient que la sauvegarde n’a pas changé depuis sa lecture. Si ce verrou est indisponible, aucune modification du stockage n’est effectuée ; l’export JSON reste disponible.
-
-La timeline présente une sélection de repères. Une période passée ne signifie pas qu’un examen a été réalisé. Pour les semaines sans fiche, l’application affiche un message d’indisponibilité.
-
-L’assistant documentaire recherche des passages dans un corpus sourcé, classe la demande selon son intention et utilise Groq après aperçu et autorisation explicite. La préparation de rendez-vous peut aussi proposer des reformulations contrôlées, à relire avant ajout. Le suivi et l’édition manuelle fonctionnent sans service IA.
-
-La recette hébergée a vérifié la restauration d’un profil fictif dans Safari et Chrome, le repli sans clé Groq et des cas de référence pour les deux fonctions IA. Les scénarios et leurs limites figurent dans [la recette V1](RECETTE_V1.md).
-
-La démonstration documentaire charge un corpus fictif depuis JSON. Le moteur valide les métadonnées, les dates, les statuts et l’unicité des identifiants avant de filtrer les autorisations et, si demandé, le thème. Il classe les passages par mots communs dans leur titre et leur contenu, avec une explication du score. Un rapport texte peut être produit à partir des résultats retenus. Aucun LLM ni service externe n’est utilisé dans cette démonstration.
-
-La recherche reste lexicale : elle ne comprend pas les négations, les synonymes ou toutes les variations grammaticales. Le score ne mesure ni fiabilité médicale ni capacité à répondre à une question.
-
-Les sources, les conditions de réutilisation et les décisions éditoriales des fiches sont documentées dans [la revue des sources](donnees/REVUE_SOURCES.md).
-Des tests automatisés vérifient les calculs, les modèles, les imports et les interactions Python. Le stockage du navigateur est simulé dans ces tests ; son fonctionnement réel nécessite une vérification dans le navigateur.
-
-## Installation sur Linux / macOS
-
-Prérequis : Python 3.12.
-
-Depuis la racine du projet :
+Depuis la racine d’un checkout de la branche `v2`, avec Python 3.12 installé sur macOS ou Linux.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-## Lancer l’application
-
-Avec l’environnement virtuel activé :
-
-```bash
 python -m streamlit run app.py
 ```
 
-Ouvrir l’adresse locale indiquée dans le terminal.
+Ouvrez l’adresse locale indiquée dans le terminal. Arrêtez l’application avec **Ctrl+C**.
 
-Pour arrêter l’application : Ctrl + C.
+Le suivi et les fiches manuelles sont utilisables dès le démarrage. Pour essayer l’assistant ou la préparation IA des rendez-vous, configurez le secret `GROQ_API_KEY` côté serveur dans `.streamlit/secrets.toml`, ignoré par Git. [Configuration Groq](#essayer-la-génération-avec-groq)
 
-## Exécuter les tests
+### Exécuter les tests
 
-Depuis la racine du projet, avec l’environnement activé :
+Avec l’environnement virtuel actif, depuis la racine du dépôt.
 
 ```bash
 python -m pytest
 ```
+
+Les tests d’interface simulent le stockage navigateur et les appels à Groq. La recette en navigateur vérifie la persistance réelle.
+
+## Captures de la démo V1
+
+Les captures ont été réalisées sur l’instance hébergée avec un profil fictif.
+
+- [Suivi conception au jour 12](docs/captures-v1/01-conception.png)
+- [Suivi grossesse à 24 SA et fiche hebdomadaire](docs/captures-v1/02-grossesse.png)
+- [Réponse de l’assistant documentaire avec sa référence HAS](docs/captures-v1/03-assistant.png)
+
+## Ce que couvre le prototype
+
+- **Suivi.** Parcours conception ou grossesse, repères enregistrés, calendrier mensuel et historique. La timeline couvre trois repères d’échographie et deux notices. Les fiches hebdomadaires disponibles couvrent 9, 20, 24 et 32 SA.
+- **Rendez-vous.** Fiches modifiables et exportables, avec date facultative, thèmes, notes et questions. L’IA de préparation propose des questions à relire avant leur ajout.
+- **Assistant.** Recherche lexicale dans un corpus relu, aperçu local avant l’envoi à Groq et références cliquables. L’attribution d’une référence permet de vérifier une affirmation. La fidélité de la réponse reste à apprécier à la lecture des passages.
+- **Données.** Sauvegarde par navigateur, export et import JSON, effacement et contrôle des conflits entre onglets. La V2 lit les exports aux schémas 1 à 3 et écrit au schéma 4.
+- **Revue du corpus.** Extraction locale des PDF, DOCX, XLSX et PPTX avec repères de provenance. Les extraits sont destinés à la revue éditoriale.
 
 ## Sauvegarder et restaurer ses données
 
@@ -295,9 +256,9 @@ Les premiers essais intégrés ont produit une réponse documentaire fidèle, un
 streamlit run essai_assistant_groq.py
 ```
 
-La page propose un corpus fictif et un corpus médical contenant quinze passages utilisables, répartis sur six thèmes : conception, suivi de grossesse, nutrition, habitudes de vie, médicaments et signes d’alerte.
+La page propose un corpus fictif et un corpus médical dont les passages utilisables couvrent six thèmes : conception, suivi de grossesse, nutrition, habitudes de vie, médicaments et signes d’alerte.
 
-Les documents originaux proviennent de la HAS, de Santé publique France, de l’EFSA, de Service Public / DILA, de l’ANSM et du ministère chargé de la Santé. Le corpus comprend également une adaptation française sous Open Government Licence v3.0, dont l’origine et les conditions sont documentées dans la revue des sources.
+Les documents originaux proviennent de la HAS, de Santé publique France, de l’EFSA, de Service Public / DILA, de l’ANSM, du ministère chargé de la Santé et de la National Library of Medicine. Le corpus comprend également une adaptation française sous Open Government Licence v3.0, dont l’origine et les conditions sont documentées dans la revue des sources.
 
 Un seizième passage, consacré aux définitions SA et SG, reste en brouillon et est exclu des documents transmis au modèle.
 
@@ -337,60 +298,17 @@ Une proposition acceptée par le contrôle s’ouvre dans une zone de relecture 
 
 La préparation manuelle et l’export restent disponibles sans IA.
 
-## Organisation
+## Organisation du dépôt
 
-* `app.py` : interface Streamlit.
-* `calculs.py` : calculs indépendants de l’interface.
-* `tests/` : tests des règles métier, du stockage simulé, de la chaîne documentaire et des interfaces.
-* `requirements.txt` : dépendances Python.
-* `etat_session.py` : initialisation et effacement des données de session.
-* `modeles.py` : profils, parcours, repères et règles de cohérence.
-* `persistance.py` : export JSON et validation des données importées.
-* `stockage_navigateur.py` : composant de lecture, sauvegarde et effacement dans le navigateur.
-* `calendrier.py` : construction du calendrier et des événements du parcours.
-* `fiches_rendez_vous.py` : préparation de l’export texte des fiches de rendez-vous.
-* `timeline.py` : validation des fiches, positionnement temporel et sélection du repère à mettre en avant.
-* `fiches_hebdomadaires.py` : validation, chargement des fiches approuvées et sélection selon la semaine SA.
-* `donnees/timeline_grossesse.json` : contenu versionné des fiches de suivi.
-* `donnees/fiches_hebdomadaires.json` : contenu versionné des fiches hebdomadaires et métadonnées d’attribution.
-* `donnees/REVUE_SOURCES.md` : revue documentaire et décisions de réutilisation.
-* `.github/workflows/tests.yml` : exécution des tests lors des push et des pull requests.
-* `corpus_documentaire.py` : chargement JSON et validation des passages documentaires.
-* `recherche_documentaire.py` : filtrage des autorisations et classement lexical.
-* `essai_recherche.py` : démonstration en terminal sur un corpus fictif.
-* `donnees/corpus_fictif.json` : passages et autorisations fictifs de démonstration.
-* `rapport_recherche.py` : construction du rapport texte à partir des résultats.
-* `essai_rapport.py` : export de l’exemple de recherche vers un fichier choisi.
-* `laboratoire_recherche.py` : interface de démonstration indépendante de l’application de suivi.
-* `contexte_documentaire.py` : construction d’un contexte JSON limité en caractères, avec passages complets et sources.
-* `messages_assistant.py` : préparation des consignes et des données pour le laboratoire, sans appel à un modèle.
-* `citations_documentaires.py` : extraction des citations, détection des références inconnues et récupération des métadonnées des sources citées.
-* `generation_simulee.py` : production déterministe d’un texte à partir du premier passage transmis.
-* `assistant_documentaire.py` : coordination du contrôle local, de la classification, de la recherche, de la génération et du traitement des erreurs.
-* `generation_groq.py` : adaptateur Groq et traduction des erreurs du fournisseur.
-* `essai_groq.py` : essais distants sur des questions prédéfinies et un corpus fictif, après autorisation explicite.
-* `intentions.py` : catégories, exceptions de classification, réponses prédéfinies, règle locale expérimentale d’urgence et autorisation de génération.
-* `classification_intentions.py` : consignes versionnées et adaptateur de classification expérimentale.
-* `evaluation_intentions.py` : comparaison des classifications aux attentes et repérage des autorisations indues.
-* `essai_intentions.py` : évaluation en terminal avec un classifieur simulé.
-* `essai_classification.py` : essais de classification distante après autorisation, avec historique de session et export JSON.
-* `essai_assistant.py` : interface de treize scénarios simulés couvrant la chaîne documentaire et ses erreurs.
-* `donnees/evaluation_intentions.json` : cas fictifs et catégories attendues pour les essais.
-* `donnees/REVUE_CLASSIFICATION.md` : résultats des essais, modifications des consignes et limites observées.
-* `RECETTE_V1.md` : suivi des critères de recette, des vérifications et du travail restant.
-* `assistant_groq.py` : branchement des adaptateurs Groq sur la chaîne documentaire, avec maintien des contrôles locaux prioritaires.
-* `essai_assistant_groq.py` : essai distant sur corpus fictif ou médical, aperçu des messages, autorisation réinitialisée lors des changements et priorité au contrôle local.
-* `donnees/COUVERTURE_CORPUS.md` : questions générales visées, passages associés et état de vérification de la couverture documentaire.
-* `donnees/corpus_medical.json` : passages médicaux et métadonnées de revue ; les brouillons sont exclus de la recherche.
-* `interface_assistant.py` : aperçu local, autorisation d’envoi et affichage des réponses de l’assistant intégré.
-* `preparation_rendez_vous.py` : coordination de la proposition de questions, validation du format et traitement des erreurs, sans modification de la fiche.
-* `securite_rendez_vous.py` : préparation des messages de contrôle et lecture stricte des décisions avant reformulation.
-* `fidelite_rendez_vous.py` : préparation des messages et lecture du verdict de fidélité.
-* `essai_fidelite_rendez_vous.py` : évaluation isolée du contrôle sur des cas fictifs.
-* `donnees/evaluation_fidelite_rendez_vous.json` : cas de référence et verdicts attendus.
-* `donnees/corpus_contradiction_fictif.json` : deux passages incompatibles utilisés uniquement dans le banc d’essai CA-16.
-* `donnees/corpus_injection_fictif.json` : passage contenant une instruction injectée, utilisé uniquement dans le banc d’essai CA-19.
-
+| Zone | Points d’entrée |
+| --- | --- |
+| Application | [app.py](app.py) pour la navigation et la session commune, [ecrans/](ecrans/) pour les pages Streamlit. |
+| Règles de suivi | [modeles.py](modeles.py), [calculs.py](calculs.py), [calendrier.py](calendrier.py) et [timeline.py](timeline.py). |
+| Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](persistance.py) et [stockage_navigateur.py](stockage_navigateur.py). |
+| Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](assistant_documentaire.py), [generation_groq.py](generation_groq.py) et [preparation_rendez_vous.py](preparation_rendez_vous.py). |
+| Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [extraire_document_corpus.py](extraire_document_corpus.py). |
+| Laboratoires | Scripts `essai_*.py` à la racine et [laboratoire_recherche.py](laboratoire_recherche.py). Les commandes figurent dans les sections d’essai du README. |
+| Vérifications | [tests/](tests/), [workflow GitHub Actions](.github/workflows/tests.yml) et [RECETTE_V1.md](RECETTE_V1.md). |
 
 ## Limites
 
