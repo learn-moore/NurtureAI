@@ -10,6 +10,7 @@ EXEMPLES = Path(__file__).parent / "fixtures"
 
 
 def test_extraction_word_conserve_les_sections_et_la_position_du_tableau():
+    """Vérifie les sections Word et l’ordre du tableau parmi les blocs extraits."""
     url = "https://example.org/document-fictif.docx"
     resultat = subprocess.run(
         [sys.executable, SCRIPT, EXEMPLES / "exemple_extraction.docx", "--url-source", url],
@@ -38,6 +39,7 @@ def test_extraction_word_conserve_les_sections_et_la_position_du_tableau():
 
 
 def test_commande_documentaire_conserve_le_json_pdf():
+    """Vérifie que la commande d’extraction commune conserve la structure JSON des pages PDF."""
     pdf = EXEMPLES / "exemple_extraction.pdf"
     resultat = subprocess.run(
         [sys.executable, SCRIPT, pdf],
@@ -52,6 +54,7 @@ def test_commande_documentaire_conserve_le_json_pdf():
 
 
 def test_extraction_word_refuse_un_fichier_invalide(tmp_path):
+    """Vérifie qu’un fichier Word invalide produit une erreur contrôlée."""
     chemin = tmp_path / "invalide.docx"
     chemin.write_text("Document fictif sans structure Word.")
 
@@ -66,6 +69,7 @@ def test_extraction_word_refuse_un_fichier_invalide(tmp_path):
 
 
 def test_extraction_excel_conserve_feuilles_cellules_et_formule():
+    """Vérifie que l’extraction Excel conserve les feuilles, les coordonnées, les valeurs et la formule."""
     url = "https://example.org/classeur-fictif.xlsx"
     resultat = subprocess.run(
         [sys.executable, SCRIPT, EXEMPLES / "exemple_extraction.xlsx", "--url-source", url],
@@ -88,6 +92,7 @@ def test_extraction_excel_conserve_feuilles_cellules_et_formule():
 
 
 def test_extraction_excel_ne_recalcule_pas_une_formule_sans_valeur_enregistree(tmp_path):
+    """Vérifie qu’une formule Excel sans résultat enregistré ne reçoit aucune valeur calculée."""
     from xml.etree import ElementTree
     from zipfile import ZipFile
 
@@ -113,6 +118,7 @@ def test_extraction_excel_ne_recalcule_pas_une_formule_sans_valeur_enregistree(t
 
 
 def test_extraction_powerpoint_conserve_les_diapos_et_les_tableaux():
+    """Vérifie que les blocs et tableaux PowerPoint restent rattachés à leurs diapositives."""
     url = "https://example.org/presentation-fictive.pptx"
     resultat = subprocess.run(
         [sys.executable, SCRIPT, EXEMPLES / "exemple_extraction.pptx", "--url-source", url],
@@ -135,6 +141,7 @@ def test_extraction_powerpoint_conserve_les_diapos_et_les_tableaux():
 
 
 def test_extraction_powerpoint_refuse_un_fichier_invalide(tmp_path):
+    """Vérifie qu’un fichier PowerPoint invalide produit une erreur contrôlée."""
     chemin = tmp_path / "invalide.pptx"
     chemin.write_text("Document fictif sans structure PowerPoint.")
 

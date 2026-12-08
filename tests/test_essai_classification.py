@@ -21,14 +21,17 @@ CHEMIN_APP = (
 
 
 def test_historique_et_export_classification(monkeypatch):
+    """Vérifie que le laboratoire conserve les évaluations en historique et les inclut dans l’export."""
     appels = []
     exports = []
 
     def faux_generateur(messages, *, cle_api, modele):
+        """Simule la réponse du classifieur et capture les paramètres de l’appel."""
         appels.append(messages)
         return "GENERAL_INFORMATION"
 
     def faux_telechargement(label, *, data, **options):
+        """Capture les données proposées au téléchargement pour vérifier l’export sans navigateur."""
         exports.append({
             "contenu": json.loads(data),
             "options": options,
@@ -139,10 +142,12 @@ def test_echec_conserve_dans_historique(
     scenario,
     erreur_attendue,
 ):
+    """Vérifie que les échecs de classification figurent aussi dans l’historique exporté."""
     appels = []
     exports = []
 
     def faux_generateur(messages, *, cle_api, modele):
+        """Simule l’erreur ou la sortie inattendue prévue pour l’évaluation."""
         appels.append(messages)
 
         if scenario == "indisponible":
@@ -166,6 +171,7 @@ def test_echec_conserve_dans_historique(
         return "Une catégorie qui n'existe pas"
 
     def faux_telechargement(label, *, data, **options):
+        """Capture le contenu exporté dans le scénario de classification en échec."""
         exports.append(json.loads(data))
         return False
 

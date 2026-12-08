@@ -11,9 +11,11 @@ CHEMIN_APP = Path(__file__).resolve().parents[1] / "laboratoires/essai_groq.py"
 
 
 def test_essai_attend_autorisation_et_clic(monkeypatch):
+    """Vérifie que le laboratoire attend la sélection, l’autorisation et le clic avant d’envoyer."""
     appels = []
 
     def faux_generateur(messages, *, cle_api, modele):
+        """Capture les messages et renvoie une réponse fictive avec citation."""
         appels.append(messages)
         return "Réponse fictive [calendrier]."
 
@@ -55,9 +57,11 @@ def test_essai_attend_autorisation_et_clic(monkeypatch):
     assert len(appels) == 1
 
 def test_essai_signale_indisponibilite_sans_relance(monkeypatch):
+    """Vérifie que l’indisponibilité du fournisseur apparaît sans relance automatique."""
     appels = []
 
     def generateur_indisponible(messages, *, cle_api, modele):
+        """Enregistre l’appel puis lève une indisponibilité fictive."""
         appels.append(messages)
         raise GenerationIndisponible(
             "Détail technique fictif à ne pas afficher"
@@ -105,7 +109,9 @@ def test_changement_question_reinitialise_autorisation(
     question,
     contexte_disponible,
 ):
+    """Vérifie qu’un changement de question retire l’autorisation d’envoi précédente."""
     def generation_interdite(messages, *, cle_api, modele):
+        """Fait échouer le test si une requête est envoyée après le changement de question."""
         pytest.fail("Aucun appel ne devait être effectué.")
 
     monkeypatch.setattr(
@@ -138,12 +144,14 @@ def test_changement_question_reinitialise_autorisation(
         ) in [element.value for element in app.info]
 
 def test_essai_affiche_reponse_sans_citation(monkeypatch):
+    """Vérifie que le laboratoire signale le cas d’une réponse sans citation."""
     reponse = (
         "Les documents ne précisent pas la couleur du calendrier."
     )
     appels = []
 
     def faux_generateur(messages, *, cle_api, modele):
+        """Renvoie une réponse sans référence documentaire."""
         appels.append(messages)
         return reponse
 

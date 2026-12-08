@@ -12,6 +12,7 @@ EXEMPLE = Path(__file__).parent / "fixtures" / "exemple_extraction.pdf"
 
 
 def test_extraction_pdf_conserve_le_texte_et_les_numeros_de_page():
+    """Vérifie que l’extraction conserve le texte et les numéros physiques, y compris les pages sans texte."""
     url = "https://example.org/document-fictif.pdf"
     resultat = subprocess.run(
         [sys.executable, SCRIPT, EXEMPLE, "--url-source", url],
@@ -32,6 +33,7 @@ def test_extraction_pdf_conserve_le_texte_et_les_numeros_de_page():
 
 
 def test_extraction_pdf_refuse_un_document_chiffre(tmp_path):
+    """Vérifie que l’extracteur signale un PDF chiffré sans en produire de contenu."""
     chemin = tmp_path / "chiffre.pdf"
     pdf = PdfWriter()
     pdf.add_blank_page(width=100, height=100)
@@ -50,6 +52,7 @@ def test_extraction_pdf_refuse_un_document_chiffre(tmp_path):
 
 
 def test_extraction_pdf_refuse_un_fichier_invalide(tmp_path):
+    """Vérifie qu’un fichier PDF invalide est refusé avec un message contrôlé."""
     chemin = tmp_path / "invalide.pdf"
     chemin.write_text("Document fictif sans structure PDF.")
 
