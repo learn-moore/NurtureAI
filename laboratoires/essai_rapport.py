@@ -12,7 +12,7 @@ def main() -> None:
     arguments.add_argument("destination", type=Path, help="Chemin du rapport texte.")
     options = arguments.parse_args()
 
-    racine = Path(__file__).resolve().parent
+    racine = Path(__file__).resolve().parents[1]
     try:
         corpus = charger_corpus(racine / "donnees" / "corpus_fictif.json")
         resultats = rechercher_corpus("profil", corpus)

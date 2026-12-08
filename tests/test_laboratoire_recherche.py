@@ -8,6 +8,7 @@ import assistant_documentaire
 
 CHEMIN_APP = (
     Path(__file__).resolve().parents[1]
+    / "laboratoires"
     / "laboratoire_recherche.py"
 )
 

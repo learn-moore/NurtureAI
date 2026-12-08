@@ -133,7 +133,7 @@ Comparer les extraits au document et vérifier la source et les conditions de r�
 Depuis la racine du projet, avec l’environnement virtuel activé :
 
 ```bash
-python essai_recherche.py
+python -m laboratoires.essai_recherche
 ```
 
 L’essai charge `donnees/corpus_fictif.json`. Il permet plusieurs recherches, un filtre de thème et une limite de résultats. Saisir `/quitter` pour terminer.
@@ -141,7 +141,7 @@ L’essai charge `donnees/corpus_fictif.json`. Il permet plusieurs recherches, u
 Pour ouvrir le laboratoire graphique indépendant :
 
 ```bash
-python -m streamlit run laboratoire_recherche.py
+python -m streamlit run laboratoires/laboratoire_recherche.py
 ```
 
 Le laboratoire affiche les passages retenus, leurs scores et les mots communs, et permet de télécharger un rapport texte. Les données sont fictives et ne sont pas utilisées par l’application de suivi.
@@ -165,7 +165,7 @@ Si le contexte est vide, le générateur n’est pas appelé. Une réponse vide 
 Pour exporter l’exemple de recherche « profil » depuis le terminal :
 
 ```bash
-python essai_rapport.py /tmp/nurtureai_rapport_profil.txt
+python -m laboratoires.essai_rapport /tmp/nurtureai_rapport_profil.txt
 ```
 
 Le chemin de destination est obligatoire ; un fichier existant à cet emplacement est remplacé. Aucun service externe ni LLM n’est appelé par ces démonstrations.
@@ -307,7 +307,7 @@ La préparation manuelle et l’export restent disponibles sans IA.
 | Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](persistance.py) et [stockage_navigateur.py](stockage_navigateur.py). |
 | Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](assistant_documentaire.py), [generation_groq.py](generation_groq.py) et [preparation_rendez_vous.py](preparation_rendez_vous.py). |
 | Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [extraire_document_corpus.py](extraire_document_corpus.py). |
-| Laboratoires | Scripts `essai_*.py` à la racine et [laboratoire_recherche.py](laboratoire_recherche.py). Les commandes figurent dans les sections d’essai du README. |
+| Laboratoires | [laboratoires/](laboratoires/) pour la recherche locale. Les autres scripts `essai_*.py` sont à la racine. Les commandes figurent dans les sections d’essai du README. |
 | Vérifications | [tests/](tests/), [workflow GitHub Actions](.github/workflows/tests.yml) et [RECETTE_V1.md](RECETTE_V1.md). |
 
 ## Limites

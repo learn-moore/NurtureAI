@@ -4,7 +4,7 @@ from corpus_documentaire import THEMES_CORPUS, charger_corpus
 from recherche_documentaire import rechercher_corpus
 
 
-CHEMIN_CORPUS = Path(__file__).resolve().parent / "donnees" / "corpus_fictif.json"
+CHEMIN_CORPUS = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"
 
 
 def main() -> None:
