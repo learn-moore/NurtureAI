@@ -16,6 +16,7 @@ from fiches_rendez_vous import exporter_fiche_texte, preparer_contenu_ia, lire_p
     ],
 )
 def test_export_fiche_complete(date_rdv, libelle):
+    """Vérifie le texte exporté d’une fiche complète, avec date saisie ou date à définir."""
     fiche = Appointment(
         journey_id=str(uuid4()),
         appointment_type="follow_up",
@@ -45,6 +46,7 @@ def test_export_fiche_complete(date_rdv, libelle):
 
 
 def test_export_fiche_sans_contenu_facultatif():
+    """Vérifie les libellés de l’export quand la fiche ne contient aucun champ facultatif."""
     fiche = Appointment(journey_id=str(uuid4()))
 
     texte = exporter_fiche_texte(fiche)
@@ -57,6 +59,7 @@ def test_export_fiche_sans_contenu_facultatif():
 
 @pytest.fixture
 def fiche_pour_ia():
+    """Fournit une fiche fictive dont les notes et les questions peuvent être sélectionnées séparément."""
     return Appointment(
         journey_id=str(uuid4()),
         appointment_type="follow_up",
@@ -104,6 +107,7 @@ def test_selection_champs_ia(
     inclure_questions,
     attendu,
 ):
+    """Vérifie que la préparation retient exactement les champs explicitement sélectionnés."""
     contenu = preparer_contenu_ia(
         fiche_pour_ia,
         inclure_notes=inclure_notes,
@@ -114,11 +118,13 @@ def test_selection_champs_ia(
 
 
 def test_aucune_transmission_par_defaut(fiche_pour_ia):
+    """Vérifie que les notes et questions sont exclues par défaut du contenu préparé."""
     with pytest.raises(ValueError, match="champ non vide"):
         preparer_contenu_ia(fiche_pour_ia)
 
 
 def test_selection_vide_refusee():
+    """Vérifie qu’une sélection sans contenu exploitable est refusée."""
     fiche = Appointment(
         journey_id=str(uuid4()),
         appointment_type="other",
@@ -134,6 +140,7 @@ def test_selection_vide_refusee():
 
 
 def test_contenu_prepare_independant_de_la_fiche(fiche_pour_ia):
+    """Vérifie que modifier le contenu préparé ne modifie pas les données de la fiche."""
     export_original = exporter_fiche_texte(fiche_pour_ia)
 
     contenu = preparer_contenu_ia(
@@ -155,6 +162,7 @@ def test_contenu_prepare_independant_de_la_fiche(fiche_pour_ia):
     ],
 )
 def test_lire_proposition_questions_valide(questions, attendu):
+    """Vérifie la lecture d’une liste de questions valide et la normalisation prévue des espaces."""
     sortie = json.dumps({"questions": questions})
 
     assert lire_proposition_questions(sortie) == attendu
@@ -183,6 +191,7 @@ def test_lire_proposition_questions_valide(questions, attendu):
     ],
 )
 def test_lire_proposition_questions_refuse_sortie_invalide(sortie):
+    """Rejette les sorties non conformes au format ou aux limites d’une proposition."""
     with pytest.raises(ValueError):
         lire_proposition_questions(sortie)
 
@@ -216,6 +225,7 @@ def test_fusion_conserve_questions_et_fiche(
     proposition,
     attendu,
 ):
+    """Vérifie la fusion des questions, leur ordre et la préservation de la fiche source."""
     export_original = exporter_fiche_texte(fiche_pour_ia)
 
     resultat = fusionner_questions_rendez_vous(
@@ -228,6 +238,7 @@ def test_fusion_conserve_questions_et_fiche(
 
 
 def test_fusion_accepte_doublon_quand_fiche_complete(fiche_pour_ia):
+    """Vérifie qu’un doublon peut être ignoré même si la fiche a atteint sa limite de questions."""
     from dataclasses import replace
 
     questions = tuple(f"Question {numero} ?" for numero in range(30))
@@ -240,6 +251,7 @@ def test_fusion_accepte_doublon_quand_fiche_complete(fiche_pour_ia):
 
 
 def test_fusion_refuse_depassement_sans_modifier_fiche(fiche_pour_ia):
+    """Vérifie que dépasser la limite de questions provoque une erreur sans altérer la fiche."""
     from dataclasses import replace
 
     fiche = replace(

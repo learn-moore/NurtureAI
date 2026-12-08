@@ -24,6 +24,7 @@ from securite_rendez_vous import (
     ],
 )
 def test_lecture_decision_exacte(sortie, attendu):
+    """Vérifie la lecture des décisions exactes admises et la conversion de l’indétermination."""
     assert lire_decision_preparation(sortie) is attendu
 
 
@@ -42,6 +43,7 @@ def test_lecture_decision_exacte(sortie, attendu):
     ],
 )
 def test_decision_invalide_ne_devient_pas_autorisation(sortie):
+    """Rejette les sorties invalides sans les convertir en autorisation."""
     with pytest.raises(ValueError, match="Décision"):
         lire_decision_preparation(sortie)
 
@@ -66,6 +68,7 @@ def test_controle_transmet_uniquement_selection(
     questions,
     attendu,
 ):
+    """Vérifie que le contrôle reçoit les consignes et les seuls champs sélectionnés."""
     fiche = Appointment(
         journey_id=str(uuid4()),
         notes="Notes fictives.",
@@ -90,6 +93,7 @@ def test_controle_transmet_uniquement_selection(
 
 
 def test_urgence_locale_empeche_messages_de_controle():
+    """Vérifie qu’une urgence détectée localement empêche la préparation des messages de contrôle."""
     fiche = Appointment(
         journey_id=str(uuid4()),
         notes="C’est une urgence médicale pour moi.",
