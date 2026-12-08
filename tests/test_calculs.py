@@ -1,9 +1,9 @@
 import pytest
 from datetime import date, timedelta
-from calculs import estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle
-from calculs import preparer_reperes_diagramme_cycle, simuler_fenetre_fertile
-from calculs import calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse, calculer_age_depuis_dpa
-from calculs import determiner_trimestre, calculer_progression_grossesse, estimer_dpa
+from nurtureai.suivi.calculs import estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle
+from nurtureai.suivi.calculs import preparer_reperes_diagramme_cycle, simuler_fenetre_fertile
+from nurtureai.suivi.calculs import calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse, calculer_age_depuis_dpa
+from nurtureai.suivi.calculs import determiner_trimestre, calculer_progression_grossesse, estimer_dpa
 
 def test_prochaines_regles_changement_annee():
     """Vérifie que l’estimation des prochaines règles traverse correctement le changement d’année."""

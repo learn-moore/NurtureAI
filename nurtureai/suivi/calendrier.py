@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from modeles import Appointment, UserProfile, ConceptionJourney, PregnancyJourney
-from calculs import estimer_dpa, estimer_prochaines_regles
+from nurtureai.suivi.calculs import estimer_dpa, estimer_prochaines_regles
 
 
 def rendez_vous_du_mois(

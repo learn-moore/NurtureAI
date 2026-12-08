@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 from typing import Literal
 from uuid import uuid4, UUID
 
-from calculs import valider_durees_cycle
+from nurtureai.suivi.calculs import valider_durees_cycle
 
 @dataclass(frozen=True)
 class ConceptionJourney:

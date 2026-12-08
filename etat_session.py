@@ -3,7 +3,7 @@ from datetime import date
 
 from modeles import UserProfile, ConceptionJourney, PregnancyJourney
 from persistance import exporter_profil
-from calendrier import decaler_mois
+from nurtureai.suivi.calendrier import decaler_mois
 
 
 def initialiser_session():

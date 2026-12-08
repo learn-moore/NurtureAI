@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 
-from calculs import ReperesDiagrammeCycle, simuler_fenetre_fertile
+from nurtureai.suivi.calculs import ReperesDiagrammeCycle, simuler_fenetre_fertile
 
 
 def afficher_diagramme_cycle(reperes: ReperesDiagrammeCycle) -> None:

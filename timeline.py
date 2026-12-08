@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from modeles import PregnancyJourney
-from calculs import calculer_age_depuis_dernieres_regles, calculer_age_depuis_dpa
+from nurtureai.suivi.calculs import calculer_age_depuis_dernieres_regles, calculer_age_depuis_dpa
 
 CHEMIN_TIMELINE = (
     Path(__file__).resolve().parent

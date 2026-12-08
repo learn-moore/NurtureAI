@@ -10,7 +10,7 @@ from etat_session import (
     demarrer_nouveau_parcours,
     reprendre_parcours_archive,
 )
-from calculs import (
+from nurtureai.suivi.calculs import (
     estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle, calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse,
     calculer_age_depuis_dpa, convertir_sa_en_sg, determiner_trimestre, calculer_progression_grossesse, estimer_dpa,
     preparer_reperes_diagramme_cycle, simuler_fenetre_fertile,

@@ -3,7 +3,7 @@ from datetime import date
 import plotly.graph_objects as go
 import streamlit as st
 
-from calendrier import (
+from nurtureai.suivi.calendrier import (
     EvenementCalendrier,
     construire_grille_mois,
     dpa_du_mois,
