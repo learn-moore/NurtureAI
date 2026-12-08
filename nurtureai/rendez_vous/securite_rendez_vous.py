@@ -1,7 +1,7 @@
 import json
 from enum import StrEnum
 
-from fiches_rendez_vous import preparer_contenu_ia
+from nurtureai.rendez_vous.fiches_rendez_vous import preparer_contenu_ia
 
 
 class DecisionPreparation(StrEnum):

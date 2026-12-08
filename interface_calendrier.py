@@ -12,7 +12,7 @@ from nurtureai.suivi.calendrier import (
     rendez_vous_du_mois,
 )
 from etat_session import changer_mois_calendrier
-from fiches_rendez_vous import LIBELLES_TYPES as types_rdv
+from nurtureai.rendez_vous.fiches_rendez_vous import LIBELLES_TYPES as types_rdv
 from modeles import ConceptionJourney, PregnancyJourney, UserProfile
 
 

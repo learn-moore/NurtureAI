@@ -4,7 +4,7 @@ from pathlib import Path
 import streamlit as st
 
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
-from fidelite_rendez_vous import (
+from nurtureai.rendez_vous.fidelite_rendez_vous import (
     evaluer_controleur_fidelite,
     preparer_messages_fidelite,
 )

@@ -180,7 +180,7 @@ def test_preparation_rendez_vous_controle_champs_selectionnes(
     """Vérifie que la détection locale d’urgence porte uniquement sur les champs sélectionnés."""
     from uuid import uuid4
 
-    from fiches_rendez_vous import (
+    from nurtureai.rendez_vous.fiches_rendez_vous import (
         PreparationRendezVousUrgente,
         exporter_fiche_texte,
     )

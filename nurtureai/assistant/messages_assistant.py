@@ -1,7 +1,7 @@
 import json
 
 from nurtureai.assistant.contexte_documentaire import construire_contexte
-from fiches_rendez_vous import preparer_contenu_ia
+from nurtureai.rendez_vous.fiches_rendez_vous import preparer_contenu_ia
 
 
 CONSIGNES_LABORATOIRE = """

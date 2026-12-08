@@ -3,10 +3,10 @@ from uuid import uuid4
 
 import pytest
 
-from fiches_rendez_vous import PreparationRendezVousUrgente
+from nurtureai.rendez_vous.fiches_rendez_vous import PreparationRendezVousUrgente
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
 from modeles import Appointment
-from securite_rendez_vous import (
+from nurtureai.rendez_vous.securite_rendez_vous import (
     CONSIGNES_CONTROLE_PREPARATION,
     DecisionPreparation,
     lire_decision_preparation,

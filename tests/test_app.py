@@ -1778,7 +1778,7 @@ def test_questions_invalides_conservent_saisie(texte):
 def test_telechargements_correspondent_aux_fiches(monkeypatch):
     """Vérifie que chaque téléchargement correspond à la fiche affichée."""
     import streamlit as st
-    from fiches_rendez_vous import exporter_fiche_texte
+    from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte
 
     appels = []
     bouton_original = st.download_button

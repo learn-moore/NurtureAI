@@ -2,7 +2,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
-from fiches_rendez_vous import (
+from nurtureai.rendez_vous.fiches_rendez_vous import (
     PreparationRendezVousUrgente,
     lire_proposition_questions,
     fusionner_questions_rendez_vous,
@@ -11,12 +11,12 @@ from fiches_rendez_vous import (
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
 from nurtureai.assistant.messages_assistant import preparer_messages_rendez_vous
 from modeles import Appointment, UserProfile
-from securite_rendez_vous import (
+from nurtureai.rendez_vous.securite_rendez_vous import (
     DecisionPreparation,
     lire_decision_preparation,
     preparer_controle_rendez_vous,
 )
-from fidelite_rendez_vous import (
+from nurtureai.rendez_vous.fidelite_rendez_vous import (
     VerdictFidelite,
     lire_verdict_fidelite,
     preparer_messages_fidelite,

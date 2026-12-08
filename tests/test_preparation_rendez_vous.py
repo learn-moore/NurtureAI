@@ -5,10 +5,10 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
-from fiches_rendez_vous import exporter_fiche_texte
+from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
 from modeles import Appointment, UserProfile
-from preparation_rendez_vous import (
+from nurtureai.rendez_vous.preparation_rendez_vous import (
     proposer_questions_rendez_vous,
     enregistrer_questions_relues,
     controler_et_proposer_questions,
