@@ -3,17 +3,80 @@ from pathlib import Path
 import subprocess
 import sys
 
+from pypdf import PdfWriter
+
 
 RACINE = Path(__file__).resolve().parents[1]
-SCRIPT = RACINE / "extraire_document_corpus.py"
+COMMANDE = (sys.executable, "-m", "outils.extraire_document_corpus")
 EXEMPLES = Path(__file__).parent / "fixtures"
+
+
+def test_extraction_pdf_conserve_le_texte_et_les_numeros_de_page():
+    """Vérifie que l’extraction conserve le texte et les numéros physiques, y compris les pages sans texte."""
+    pdf = EXEMPLES / "exemple_extraction.pdf"
+    url = "https://example.org/document-fictif.pdf"
+    resultat = subprocess.run(
+        [*COMMANDE, pdf, "--url-source", url],
+        cwd=RACINE,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    extraction = json.loads(resultat.stdout)
+
+    assert extraction["document"] == pdf.name
+    assert extraction["url_source"] == url
+    premiere, deuxieme, troisieme = extraction["pages"]
+    assert premiere["page"] == 1
+    assert "été, février, déjà" in premiere["texte"]
+    assert deuxieme["page"] == 2
+    assert "Deuxième page" in deuxieme["texte"]
+    assert troisieme == {"page": 3, "texte": None}
+
+
+def test_extraction_pdf_refuse_un_document_chiffre(tmp_path):
+    """Vérifie que l’extracteur signale un PDF chiffré sans en produire de contenu."""
+    chemin = tmp_path / "chiffre.pdf"
+    pdf = PdfWriter()
+    pdf.add_blank_page(width=100, height=100)
+    pdf.encrypt("mot-de-passe-fictif")
+    pdf.write(chemin)
+
+    resultat = subprocess.run(
+        [*COMMANDE, chemin],
+        cwd=RACINE,
+        capture_output=True,
+        text=True,
+    )
+
+    assert resultat.returncode == 1
+    assert resultat.stdout == ""
+    assert "Le PDF est chiffré" in resultat.stderr
+
+
+def test_extraction_pdf_refuse_un_fichier_invalide(tmp_path):
+    """Vérifie qu’un fichier PDF invalide est refusé avec un message contrôlé."""
+    chemin = tmp_path / "invalide.pdf"
+    chemin.write_text("Document fictif sans structure PDF.")
+
+    resultat = subprocess.run(
+        [*COMMANDE, chemin],
+        cwd=RACINE,
+        capture_output=True,
+        text=True,
+    )
+
+    assert resultat.returncode == 1
+    assert resultat.stdout == ""
+    assert "Extraction impossible" in resultat.stderr
 
 
 def test_extraction_word_conserve_les_sections_et_la_position_du_tableau():
     """Vérifie les sections Word et l’ordre du tableau parmi les blocs extraits."""
     url = "https://example.org/document-fictif.docx"
     resultat = subprocess.run(
-        [sys.executable, SCRIPT, EXEMPLES / "exemple_extraction.docx", "--url-source", url],
+        [*COMMANDE, EXEMPLES / "exemple_extraction.docx", "--url-source", url],
+        cwd=RACINE,
         check=True,
         capture_output=True,
         text=True,
@@ -38,28 +101,14 @@ def test_extraction_word_conserve_les_sections_et_la_position_du_tableau():
     assert blocs[-1]["section"] == ["Résumé"]
 
 
-def test_commande_documentaire_conserve_le_json_pdf():
-    """Vérifie que la commande d’extraction commune conserve la structure JSON des pages PDF."""
-    pdf = EXEMPLES / "exemple_extraction.pdf"
-    resultat = subprocess.run(
-        [sys.executable, SCRIPT, pdf],
-        check=True, capture_output=True, text=True,
-    )
-    historique = subprocess.run(
-        [sys.executable, RACINE / "extraire_pdf_corpus.py", pdf],
-        check=True, capture_output=True, text=True,
-    )
-
-    assert json.loads(resultat.stdout) == json.loads(historique.stdout)
-
-
 def test_extraction_word_refuse_un_fichier_invalide(tmp_path):
     """Vérifie qu’un fichier Word invalide produit une erreur contrôlée."""
     chemin = tmp_path / "invalide.docx"
     chemin.write_text("Document fictif sans structure Word.")
 
     resultat = subprocess.run(
-        [sys.executable, SCRIPT, chemin],
+        [*COMMANDE, chemin],
+        cwd=RACINE,
         capture_output=True, text=True,
     )
 
@@ -72,7 +121,8 @@ def test_extraction_excel_conserve_feuilles_cellules_et_formule():
     """Vérifie que l’extraction Excel conserve les feuilles, les coordonnées, les valeurs et la formule."""
     url = "https://example.org/classeur-fictif.xlsx"
     resultat = subprocess.run(
-        [sys.executable, SCRIPT, EXEMPLES / "exemple_extraction.xlsx", "--url-source", url],
+        [*COMMANDE, EXEMPLES / "exemple_extraction.xlsx", "--url-source", url],
+        cwd=RACINE,
         check=True, capture_output=True, text=True,
     )
     extraction = json.loads(resultat.stdout)
@@ -109,7 +159,8 @@ def test_extraction_excel_ne_recalcule_pas_une_formule_sans_valeur_enregistree(t
             copie.writestr(fichier, contenu)
 
     resultat = subprocess.run(
-        [sys.executable, SCRIPT, sans_cache],
+        [*COMMANDE, sans_cache],
+        cwd=RACINE,
         check=True, capture_output=True, text=True,
     )
     reperes = json.loads(resultat.stdout)["feuilles"][0]
@@ -121,7 +172,8 @@ def test_extraction_powerpoint_conserve_les_diapos_et_les_tableaux():
     """Vérifie que les blocs et tableaux PowerPoint restent rattachés à leurs diapositives."""
     url = "https://example.org/presentation-fictive.pptx"
     resultat = subprocess.run(
-        [sys.executable, SCRIPT, EXEMPLES / "exemple_extraction.pptx", "--url-source", url],
+        [*COMMANDE, EXEMPLES / "exemple_extraction.pptx", "--url-source", url],
+        cwd=RACINE,
         check=True, capture_output=True, text=True,
     )
     extraction = json.loads(resultat.stdout)
@@ -146,7 +198,8 @@ def test_extraction_powerpoint_refuse_un_fichier_invalide(tmp_path):
     chemin.write_text("Document fictif sans structure PowerPoint.")
 
     resultat = subprocess.run(
-        [sys.executable, SCRIPT, chemin],
+        [*COMMANDE, chemin],
+        cwd=RACINE,
         capture_output=True, text=True,
     )
 

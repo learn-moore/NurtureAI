@@ -112,13 +112,13 @@ Depuis l’archive à l’origine du suivi actif, **Copier cette fiche sans date
 Depuis la racine du projet, avec l’environnement virtuel activé, lancer le pilote sur l’un des exemples fictifs.
 
 ```bash
-python extraire_document_corpus.py tests/fixtures/exemple_extraction.pdf
-python extraire_document_corpus.py tests/fixtures/exemple_extraction.docx
-python extraire_document_corpus.py tests/fixtures/exemple_extraction.xlsx
-python extraire_document_corpus.py tests/fixtures/exemple_extraction.pptx
+python -m outils.extraire_document_corpus tests/fixtures/exemple_extraction.pdf
+python -m outils.extraire_document_corpus tests/fixtures/exemple_extraction.docx
+python -m outils.extraire_document_corpus tests/fixtures/exemple_extraction.xlsx
+python -m outils.extraire_document_corpus tests/fixtures/exemple_extraction.pptx
 ```
 
-L’option `--url-source` ajoute une URL à la provenance. Pour un PDF, le JSON indique le numéro physique et le texte de chaque page. Une page sans texte extractible porte la valeur `null`. Les PDF chiffrés sont refusés. La commande `extraire_pdf_corpus.py` produit le même JSON PDF que le pilote commun.
+L’option `--url-source` ajoute une URL à la provenance. Pour un PDF, le JSON indique le numéro physique et le texte de chaque page. Une page sans texte extractible porte la valeur `null`. Les PDF chiffrés sont refusés.
 
 Pour Word, la sortie conserve l’ordre des paragraphes et des tableaux du corps principal, le numéro de bloc et la hiérarchie des titres Word standard. Les tableaux simples restent structurés en lignes et cellules. Le pilote couvre le texte de ces blocs. Les images, en-têtes, pieds de page, notes et tableaux imbriqués restent à vérifier à la lecture de l’original.
 
@@ -328,8 +328,9 @@ NurtureAI/
 ├── assistant_groq.py            # Branchement de la classification et de la génération
 ├── generation_groq.py           # Client Groq et gestion des erreurs fournisseur
 ├── preparation_rendez_vous.py    # Proposition et ajout de questions après relecture
-├── extraire_document_corpus.py  # Extraction locale PDF, Word, Excel et PowerPoint
-├── extraire_pdf_corpus.py       # Point d’entrée PDF
+├── outils/                      # Extraction locale PDF, Word, Excel et PowerPoint
+│   └── extraire_document_corpus.py
+├── extraire_document_corpus.py  # Commande historique du pilote commun
 ├── donnees/                     # Corpus, fiches, timeline et revues des sources
 ├── laboratoires/                # Essais manuels et simulations
 ├── tests/
@@ -353,7 +354,7 @@ NurtureAI/
 | Règles de suivi | [modeles.py](modeles.py), [calculs.py](calculs.py), [calendrier.py](calendrier.py) et [timeline.py](timeline.py). |
 | Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](persistance.py) et [stockage_navigateur.py](stockage_navigateur.py). |
 | Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](assistant_documentaire.py), [generation_groq.py](generation_groq.py) et [preparation_rendez_vous.py](preparation_rendez_vous.py). |
-| Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [extraire_document_corpus.py](extraire_document_corpus.py). |
+| Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [outils/](outils/). |
 | Laboratoires | [laboratoires/](laboratoires/) pour les essais manuels de recherche, d’assistant, de classification et de fidélité. |
 | Vérifications | [tests/](tests/), [workflow GitHub Actions](.github/workflows/tests.yml) et [RECETTE_V1.md](RECETTE_V1.md). |
 
