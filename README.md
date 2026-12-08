@@ -330,7 +330,6 @@ NurtureAI/
 ├── preparation_rendez_vous.py    # Proposition et ajout de questions après relecture
 ├── outils/                      # Extraction locale PDF, Word, Excel et PowerPoint
 │   └── extraire_document_corpus.py
-├── extraire_document_corpus.py  # Commande historique du pilote commun
 ├── donnees/                     # Corpus, fiches, timeline et revues des sources
 ├── laboratoires/                # Essais manuels et simulations
 ├── tests/
