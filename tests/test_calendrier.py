@@ -8,6 +8,7 @@ from modeles import Appointment, Journey, UserProfile, ConceptionJourney, Pregna
 
 @pytest.fixture
 def profil_pour_calendrier():
+    """Fournit une archive et un parcours actif avec des fiches de mois différents ou sans date."""
     archive = Journey(
         type="conception",
         start_date=date(2026, 9, 1),
@@ -47,6 +48,7 @@ def profil_pour_calendrier():
 def test_calendrier_filtre_et_trie_sans_reactiver_archive(
     profil_pour_calendrier,
 ):
+    """Vérifie que les rendez-vous de l’archive sont filtrés et triés sans modifier le parcours actif."""
     profil, identifiant = profil_pour_calendrier
 
     resultat = rendez_vous_du_mois(
@@ -66,6 +68,7 @@ def test_calendrier_filtre_et_trie_sans_reactiver_archive(
 
 
 def test_calendrier_mois_vide(profil_pour_calendrier):
+    """Vérifie qu’un mois sans rendez-vous daté pour ce parcours donne un résultat vide."""
     profil, identifiant = profil_pour_calendrier
 
     assert rendez_vous_du_mois(
@@ -89,6 +92,7 @@ def test_calendrier_mois_vide(profil_pour_calendrier):
 def test_calendrier_refuse_mois_invalide(
     profil_pour_calendrier, annee, mois
 ):
+    """Rejette l’année ou le mois invalide lors de la lecture des rendez-vous."""
     profil, identifiant = profil_pour_calendrier
 
     with pytest.raises(ValueError):
@@ -101,6 +105,7 @@ def test_calendrier_refuse_mois_invalide(
 
 
 def test_calendrier_refuse_parcours_absent(profil_pour_calendrier):
+    """Rejette une demande portant sur un parcours absent du profil."""
     profil, _ = profil_pour_calendrier
 
     with pytest.raises(ValueError, match="Parcours introuvable"):
@@ -121,6 +126,7 @@ def test_calendrier_refuse_parcours_absent(profil_pour_calendrier):
     ],
 )
 def test_decaler_mois(reference, decalage, attendu):
+    """Vérifie que le décalage mensuel renvoie le premier jour du mois cible, même en changeant d’année."""
     assert decaler_mois(reference, decalage) == attendu
 
 
@@ -134,6 +140,7 @@ def test_decaler_mois(reference, decalage, attendu):
     ],
 )
 def test_decaler_mois_refuse_entrees_invalides(reference, decalage):
+    """Rejette une référence ou un décalage de type invalide."""
     with pytest.raises(ValueError):
         decaler_mois(reference, decalage)
 
@@ -146,6 +153,7 @@ def test_decaler_mois_refuse_entrees_invalides(reference, decalage):
     ],
 )
 def test_decaler_mois_refuse_depassement(reference, decalage):
+    """Rejette un décalage qui sort des années représentables."""
     with pytest.raises(ValueError, match="dépasse"):
         decaler_mois(reference, decalage)
 
@@ -160,6 +168,7 @@ def test_decaler_mois_refuse_depassement(reference, decalage):
 def test_grille_mois_complete_et_alignee(
     annee, mois, nombre_jours, nombre_semaines
 ):
+    """Vérifie que la grille aligne les dates sur les jours de semaine et représente tout le mois."""
     grille = construire_grille_mois(annee, mois)
 
     assert len(grille) == nombre_semaines
@@ -185,6 +194,7 @@ def test_grille_mois_complete_et_alignee(
 
 @pytest.mark.parametrize("annee, mois", [(1, 1), (9999, 12)])
 def test_grille_supporte_dates_limites(annee, mois):
+    """Vérifie que la grille couvre les mois aux bornes des années représentables."""
     grille = construire_grille_mois(annee, mois)
 
     jours = [
@@ -209,6 +219,7 @@ def test_grille_supporte_dates_limites(annee, mois):
     ],
 )
 def test_grille_refuse_periode_invalide(annee, mois):
+    """Rejette une période invalide avant de construire la grille."""
     with pytest.raises(ValueError):
         construire_grille_mois(annee, mois)
 
@@ -220,6 +231,7 @@ def test_grille_refuse_periode_invalide(annee, mois):
     ],
 )
 def test_regles_reparties_sur_deux_mois(mois, jours, natures):
+    """Vérifie la répartition des règles entre deux mois et distingue le début déclaré des jours estimés."""
     reperes = ConceptionJourney(
         last_period_date=date(2026, 9, 30),
         period_length=5,
@@ -240,6 +252,7 @@ def test_regles_reparties_sur_deux_mois(mois, jours, natures):
 
 
 def test_regles_sans_date_ne_produisent_aucun_evenement():
+    """Vérifie que la durée seule ne produit aucun événement sans début de règles déclaré."""
     assert regles_du_mois(
         ConceptionJourney(),
         annee=2026,
@@ -248,6 +261,7 @@ def test_regles_sans_date_ne_produisent_aucun_evenement():
 
 
 def test_regles_annee_bissextile():
+    """Vérifie que les jours de règles peuvent inclure le 29 février."""
     reperes = ConceptionJourney(
         last_period_date=date(2028, 2, 28),
         period_length=3,
@@ -268,6 +282,7 @@ def test_regles_annee_bissextile():
 
 
 def test_regles_ne_creent_pas_de_cycle_suivant():
+    """Vérifie que les jours de règles ne se répètent pas sur un cycle suivant."""
     reperes = ConceptionJourney(
         last_period_date=date(2026, 9, 1),
         period_length=5,
@@ -281,6 +296,7 @@ def test_regles_ne_creent_pas_de_cycle_suivant():
 
 @pytest.mark.parametrize("terme", [None, 280, 287])
 def test_calendrier_dpa_renseignee_prioritaire(terme):
+    """Vérifie que le calendrier utilise la DPA renseignée quelle que soit la convention de terme."""
     reperes = PregnancyJourney(
         dating_method="due_date",
         estimated_due_date=date(2026, 10, 20),
@@ -302,6 +318,7 @@ def test_calendrier_dpa_renseignee_prioritaire(terme):
 
 @pytest.mark.parametrize("terme, jour", [(280, 8), (287, 15)])
 def test_calendrier_dpa_estimee_selon_convention(terme, jour):
+    """Vérifie que la DPA estimée dans le mois dépend de la convention de terme choisie."""
     reperes = PregnancyJourney(
         dating_method="last_period",
         last_period_date=date(2026, 1, 1),
@@ -319,6 +336,7 @@ def test_calendrier_dpa_estimee_selon_convention(terme, jour):
 
 
 def test_calendrier_dpa_non_estimee_sans_convention():
+    """Vérifie qu’aucune DPA n’est estimée en l’absence de convention de terme."""
     reperes = PregnancyJourney(
         dating_method="last_period",
         last_period_date=date(2026, 1, 1),
@@ -328,6 +346,7 @@ def test_calendrier_dpa_non_estimee_sans_convention():
 
 
 def test_calendrier_dpa_hors_mois():
+    """Vérifie qu’une DPA extérieure au mois demandé est exclue."""
     reperes = PregnancyJourney(
         dating_method="due_date",
         estimated_due_date=date(2026, 10, 20),
@@ -346,6 +365,7 @@ def test_calendrier_dpa_hors_mois():
     ],
 )
 def test_prochaines_regles_calendrier(annee, mois, attendu):
+    """Vérifie que le prochain début estimé n’apparaît que dans le mois où il tombe."""
     reperes = ConceptionJourney(
         last_period_date=date(2026, 9, 12),
         average_cycle_length=28,
@@ -372,6 +392,7 @@ def test_prochaines_regles_calendrier(annee, mois, attendu):
 def test_prochaines_regles_calendrier_sans_date_representable(
     dernieres_regles,
 ):
+    """Vérifie l’absence d’événement si le début des règles manque ou si l’estimation dépasse la plage de dates."""
     reperes = ConceptionJourney(
         last_period_date=dernieres_regles,
     )

@@ -6,6 +6,7 @@ from calculs import calculer_age_depuis_dernieres_regles, estimer_semaines_gross
 from calculs import determiner_trimestre, calculer_progression_grossesse, estimer_dpa
 
 def test_prochaines_regles_changement_annee():
+    """Vérifie que l’estimation des prochaines règles traverse correctement le changement d’année."""
     resultat = estimer_prochaines_regles(
         date(2026, 12, 20),
         28,
@@ -14,6 +15,7 @@ def test_prochaines_regles_changement_annee():
     assert resultat == date(2027, 1, 17)
 
 def test_premier_jour_cycle():
+    """Vérifie que la date des dernières règles correspond à J1."""
     resultat = calculer_jour_cycle(
         date(2026, 9, 12),
         date(2026, 9, 12),
@@ -23,6 +25,7 @@ def test_premier_jour_cycle():
 
 
 def test_jour_cycle_apres_plusieurs_jours():
+    """Vérifie le décompte des jours écoulés depuis le début du cycle."""
     resultat = calculer_jour_cycle(
         date(2026, 9, 12),
         date(2026, 9, 23),
@@ -31,6 +34,7 @@ def test_jour_cycle_apres_plusieurs_jours():
     assert resultat == 12
 
 def test_jour_cycle_refuse_une_date_future():
+    """Rejette un début de cycle postérieur à la date de référence."""
     with pytest.raises(ValueError):
         calculer_jour_cycle(
             date(2026, 9, 24),
@@ -39,6 +43,7 @@ def test_jour_cycle_refuse_une_date_future():
 
 @pytest.mark.parametrize("duree_cycle", [0, -1, -28])
 def test_prochaines_regles_refuse_duree_non_positive(duree_cycle):
+    """Rejette une estimation fondée sur une durée de cycle nulle ou négative."""
     with pytest.raises(ValueError):
         estimer_prochaines_regles(
             date(2026, 9, 12),
@@ -50,18 +55,22 @@ def test_prochaines_regles_refuse_duree_non_positive(duree_cycle):
     [(0, 5), (28, 0), (28, -1), (28, 29)],
 )
 def test_durees_invalides(duree_cycle, duree_regles):
+    """Rejette les durées non positives ou les règles plus longues que le cycle."""
     with pytest.raises(ValueError):
         valider_durees_cycle(duree_cycle, duree_regles)
 
 
 def test_durees_valides():
+    """Vérifie que des durées positives cohérentes sont acceptées."""
     valider_durees_cycle(28, 5)
 
 
 def test_duree_regles_egale_au_cycle():
+    """Vérifie que les règles peuvent occuper toute la durée du cycle de référence."""
     valider_durees_cycle(5, 5)
 
 def test_prochaines_regles_annee_bissextile():
+    """Vérifie que l’estimation compte le 29 février en année bissextile."""
     resultat = estimer_prochaines_regles(
         date(2028, 2, 1),
         28,
@@ -70,6 +79,7 @@ def test_prochaines_regles_annee_bissextile():
     assert resultat == date(2028, 2, 29)
 
 def test_prochaines_regles_annee_non_bissextile():
+    """Vérifie le passage de février à mars quand février compte 28 jours."""
     resultat = estimer_prochaines_regles(
         date(2027, 2, 1),
         28,
@@ -78,6 +88,7 @@ def test_prochaines_regles_annee_non_bissextile():
     assert resultat == date(2027, 3, 1)
 
 def test_jour_cycle_avec_29_fevrier():
+    """Vérifie que le 29 février est compté dans le jour du cycle."""
     resultat = calculer_jour_cycle(
         date(2028, 2, 28),
         date(2028, 3, 1),
@@ -95,6 +106,7 @@ def test_jour_cycle_avec_29_fevrier():
     ],
 )
 def test_age_depuis_dernieres_regles(date_reference, resultat_attendu):
+    """Vérifie le calcul des semaines SA et des jours restants depuis les dernières règles."""
     resultat = calculer_age_depuis_dernieres_regles(
         date(2026, 7, 20),
         date_reference,
@@ -104,6 +116,7 @@ def test_age_depuis_dernieres_regles(date_reference, resultat_attendu):
 
 
 def test_age_depuis_dernieres_regles_refuse_date_future():
+    """Rejette des dernières règles postérieures à la date de référence du calcul SA."""
     with pytest.raises(ValueError):
         calculer_age_depuis_dernieres_regles(
             date(2026, 9, 24),
@@ -122,6 +135,7 @@ def test_age_depuis_dernieres_regles_refuse_date_future():
     ],
 )
 def test_estimation_semaines_grossesse(jours_ecoules, attendu):
+    """Vérifie que les SG restent indéfinies avant J14 puis suivent le décalage conventionnel."""
     dernieres_regles = date(2026, 7, 20)
     date_reference = dernieres_regles + timedelta(
         days=jours_ecoules
@@ -136,6 +150,7 @@ def test_estimation_semaines_grossesse(jours_ecoules, attendu):
 
 
 def test_estimation_sg_refuse_date_future():
+    """Rejette une date des dernières règles future pour l’estimation en SG."""
     with pytest.raises(ValueError):
         estimer_semaines_grossesse(
             date(2026, 9, 24),
@@ -153,6 +168,7 @@ def test_estimation_sg_refuse_date_future():
     ],
 )
 def test_age_depuis_dpa(jours_avant_dpa, attendu):
+    """Vérifie l’âge SA calculé depuis la DPA, du début de référence jusqu’après le terme."""
     dpa = date(2027, 4, 1)
     date_reference = dpa - timedelta(days=jours_avant_dpa)
 
@@ -166,6 +182,7 @@ def test_age_depuis_dpa(jours_avant_dpa, attendu):
 
 
 def test_age_depuis_dpa_respecte_la_convention():
+    """Vérifie que les conventions de 40 et 41 SA donnent des résultats distincts pour une même DPA."""
     dpa = date(2027, 4, 1)
 
     assert calculer_age_depuis_dpa(
@@ -176,6 +193,7 @@ def test_age_depuis_dpa_respecte_la_convention():
 
 
 def test_age_depuis_dpa_refuse_age_negatif():
+    """Rejette une date de référence située avant le début conventionnel déduit de la DPA."""
     dpa = date(2027, 4, 1)
 
     with pytest.raises(ValueError):
@@ -188,6 +206,7 @@ def test_age_depuis_dpa_refuse_age_negatif():
 
 @pytest.mark.parametrize("duree", [0, -1, True, 280.0])
 def test_age_depuis_dpa_refuse_duree_invalide(duree):
+    """Rejette les durées hors convention pour la datation à partir de la DPA."""
     with pytest.raises(ValueError):
         calculer_age_depuis_dpa(
             date(2027, 4, 1),
@@ -207,6 +226,7 @@ def test_age_depuis_dpa_refuse_duree_invalide(duree):
     ],
 )
 def test_trimestre_limites(jours_sa, attendu):
+    """Vérifie le passage de trimestre aux seuils exacts de 14 et 28 SA et le maintien du troisième au terme."""
     resultat = determiner_trimestre(
         jours_sa,
         debut_deuxieme=14 * 7,
@@ -229,6 +249,7 @@ def test_trimestre_limites(jours_sa, attendu):
     ],
 )
 def test_trimestre_refuse_entrees_invalides(age, deuxieme, troisieme):
+    """Rejette les âges invalides et les seuils de trimestre mal typés ou mal ordonnés."""
     with pytest.raises(ValueError):
         determiner_trimestre(
             age,
@@ -247,6 +268,7 @@ def test_trimestre_refuse_entrees_invalides(age, deuxieme, troisieme):
     ],
 )
 def test_progression_grossesse_bornee(jours_sa, terme, attendu):
+    """Vérifie la progression selon le terme choisi et son plafonnement à 100 %."""
     resultat = calculer_progression_grossesse(
         jours_sa,
         terme_reference_jours=terme,
@@ -268,6 +290,7 @@ def test_progression_grossesse_bornee(jours_sa, terme, attendu):
     ],
 )
 def test_progression_grossesse_refuse_entrees_invalides(jours_sa, terme):
+    """Rejette les valeurs d’âge ou de terme incompatibles avec le calcul de progression."""
     with pytest.raises(ValueError):
         calculer_progression_grossesse(
             jours_sa,
@@ -283,6 +306,7 @@ def test_progression_grossesse_refuse_entrees_invalides(jours_sa, terme):
     ],
 )
 def test_estimation_dpa(dernieres_regles, terme, attendu):
+    """Vérifie que la DPA estimée dépend de la date des dernières règles et du terme retenu."""
     resultat = estimer_dpa(
         dernieres_regles,
         terme_reference_jours=terme,
@@ -293,6 +317,7 @@ def test_estimation_dpa(dernieres_regles, terme, attendu):
 
 @pytest.mark.parametrize("terme", [0, -1, True, 280.0, "280"])
 def test_estimation_dpa_refuse_duree_invalide(terme):
+    """Rejette une durée non prise en charge lors de l’estimation de la DPA."""
     with pytest.raises(ValueError):
         estimer_dpa(
             date(2026, 1, 1),
@@ -302,6 +327,7 @@ def test_estimation_dpa_refuse_duree_invalide(terme):
 
 @pytest.mark.parametrize("terme", [280, 287])
 def test_dpa_estimee_et_age_sa_coherents(terme):
+    """Vérifie l’accord entre la DPA estimée et le calcul inverse de l’âge SA pour une même convention."""
     dernieres_regles = date(2026, 1, 1)
 
     dpa = estimer_dpa(
@@ -324,6 +350,7 @@ def test_dpa_estimee_et_age_sa_coherents(terme):
     [(1, 1), (10, 10), (28, 28), (29, None), (30, None)],
 )
 def test_reperes_diagramme_cycle_sans_reboucler(jour, jour_dans_cycle):
+    """Vérifie les repères du diagramme et l’absence de retour à J1 après le cycle de référence."""
     reperes = preparer_reperes_diagramme_cycle(
         date(2026, 11, 1),
         date(2026, 11, jour),
@@ -342,6 +369,7 @@ def test_reperes_diagramme_cycle_sans_reboucler(jour, jour_dans_cycle):
 
 @pytest.mark.parametrize("dernieres_regles", [None, date(2026, 11, 11)])
 def test_reperes_diagramme_cycle_sans_date_de_depart_utilisable(dernieres_regles):
+    """Vérifie qu’un début de règles absent ou futur ne produit aucun diagramme."""
     assert preparer_reperes_diagramme_cycle(
         dernieres_regles,
         date(2026, 11, 10),
@@ -351,6 +379,7 @@ def test_reperes_diagramme_cycle_sans_date_de_depart_utilisable(dernieres_regles
 
 
 def test_reperes_diagramme_cycle_en_bordure_des_dates():
+    """Vérifie que J1 reste disponible si la date estimée des prochaines règles dépasse la plage de dates."""
     reperes = preparer_reperes_diagramme_cycle(
         date.max, date.max, duree_cycle=1, duree_regles=1
     )
@@ -363,6 +392,7 @@ def test_reperes_diagramme_cycle_en_bordure_des_dates():
 
 @pytest.mark.parametrize("duree, jours", [(19, None), (20, (1, 6)), (28, (9, 14))])
 def test_simuler_fenetre_fertile(duree, jours):
+    """Vérifie les six jours simulés et l’absence de fenêtre quand elle commencerait avant J1."""
     debut = date(2026, 11, 1)
     fenetre = simuler_fenetre_fertile(debut, duree)
 
