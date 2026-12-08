@@ -55,6 +55,7 @@ def preparer_controle_rendez_vous(
     inclure_notes: bool = False,
     inclure_questions: bool = False,
 ) -> tuple[dict[str, str], ...]:
+    """Prépare les messages de contrôle à partir du même contenu sélectionné que la proposition."""
     contenu = preparer_contenu_ia(
         fiche,
         inclure_notes=inclure_notes,
@@ -77,6 +78,7 @@ def preparer_controle_rendez_vous(
 
 
 def lire_decision_preparation(sortie: str) -> DecisionPreparation | None:
+    """Interprète les catégories admises et renvoie None pour une décision indéterminée."""
     if not isinstance(sortie, str):
         raise ValueError("Décision de préparation invalide.")
 

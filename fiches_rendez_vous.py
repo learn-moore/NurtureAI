@@ -28,6 +28,7 @@ LIBELLES_THEMES = {
 
 
 def exporter_fiche_texte(fiche: Appointment) -> str:
+    """Formate la fiche en texte lisible, y compris les thèmes, notes et questions."""
     date_affichee = (
         fiche.date.strftime("%d/%m/%Y")
         if fiche.date is not None
@@ -114,6 +115,7 @@ def lire_proposition_questions(sortie: str) -> tuple[str, ...]:
         raise ValueError("La proposition doit être un texte JSON non vide.")
 
     def refuser_cles_dupliquees(paires):
+        """Reconstruit un objet JSON et rejette toute répétition de clé."""
         objet = {}
 
         for cle, valeur in paires:

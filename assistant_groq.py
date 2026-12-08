@@ -30,6 +30,7 @@ def traiter_demande_groq(
     etape = "classification"
 
     def generer(messages):
+        """Marque le passage à la génération documentaire avant d’appeler le modèle choisi."""
         nonlocal etape
         etape = "generation_documentaire"
         return appel_distant(messages)

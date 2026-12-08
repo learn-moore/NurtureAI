@@ -51,6 +51,7 @@ def preparer_messages_fidelite(
 
 
 def lire_verdict_fidelite(sortie: str) -> VerdictFidelite:
+    """Convertit le verdict textuel en catégorie reconnue ou lève une erreur."""
     if not isinstance(sortie, str):
         raise ValueError("Verdict de fidélité invalide.")
 

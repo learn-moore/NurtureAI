@@ -34,6 +34,7 @@ MODELES_GENERATION_GROQ = {
 
 
 def effacer_apercu_assistant():
+    """Invalide l’aperçu et son autorisation en conservant dans l’historique l’échange déjà traité."""
     st.session_state.pop("assistant_apercu", None)
     resultat = st.session_state.pop("assistant_resultat", None)
     question = st.session_state.get("assistant_question_soumise")
@@ -44,6 +45,11 @@ def effacer_apercu_assistant():
 
 
 def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
+    """Compare l’aperçu aux messages et modèles courants avant le traitement distant.
+
+    La classification utilise le modèle fixe, puis la génération admissible utilise
+    le modèle sélectionné. La confirmation d’envoi est gérée par l’appelant.
+    """
     messages_attendus = preparer_messages(
         apercu["question"],
         rechercher_corpus(
@@ -75,6 +81,7 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
 
 
 def afficher_assistant():
+    """Affiche le choix du modèle, la conversation et le champ de saisie du chat."""
     st.subheader("Assistant documentaire")
     st.caption(
         "Informations générales sur la conception et la grossesse. Cet assistant ne peut pas évaluer une situation médicale personnelle."
@@ -117,6 +124,11 @@ def afficher_assistant():
 
 
 def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifie: bool):
+    """Affiche l’historique et traite la question courante jusqu’à la réponse.
+
+    Une nouvelle saisie ou un changement de modèle renouvelle l’aperçu local.
+    Le traitement distant exige un clic explicite pour cet aperçu.
+    """
     if saisie is not None:
         effacer_apercu_assistant()
         st.session_state["assistant_question_soumise"] = saisie.strip()
@@ -222,6 +234,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         type="primary",
     )
 
+    # Le clic est lié à l’aperçu déjà affiché, identifié par sa clé de bouton.
     if envoyer and not renouveler_apercu:
         st.session_state.pop("assistant_resultat", None)
 
@@ -248,6 +261,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             )
             return
 
+        # Rattacher la réponse seulement à l’aperçu qui a déclenché l’envoi.
         if st.session_state.get("assistant_apercu") is not apercu:
             return
         st.session_state["assistant_resultat"] = resultat
@@ -260,11 +274,13 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
 
 
 def afficher_question_assistant(question: str):
+    """Affiche la question dans une bulle utilisateur sous forme de texte brut."""
     with st.chat_message("user"):
         st.text(question)
 
 
 def afficher_reponse_assistant(resultat: dict, indice_echange: int):
+    """Affiche la réponse ou son statut, puis les sources numérotées dans un bloc séparé."""
     sources = resultat["sources"]
     reponse = resultat["reponse"]
     for numero, source in enumerate(sources, start=1):
@@ -298,6 +314,7 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
 
 
 def effacer_apercu_rendez_vous(identifiant):
+    """Retire les états de préparation et de relecture associés à une fiche donnée."""
     cles = {
         f"preparation_rdv_apercu_{identifiant}",
         f"preparation_rdv_resultat_{identifiant}",
@@ -320,6 +337,11 @@ def afficher_preparation_rendez_vous(
     verifier_fidelite=None,
     activer_fidelite_groq=False,
 ):
+    """Gère l’aperçu, l’autorisation, la proposition et la relecture d’une fiche.
+
+    Utilise les fonctions simulées fournies ou branche Groq selon la configuration.
+    Renvoie un profil mis à jour si la relecture aboutit à un ajout confirmé.
+    """
     cle_apercu = f"preparation_rdv_apercu_{fiche.id}"
     apercu = st.session_state.get(cle_apercu)
 
@@ -509,11 +531,13 @@ def afficher_preparation_rendez_vous(
                 verifier_fidelite = appel
 
         def controler_apercu_verifie(messages):
+            """Appelle le contrôle de préparation si ses messages correspondent à l’aperçu autorisé."""
             if messages != apercu["messages_controle"]:
                 raise ValueError("L’aperçu doit être préparé à nouveau.")
             return controler(messages) # type: ignore
 
         def generer_apercu_verifie(messages):
+            """Appelle le générateur si ses messages correspondent à l’aperçu autorisé."""
             if messages != apercu["messages"]:
                 raise ValueError("L’aperçu doit être préparé à nouveau.")
             return generer(messages) # type: ignore
@@ -574,6 +598,7 @@ def afficher_preparation_rendez_vous(
     return None
 
 def retirer_confirmation_rendez_vous(cle):
+    """Réinitialise la case de confirmation lorsque la proposition en cours est éditée."""
     st.session_state[cle] = False
 
 

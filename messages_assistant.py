@@ -124,6 +124,10 @@ def preparer_messages_rendez_vous(
     inclure_notes: bool = False,
     inclure_questions: bool = False,
 ) -> tuple[dict[str, str], ...]:
+    """Construit les consignes et le contenu sélectionné pour proposer des questions.
+
+    Les notes et questions existantes sont incluses uniquement si leurs options sont activées.
+    """
     contenu = preparer_contenu_ia(
         fiche,
         inclure_notes=inclure_notes,

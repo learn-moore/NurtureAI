@@ -30,6 +30,7 @@ def lire_date_passage(
     *,
     nullable: bool = False,
 ) -> date | None:
+    """Lit une date canonique AAAA-MM-JJ, avec une valeur nulle si le champ l’autorise."""
     if valeur is None and nullable:
         return None
 
@@ -49,6 +50,7 @@ def lire_date_passage(
     return resultat
 
 def valider_passage(passage: dict) -> None:
+    """Vérifie le texte, les métadonnées de source et les statuts éditoriaux d’un passage."""
     if not isinstance(passage, dict):
         raise ValueError("Un passage doit être un objet.")
 
@@ -137,6 +139,7 @@ def valider_passage(passage: dict) -> None:
         )
 
 def valider_corpus(passages: list[dict]) -> tuple[dict, ...]:
+    """Valide les passages et l’unicité de leurs identifiants, puis conserve leur ordre."""
     if not isinstance(passages, list):
         raise ValueError("Le corpus doit être une liste de passages.")
 
@@ -155,6 +158,7 @@ def valider_corpus(passages: list[dict]) -> tuple[dict, ...]:
     return tuple(passages)
 
 def charger_corpus(chemin: Path) -> tuple[dict, ...]:
+    """Lit le corpus JSON local et renvoie ses passages validés selon la version du format."""
     try:
         texte = chemin.read_text(encoding="utf-8")
         donnees = json.loads(texte)

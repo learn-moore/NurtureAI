@@ -12,6 +12,7 @@ MOTS_IGNORES = frozenset({
 })
 
 def extraire_mots(texte: str) -> set[str]:
+    """Extrait les mots alphanumériques distincts après normalisation de la casse et des accents."""
     if not isinstance(texte, str):
         raise ValueError("Le texte doit être une chaîne de caractères.")
 
@@ -28,9 +29,11 @@ def extraire_mots(texte: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", sans_accents))
 
 def extraire_mots_recherche(texte: str) -> set[str]:
+    """Écarte les mots courants ignorés par le classement lexical."""
     return extraire_mots(texte) - MOTS_IGNORES
 
 def calculer_score_lexical(question: str, passage: str) -> int:
+    """Compte les mots de recherche distincts communs à la question et au passage."""
     mots_question = extraire_mots_recherche(question)
     mots_passage = extraire_mots_recherche(passage)
 
@@ -89,6 +92,7 @@ def rechercher_corpus(
 
     corpus = valider_corpus(list(corpus))
 
+    # Un passage valide doit aussi être approuvé pour la réutilisation et destiné au RAG.
     passages_autorises = tuple(
         passage
         for passage in corpus

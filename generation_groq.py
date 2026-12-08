@@ -11,6 +11,7 @@ class GenerationGroqInterrompue(ValueError):
     """Signale une génération qui ne s’est pas terminée normalement."""
 
     def __init__(self, message: str, *, raison: str = "autre"):
+        """Conserve le message et ramène le motif d’interruption aux catégories prises en charge."""
         super().__init__(message)
         self.raison = (
             raison
@@ -69,6 +70,7 @@ def generer_reponse_groq(
 
     choix = resultat.choices[0]
 
+    # Interpréter le motif de fin avant de lire un éventuel texte partiel.
     if choix.finish_reason != "stop":
         raise GenerationGroqInterrompue(
             "La génération ne s’est pas terminée normalement.",
@@ -85,6 +87,7 @@ def generer_reponse_groq(
 def creer_appel_groq_rendez_vous(*, cle_api: str, modele: str):
     """Prépare un appel Groq sans contacter le fournisseur."""
     def appeler(messages: tuple[dict[str, str], ...]) -> str:
+        """Envoie les messages à Groq et traite les réponses refusées ou inexploitables comme une indisponibilité."""
         try:
             return generer_reponse_groq(
                 messages,
