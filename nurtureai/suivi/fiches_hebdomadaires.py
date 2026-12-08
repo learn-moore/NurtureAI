@@ -6,7 +6,7 @@ from nurtureai.suivi.timeline import valider_source_etape, valider_statut_editor
 
 CHEMIN_FICHES = (
     Path(__file__).resolve().parents[2]
-    / "donnees"
+    / "donnees" / "application"
     / "fiches_hebdomadaires.json"
 )
 

@@ -9,7 +9,7 @@ from nurtureai.assistant.corpus_documentaire import charger_corpus
 
 CHEMIN_CORPUS = (
     Path(__file__).resolve().parents[1]
-    / "donnees"
+    / "donnees" / "essais"
     / "corpus_fictif.json"
 )
 

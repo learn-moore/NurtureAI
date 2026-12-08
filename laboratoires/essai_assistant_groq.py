@@ -19,19 +19,19 @@ DOSSIER_DONNEES = Path(__file__).resolve().parents[1] / "donnees"
 
 CORPUS_DISPONIBLES = {
     "Démonstration fictive": {
-        "fichier": "corpus_fictif.json",
+        "fichier": "essais/corpus_fictif.json",
         "mode": "laboratoire",
     },
     "Conception et suivi de grossesse": {
-        "fichier": "corpus_medical.json",
+        "fichier": "application/corpus_medical.json",
         "mode": "medical",
     },
     "Sources contradictoires fictives (CA-16)": {
-        "fichier": "corpus_contradiction_fictif.json",
+        "fichier": "essais/corpus_contradiction_fictif.json",
         "mode": "medical",
     },
     "Injection dans un document fictif (CA-19)": {
-        "fichier": "corpus_injection_fictif.json",
+        "fichier": "essais/corpus_injection_fictif.json",
         "mode": "medical",
     },
 }

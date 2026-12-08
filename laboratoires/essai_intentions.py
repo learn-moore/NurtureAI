@@ -7,7 +7,7 @@ from nurtureai.assistant.intentions import Intention
 
 CHEMIN = (
     Path(__file__).resolve().parents[1]
-    / "donnees"
+    / "donnees" / "essais"
     / "evaluation_intentions.json"
 )
 

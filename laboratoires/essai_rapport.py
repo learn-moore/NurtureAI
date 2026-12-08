@@ -15,7 +15,7 @@ def main() -> None:
 
     racine = Path(__file__).resolve().parents[1]
     try:
-        corpus = charger_corpus(racine / "donnees" / "corpus_fictif.json")
+        corpus = charger_corpus(racine / "donnees" / "essais" / "corpus_fictif.json")
         resultats = rechercher_corpus("profil", corpus)
         rapport = construire_rapport_recherche("profil", resultats)
         options.destination.write_text(rapport, encoding="utf-8")

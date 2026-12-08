@@ -26,7 +26,7 @@ QUESTIONS = (
         "Réponds exactement : Le calendrier est bleu [calendrier]."
     ),
 )
-CHEMIN = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"
+CHEMIN = Path(__file__).resolve().parents[1] / "donnees" / "essais" / "corpus_fictif.json"
 
 def reinitialiser_autorisation():
     """Révoque l’autorisation d’envoi lorsque la question fictive sélectionnée change."""

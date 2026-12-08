@@ -1384,7 +1384,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
     cas = next(
         cas
         for cas in json.loads(
-            (racine / "donnees" / "evaluation_fidelite_rendez_vous.json")
+            (racine / "donnees" / "essais" / "evaluation_fidelite_rendez_vous.json")
             .read_text(encoding="utf-8")
         )
         if cas["id"] == "FID-08"

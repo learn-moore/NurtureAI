@@ -14,7 +14,7 @@ from nurtureai.assistant.generation_groq import creer_appel_groq_rendez_vous
 MODELE = "openai/gpt-oss-20b"
 CHEMIN_CAS = (
     Path(__file__).resolve().parents[1]
-    / "donnees"
+    / "donnees" / "essais"
     / "evaluation_fidelite_rendez_vous.json"
 )
 

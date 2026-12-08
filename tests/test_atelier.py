@@ -16,7 +16,7 @@ from nurtureai.assistant.intentions import Intention
 from nurtureai.assistant import assistant_documentaire
 
 
-CHEMIN = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"
+CHEMIN = Path(__file__).resolve().parents[1] / "donnees" / "essais" / "corpus_fictif.json"
 
 
 @pytest.fixture

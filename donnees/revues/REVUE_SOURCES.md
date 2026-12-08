@@ -306,7 +306,7 @@ Les interfaces existantes continuent d’utiliser le corpus fictif.
 
 ## Premier essai distant des passages préconceptionnels
 
-Interface : [`essai_assistant_groq.py`](../laboratoires/essai_assistant_groq.py).
+Interface : [`essai_assistant_groq.py`](../../laboratoires/essai_assistant_groq.py).
 Fournisseur : Groq.
 Modèle : openai/gpt-oss-20b.
 

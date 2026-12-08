@@ -17,7 +17,7 @@ from nurtureai.assistant.intentions import (
 
 CHEMIN_CORPUS = (
     Path(__file__).resolve().parents[1]
-    / "donnees"
+    / "donnees" / "essais"
     / "corpus_fictif.json"
 )
 

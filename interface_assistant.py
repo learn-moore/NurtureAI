@@ -22,7 +22,7 @@ from nurtureai.rendez_vous.preparation_rendez_vous import controler_proposer_et_
 
 CHEMIN_CORPUS = (
     Path(__file__).resolve().parent
-    / "donnees"
+    / "donnees" / "application"
     / "corpus_medical.json"
 )
 MODELE = "openai/gpt-oss-20b"

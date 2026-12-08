@@ -114,7 +114,7 @@ Sur les douze questions de couverture :
 * Trois sont évaluées avec réserves.
 * Deux restent en revue.
 
-Les essais distants ont porté sur des questions prédéfinies, sans profil utilisateur transmis. Les réponses ont été comparées aux passages et leurs écarts consignés dans REVUE_SOURCES.md.
+Les essais distants ont porté sur des questions prédéfinies, sans profil utilisateur transmis. Les réponses ont été comparées aux passages et leurs écarts consignés dans la [revue des sources](donnees/revues/REVUE_SOURCES.md).
 
 Les références conservent les versions des sources et, lorsqu’elle existe, une mention de réutilisation ou d’adaptation. Des tests simulés vérifient le transport et l’affichage de cette mention.
 

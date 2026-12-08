@@ -13,7 +13,7 @@ from nurtureai.assistant.recherche_documentaire import (
 
 CHEMIN = (
     Path(__file__).resolve().parents[1]
-    / "donnees"
+    / "donnees" / "application"
     / "corpus_medical.json"
 )
 

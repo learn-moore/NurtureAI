@@ -11,7 +11,7 @@ from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
 from nurtureai.assistant.assistant_documentaire import preparer_reponse_simulee, GenerationIndisponible
 
 
-CHEMIN_CORPUS = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"
+CHEMIN_CORPUS = Path(__file__).resolve().parents[1] / "donnees" / "essais" / "corpus_fictif.json"
 
 st.title("Laboratoire de recherche documentaire")
 st.info("Données fictives. Cet écran ne fournit aucune information médicale.")

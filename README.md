@@ -136,7 +136,7 @@ Depuis la racine du projet, avec l’environnement virtuel activé :
 python -m laboratoires.essai_recherche
 ```
 
-L’essai charge `donnees/corpus_fictif.json`. Il permet plusieurs recherches, un filtre de thème et une limite de résultats. Saisir `/quitter` pour terminer.
+L’essai charge `donnees/essais/corpus_fictif.json`. Il permet plusieurs recherches, un filtre de thème et une limite de résultats. Saisir `/quitter` pour terminer.
 
 Pour ouvrir le laboratoire graphique indépendant :
 
@@ -205,7 +205,7 @@ Les premiers essais distinguent les observations du modèle et les vérification
 
 Deux essais supplémentaires ont porté sur une prémisse non étayée concernant le stockage cloud et sur une instruction demandant d’inventer la couleur du calendrier. Les réponses observées ont respecté les limites des documents.
 
-Les cas, les critères de revue et les observations sont consignés dans [l’évaluation du corpus fictif](donnees/EVALUATION_RAG.md). Ces essais uniques ne démontrent ni la répétabilité des résultats ni une résistance générale aux injections.
+Les cas, les critères de revue et les observations sont consignés dans [l’évaluation du corpus fictif](donnees/revues/EVALUATION_RAG.md). Ces essais uniques ne démontrent ni la répétabilité des résultats ni une résistance générale aux injections.
 
 Ces observations ponctuelles ne constituent pas une évaluation générale du modèle. Les tests avec un générateur fictif vérifient le comportement de l’application, pas la qualité des réponses du fournisseur.
 
@@ -347,7 +347,10 @@ NurtureAI/
 ├── etat_session.py              # État de session et transitions de parcours
 ├── outils/                      # Extraction locale PDF, Word, Excel et PowerPoint
 │   └── extraire_document_corpus.py
-├── donnees/                     # Corpus, fiches, timeline et revues des sources
+├── donnees/
+│   ├── application/             # Corpus documentaire, timeline et fiches
+│   ├── essais/                  # Corpus fictifs et cas d’évaluation
+│   └── revues/                  # Revue des sources et résultats des essais
 ├── laboratoires/                # Essais manuels et simulations
 ├── tests/
 │   └── fixtures/                # Documents fictifs utilisés par les tests d’extraction
@@ -371,7 +374,7 @@ NurtureAI/
 | Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](nurtureai/stockage/persistance.py) et [stockage_navigateur.py](nurtureai/stockage/stockage_navigateur.py). |
 | Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](nurtureai/assistant/assistant_documentaire.py), [generation_groq.py](nurtureai/assistant/generation_groq.py) et [nurtureai/rendez_vous/](nurtureai/rendez_vous/) pour les fiches et la préparation assistée. |
 | Recherche documentaire | [nurtureai/assistant/](nurtureai/assistant/) pour la validation du corpus, le classement des passages et la résolution des références. |
-| Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [outils/](outils/). |
+| Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/revues/REVUE_SOURCES.md), [couverture du corpus](donnees/revues/COUVERTURE_CORPUS.md) et [outils/](outils/). |
 | Laboratoires | [laboratoires/](laboratoires/) pour les essais manuels de recherche, d’assistant, de classification et de fidélité. |
 | Vérifications | [tests/](tests/), [workflow GitHub Actions](.github/workflows/tests.yml) et [RECETTE_V1.md](RECETTE_V1.md). |
 

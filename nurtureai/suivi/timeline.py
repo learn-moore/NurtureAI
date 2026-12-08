@@ -8,7 +8,7 @@ from nurtureai.suivi.calculs import calculer_age_depuis_dernieres_regles, calcul
 
 CHEMIN_TIMELINE = (
     Path(__file__).resolve().parents[2]
-    / "donnees"
+    / "donnees" / "application"
     / "timeline_grossesse.json"
 )
 

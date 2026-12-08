@@ -4,7 +4,7 @@ from nurtureai.assistant.corpus_documentaire import THEMES_CORPUS, charger_corpu
 from nurtureai.assistant.recherche_documentaire import rechercher_corpus
 
 
-CHEMIN_CORPUS = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"
+CHEMIN_CORPUS = Path(__file__).resolve().parents[1] / "donnees" / "essais" / "corpus_fictif.json"
 
 
 def main() -> None:
