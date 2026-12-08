@@ -310,6 +310,43 @@ python -m streamlit run laboratoires/essai_fidelite_rendez_vous.py
 
 ## Organisation du dépôt
 
+### Arborescence actuelle
+
+Cette vue présente les dossiers suivis et les principaux fichiers à la racine.
+
+```text
+NurtureAI/
+├── app.py                       # Point d’entrée et navigation Streamlit
+├── ecrans/                      # Accueil, Mon suivi, calendrier, assistant, rendez-vous
+├── modeles.py, calculs.py         # Données du profil et calculs de suivi
+├── calendrier.py, timeline.py    # Repères du calendrier et de la timeline
+├── interface_*.py               # Composants d’interface appelés par les écrans
+├── etat_session.py              # État de session et transitions de parcours
+├── persistance.py               # Import et export du profil JSON
+├── stockage_navigateur.py       # Lecture, écriture et effacement dans le navigateur
+├── assistant_documentaire.py    # Traitement documentaire et contrôle des références
+├── assistant_groq.py            # Branchement de la classification et de la génération
+├── generation_groq.py           # Client Groq et gestion des erreurs fournisseur
+├── preparation_rendez_vous.py    # Proposition et ajout de questions après relecture
+├── extraire_document_corpus.py  # Extraction locale PDF, Word, Excel et PowerPoint
+├── extraire_pdf_corpus.py       # Point d’entrée PDF
+├── donnees/                     # Corpus, fiches, timeline et revues des sources
+├── laboratoires/                # Essais manuels et simulations
+├── tests/
+│   └── fixtures/                # Documents fictifs utilisés par les tests d’extraction
+├── docs/
+│   └── captures-v1/             # Captures de la démo V1
+├── .github/
+│   └── workflows/
+│       └── tests.yml            # Suite de tests dans GitHub Actions
+├── .devcontainer/               # Configuration de l’environnement de développement
+├── requirements.txt            # Dépendances Python
+├── RECETTE_V1.md                 # Scénarios de vérification V1
+└── README.md
+```
+
+### Points d’entrée par usage
+
 | Zone | Points d’entrée |
 | --- | --- |
 | Application | [app.py](app.py) pour la navigation et la session commune, [ecrans/](ecrans/) pour les pages Streamlit. |
@@ -317,7 +354,7 @@ python -m streamlit run laboratoires/essai_fidelite_rendez_vous.py
 | Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](persistance.py) et [stockage_navigateur.py](stockage_navigateur.py). |
 | Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](assistant_documentaire.py), [generation_groq.py](generation_groq.py) et [preparation_rendez_vous.py](preparation_rendez_vous.py). |
 | Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [extraire_document_corpus.py](extraire_document_corpus.py). |
-| Laboratoires | [laboratoires/](laboratoires/) pour les essais manuels de recherche, d’assistant, de classification et de fidélité. Le laboratoire de stockage `essai_stockage.py`, présent dans certains espaces de travail, est ignoré par Git. Les commandes figurent dans les sections d’essai du README. |
+| Laboratoires | [laboratoires/](laboratoires/) pour les essais manuels de recherche, d’assistant, de classification et de fidélité. |
 | Vérifications | [tests/](tests/), [workflow GitHub Actions](.github/workflows/tests.yml) et [RECETTE_V1.md](RECETTE_V1.md). |
 
 ## Limites
