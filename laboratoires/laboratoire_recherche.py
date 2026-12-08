@@ -2,12 +2,12 @@ from pathlib import Path
 
 import streamlit as st
 
-from corpus_documentaire import THEMES_CORPUS, charger_corpus
-from recherche_documentaire import rechercher_corpus
-from rapport_recherche import construire_rapport_recherche
-from contexte_documentaire import construire_contexte
+from nurtureai.assistant.corpus_documentaire import THEMES_CORPUS, charger_corpus
+from nurtureai.assistant.recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.rapport_recherche import construire_rapport_recherche
+from nurtureai.assistant.contexte_documentaire import construire_contexte
 from messages_assistant import preparer_messages
-from citations_documentaires import retrouver_sources_citees
+from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
 from assistant_documentaire import preparer_reponse_simulee, GenerationIndisponible
 
 

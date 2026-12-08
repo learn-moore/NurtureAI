@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from contexte_documentaire import construire_contexte
+from nurtureai.assistant.contexte_documentaire import construire_contexte
 
 
 @pytest.fixture

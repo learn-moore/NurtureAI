@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 import assistant_groq
-from corpus_documentaire import charger_corpus
+from nurtureai.assistant.corpus_documentaire import charger_corpus
 
 
 CHEMIN_CORPUS = (

@@ -1,7 +1,7 @@
 import pytest
 import json
 
-from citations_documentaires import (
+from nurtureai.assistant.citations_documentaires import (
     extraire_citations,
     trouver_citations_inconnues,
     retrouver_sources_citees,

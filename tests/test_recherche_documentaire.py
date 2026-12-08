@@ -1,8 +1,8 @@
 import pytest
 import json
 
-from recherche_documentaire import extraire_mots, extraire_mots_recherche, calculer_score_lexical, rechercher_passages, rechercher_corpus
-from corpus_documentaire import charger_corpus
+from nurtureai.assistant.recherche_documentaire import extraire_mots, extraire_mots_recherche, calculer_score_lexical, rechercher_passages, rechercher_corpus
+from nurtureai.assistant.corpus_documentaire import charger_corpus
 
 
 @pytest.fixture

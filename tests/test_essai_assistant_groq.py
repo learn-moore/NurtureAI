@@ -417,7 +417,7 @@ def test_sortie_medicale_affiche_message_controle(
 
 def test_mention_reutilisation_conservee_et_affichee(monkeypatch):
     """Vérifie que la mention de réutilisation est conservée et affichée avec la source."""
-    import corpus_documentaire
+    from nurtureai.assistant import corpus_documentaire
 
     mention = "Adaptation fictive. Attribution réservée au test."
     charger_original = corpus_documentaire.charger_corpus

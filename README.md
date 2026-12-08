@@ -324,9 +324,15 @@ NurtureAI/
 │   │   ├── calendrier.py        # Grille mensuelle et événements du parcours
 │   │   ├── timeline.py          # Repères de la timeline de grossesse
 │   │   └── fiches_hebdomadaires.py  # Fiches par semaine SA
-│   └── stockage/                # Import, export et sauvegarde locale
-│       ├── persistance.py       # Validation et sérialisation JSON du profil
-│       └── stockage_navigateur.py  # Composant Streamlit de stockage local
+│   ├── stockage/                # Import, export et sauvegarde locale
+│   │   ├── persistance.py       # Validation et sérialisation JSON du profil
+│   │   └── stockage_navigateur.py  # Composant Streamlit de stockage local
+│   └── assistant/               # Corpus, recherche, contexte, citations et rapports
+│       ├── corpus_documentaire.py
+│       ├── recherche_documentaire.py
+│       ├── contexte_documentaire.py
+│       ├── citations_documentaires.py
+│       └── rapport_recherche.py
 ├── modeles.py                   # Données et invariants du profil
 ├── interface_*.py               # Composants d’interface appelés par les écrans
 ├── etat_session.py              # État de session et transitions de parcours
@@ -359,6 +365,7 @@ NurtureAI/
 | Règles de suivi | [modeles.py](modeles.py), [calculs.py](nurtureai/suivi/calculs.py), [calendrier.py](nurtureai/suivi/calendrier.py) [timeline.py](nurtureai/suivi/timeline.py) et [fiches_hebdomadaires.py](nurtureai/suivi/fiches_hebdomadaires.py). |
 | Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](nurtureai/stockage/persistance.py) et [stockage_navigateur.py](nurtureai/stockage/stockage_navigateur.py). |
 | Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](assistant_documentaire.py), [generation_groq.py](generation_groq.py) et [preparation_rendez_vous.py](preparation_rendez_vous.py). |
+| Recherche documentaire | [nurtureai/assistant/](nurtureai/assistant/) pour la validation du corpus, le classement des passages et la résolution des références. |
 | Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [outils/](outils/). |
 | Laboratoires | [laboratoires/](laboratoires/) pour les essais manuels de recherche, d’assistant, de classification et de fidélité. |
 | Vérifications | [tests/](tests/), [workflow GitHub Actions](.github/workflows/tests.yml) et [RECETTE_V1.md](RECETTE_V1.md). |

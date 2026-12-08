@@ -7,10 +7,10 @@ from assistant_documentaire import (
     GenerationIndisponible,
     preparer_reponse,
 )
-from corpus_documentaire import charger_corpus
+from nurtureai.assistant.corpus_documentaire import charger_corpus
 from generation_groq import generer_reponse_groq
 from messages_assistant import preparer_messages
-from recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.recherche_documentaire import rechercher_corpus
 
 
 MODELE = "openai/gpt-oss-20b"

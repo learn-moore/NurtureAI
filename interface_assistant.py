@@ -5,10 +5,10 @@ from pathlib import Path
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from corpus_documentaire import charger_corpus
+from nurtureai.assistant.corpus_documentaire import charger_corpus
 from intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from messages_assistant import preparer_messages
-from recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.recherche_documentaire import rechercher_corpus
 from classification_intentions import CONSIGNES_CLASSIFICATION
 from assistant_groq import traiter_demande_groq
 from fiches_rendez_vous import PreparationRendezVousUrgente

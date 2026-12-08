@@ -1,9 +1,9 @@
 import argparse
 from pathlib import Path
 
-from corpus_documentaire import charger_corpus
-from recherche_documentaire import rechercher_corpus
-from rapport_recherche import construire_rapport_recherche
+from nurtureai.assistant.corpus_documentaire import charger_corpus
+from nurtureai.assistant.recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.rapport_recherche import construire_rapport_recherche
 
 def main() -> None:
     """Écrit au chemin indiqué le rapport de la recherche fictive « profil »."""

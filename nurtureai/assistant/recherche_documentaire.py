@@ -1,7 +1,7 @@
 import re
 import unicodedata
 
-from corpus_documentaire import THEMES_CORPUS, valider_corpus
+from nurtureai.assistant.corpus_documentaire import THEMES_CORPUS, valider_corpus
 
 MOTS_IGNORES = frozenset({
     "a", "au", "aux",

@@ -4,8 +4,8 @@ from copy import deepcopy
 
 import pytest
 
-from corpus_documentaire import charger_corpus
-from recherche_documentaire import (
+from nurtureai.assistant.corpus_documentaire import charger_corpus
+from nurtureai.assistant.recherche_documentaire import (
     rechercher_corpus,
     rechercher_passages,
 )
@@ -67,8 +67,8 @@ def test_version_source_conservee_dans_contexte_et_reference():
     """Vérifie que la version de la source est conservée dans le contexte puis dans la référence résolue."""
     import json
 
-    from contexte_documentaire import construire_contexte
-    from citations_documentaires import retrouver_sources_citees
+    from nurtureai.assistant.contexte_documentaire import construire_contexte
+    from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
 
     passage = charger_corpus(CHEMIN)[0]
 
@@ -198,8 +198,8 @@ def test_passage_sa_sg_retrouve_avec_attribution(question):
     """Vérifie que le passage sur les SA et SG est retrouvé avec la version de la source et sa mention de réutilisation."""
     import json
 
-    from citations_documentaires import retrouver_sources_citees
-    from contexte_documentaire import construire_contexte
+    from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
+    from nurtureai.assistant.contexte_documentaire import construire_contexte
 
     resultat, *_ = rechercher_corpus(question, charger_corpus(CHEMIN))
     passage = resultat["passage"]

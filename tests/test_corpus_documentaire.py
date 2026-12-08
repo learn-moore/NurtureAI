@@ -1,7 +1,7 @@
 import pytest
 import json
 
-from corpus_documentaire import valider_passage, valider_corpus, charger_corpus
+from nurtureai.assistant.corpus_documentaire import valider_passage, valider_corpus, charger_corpus
 
 
 @pytest.fixture

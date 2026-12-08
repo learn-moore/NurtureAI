@@ -6,7 +6,7 @@ from assistant_documentaire import (
     GenerationIndisponible,
     traiter_demande,
 )
-from corpus_documentaire import charger_corpus
+from nurtureai.assistant.corpus_documentaire import charger_corpus
 from generation_simulee import generer_reponse_simulee
 from intentions import (
     ClassificationIndisponible,
