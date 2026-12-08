@@ -6,6 +6,7 @@ from intentions import MESSAGE_URGENCE
 
 
 def page_assistant():
+    """Monte une page de test avec le chat et un repère vérifiant que le reste de la page s’affiche."""
     import streamlit as st
     from interface_assistant import afficher_assistant
 
@@ -14,6 +15,7 @@ def page_assistant():
 
 
 def bouton_envoi_assistant(app):
+    """Retrouve le bouton qui autorise et déclenche l’envoi à Groq."""
     return next(
         bouton for bouton in app.button
         if bouton.label == "Autoriser et envoyer à Groq"
@@ -32,7 +34,9 @@ def test_saisie_bloquee_avant_recherche(
     question,
     message_attendu,
 ):
+    """Vérifie que la saisie vide ou urgente s’arrête avant le chargement du corpus."""
     def chargement_interdit(*args, **kwargs):
+        """Fait échouer le test si une saisie bloquée déclenche le chargement du corpus."""
         pytest.fail("Le corpus ne devait pas être chargé.")
 
     monkeypatch.setattr(
@@ -58,6 +62,7 @@ def test_saisie_bloquee_avant_recherche(
     ]
 
 def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
+    """Vérifie qu’une question crée un aperçu local sans données du profil ni requête distante."""
     import json
     from datetime import date
 
@@ -66,6 +71,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     from modeles import UserProfile
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si la préparation de l’aperçu déclenche un appel distant."""
         pytest.fail("L’aperçu ne doit pas appeler Groq.")
 
     monkeypatch.setattr(
@@ -113,7 +119,9 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     ]
 
 def test_corpus_invalide_affiche_message_controle(monkeypatch):
+    """Vérifie qu’une erreur de validation du corpus produit un message contrôlé."""
     def charger_invalide(*args, **kwargs):
+        """Simule un corpus dont le chargement échoue."""
         raise ValueError("Détail technique réservé au test.")
 
     monkeypatch.setattr(
@@ -138,6 +146,7 @@ def test_corpus_invalide_affiche_message_controle(monkeypatch):
 
 
 def test_corpus_vide_ne_prepare_aucun_message(monkeypatch):
+    """Vérifie qu’un corpus vide affiche un message et ne produit aucun aperçu documentaire."""
     monkeypatch.setattr(
         interface_assistant,
         "charger_corpus",
@@ -159,6 +168,7 @@ def test_corpus_vide_ne_prepare_aucun_message(monkeypatch):
     ]
 
 def test_apercu_conserve_sans_nouvelle_recherche(monkeypatch):
+    """Vérifie qu’une réexécution conserve l’aperçu sans relancer le chargement du corpus."""
     app = AppTest.from_function(page_assistant).run()
     app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
@@ -169,6 +179,7 @@ def test_apercu_conserve_sans_nouvelle_recherche(monkeypatch):
     apercu_initial = app.json[0].value
 
     def chargement_interdit(*args, **kwargs):
+        """Fait échouer le test si un aperçu déjà préparé provoque un nouveau chargement."""
         pytest.fail("Le corpus ne devait pas être rechargé.")
 
     monkeypatch.setattr(
@@ -194,10 +205,12 @@ def test_apercu_conserve_sans_nouvelle_recherche(monkeypatch):
 def test_nouvelle_question_remplace_apercu_et_retire_autorisation(
     monkeypatch, nouvelle_question, attendu_apercu
 ):
+    """Vérifie qu’une nouvelle question remplace l’aperçu et demande une autorisation distincte."""
     import json
     import assistant_groq
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si le changement de question provoque un envoi."""
         pytest.fail("La saisie du chat ne doit pas appeler Groq.")
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
@@ -223,6 +236,7 @@ def test_nouvelle_question_remplace_apercu_et_retire_autorisation(
 
 @pytest.fixture
 def apercu_assistant():
+    """Fournit un aperçu cohérent avec le corpus, les consignes et les modèles configurés."""
     question = "À quoi sert une consultation avant une grossesse ?"
     corpus = interface_assistant.charger_corpus(
         interface_assistant.CHEMIN_CORPUS
@@ -248,12 +262,14 @@ def test_execution_transmet_apercu_exact(
     monkeypatch,
     apercu_assistant,
 ):
+    """Vérifie que les messages transmis correspondent exactement à la classification et à l’aperçu validé."""
     import json
     import assistant_groq
 
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Contrôle les arguments des deux appels et simule la classification puis la réponse citée."""
         assert cle_api == "cle-fictive"
         assert modele == apercu_assistant["modele"]
         appels.append(messages)
@@ -308,9 +324,11 @@ def test_apercu_incompatible_bloque_envoi(
     champ,
     valeur,
 ):
+    """Vérifie qu’un écart entre l’aperçu et la configuration en vigueur empêche l’envoi."""
     import assistant_groq
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si un aperçu incompatible déclenche un appel."""
         pytest.fail("Un aperçu incompatible ne doit pas être envoyé.")
 
     monkeypatch.setattr(
@@ -327,6 +345,7 @@ def test_apercu_incompatible_bloque_envoi(
         )
 
 def test_envoi_autorise_sans_relance_automatique(monkeypatch):
+    """Vérifie qu’un clic lance l’envoi une seule fois et que le chat sépare la réponse de ses sources."""
     import json
     import assistant_groq
 
@@ -339,6 +358,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     reponse_affichee = reponse.replace("[conception_consultation_objectif]", "［1］")
 
     def faux_appel(messages, *, cle_api, modele):
+        """Enregistre les appels et simule la réponse de classification puis une réponse avec citation."""
         assert cle_api == "cle-fictive"
         assert modele == interface_assistant.MODELE
         appels.append(messages)
@@ -455,6 +475,7 @@ def test_refus_et_panne_preservent_la_page(
     statut_attendu,
     nombre_appels,
 ):
+    """Vérifie que les erreurs fournisseur s’affichent sans interrompre le rendu de la page."""
     import assistant_groq
     from assistant_documentaire import GenerationIndisponible
     from intentions import MESSAGE_SITUATION_PERSONNELLE
@@ -462,6 +483,7 @@ def test_refus_et_panne_preservent_la_page(
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Simule l’erreur fournisseur à l’étape définie par le cas de test."""
         assert cle_api == "cle-fictive"
         appels.append(messages)
 
@@ -520,9 +542,11 @@ def test_configuration_invalide_bloque_envoi(
     monkeypatch,
     cle_invalide,
 ):
+    """Vérifie qu’une clé manquante ou invalide bloque l’envoi et retire l’ancien résultat."""
     import assistant_groq
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si le fournisseur est appelé avec une configuration invalide."""
         pytest.fail("Une configuration invalide doit bloquer l’appel.")
 
     monkeypatch.setattr(
@@ -560,6 +584,7 @@ def test_configuration_invalide_bloque_envoi(
     ]
 
 def page_preparation_rendez_vous():
+    """Affiche la préparation assistée pour chacune des fiches de test enregistrées en session."""
     import streamlit as st
     from interface_assistant import afficher_preparation_rendez_vous
 
@@ -570,6 +595,7 @@ def page_preparation_rendez_vous():
 
 
 def test_apercus_rendez_vous_independants(monkeypatch):
+    """Vérifie que les aperçus et les choix de deux fiches restent indépendants."""
     import json
     from uuid import uuid4
 
@@ -577,6 +603,7 @@ def test_apercus_rendez_vous_independants(monkeypatch):
     from modeles import Appointment
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si un aperçu de rendez-vous envoie les données."""
         pytest.fail("Les aperçus doivent rester locaux.")
 
     monkeypatch.setattr(
@@ -654,6 +681,7 @@ def test_apercus_rendez_vous_independants(monkeypatch):
     ],
 )
 def test_modifier_fiche_retire_ancien_apercu(monkeypatch, modification):
+    """Vérifie qu’une modification de fiche invalide son ancien aperçu et son autorisation."""
     import json
     from dataclasses import replace
     from uuid import uuid4
@@ -662,6 +690,7 @@ def test_modifier_fiche_retire_ancien_apercu(monkeypatch, modification):
     from modeles import Appointment
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si l’aperçu de la fiche est envoyé pendant sa préparation ou son renouvellement."""
         pytest.fail("Cette préparation doit rester locale.")
 
     monkeypatch.setattr(
@@ -715,6 +744,7 @@ def test_modifier_fiche_retire_ancien_apercu(monkeypatch, modification):
     }
 
 def page_relecture_rendez_vous():
+    """Monte la relecture et met à jour le profil en session après un ajout confirmé."""
     import streamlit as st
     from interface_assistant import afficher_relecture_rendez_vous
 
@@ -730,6 +760,7 @@ def page_relecture_rendez_vous():
     st.text("Suite de la page accessible.")
 
 def test_relecture_exige_confirmation_apres_modification():
+    """Vérifie que modifier le texte à relire annule la confirmation précédente."""
     from datetime import date
 
     from modeles import Appointment, UserProfile
@@ -792,6 +823,7 @@ def test_relecture_exige_confirmation_apres_modification():
     ]
 
 def page_proposition_rendez_vous():
+    """Monte la préparation des rendez-vous avec un contrôle et une génération simulés en session."""
     import json
     import streamlit as st
     from interface_assistant import afficher_preparation_rendez_vous
@@ -799,12 +831,14 @@ def page_proposition_rendez_vous():
     st.session_state.setdefault("nombre_propositions_test", 0)
 
     def generer(messages):
+        """Compte les propositions et renvoie une question fictive au format attendu."""
         st.session_state["nombre_propositions_test"] += 1
         return json.dumps({
             "questions": ["Question proposée fictive ?"],
         })
 
     def controler(messages):
+        """Compte les contrôles et renvoie la décision configurée ou lève une indisponibilité."""
         from assistant_documentaire import GenerationIndisponible
 
         st.session_state["nombre_controles_test"] = (
@@ -821,6 +855,7 @@ def page_proposition_rendez_vous():
         return decision
 
     def verifier_fidelite(messages):
+        """Compte les contrôles de fidélité et peut simuler un effacement avant le retour du verdict."""
         st.session_state["nombre_verifications_test"] = (
             st.session_state.get("nombre_verifications_test", 0) + 1
         )
@@ -850,6 +885,7 @@ def page_proposition_rendez_vous():
         st.session_state["profil_proposition_test"] = nouveau_profil
 
 def test_proposition_puis_ajout_confirme():
+    """Vérifie que la proposition reste distincte de la fiche jusqu’à l’ajout confirmé."""
     from datetime import date
     from modeles import Appointment, UserProfile
 
@@ -931,6 +967,7 @@ def test_proposition_puis_ajout_confirme():
     ],
 )
 def test_controle_bloque_proposition_dans_interface(decision, statut):
+    """Vérifie qu’un contrôle non favorable bloque la proposition depuis l’interface."""
     from datetime import date
     from modeles import Appointment, UserProfile
 
@@ -995,6 +1032,7 @@ def test_controle_bloque_proposition_dans_interface(decision, statut):
     ["selection", "fiche", "modele", "nouvel_apercu"],
 )
 def test_autorisation_rdv_liee_a_apercu(monkeypatch, changement):
+    """Vérifie qu’un changement de sélection ou d’aperçu invalide l’autorisation déjà donnée."""
     from dataclasses import replace
     from datetime import date
 
@@ -1078,6 +1116,7 @@ def test_autorisation_rdv_liee_a_apercu(monkeypatch, changement):
     assert "nombre_controles_test" not in app.session_state
 
 def page_rendez_vous_groq():
+    """Monte la préparation avec Groq et permet de basculer le contrôle de fidélité depuis la session de test."""
     import streamlit as st
     from interface_assistant import afficher_preparation_rendez_vous
 
@@ -1100,6 +1139,7 @@ def page_rendez_vous_groq():
 def test_rendez_vous_groq_transmet_apercus_apres_clic(
     monkeypatch, decision, statut, nombre_appels
 ):
+    """Vérifie qu’après le clic, le contrôle et la reformulation reçoivent les messages de leurs aperçus."""
     import json
     from uuid import uuid4
 
@@ -1109,6 +1149,7 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture la requête et renvoie la décision de contrôle ou la proposition simulée."""
         assert cle_api == "cle-fictive"
         assert modele == interface_assistant.MODELE
         appels.append(list(messages))
@@ -1171,6 +1212,7 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
 )
 @pytest.mark.parametrize("champ", ["notes", "questions"])
 def test_fidelite_conditionne_relecture_rendez_vous(verdict, statut, champ):
+    """Vérifie que le verdict de fidélité détermine si la proposition arrive à l’étape de relecture."""
     from datetime import date
 
     from modeles import Appointment, UserProfile
@@ -1238,6 +1280,7 @@ def test_fidelite_conditionne_relecture_rendez_vous(verdict, statut, champ):
 def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     monkeypatch, verdict, statut
 ):
+    """Vérifie que l’activation du troisième appel de fidélité exige une nouvelle autorisation."""
     import json
     from uuid import uuid4
 
@@ -1258,6 +1301,7 @@ def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     ])
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture successivement les messages de contrôle, de reformulation et de fidélité."""
         assert cle_api == "cle-fictive"
         assert modele == interface_assistant.MODELE
         appels.append(list(messages))
@@ -1328,6 +1372,7 @@ def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     assert len(appels) == 3
 
 def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
+    """Vérifie que le cas FID-08 produit la même requête de fidélité en laboratoire et dans l’interface."""
     import json
     from pathlib import Path
     from uuid import uuid4
@@ -1353,6 +1398,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
     ])
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture le modèle et les messages, puis renvoie les sorties prévues pour les deux parcours."""
         assert cle_api == "cle-fictive"
         appels.append((modele, messages))
         return next(sorties)
@@ -1397,11 +1443,13 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
     }
 
 def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
+    """Vérifie qu’une réponse reçue après un effacement ne réapparaît pas dans le chat."""
     import streamlit as st
 
     import etat_session
 
     def repondre_apres_effacement(apercu, *, cle_api, modele_selectionne):
+        """Simule l’effacement du profil pendant l’appel et retourne une réponse tardive."""
         assert cle_api == "cle-fictive"
 
         # Simule la confirmation d’effacement pendant l’appel.
@@ -1440,6 +1488,7 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
     assert "assistant_autorisation" not in app.session_state
 
 def test_proposition_rendez_vous_tardive_ignoree_apres_effacement():
+    """Vérifie qu’une proposition reçue après l’effacement du profil reste ignorée."""
     from datetime import date
 
     from modeles import Appointment, UserProfile
@@ -1482,12 +1531,14 @@ def test_proposition_rendez_vous_tardive_ignoree_apres_effacement():
 def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
     monkeypatch, modele
 ):
+    """Vérifie qu’un changement de modèle invalide le consentement et dirige la génération vers le nouveau modèle."""
     import json
     import assistant_groq
 
     appels = []
 
     def appel_simule(messages, *, cle_api, modele):
+        """Enregistre les modèles utilisés et renvoie le résultat simulé de chaque étape."""
         appels.append((modele, messages))
         if len(appels) == 1:
             return "GENERAL_INFORMATION"
@@ -1535,11 +1586,13 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
 
 
 def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
+    """Vérifie qu’un refus du modèle choisi n’entraîne aucun essai avec un autre modèle."""
     import assistant_groq
 
     appels = []
 
     def appel_simule(messages, *, cle_api, modele):
+        """Autorise la classification simulée puis refuse le modèle de génération sélectionné."""
         appels.append(modele)
         if len(appels) == 1:
             return "GENERAL_INFORMATION"
@@ -1563,6 +1616,7 @@ def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
 
 @pytest.mark.parametrize("ancien_modele", ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"])
 def test_modele_retire_invalide_ancien_apercu_et_consentement(apercu_assistant, ancien_modele):
+    """Vérifie qu’un aperçu associé à un modèle retiré ne conserve ni aperçu ni consentement."""
     app = AppTest.from_function(page_assistant)
     app.session_state["assistant_question_soumise"] = apercu_assistant["question"]
     app.session_state["assistant_modele"] = ancien_modele
@@ -1579,9 +1633,11 @@ def test_modele_retire_invalide_ancien_apercu_et_consentement(apercu_assistant, 
 
 
 def test_saisie_simultanee_a_un_clic_envoi_repart_sans_autorisation(monkeypatch):
+    """Vérifie qu’une nouvelle saisie simultanée à un clic repart avec un aperçu sans autorisation."""
     import assistant_groq
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si le clic associé à l’ancienne question déclenche un appel."""
         pytest.fail("L’autorisation portait sur une autre question.")
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
