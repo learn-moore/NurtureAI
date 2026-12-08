@@ -14,7 +14,7 @@ Analyse informatique : la fenêtre proposée dans le cadrage, de J-5 à J+1 incl
 
 Décision produit après revue : conserver l’explication générale de la fertilité et réserver l’illustration chiffrée à un exemple fictif indépendant du profil et du calendrier de suivi. Ne pas présenter cette illustration comme une prédiction individuelle ou une méthode contraceptive. Le cadrage consigne cette décision.
 
-Aucun texte de ces sources n’est ajouté au corpus actif ni à l’interface par cette revue. Les conditions de réutilisation du contenu destiné à l’affichage restent à examiner. Le simulateur affiche les liens dans cet ordre : HAS, Assurance Maladie, ASRM. La recette navigateur est consignée dans RECETTE_V1.md.
+Aucun texte de ces sources n’est ajouté au corpus actif ni à l’interface par cette revue. Les conditions de réutilisation du contenu destiné à l’affichage restent à examiner. Le simulateur affiche les liens dans cet ordre : HAS, Assurance Maladie, ASRM. La recette navigateur est consignée dans la [recette V1](../../docs/RECETTE_V1.md).
 
 ## Échographie du premier trimestre
 

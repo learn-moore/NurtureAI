@@ -1,7 +1,7 @@
 import streamlit as st
 from datetime import date
 
-from modeles import UserProfile, ConceptionJourney, PregnancyJourney
+from nurtureai.modeles import UserProfile, ConceptionJourney, PregnancyJourney
 from nurtureai.stockage.persistance import exporter_profil
 from nurtureai.suivi.calendrier import decaler_mois
 

@@ -2,8 +2,8 @@ import streamlit as st
 
 from datetime import date
 
-from etat_session import finaliser_effacement_global
-from modeles import UserProfile
+from nurtureai.interface.etat_session import finaliser_effacement_global
+from nurtureai.modeles import UserProfile
 from nurtureai.stockage.persistance import exporter_profil, importer_profil
 from nurtureai.stockage.stockage_navigateur import afficher_stockage_navigateur
 

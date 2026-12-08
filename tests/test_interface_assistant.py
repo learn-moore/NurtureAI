@@ -1,14 +1,14 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import interface_assistant
+from nurtureai.interface import assistant as interface_assistant
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
 
 def page_assistant():
     """Monte une page de test avec le chat et un repère vérifiant que le reste de la page s’affiche."""
     import streamlit as st
-    from interface_assistant import afficher_assistant
+    from nurtureai.interface.assistant import afficher_assistant
 
     afficher_assistant()
     st.text("Suite de la page accessible.")
@@ -68,7 +68,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
 
     from nurtureai.assistant import assistant_groq
     from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
-    from modeles import UserProfile
+    from nurtureai.modeles import UserProfile
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si la préparation de l’aperçu déclenche un appel distant."""
@@ -586,7 +586,7 @@ def test_configuration_invalide_bloque_envoi(
 def page_preparation_rendez_vous():
     """Affiche la préparation assistée pour chacune des fiches de test enregistrées en session."""
     import streamlit as st
-    from interface_assistant import afficher_preparation_rendez_vous
+    from nurtureai.interface.assistant import afficher_preparation_rendez_vous
 
     for fiche in st.session_state["fiches_rdv_test"]:
         afficher_preparation_rendez_vous(fiche)
@@ -600,7 +600,7 @@ def test_apercus_rendez_vous_independants(monkeypatch):
     from uuid import uuid4
 
     from nurtureai.assistant import assistant_groq
-    from modeles import Appointment
+    from nurtureai.modeles import Appointment
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si un aperçu de rendez-vous envoie les données."""
@@ -687,7 +687,7 @@ def test_modifier_fiche_retire_ancien_apercu(monkeypatch, modification):
     from uuid import uuid4
 
     from nurtureai.assistant import assistant_groq
-    from modeles import Appointment
+    from nurtureai.modeles import Appointment
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si l’aperçu de la fiche est envoyé pendant sa préparation ou son renouvellement."""
@@ -746,7 +746,7 @@ def test_modifier_fiche_retire_ancien_apercu(monkeypatch, modification):
 def page_relecture_rendez_vous():
     """Monte la relecture et met à jour le profil en session après un ajout confirmé."""
     import streamlit as st
-    from interface_assistant import afficher_relecture_rendez_vous
+    from nurtureai.interface.assistant import afficher_relecture_rendez_vous
 
     nouveau_profil = afficher_relecture_rendez_vous(
         st.session_state["profil_relecture_test"],
@@ -763,7 +763,7 @@ def test_relecture_exige_confirmation_apres_modification():
     """Vérifie que modifier le texte à relire annule la confirmation précédente."""
     from datetime import date
 
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours(
         "conception",
@@ -826,7 +826,7 @@ def page_proposition_rendez_vous():
     """Monte la préparation des rendez-vous avec un contrôle et une génération simulés en session."""
     import json
     import streamlit as st
-    from interface_assistant import afficher_preparation_rendez_vous
+    from nurtureai.interface.assistant import afficher_preparation_rendez_vous
 
     st.session_state.setdefault("nombre_propositions_test", 0)
 
@@ -862,7 +862,7 @@ def page_proposition_rendez_vous():
         verdict = st.session_state["verdict_fidelite_test"]
 
         if st.session_state.get("effacer_pendant_fidelite_test"):
-            import etat_session
+            from nurtureai.interface import etat_session
 
             st.session_state["stockage_profil"] = {"effacement": True}
             etat_session.finaliser_effacement_global()
@@ -887,7 +887,7 @@ def page_proposition_rendez_vous():
 def test_proposition_puis_ajout_confirme():
     """Vérifie que la proposition reste distincte de la fiche jusqu’à l’ajout confirmé."""
     from datetime import date
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours(
         "conception",
@@ -969,7 +969,7 @@ def test_proposition_puis_ajout_confirme():
 def test_controle_bloque_proposition_dans_interface(decision, statut):
     """Vérifie qu’un contrôle non favorable bloque la proposition depuis l’interface."""
     from datetime import date
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours(
         "conception",
@@ -1036,8 +1036,8 @@ def test_autorisation_rdv_liee_a_apercu(monkeypatch, changement):
     from dataclasses import replace
     from datetime import date
 
-    import interface_assistant
-    from modeles import Appointment, UserProfile
+    from nurtureai.interface import assistant as interface_assistant
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours(
         "conception",
@@ -1118,7 +1118,7 @@ def test_autorisation_rdv_liee_a_apercu(monkeypatch, changement):
 def page_rendez_vous_groq():
     """Monte la préparation avec Groq et permet de basculer le contrôle de fidélité depuis la session de test."""
     import streamlit as st
-    from interface_assistant import afficher_preparation_rendez_vous
+    from nurtureai.interface.assistant import afficher_preparation_rendez_vous
 
     afficher_preparation_rendez_vous(
         st.session_state["fiche_rdv_groq_test"],
@@ -1144,7 +1144,7 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
     from uuid import uuid4
 
     from nurtureai.assistant import generation_groq
-    from modeles import Appointment
+    from nurtureai.modeles import Appointment
 
     appels = []
 
@@ -1215,7 +1215,7 @@ def test_fidelite_conditionne_relecture_rendez_vous(verdict, statut, champ):
     """Vérifie que le verdict de fidélité détermine si la proposition arrive à l’étape de relecture."""
     from datetime import date
 
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours("conception", date(2026, 11, 1))
     identifiant_parcours = profil.active_journey_id
@@ -1285,7 +1285,7 @@ def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     from uuid import uuid4
 
     from nurtureai.assistant import generation_groq
-    from modeles import Appointment
+    from nurtureai.modeles import Appointment
 
     fiche = Appointment(
         journey_id=str(uuid4()),
@@ -1378,7 +1378,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
     from uuid import uuid4
 
     from nurtureai.assistant import generation_groq
-    from modeles import Appointment
+    from nurtureai.modeles import Appointment
 
     racine = Path(__file__).resolve().parents[1]
     cas = next(
@@ -1446,7 +1446,7 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
     """Vérifie qu’une réponse reçue après un effacement ne réapparaît pas dans le chat."""
     import streamlit as st
 
-    import etat_session
+    from nurtureai.interface import etat_session
 
     def repondre_apres_effacement(apercu, *, cle_api, modele_selectionne):
         """Simule l’effacement du profil pendant l’appel et retourne une réponse tardive."""
@@ -1491,7 +1491,7 @@ def test_proposition_rendez_vous_tardive_ignoree_apres_effacement():
     """Vérifie qu’une proposition reçue après l’effacement du profil reste ignorée."""
     from datetime import date
 
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours("conception", date(2026, 11, 1))
     identifiant_parcours = profil.active_journey_id

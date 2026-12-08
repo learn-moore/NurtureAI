@@ -2,7 +2,7 @@ import pytest
 from datetime import date, datetime, timedelta, timezone
 from dataclasses import FrozenInstanceError
 
-from modeles import Journey, UserProfile, ConceptionJourney, PregnancyJourney, Appointment
+from nurtureai.modeles import Journey, UserProfile, ConceptionJourney, PregnancyJourney, Appointment
 
 def test_nouveau_parcours_actif_sans_date_fin():
     """Vérifie les valeurs initiales de statut et de date de fin d’un parcours."""

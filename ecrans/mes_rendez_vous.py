@@ -1,8 +1,8 @@
 import streamlit as st
 from datetime import date, datetime, timezone
-from modeles import Appointment, THEMES_RENDEZ_VOUS
+from nurtureai.modeles import Appointment, THEMES_RENDEZ_VOUS
 from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte, LIBELLES_TYPES as types_rdv, LIBELLES_THEMES as libelles_themes_rdv
-from interface_assistant import afficher_preparation_rendez_vous
+from nurtureai.interface.assistant import afficher_preparation_rendez_vous
 from ecrans import LIBELLES_PARCOURS
 
 

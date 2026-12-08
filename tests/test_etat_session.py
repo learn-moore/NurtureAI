@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import etat_session
-from modeles import UserProfile
+from nurtureai.interface import etat_session
+from nurtureai.modeles import UserProfile
 
 
 @pytest.fixture

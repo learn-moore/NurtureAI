@@ -5,7 +5,7 @@ import pytest
 
 from nurtureai.rendez_vous.fiches_rendez_vous import PreparationRendezVousUrgente
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
-from modeles import Appointment
+from nurtureai.modeles import Appointment
 from nurtureai.rendez_vous.securite_rendez_vous import (
     CONSIGNES_CONTROLE_PREPARATION,
     DecisionPreparation,

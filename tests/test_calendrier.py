@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from nurtureai.suivi.calendrier import rendez_vous_du_mois, decaler_mois, construire_grille_mois, regles_du_mois, dpa_du_mois, prochaines_regles_du_mois
-from modeles import Appointment, Journey, UserProfile, ConceptionJourney, PregnancyJourney
+from nurtureai.modeles import Appointment, Journey, UserProfile, ConceptionJourney, PregnancyJourney
 
 
 @pytest.fixture

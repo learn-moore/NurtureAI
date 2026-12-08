@@ -3,7 +3,7 @@ import pytest
 from datetime import date, timedelta, datetime, timezone
 from streamlit.testing.v1 import AppTest
 
-from modeles import UserProfile, PregnancyJourney, Appointment, ConceptionJourney
+from nurtureai.modeles import UserProfile, PregnancyJourney, Appointment, ConceptionJourney
 from nurtureai.stockage.persistance import exporter_profil, importer_profil
 
 def app_mon_suivi():

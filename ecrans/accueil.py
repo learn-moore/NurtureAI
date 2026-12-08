@@ -1,7 +1,7 @@
 import streamlit as st
 
 from ecrans import LIBELLES_PARCOURS
-from etat_session import demarrer_nouveau_parcours
+from nurtureai.interface.etat_session import demarrer_nouveau_parcours
 
 
 st.header("Accueil")

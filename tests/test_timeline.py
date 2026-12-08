@@ -4,7 +4,7 @@ from datetime import date
 from copy import deepcopy
 
 from nurtureai.suivi.timeline import charger_timeline, charger_etapes_affichables, situer_fenetre_timeline, calculer_jours_sa_timeline, construire_timeline, choisir_etape_a_mettre_en_avant
-from modeles import PregnancyJourney
+from nurtureai.modeles import PregnancyJourney
 
 def donnees_timeline_test():
     """Fournit une timeline réduite à une étape à revoir, dérivée du contenu livré."""

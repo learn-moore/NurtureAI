@@ -1,6 +1,6 @@
 import streamlit as st
 from datetime import date
-from etat_session import (
+from nurtureai.interface.etat_session import (
     effacer_reperes_grossesse,
     effacer_reperes_conception,
     terminer_parcours_actif,
@@ -15,13 +15,13 @@ from nurtureai.suivi.calculs import (
     calculer_age_depuis_dpa, convertir_sa_en_sg, determiner_trimestre, calculer_progression_grossesse, estimer_dpa,
     preparer_reperes_diagramme_cycle, simuler_fenetre_fertile,
 )
-from modeles import ConceptionJourney, PregnancyJourney
+from nurtureai.modeles import ConceptionJourney, PregnancyJourney
 from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte
 from nurtureai.suivi.timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calculer_jours_sa_timeline
 from nurtureai.suivi.fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
 from ecrans import LIBELLES_PARCOURS
-from interface_cycle import afficher_diagramme_cycle
-from interface_timeline import LIBELLES_POSITIONS, afficher_graphique_timeline
+from nurtureai.interface.cycle import afficher_diagramme_cycle
+from nurtureai.interface.timeline import LIBELLES_POSITIONS, afficher_graphique_timeline
 
 
 ecrans_suivi = ["Projet de conception", "Grossesse en cours"]

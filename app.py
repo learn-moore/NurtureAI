@@ -6,7 +6,7 @@ from datetime import (
     datetime,
     timezone,
 )
-from etat_session import (
+from nurtureai.interface.etat_session import (
     initialiser_session,
     annuler_confirmation_import,
     appliquer_import,
@@ -15,7 +15,7 @@ from etat_session import (
     finaliser_effacement_global,
     remplacer_profil_session,
 )
-from modeles import (
+from nurtureai.modeles import (
     ConceptionJourney,
 )
 from nurtureai.stockage.persistance import exporter_profil, importer_profil, lire_export, sauvegarde_automatique_necessaire, etat_ecriture_transition

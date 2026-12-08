@@ -10,7 +10,7 @@ from nurtureai.rendez_vous.fiches_rendez_vous import (
 )
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
 from nurtureai.assistant.messages_assistant import preparer_messages_rendez_vous
-from modeles import Appointment, UserProfile
+from nurtureai.modeles import Appointment, UserProfile
 from nurtureai.rendez_vous.securite_rendez_vous import (
     DecisionPreparation,
     lire_decision_preparation,

@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 import json
 
-from modeles import Appointment
+from nurtureai.modeles import Appointment
 from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte, preparer_contenu_ia, lire_proposition_questions, fusionner_questions_rendez_vous
 
 

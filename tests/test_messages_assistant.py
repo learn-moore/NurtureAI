@@ -144,7 +144,7 @@ def test_messages_rendez_vous_limitent_donnees_transmises(
     from datetime import date
     from uuid import uuid4
 
-    from modeles import Appointment
+    from nurtureai.modeles import Appointment
 
     fiche = Appointment(
         journey_id=str(uuid4()),
@@ -185,7 +185,7 @@ def test_preparation_rendez_vous_controle_champs_selectionnes(
         exporter_fiche_texte,
     )
     from nurtureai.assistant.intentions import MESSAGE_URGENCE
-    from modeles import Appointment
+    from nurtureai.modeles import Appointment
 
     signal = "C’est une urgence médicale pour moi."
     fiche = Appointment(

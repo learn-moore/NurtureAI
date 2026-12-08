@@ -3,7 +3,7 @@ from calendar import Calendar
 from dataclasses import dataclass
 from typing import Literal
 
-from modeles import Appointment, UserProfile, ConceptionJourney, PregnancyJourney
+from nurtureai.modeles import Appointment, UserProfile, ConceptionJourney, PregnancyJourney
 from nurtureai.suivi.calculs import estimer_dpa, estimer_prochaines_regles
 
 

@@ -2,7 +2,7 @@
 
 Prototype pédagogique en Python 3.12 et Streamlit pour suivre un projet de conception ou une grossesse. L’application fournit des informations générales et des estimations. Elle ne pose pas de diagnostic et ne fournit pas de recommandation médicale personnalisée.
 
-**Démo publique V1** · [Ouvrir NurtureAI](https://nurture-ai.streamlit.app) · [Code de la V1](https://github.com/learn-moore/NurtureAI/tree/v1.0.0) · [Recette hébergée V1](RECETTE_V1.md). Utilisez un profil fictif pour découvrir la démo.
+**Démo publique V1** · [Ouvrir NurtureAI](https://nurture-ai.streamlit.app) · [Code de la V1](https://github.com/learn-moore/NurtureAI/tree/v1.0.0) · [Recette hébergée V1](docs/RECETTE_V1.md). Utilisez un profil fictif pour découvrir la démo.
 
 **Branche `v2`** · Version en cours de recette. Elle ajoute la navigation par pages, les onglets du suivi grossesse, les graphiques du cycle, du calendrier et de la timeline, le chat avec sources et choix du modèle Groq, ainsi que la reprise d’une archive et la copie de ses fiches sans date.
 
@@ -310,73 +310,40 @@ python -m streamlit run laboratoires/essai_fidelite_rendez_vous.py
 
 ## Organisation du dépôt
 
-### Arborescence actuelle
-
-Cette vue présente les dossiers suivis et les principaux fichiers à la racine.
+Le diagramme présente les points d’entrée et les dossiers suivis par Git.
 
 ```text
 NurtureAI/
-├── app.py                       # Point d’entrée et navigation Streamlit
-├── ecrans/                      # Accueil, Mon suivi, calendrier, assistant, rendez-vous
-├── nurtureai/                   # Modules de l’application
-│   ├── suivi/                   # Règles des parcours de suivi
-│   │   ├── calculs.py           # Calculs de cycle et datation de grossesse
-│   │   ├── calendrier.py        # Grille mensuelle et événements du parcours
-│   │   ├── timeline.py          # Repères de la timeline de grossesse
-│   │   └── fiches_hebdomadaires.py  # Fiches par semaine SA
-│   ├── stockage/                # Import, export et sauvegarde locale
-│   │   ├── persistance.py       # Validation et sérialisation JSON du profil
-│   │   └── stockage_navigateur.py  # Composant Streamlit de stockage local
-│   ├── assistant/               # Recherche, classification et génération
-│   │   ├── corpus_documentaire.py
-│   │   ├── recherche_documentaire.py
-│   │   ├── contexte_documentaire.py
-│   │   ├── citations_documentaires.py
-│   │   ├── rapport_recherche.py
-│   │   ├── intentions.py, classification_intentions.py, evaluation_intentions.py
-│   │   ├── assistant_documentaire.py, messages_assistant.py
-│   │   ├── assistant_groq.py, generation_groq.py
-│   │   └── generation_simulee.py
-│   └── rendez_vous/             # Fiches, préparation et contrôles
-│       ├── fiches_rendez_vous.py
-│       ├── preparation_rendez_vous.py
-│       ├── securite_rendez_vous.py
-│       └── fidelite_rendez_vous.py
-├── modeles.py                   # Données et invariants du profil
-├── interface_*.py               # Composants d’interface appelés par les écrans
-├── etat_session.py              # État de session et transitions de parcours
-├── outils/                      # Extraction locale PDF, Word, Excel et PowerPoint
-│   └── extraire_document_corpus.py
+├── app.py                       # Point d’entrée Streamlit et navigation
+├── requirements.txt             # Dépendances Python
+├── README.md                    # Prise en main et commandes
+├── ecrans/                      # Pages déclarées dans la navigation Streamlit
+├── nurtureai/                   # Code partagé par les pages et les laboratoires
+│   ├── modeles.py               # Profil, parcours, repères et fiches
+│   ├── interface/               # Composants Streamlit et état de session
+│   ├── suivi/                   # Calculs, calendrier, timeline et fiches hebdomadaires
+│   ├── stockage/                # Import et export JSON, sauvegarde navigateur
+│   ├── assistant/               # Recherche documentaire, classification et génération
+│   └── rendez_vous/             # Fiches, préparation assistée et contrôles
 ├── donnees/
-│   ├── application/             # Corpus documentaire, timeline et fiches
+│   ├── application/             # Corpus et contenus de suivi chargés par l’application
 │   ├── essais/                  # Corpus fictifs et cas d’évaluation
-│   └── revues/                  # Revue des sources et résultats des essais
-├── laboratoires/                # Essais manuels et simulations
-├── tests/
-│   └── fixtures/                # Documents fictifs utilisés par les tests d’extraction
+│   └── revues/                  # Sources, couverture et résultats d’essais
+├── outils/                      # Commande d’extraction documentaire
+├── laboratoires/                # Essais manuels en terminal ou dans Streamlit
+├── tests/                       # Tests automatisés des modules et des écrans
+│   └── fixtures/                # Documents fictifs pour les tests d’extraction
 ├── docs/
+│   ├── RECETTE_V1.md            # Scénarios et résultats de vérification V1
 │   └── captures-v1/             # Captures de la démo V1
-├── .github/
-│   └── workflows/
-│       └── tests.yml            # Suite de tests dans GitHub Actions
-├── .devcontainer/               # Configuration de l’environnement de développement
-├── requirements.txt            # Dépendances Python
-├── RECETTE_V1.md                 # Scénarios de vérification V1
-└── README.md
+├── .github/workflows/           # Exécution des tests dans GitHub Actions
+└── .devcontainer/               # Configuration de l’environnement de développement
 ```
 
-### Points d’entrée par usage
-
-| Zone | Points d’entrée |
-| --- | --- |
-| Application | [app.py](app.py) pour la navigation et la session commune, [ecrans/](ecrans/) pour les pages Streamlit. |
-| Règles de suivi | [modeles.py](modeles.py), [calculs.py](nurtureai/suivi/calculs.py), [calendrier.py](nurtureai/suivi/calendrier.py), [timeline.py](nurtureai/suivi/timeline.py) et [fiches_hebdomadaires.py](nurtureai/suivi/fiches_hebdomadaires.py). |
-| Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](nurtureai/stockage/persistance.py) et [stockage_navigateur.py](nurtureai/stockage/stockage_navigateur.py). |
-| Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](nurtureai/assistant/assistant_documentaire.py), [generation_groq.py](nurtureai/assistant/generation_groq.py) et [nurtureai/rendez_vous/](nurtureai/rendez_vous/) pour les fiches et la préparation assistée. |
-| Recherche documentaire | [nurtureai/assistant/](nurtureai/assistant/) pour la validation du corpus, le classement des passages et la résolution des références. |
-| Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/revues/REVUE_SOURCES.md), [couverture du corpus](donnees/revues/COUVERTURE_CORPUS.md) et [outils/](outils/). |
-| Laboratoires | [laboratoires/](laboratoires/) pour les essais manuels de recherche, d’assistant, de classification et de fidélité. |
-| Vérifications | [tests/](tests/), [workflow GitHub Actions](.github/workflows/tests.yml) et [RECETTE_V1.md](RECETTE_V1.md). |
+- **Retrouver un écran.** Les pages sont dans [ecrans/](ecrans/) et leurs composants dans [nurtureai/interface/](nurtureai/interface/).
+- **Suivre une sauvegarde.** L’état de session passe par [etat_session.py](nurtureai/interface/etat_session.py), puis par les modules de [stockage/](nurtureai/stockage/).
+- **Suivre une réponse.** [assistant_documentaire.py](nurtureai/assistant/assistant_documentaire.py) orchestre le traitement documentaire. [generation_groq.py](nurtureai/assistant/generation_groq.py) gère les appels au fournisseur.
+- **Relire les sources et les résultats.** Consulter la [revue des sources](donnees/revues/REVUE_SOURCES.md), la [couverture du corpus](donnees/revues/COUVERTURE_CORPUS.md) et la [recette V1](docs/RECETTE_V1.md).
 
 ## Limites
 

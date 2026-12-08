@@ -114,7 +114,7 @@ Sur les douze questions de couverture :
 * Trois sont évaluées avec réserves.
 * Deux restent en revue.
 
-Les essais distants ont porté sur des questions prédéfinies, sans profil utilisateur transmis. Les réponses ont été comparées aux passages et leurs écarts consignés dans la [revue des sources](donnees/revues/REVUE_SOURCES.md).
+Les essais distants ont porté sur des questions prédéfinies, sans profil utilisateur transmis. Les réponses ont été comparées aux passages et leurs écarts consignés dans la [revue des sources](../donnees/revues/REVUE_SOURCES.md).
 
 Les références conservent les versions des sources et, lorsqu’elle existe, une mention de réutilisation ou d’adaptation. Des tests simulés vérifient le transport et l’affichage de cette mention.
 
@@ -707,7 +707,7 @@ Utiliser un profil fictif et conserver la même largeur de fenêtre et le même 
 
 Profiter du parcours de capture pour mesurer l’affichage des résultats à chaud. Relever les intervalles du clic au résultat séparément des temps de réponse IA. Captures et mesures à effectuer sur la version déployée qui porte le nouveau libellé.
 
-Captures réalisées le 27 novembre 2026 sur [l’instance hébergée](https://nurture-ai.streamlit.app), avec Chrome 158.0.8127.89 en profil isolé et des données fictives. Le libellé « Version de démonstration V1 » était présent. Le SHA de cette prise de mesures n’a pas été relevé. Captures : [conception](docs/captures-v1/01-conception.png), [grossesse à 24 SA](docs/captures-v1/02-grossesse.png), [réponse documentaire et référence HAS](docs/captures-v1/03-assistant.png).
+Captures réalisées le 27 novembre 2026 sur [l’instance hébergée](https://nurture-ai.streamlit.app), avec Chrome 158.0.8127.89 en profil isolé et des données fictives. Le libellé « Version de démonstration V1 » était présent. Le SHA de cette prise de mesures n’a pas été relevé. Captures : [conception](captures-v1/01-conception.png), [grossesse à 24 SA](captures-v1/02-grossesse.png), [réponse documentaire et référence HAS](captures-v1/03-assistant.png).
 
 Mesure à chaud dans le navigateur, via une horloge monotone. Le point de départ est le clic déclenché sur le bouton dans la page. La fin est l’apparition du résultat attendu dans le DOM.
 

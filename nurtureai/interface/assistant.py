@@ -21,7 +21,7 @@ from nurtureai.rendez_vous.preparation_rendez_vous import controler_proposer_et_
 
 
 CHEMIN_CORPUS = (
-    Path(__file__).resolve().parent
+    Path(__file__).resolve().parents[2]
     / "donnees" / "application"
     / "corpus_medical.json"
 )

@@ -3,7 +3,7 @@ from dataclasses import asdict
 from datetime import date, datetime, timezone
 from uuid import UUID
 
-from modeles import UserProfile, ConceptionJourney, PregnancyJourney, Journey, Appointment
+from nurtureai.modeles import UserProfile, ConceptionJourney, PregnancyJourney, Journey, Appointment
 
 def convertir_date(valeur):
     """Convertit une date en texte ISO pour le JSON et refuse les autres types non sérialisables."""
