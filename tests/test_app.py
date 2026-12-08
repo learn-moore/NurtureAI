@@ -2738,7 +2738,7 @@ def test_calendrier_prochaines_regles_et_rendez_vous(
 @pytest.mark.parametrize("cas", ["vide", "erreur", "fiche"])
 def test_affichage_timeline_grossesse(monkeypatch, cas):
     """Vérifie le rendu d’une timeline contenant une étape, vide ou indisponible."""
-    import timeline
+    from nurtureai.suivi import timeline
 
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
@@ -2847,7 +2847,7 @@ def test_timeline_reelle_affiche_sources_et_position(
     jours_sa, libelle
 ):
     """Vérifie les sources et la position des étapes dans la timeline livrée."""
-    from timeline import charger_timeline
+    from nurtureai.suivi.timeline import charger_timeline
 
     etape = next(
         etape for etape in charger_timeline()["etapes"]
@@ -2987,7 +2987,7 @@ def test_timeline_repere_mis_en_avant(
 )
 def test_affichage_fiche_hebdomadaire(monkeypatch, cas):
     """Vérifie le rendu des fiches hebdomadaires avec leurs attributions et leurs états de repli."""
-    import fiches_hebdomadaires
+    from nurtureai.suivi import fiches_hebdomadaires
 
     appels = []
 

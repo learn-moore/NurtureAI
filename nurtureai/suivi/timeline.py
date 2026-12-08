@@ -7,7 +7,7 @@ from modeles import PregnancyJourney
 from nurtureai.suivi.calculs import calculer_age_depuis_dernieres_regles, calculer_age_depuis_dpa
 
 CHEMIN_TIMELINE = (
-    Path(__file__).resolve().parent
+    Path(__file__).resolve().parents[2]
     / "donnees"
     / "timeline_grossesse.json"
 )

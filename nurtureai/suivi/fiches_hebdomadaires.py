@@ -2,10 +2,10 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from timeline import valider_source_etape, valider_statut_editorial, valider_sources_secondaires, lire_date_editoriale
+from nurtureai.suivi.timeline import valider_source_etape, valider_statut_editorial, valider_sources_secondaires, lire_date_editoriale
 
 CHEMIN_FICHES = (
-    Path(__file__).resolve().parent
+    Path(__file__).resolve().parents[2]
     / "donnees"
     / "fiches_hebdomadaires.json"
 )

@@ -321,9 +321,10 @@ NurtureAI/
 ├── nurtureai/                   # Modules de l’application
 │   └── suivi/                   # Règles des parcours de suivi
 │       ├── calculs.py           # Calculs de cycle et datation de grossesse
-│       └── calendrier.py        # Grille mensuelle et événements du parcours
+│       ├── calendrier.py        # Grille mensuelle et événements du parcours
+│       ├── timeline.py          # Repères de la timeline de grossesse
+│       └── fiches_hebdomadaires.py  # Fiches par semaine SA
 ├── modeles.py                   # Données et invariants du profil
-├── timeline.py                  # Repères de la timeline de grossesse
 ├── interface_*.py               # Composants d’interface appelés par les écrans
 ├── etat_session.py              # État de session et transitions de parcours
 ├── persistance.py               # Import et export du profil JSON
@@ -354,7 +355,7 @@ NurtureAI/
 | Zone | Points d’entrée |
 | --- | --- |
 | Application | [app.py](app.py) pour la navigation et la session commune, [ecrans/](ecrans/) pour les pages Streamlit. |
-| Règles de suivi | [modeles.py](modeles.py), [calculs.py](nurtureai/suivi/calculs.py), [calendrier.py](nurtureai/suivi/calendrier.py) et [timeline.py](timeline.py). |
+| Règles de suivi | [modeles.py](modeles.py), [calculs.py](nurtureai/suivi/calculs.py), [calendrier.py](nurtureai/suivi/calendrier.py) [timeline.py](nurtureai/suivi/timeline.py) et [fiches_hebdomadaires.py](nurtureai/suivi/fiches_hebdomadaires.py). |
 | Sauvegarde | [etat_session.py](etat_session.py), [persistance.py](persistance.py) et [stockage_navigateur.py](stockage_navigateur.py). |
 | Assistant et rendez-vous | [interface_assistant.py](interface_assistant.py), [assistant_documentaire.py](assistant_documentaire.py), [generation_groq.py](generation_groq.py) et [preparation_rendez_vous.py](preparation_rendez_vous.py). |
 | Sources et extraction | [donnees/](donnees/), [revue des sources](donnees/REVUE_SOURCES.md), [couverture du corpus](donnees/COUVERTURE_CORPUS.md) et [outils/](outils/). |

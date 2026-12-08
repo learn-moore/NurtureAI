@@ -17,8 +17,8 @@ from nurtureai.suivi.calculs import (
 )
 from modeles import ConceptionJourney, PregnancyJourney
 from fiches_rendez_vous import exporter_fiche_texte
-from timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calculer_jours_sa_timeline
-from fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
+from nurtureai.suivi.timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calculer_jours_sa_timeline
+from nurtureai.suivi.fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
 from ecrans import LIBELLES_PARCOURS
 from interface_cycle import afficher_diagramme_cycle
 from interface_timeline import LIBELLES_POSITIONS, afficher_graphique_timeline

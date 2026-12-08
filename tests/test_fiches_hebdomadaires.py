@@ -2,7 +2,7 @@ import pytest
 import json
 from copy import deepcopy
 
-from fiches_hebdomadaires import selectionner_fiche_semaine, fiche_hebdomadaire_affichable, charger_fiches_hebdomadaires
+from nurtureai.suivi.fiches_hebdomadaires import selectionner_fiche_semaine, fiche_hebdomadaire_affichable, charger_fiches_hebdomadaires
 
 
 @pytest.mark.parametrize(
