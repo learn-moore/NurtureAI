@@ -14,6 +14,7 @@ def rendez_vous_du_mois(
     annee: int,
     mois: int,
 ) -> tuple[Appointment, ...]:
+    """Renvoie les fiches datées du parcours et du mois demandés, triées par date."""
     if type(annee) is not int or type(mois) is not int:
         raise ValueError("L’année et le mois doivent être des entiers.")
 
@@ -95,6 +96,7 @@ def regles_du_mois(
     annee: int,
     mois: int,
 ) -> tuple[EvenementCalendrier, ...]:
+    """Distingue le début des règles déclaré des jours estimés qui suivent dans le mois."""
     grille = construire_grille_mois(annee, mois)
 
     if reperes.last_period_date is None:
@@ -132,6 +134,10 @@ def dpa_du_mois(
     annee: int,
     mois: int,
 ) -> tuple[EvenementCalendrier, ...]:
+    """Renvoie la DPA saisie ou calculée si elle tombe dans le mois demandé.
+
+    Le calcul à partir des dernières règles nécessite une durée de terme renseignée.
+    """
     if type(annee) is not int or type(mois) is not int:
         raise ValueError("L’année et le mois doivent être des entiers.")
 
@@ -172,6 +178,7 @@ def prochaines_regles_du_mois(
     annee: int,
     mois: int,
 ) -> tuple[EvenementCalendrier, ...]:
+    """Renvoie le début estimé des prochaines règles s’il tombe dans le mois demandé."""
     if type(annee) is not int or type(mois) is not int:
         raise ValueError("L’année et le mois doivent être des entiers.")
 

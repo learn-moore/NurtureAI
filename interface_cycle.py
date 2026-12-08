@@ -5,6 +5,10 @@ from calculs import ReperesDiagrammeCycle, simuler_fenetre_fertile
 
 
 def afficher_diagramme_cycle(reperes: ReperesDiagrammeCycle) -> None:
+    """Affiche les repères du cycle dans une figure polaire.
+
+    L’activation du contrôle de simulation ajoute l’ovulation et la fenêtre fertile estimées.
+    """
     st.markdown("**Cycle de référence**")
     st.caption(
         f"Durée moyenne saisie de {reperes.duree_cycle} jours. "
@@ -13,6 +17,7 @@ def afficher_diagramme_cycle(reperes: ReperesDiagrammeCycle) -> None:
 
     dernier_jour_regles = reperes.jours_regles_estimes.stop - 1
     figure = go.Figure()
+    # Les bornes des secteurs sont des décalages depuis J1, convertis en degrés.
     segments = (
         (0, 1, "Début des règles déclaré (J1)", "#9F2B51"),
         (1, dernier_jour_regles, "Jours de règles estimés", "#D98BA2"),

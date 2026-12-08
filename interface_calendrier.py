@@ -22,6 +22,7 @@ def afficher_grille_graphique(
     evenements_par_jour: dict[date, EvenementCalendrier],
     rendez_vous_par_jour: dict[date, int],
 ) -> None:
+    """Trace le mois avec une couleur par nature de repère et un compteur de rendez-vous par jour."""
     couleurs = []
     libelles = []
     details = []
@@ -103,6 +104,10 @@ def afficher_calendrier(
     profil_calendrier: UserProfile,
     libelles_parcours: dict[str, str],
 ) -> None:
+    """Affiche les sélecteurs de parcours et de mois, puis les événements filtrés.
+
+    Une demande issue de l’historique présélectionne l’archive et son mois de fin.
+    """
     st.subheader("Calendrier du parcours")
     archive_demandee = st.session_state.pop("calendrier_archive_demandee", None)
 

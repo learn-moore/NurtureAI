@@ -33,6 +33,7 @@ def selectionner_fiche_semaine(
     return correspondances[0] if correspondances else None
 
 def valider_attribution_fiche(fiche: dict) -> None:
+    """Valide, si elle existe, l’attribution de la fiche et son URL HTTPS sans identifiants."""
     if "attribution" not in fiche:
         return
 
@@ -67,6 +68,7 @@ def valider_attribution_fiche(fiche: dict) -> None:
         )
 
 def fiche_hebdomadaire_affichable(fiche: dict) -> bool:
+    """Valide une fiche et indique si sa revue et ses statuts permettent de l’afficher."""
     if not isinstance(fiche, dict):
         raise ValueError("Une fiche doit être un objet.")
 
@@ -98,6 +100,10 @@ def fiche_hebdomadaire_affichable(fiche: dict) -> bool:
 def charger_fiches_hebdomadaires(
     chemin: Path = CHEMIN_FICHES,
 ) -> tuple[dict, ...]:
+    """Charge les fiches affichables triées par semaine SA.
+
+    Les identifiants et semaines doivent rester uniques dans tout le fichier.
+    """
     try:
         donnees = json.loads(chemin.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as erreur:

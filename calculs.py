@@ -4,6 +4,7 @@ from datetime import date, timedelta
 def estimer_prochaines_regles(
         dernieres_regles: date, duree_cycle: int,
 ) -> date:
+    """Estime le prochain début des règles en ajoutant une durée de cycle positive."""
     if duree_cycle <= 0:
         raise ValueError(
             "La durée du cycle doit être strictement positive."
@@ -14,6 +15,7 @@ def calculer_jour_cycle(
         dernieres_regles: date,
         date_reference: date,
 ) -> int:
+    """Compte les jours écoulés depuis le début déclaré, qui correspond à J1."""
     if dernieres_regles > date_reference:
         raise ValueError(
             "La date des dernières règles ne peut pas être postérieur à la date de référence."
@@ -24,6 +26,7 @@ def valider_durees_cycle(
     duree_cycle: int,
     duree_regles: int,
 ) -> None:
+    """Exige des durées positives et des règles d’une durée au plus égale au cycle."""
     if duree_cycle <= 0:
         raise ValueError("La durée du cycle doit être strictement positive.")
 
@@ -43,13 +46,19 @@ class FenetreFertileSimulee:
 
     @property
     def premier_jour(self) -> int:
+        """Renvoie le jour d’ouverture de la fenêtre simulée, cinq jours avant l’ovulation."""
         return self.jour_ovulation - 5
 
 
 def simuler_fenetre_fertile(
     debut_cycle: date, duree_cycle: int
 ) -> FenetreFertileSimulee | None:
-    """Applique la convention pédagogique du simulateur."""
+    """Simule l’ovulation au jour égal à la durée du cycle moins 14.
+
+    La fenêtre couvre les cinq jours précédents et le jour simulé.
+    Renvoie None si la fenêtre commencerait avant J1.
+    """
+    # La fenêtre simulée doit tenir entièrement dans le cycle, à partir de J1.
     jour_ovulation = duree_cycle - 14
     if jour_ovulation < 6:
         return None
@@ -72,6 +81,7 @@ class ReperesDiagrammeCycle:
 
     @property
     def jour_dans_cycle_de_reference(self) -> int | None:
+        """Renvoie le jour courant s’il est encore dans le cycle de référence."""
         if self.jour_cycle <= self.duree_cycle:
             return self.jour_cycle
         return None
@@ -84,6 +94,11 @@ def preparer_reperes_diagramme_cycle(
     duree_cycle: int,
     duree_regles: int,
 ) -> ReperesDiagrammeCycle | None:
+    """Prépare les repères personnels à dessiner à partir d’un début de règles déclaré.
+
+    Renvoie None si la date manque ou est future. Si l’estimation des prochaines
+    règles dépasse la plage de dates, conserve les autres repères.
+    """
     if dernieres_regles is None or dernieres_regles > date_reference:
         return None
 
@@ -95,6 +110,7 @@ def preparer_reperes_diagramme_cycle(
 
     return ReperesDiagrammeCycle(
         debut_regles_declare=dernieres_regles,
+        # J1 est déclaré. Seuls les jours suivants sont estimés.
         jours_regles_estimes=range(2, duree_regles + 1),
         duree_cycle=duree_cycle,
         jour_cycle=calculer_jour_cycle(dernieres_regles, date_reference),
@@ -106,6 +122,7 @@ def calculer_age_depuis_dernieres_regles(
     dernieres_regles: date,
     date_reference: date,
 ) -> tuple[int, int]:
+    """Renvoie les semaines et jours SA écoulés depuis les dernières règles."""
     if dernieres_regles > date_reference:
         raise ValueError(
             "La date des dernières règles ne peut pas être postérieure à la date de référence."

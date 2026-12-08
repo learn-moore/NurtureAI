@@ -13,6 +13,7 @@ CHEMIN_TIMELINE = (
 )
 
 def charger_timeline(chemin: Path = CHEMIN_TIMELINE) -> dict:
+    """Charge le JSON éditorial et valide le schéma, les étapes et leurs identifiants."""
     try:
         texte = chemin.read_text(encoding="utf-8")
         donnees = json.loads(texte)
@@ -78,6 +79,7 @@ def charger_timeline(chemin: Path = CHEMIN_TIMELINE) -> dict:
     return donnees
 
 def valider_fenetre_timeline(fenetre: object) -> None:
+    """Vérifie que la fenêtre utilise des bornes inclusives et ordonnées en jours SA."""
     champs = {"unit", "start", "end", "bounds"}
 
     if not isinstance(fenetre, dict) or set(fenetre) != champs:
@@ -109,6 +111,7 @@ def valider_fenetre_timeline(fenetre: object) -> None:
         )
 
 def valider_texte_etape(etape: dict) -> None:
+    """Vérifie les champs textuels, l’identifiant et les questions d’une étape."""
     for champ in ("id", "title", "when", "why", "how"):
         valeur = etape.get(champ)
 
@@ -143,6 +146,7 @@ def lire_date_editoriale(
     *,
     facultative: bool = False,
 ) -> date | None:
+    """Lit une date canonique AAAA-MM-JJ, avec une valeur nulle si le champ est facultatif."""
     if valeur is None and facultative:
         return None
 
@@ -167,6 +171,7 @@ def lire_date_editoriale(
 
 
 def valider_source_etape(etape: dict) -> None:
+    """Valide les métadonnées de la source principale et les dates de consultation et de revue."""
     source = etape.get("source")
     champs = {
         "name", "title", "url", "section",
@@ -241,6 +246,7 @@ def valider_source_etape(etape: dict) -> None:
         )
 
 def valider_statut_editorial(etape: dict) -> None:
+    """Vérifie que le statut indique un brouillon, une approbation ou un rejet."""
     if etape.get("editorial_status") not in (
         "draft", "approved", "rejected"
     ):
@@ -252,6 +258,7 @@ def valider_statut_editorial(etape: dict) -> None:
 def charger_etapes_affichables(
     chemin: Path = CHEMIN_TIMELINE,
 ) -> tuple[dict, ...]:
+    """Retient les étapes revues dont le contenu et la réutilisation sont approuvés."""
     donnees = charger_timeline(chemin)
 
     return tuple(
@@ -266,6 +273,10 @@ def situer_fenetre_timeline(
     fenetre: dict,
     jours_sa: int | None,
 ) -> str:
+    """Classe la fenêtre comme à venir, en cours ou passée selon l’âge en jours SA.
+
+    Un âge absent donne une position inconnue. Les deux bornes appartiennent à la fenêtre.
+    """
     valider_fenetre_timeline(fenetre)
 
     if jours_sa is None:
@@ -288,6 +299,10 @@ def calculer_jours_sa_timeline(
     reperes: PregnancyJourney | None,
     date_reference: date,
 ) -> int | None:
+    """Convertit les repères de datation en un nombre de jours SA.
+
+    Renvoie None sans repères ou si une DPA est fournie sans durée de terme.
+    """
     if type(date_reference) is not date:
         raise ValueError(
             "La date de référence doit être une date."
@@ -331,6 +346,7 @@ def construire_timeline(
     *,
     chemin: Path = CHEMIN_TIMELINE,
 ) -> tuple[dict, ...]:
+    """Trie les étapes affichables par fenêtre puis identifiant et ajoute leur position temporelle."""
     jours_sa = calculer_jours_sa_timeline(
         reperes,
         date_reference,
@@ -358,6 +374,7 @@ def construire_timeline(
     )
 
 def valider_sources_secondaires(etape: dict) -> None:
+    """Vérifie les références secondaires et l’unicité des URL, source principale comprise."""
     sources = etape.get("secondary_sources", [])
 
     if not isinstance(sources, list):
@@ -422,7 +439,10 @@ def valider_sources_secondaires(etape: dict) -> None:
 def choisir_etape_a_mettre_en_avant(
     elements: tuple[dict, ...],
 ) -> dict | None:
-    """Sélectionne un repère dans la timeline déjà triée."""
+    """Retient la première étape en cours, sinon la première à venir.
+
+    Les éléments sont déjà triés par fenêtre. Sans étape admissible, renvoie None.
+    """
     for position in ("current", "upcoming"):
         for element in elements:
             if element["position"] == position:

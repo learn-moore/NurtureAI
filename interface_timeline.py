@@ -22,6 +22,10 @@ COULEURS_POSITIONS = {
 def afficher_graphique_timeline(
     elements: tuple[dict, ...], jours_sa: int | None
 ) -> None:
+    """Affiche les fenêtres des étapes et situe le repère actuel s’il est connu.
+
+    Les positions sont tracées en jours SA et l’axe affiche des semaines SA.
+    """
     if not elements:
         return
 
@@ -36,6 +40,7 @@ def afficher_graphique_timeline(
             orientation="h",
             y=[etape["id"] for etape in etapes],
             base=[fenetre["start"] for fenetre in fenetres],
+            # Les deux jours aux bornes font partie de la fenêtre graphique.
             x=[fenetre["end"] - fenetre["start"] + 1 for fenetre in fenetres],
             marker_color=[COULEURS_POSITIONS[position] for position in positions],
             customdata=[
