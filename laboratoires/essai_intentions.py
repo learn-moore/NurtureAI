@@ -18,6 +18,7 @@ def toujours_indetermine(question: str) -> Intention | None:
 
 
 def main():
+    """Évalue en terminal la stratégie toujours indéterminée sur les cas fictifs locaux."""
     donnees = json.loads(CHEMIN.read_text(encoding="utf-8"))
     evaluations = evaluer_classifieur(
         donnees["cas"],

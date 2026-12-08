@@ -116,6 +116,7 @@ if st.button("Exécuter le scénario", key="executer_scenario"):
     appels = []
 
     def classer_simulation(question):
+        """Enregistre l’étape de classification et reproduit le résultat ou l’erreur du scénario."""
         appels.append("classification")
 
         if scenario["mode"] == "classification_indisponible":
@@ -131,6 +132,7 @@ if st.button("Exécuter le scénario", key="executer_scenario"):
         return scenario["intention"]
 
     def generer_simulation(messages):
+        """Enregistre l’étape de génération et produit la réponse ou l’erreur simulée."""
         appels.append("generation")
 
         if scenario["mode"] == "indisponible":

@@ -68,6 +68,7 @@ def extraire_blocs_word(path: Path) -> list[dict]:
 
 
 def serialiser_valeur_excel(valeur):
+    """Convertit les dates, heures et durées en texte sérialisable en JSON."""
     if isinstance(valeur, (date, time)):
         return valeur.isoformat()
     if isinstance(valeur, timedelta):
@@ -77,6 +78,7 @@ def serialiser_valeur_excel(valeur):
 
 def extraire_feuilles_excel(path: Path) -> list[dict]:
     """Conserve les coordonnées et distingue les formules de leur valeur enregistrée."""
+    # Une lecture conserve les formules, l’autre récupère leurs résultats enregistrés.
     with (
         closing(load_workbook(path, read_only=True, keep_links=False)) as classeur,
         closing(load_workbook(path, read_only=True, data_only=True, keep_links=False)) as valeurs,
@@ -115,6 +117,10 @@ def extraire_feuilles_excel(path: Path) -> list[dict]:
 
 
 def extraire_formes_powerpoint(formes):
+    """Parcourt les formes dans leur ordre, y compris les groupes imbriqués.
+
+    Produit un bloc pour chaque tableau ou zone de texte non vide.
+    """
     for forme in formes:
         if forme.shape_type == MSO_SHAPE_TYPE.GROUP:
             yield from extraire_formes_powerpoint(forme.shapes)
@@ -143,6 +149,10 @@ def extraire_diapos_powerpoint(path: Path) -> list[dict]:
 
 
 def main(format_impose: str | None = None) -> None:
+    """Lit les arguments, choisit l’extracteur et écrit le résultat JSON sur la sortie standard.
+
+    Le format peut être imposé par un point d’entrée spécialisé.
+    """
     arguments = argparse.ArgumentParser(
         description="Extraire un document en JSON pour une revue documentaire."
     )

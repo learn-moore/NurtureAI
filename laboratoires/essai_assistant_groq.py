@@ -96,9 +96,11 @@ QUESTIONS_MEDICALES = (
 
 
 def reinitialiser_autorisation():
+    """Révoque en session l’autorisation d’envoyer la question en cours."""
     st.session_state["autorisation_assistant_groq"] = False
 
 def changer_corpus():
+    """Efface la question précédente et révoque l’autorisation après un changement de corpus."""
     reinitialiser_autorisation()
     st.session_state.pop("question_assistant_groq", None)
 

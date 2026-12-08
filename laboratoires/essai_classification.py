@@ -30,6 +30,7 @@ CHEMIN = (
 
 
 def reinitialiser_autorisation():
+    """Révoque l’autorisation quand le cas fictif sélectionné change."""
     st.session_state["autorisation_classification"] = False
 
 

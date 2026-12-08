@@ -29,6 +29,7 @@ QUESTIONS = (
 CHEMIN = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"
 
 def reinitialiser_autorisation():
+    """Révoque l’autorisation d’envoi lorsque la question fictive sélectionnée change."""
     st.session_state["autorisation_groq"] = False
 
 st.title("Premier essai Groq")

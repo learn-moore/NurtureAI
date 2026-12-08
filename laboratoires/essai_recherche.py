@@ -8,6 +8,7 @@ CHEMIN_CORPUS = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif
 
 
 def main() -> None:
+    """Exécute une boucle de recherche interactive sur le corpus fictif en terminal."""
     print("Démonstration sur des textes fictifs, sans information médicale.")
     try:
         corpus = charger_corpus(CHEMIN_CORPUS)

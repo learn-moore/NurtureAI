@@ -6,6 +6,7 @@ from recherche_documentaire import rechercher_corpus
 from rapport_recherche import construire_rapport_recherche
 
 def main() -> None:
+    """Écrit au chemin indiqué le rapport de la recherche fictive « profil »."""
     arguments = argparse.ArgumentParser(
         description="Exporter une recherche sur le corpus fictif."
     )
