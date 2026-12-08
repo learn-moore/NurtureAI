@@ -175,7 +175,11 @@ def afficher_stockage_navigateur(
     on_effacement: Callable[[], None],
     sauvegarde_auto: bool = False,
 ):
-    """Affiche le composant et retourne les données du navigateur."""
+    """Affiche le composant de sauvegarde et retourne le dernier état reçu.
+
+    La lecture initiale sert de référence tant que le composant n’a pas publié
+    son propre état. Le rappel d’effacement est relié au retour du navigateur.
+    """
     reference_initiale = st.session_state.get(
         "lecture_initiale_stockage",
         {},
@@ -233,6 +237,10 @@ _composant_lecture_initiale = st.components.v2.component( # type: ignore
 
 
 def lire_sauvegarde_initiale():
+    """Demande la première lecture du profil local et renvoie le résultat quand il est disponible.
+
+    Le composant retourne un état de lecture et le texte stocké. Avant sa réponse, la fonction renvoie None.
+    """
     key = "lecture_initiale_profil"
     etat = st.session_state.get(key, {})
 

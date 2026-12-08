@@ -13,6 +13,7 @@ class ConceptionJourney:
     cycle_regularity: Literal["regular", "irregular", "unknown"] = "unknown"
 
     def __post_init__(self):
+        """Valide les durées du cycle et la régularité déclarée."""
         valider_durees_cycle(
             self.average_cycle_length,
             self.period_length,
@@ -34,6 +35,7 @@ class PregnancyJourney:
     dating_rule_version: str | None = None
 
     def __post_init__(self):
+        """Vérifie la référence requise par la méthode de datation et la convention de terme éventuelle."""
         if self.dating_method not in ("last_period", "due_date"):
             raise ValueError("Méthode de datation inconnue.")
 
@@ -80,6 +82,7 @@ class Journey:
     resume_note: str | None = None
 
     def __post_init__(self):
+        """Valide la cohérence du statut, des dates, des repères et des champs de reprise."""
         if self.resumed_from_id is not None and (
             not isinstance(self.resumed_from_id, str)
             or not self.resumed_from_id.strip()
@@ -129,6 +132,7 @@ class Journey:
                     )
 
     def terminer(self, end_date: date) -> "Journey":
+        """Renvoie une copie clôturée du parcours actif à la date indiquée."""
         if self.status != "active":
             raise ValueError("Ce parcours est déjà terminé.")
 
@@ -139,6 +143,7 @@ class Journey:
         )
 
     def renseigner_reperes(self, details: ConceptionJourney | PregnancyJourney,) -> "Journey":
+        """Renvoie une copie du parcours actif avec les repères fournis."""
         if self.status != "active":
             raise ValueError(
                 "Les repères d’un parcours terminé ne sont pas modifiables."
@@ -157,6 +162,7 @@ class UserProfile:
     appointments: "tuple[Appointment, ...]" = ()
 
     def __post_init__(self):
+        """Vérifie l’unicité du parcours actif et l’intégrité des liens entre parcours et fiches."""
         identifiants = [parcours.id for parcours in self.journeys]
 
         if len(identifiants) != len(set(identifiants)):
@@ -205,6 +211,7 @@ class UserProfile:
         self._verifier_copies_rendez_vous()
 
     def _verifier_copies_rendez_vous(self) -> None:
+        """Vérifie que chaque copie désigne une fiche du parcours d’origine et reste unique dans le suivi repris."""
         parcours_par_id = {parcours.id: parcours for parcours in self.journeys}
         fiches_par_id = {fiche.id: fiche for fiche in self.appointments}
         copies = set()
@@ -219,6 +226,7 @@ class UserProfile:
             copies.add(cle)
 
     def _verifier_reprises(self) -> None:
+        """Contrôle que chaque reprise suit une archive du même type et que la filiation ne forme aucune boucle."""
         parcours_par_id = {parcours.id: parcours for parcours in self.journeys}
         reprises = {
             parcours.id: parcours.resumed_from_id
@@ -237,6 +245,7 @@ class UserProfile:
             ):
                 raise ValueError("La reprise doit référencer un parcours terminé du même type.")
 
+        # Les chaînes déjà vérifiées peuvent être partagées par plusieurs branches.
         verifies = set()
         for identifiant in reprises:
             chemin = set()
@@ -248,6 +257,7 @@ class UserProfile:
             verifies.update(chemin)
 
     def _verifier_parcours_modifiable(self, journey_id: str) -> None:
+        """Lève une erreur si le parcours est introuvable ou si son archive est en lecture seule."""
         parcours = next(
             (
                 journey for journey in self.journeys
@@ -263,6 +273,7 @@ class UserProfile:
             raise ValueError("Les fiches d’un parcours archivé sont en lecture seule.")
 
     def ajouter_rendez_vous(self, fiche: "Appointment") -> "UserProfile":
+        """Renvoie un profil auquel est ajoutée la fiche d’un parcours modifiable."""
         if not isinstance(fiche, Appointment):
             raise ValueError("Une fiche de rendez-vous est requise.")
 
@@ -274,6 +285,10 @@ class UserProfile:
         )
 
     def copier_fiche_archivee(self, origine_id: str) -> "UserProfile":
+        """Copie sans date une fiche de l’archive à l’origine du suivi actif.
+
+        Si cette fiche a déjà été copiée dans le suivi actif, renvoie le profil courant.
+        """
         actif = next(
             (parcours for parcours in self.journeys if parcours.id == self.active_journey_id),
             None,
@@ -282,12 +297,14 @@ class UserProfile:
         if actif is None or source is None or source.journey_id != actif.resumed_from_id:
             raise ValueError("Choisissez une fiche du parcours d’origine du suivi actif.")
 
+        # Un deuxième clic sur la même fiche laisse le profil tel quel.
         if any(
             fiche.journey_id == actif.id and fiche.copied_from_id == source.id
             for fiche in self.appointments
         ):
             return self
 
+        # La copie apparaît au calendrier du nouveau suivi après la saisie d’une date.
         return self.ajouter_rendez_vous(Appointment(
             journey_id=actif.id,
             appointment_type=source.appointment_type,
@@ -298,6 +315,7 @@ class UserProfile:
         ))
 
     def supprimer_rendez_vous(self, identifiant: str) -> "UserProfile":
+        """Renvoie un profil privé de la fiche identifiée, si son parcours est modifiable."""
         fiche_cible = next(
             (
                 fiche for fiche in self.appointments
@@ -330,6 +348,10 @@ class UserProfile:
         topics: tuple[str, ...],
         modifie_le: datetime,
     ) -> "UserProfile":
+        """Renvoie un profil avec la fiche mise à jour en conservant son identité et sa provenance.
+
+        L’horodatage fourni doit inclure un fuseau et respecter la chronologie de la fiche.
+        """
         ancienne = next(
             (
                 fiche for fiche in self.appointments
@@ -373,6 +395,7 @@ class UserProfile:
         )
 
     def demarrer_parcours(self, type_parcours: Literal["conception", "pregnancy"], start_date: date,) -> "UserProfile":
+        """Crée un parcours sans repères si le profil ne comporte aucun parcours actif."""
         if self.active_journey_id is not None:
             raise ValueError("Un parcours est déjà actif.")
 
@@ -390,6 +413,10 @@ class UserProfile:
     def reprendre_parcours(
         self, origine_id: str, start_date: date, *, commentaire: str | None = None
     ) -> "UserProfile":
+        """Crée un suivi actif du même type à partir d’une archive terminée.
+
+        Le nouveau parcours référence l’archive et accepte un commentaire facultatif.
+        """
         if self.active_journey_id is not None:
             raise ValueError("Terminez le parcours actif avant de reprendre une archive.")
 
@@ -402,6 +429,8 @@ class UserProfile:
                 raise ValueError("Le commentaire de reprise doit être du texte.")
             commentaire = commentaire.strip() or None
 
+        # Le nouveau suivi hérite du type et conserve un lien vers l’archive.
+        # Ses repères seront saisis dans le nouveau parcours.
         parcours = Journey(
             type=origine.type,
             start_date=start_date,
@@ -415,6 +444,7 @@ class UserProfile:
         )
 
     def terminer_parcours_actif(self, end_date: date) -> "UserProfile":
+        """Renvoie un profil dont le parcours actif est clôturé et figure dans l’historique."""
         if self.active_journey_id is None:
             raise ValueError("Aucun parcours actif à terminer.")
 
@@ -432,6 +462,7 @@ class UserProfile:
         )
 
     def changer_parcours(self, nouveau_type: Literal["conception", "pregnancy"], date_transition: date,) -> "UserProfile":
+        """Clôt le suivi en cours et en ouvre un autre à la même date."""
         profil_sans_parcours_actif = self.terminer_parcours_actif(date_transition)
 
         return profil_sans_parcours_actif.demarrer_parcours(
@@ -440,6 +471,7 @@ class UserProfile:
         )
 
     def renseigner_reperes_actifs(self, details: ConceptionJourney | PregnancyJourney,) -> "UserProfile":
+        """Renvoie un profil avec les repères mis à jour sur son seul parcours actif."""
         if self.active_journey_id is None:
             raise ValueError("Aucun parcours actif à renseigner.")
 
@@ -487,6 +519,10 @@ class Appointment:
     copied_from_id: str | None = None
 
     def __post_init__(self):
+        """Valide le contenu et les identifiants de la fiche.
+
+        À la création, la date de modification prend par défaut la valeur de l’horodatage de création.
+        """
         if self.appointment_type not in (
             "preconception",
             "follow_up",

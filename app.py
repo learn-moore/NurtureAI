@@ -1,3 +1,5 @@
+"""Point d’entrée Streamlit pour le chargement du profil et les écrans de suivi."""
+
 import streamlit as st
 from datetime import (
     date,
@@ -131,6 +133,7 @@ if transition is not None:
     )
     etat = etat_ecriture_transition(export_candidat, retour)
 
+    # Interrompre le rendu de cette exécution pour attendre le retour du navigateur.
     if etat == "en_attente":
         st.stop()
 
@@ -143,6 +146,7 @@ if transition is not None:
              if parcours.id == profil_precedent.active_journey_id),
             None,
         )
+        # La relecture a confirmé l’écriture. On peut basculer le profil en session.
         remplacer_profil_session(candidat)
 
         if ancien_parcours is None:

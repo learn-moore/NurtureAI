@@ -7,6 +7,7 @@ from calendrier import decaler_mois
 
 
 def initialiser_session():
+    """Initialise les clés de suivi et le profil lors du premier passage dans la session."""
     if "suivi_conception" not in st.session_state:
         st.session_state["suivi_conception"] = None
 
@@ -17,6 +18,7 @@ def initialiser_session():
         st.session_state["profil"] = UserProfile()
 
 def effacer_reperes_conception():
+    """Réinitialise le formulaire de conception et son résultat calculé en session."""
     st.session_state["suivi_conception"] = None
     st.session_state["conception_dernieres_regles"] = None
     st.session_state["conception_duree_cycle"] = 28
@@ -25,6 +27,7 @@ def effacer_reperes_conception():
     st.session_state["confirmer_effacement_conception"] = False
 
 def effacer_reperes_grossesse():
+    """Réinitialise le formulaire de grossesse, y compris sa convention de datation."""
     st.session_state["suivi_grossesse"] = None
     st.session_state["methode_datation_grossesse"] = "dernieres_regles"
     st.session_state["date_regles_grossesse"] = None
@@ -33,6 +36,7 @@ def effacer_reperes_grossesse():
     st.session_state["terme_reference_grossesse"] = None
 
 def terminer_parcours_actif():
+    """Clôt le parcours actif à la date du jour et réinitialise la confirmation."""
     profil = st.session_state["profil"]
 
     st.session_state["profil"] = profil.terminer_parcours_actif(
@@ -42,6 +46,10 @@ def terminer_parcours_actif():
     st.session_state["confirmer_fin_parcours"] = False
 
 def changer_parcours_actif():
+    """Prépare le passage à l’autre type de suivi après confirmation de l’utilisateur.
+
+    La validation par le navigateur intervient avant le remplacement du profil courant.
+    """
     if (
         st.session_state.get("transition_en_attente") is not None
         or not st.session_state.get("confirmer_changement_parcours")
@@ -66,6 +74,9 @@ def changer_parcours_actif():
 
 
 def mettre_transition_en_attente(candidat: UserProfile):
+    # Conserver le même export horodaté entre les réexécutions de Streamlit.
+    # Le profil courant reste disponible tant que l’écriture est en attente.
+    """Conserve en session le profil candidat et le JSON exact à écrire dans le navigateur."""
     st.session_state["transition_en_attente"] = (
         candidat,
         exporter_profil(candidat),
@@ -73,6 +84,10 @@ def mettre_transition_en_attente(candidat: UserProfile):
 
 
 def reprendre_parcours_archive(origine_id: str):
+    """Prépare la reprise de l’archive avec le commentaire saisi.
+
+    Une erreur de validation du modèle est mise en session pour être affichée.
+    """
     if st.session_state.get("transition_en_attente") is not None:
         return
 
@@ -90,6 +105,7 @@ def reprendre_parcours_archive(origine_id: str):
     mettre_transition_en_attente(candidat)
 
 def reprendre_reperes_conception():
+    """Préremplit le formulaire avec les repères conception enregistrés dans le parcours actif."""
     profil = st.session_state["profil"]
 
     parcours_actif = next(
@@ -109,6 +125,7 @@ def reprendre_reperes_conception():
     if not isinstance(reperes, ConceptionJourney):
         return
 
+    # Le modèle stocke des codes stables et le formulaire attend des libellés.
     regularites = {
         "regular": "Régulier",
         "irregular": "Irrégulier",
@@ -126,6 +143,7 @@ def reprendre_reperes_conception():
 
 
 def reprendre_reperes_grossesse():
+    """Préremplit la méthode de datation et sa référence depuis le parcours grossesse actif."""
     profil = st.session_state["profil"]
 
     parcours_actif = next(
@@ -165,10 +183,12 @@ def reprendre_reperes_grossesse():
     st.session_state["suivi_grossesse"] = None
 
 def annuler_confirmation_import():
+    """Réinitialise la confirmation et le message d’import quand le fichier change."""
     st.session_state["confirmer_import"] = False
     st.session_state["message_import"] = None
 
 def effacer_saisies_rendez_vous():
+    """Retire les saisies, états de confirmation et messages des fiches de rendez-vous en session."""
     prefixes = (
         "type_rdv_",
         "date_rdv_",
@@ -197,11 +217,16 @@ def effacer_saisies_rendez_vous():
             del st.session_state[cle]
 
 def effacer_session_assistant():
+    """Retire les échanges, aperçus et autres états de session de l’assistant."""
     for cle in list(st.session_state):
         if cle.startswith("assistant_"): # type: ignore
             del st.session_state[cle]
 
 def remplacer_profil_session(profil: UserProfile):
+    """Installe un profil et ouvre l’écran correspondant à son suivi actif.
+
+    Les formulaires et états liés au profil précédent sont réinitialisés avant le changement d’écran.
+    """
     effacer_reperes_conception()
     effacer_reperes_grossesse()
     effacer_saisies_rendez_vous()
@@ -231,6 +256,7 @@ def remplacer_profil_session(profil: UserProfile):
 
 
 def appliquer_import(profil_importe: UserProfile):
+    """Remplace le profil de session par le profil importé après confirmation."""
     if not st.session_state.get("confirmer_import", False):
         return
 
@@ -239,6 +265,7 @@ def appliquer_import(profil_importe: UserProfile):
 
 
 def restaurer_profil_local(profil_local: UserProfile):
+    """Remplace le profil de session par la sauvegarde locale après confirmation."""
     if not st.session_state.get("confirmer_restauration_locale", False):
         return
 
@@ -249,6 +276,7 @@ def restaurer_profil_local(profil_local: UserProfile):
     )
 
 def effacer_profil_complet():
+    """Vide la session après confirmation et réinitialise un profil vierge."""
     if not st.session_state.get("confirmer_effacement_total", False):
         return
 
@@ -260,6 +288,7 @@ def effacer_profil_complet():
     )
 
 def demarrer_nouveau_parcours(type_parcours: str):
+    """Démarre un parcours à la date du jour et réinitialise les formulaires de suivi."""
     profil = st.session_state["profil"]
 
     nouveau_profil = profil.demarrer_parcours(
@@ -275,6 +304,7 @@ def demarrer_nouveau_parcours(type_parcours: str):
     st.session_state["confirmer_changement_parcours"] = False
 
 def finaliser_effacement_global():
+    """Réinitialise la session après confirmation de l’effacement par le composant navigateur."""
     etat_stockage = st.session_state.get("stockage_profil", {})
 
     if etat_stockage.get("effacement") is not True:
@@ -288,6 +318,7 @@ def finaliser_effacement_global():
     )
 
 def changer_mois_calendrier(decalage: int):
+    """Décale le mois affiché si le mois courant existe et que le décalage est valide."""
     reference = st.session_state.get("calendrier_mois")
 
     if reference is None:

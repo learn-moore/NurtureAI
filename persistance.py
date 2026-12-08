@@ -6,12 +6,14 @@ from uuid import UUID
 from modeles import UserProfile, ConceptionJourney, PregnancyJourney, Journey, Appointment
 
 def convertir_date(valeur):
+    """Convertit une date en texte ISO pour le JSON et refuse les autres types non sérialisables."""
     if isinstance(valeur, date):
         return valeur.isoformat()
 
     raise TypeError(f"Type non pris en charge pour l'export : {type(valeur).__name__}")
 
 def exporter_profil(profil: UserProfile) -> str:
+    """Sérialise le profil en JSON au schéma 4 avec un horodatage d’export en UTC."""
     donnees = {
         "schema_version": 4,
         "exported_at": datetime.now(timezone.utc).isoformat(),
@@ -30,6 +32,10 @@ def exporter_profil(profil: UserProfile) -> str:
     )
 
 def importer_profil(texte: str) -> UserProfile:
+    """Reconstruit et valide un profil issu d’un export pris en charge.
+
+    Les versions antérieures à l’ajout des rendez-vous produisent une collection de fiches vide.
+    """
     export = lire_export(texte)
     donnees = export["profil"]
 
@@ -59,6 +65,7 @@ def importer_profil(texte: str) -> UserProfile:
             "active_journey_id",
         )
 
+    # Le modèle vérifie les liens entre les objets après validation de leurs champs.
     return UserProfile(
         id=lire_identifiant(donnees["id"], "id"),
         journeys=tuple(
@@ -73,6 +80,7 @@ def importer_profil(texte: str) -> UserProfile:
     )
 
 def lire_export(texte: str) -> dict:
+    """Décode le JSON et valide son enveloppe, sa version et son horodatage éventuel."""
     try:
         donnees = json.loads(texte)
     except json.JSONDecodeError as erreur:
@@ -106,6 +114,7 @@ def lire_export(texte: str) -> dict:
     return donnees
 
 def lire_date(valeur: object, nom_champ: str, obligatoire: bool = True,) -> date | None:
+    """Lit une date au format strict AAAA-MM-JJ et accepte une valeur nulle si elle est facultative."""
     if valeur is None:
         if obligatoire:
             raise ValueError(f"Le champ {nom_champ} est obligatoire.")
@@ -131,6 +140,7 @@ def lire_date(valeur: object, nom_champ: str, obligatoire: bool = True,) -> date
     return resultat
 
 def lire_reperes_conception(donnees: object) -> ConceptionJourney:
+    """Reconstruit les repères conception après validation des champs et de leurs types."""
     if not isinstance(donnees, dict):
         raise ValueError("Les repères conception doivent être un objet JSON.")
 
@@ -165,6 +175,7 @@ def lire_reperes_conception(donnees: object) -> ConceptionJourney:
     )
 
 def lire_reperes_grossesse(donnees: object) -> PregnancyJourney:
+    """Reconstruit les repères grossesse en acceptant les anciens exports sans convention de terme."""
     if not isinstance(donnees, dict):
         raise ValueError("Les repères grossesse doivent être un objet JSON.")
 
@@ -210,6 +221,7 @@ def lire_reperes_grossesse(donnees: object) -> PregnancyJourney:
     )
 
 def lire_identifiant(valeur: object, nom_champ: str) -> str:
+    """Valide un UUID canonique et retourne sa représentation textuelle."""
     if not isinstance(valeur, str):
         raise ValueError(f"Le champ {nom_champ} doit être un UUID.")
 
@@ -229,6 +241,7 @@ def lire_identifiant(valeur: object, nom_champ: str) -> str:
 
 
 def lire_parcours(donnees: object, *, version: int = 4) -> Journey:
+    """Reconstruit un parcours en interprétant les champs de filiation selon le schéma de l’export."""
     if not isinstance(donnees, dict):
         raise ValueError("Un parcours doit être un objet JSON.")
 
@@ -241,6 +254,7 @@ def lire_parcours(donnees: object, *, version: int = 4) -> Journey:
         "details",
     }
 
+    # Le schéma 4 ajoute la filiation. Les versions antérieures laissent ces champs absents.
     if version >= 4:
         champs_attendus.update(("resumed_from_id", "resume_note"))
 
@@ -289,6 +303,7 @@ def etat_ecriture_transition(
     if resultat_stockage.get("erreur_operation") or lecture == "erreur":
         return "refusee"
 
+    # Une lecture réussie confirme la transition seulement si elle renvoie le candidat exact.
     if lecture == "ok" and resultat_stockage.get("texte") == export_candidat:
         return "confirmee"
 
@@ -332,6 +347,7 @@ def sauvegarde_automatique_necessaire(
 
 
 def lire_horodatage(valeur: object, nom_champ: str) -> datetime:
+    """Lit un horodatage ISO et exige un fuseau horaire explicite."""
     if not isinstance(valeur, str):
         raise ValueError(
             f"Le champ {nom_champ} doit être un horodatage textuel."
@@ -353,6 +369,7 @@ def lire_horodatage(valeur: object, nom_champ: str) -> datetime:
 
 
 def lire_rendez_vous(donnees: object, *, version: int = 4) -> Appointment:
+    """Reconstruit une fiche et lit sa provenance facultative à partir du schéma 4."""
     if not isinstance(donnees, dict):
         raise ValueError("Un rendez-vous doit être un objet JSON.")
 
