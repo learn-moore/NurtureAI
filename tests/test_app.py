@@ -3,12 +3,67 @@ import pytest
 from datetime import date, timedelta, datetime, timezone
 from streamlit.testing.v1 import AppTest
 
-from modeles import UserProfile, PregnancyJourney, Appointment, ConceptionJourney
-from persistance import exporter_profil, importer_profil
+from nurtureai.modeles import UserProfile, PregnancyJourney, Appointment, ConceptionJourney
+from nurtureai.stockage.persistance import exporter_profil, importer_profil
+
+def app_mon_suivi():
+    """Construit un test Streamlit qui ouvre la page Mon suivi de l’application."""
+    return AppTest.from_file("../app.py").switch_page("ecrans/mon_suivi.py")
+
+
+@pytest.mark.parametrize(
+    "type_parcours, ecran",
+    [("conception", "Projet de conception"), ("pregnancy", "Grossesse en cours")],
+)
+def test_accueil_demarre_le_suivi_choisi(type_parcours, ecran):
+    """Vérifie que le parcours choisi à l’accueil devient actif et ouvre l’écran correspondant."""
+    app = AppTest.from_file("../app.py").run()
+    assert not app.exception
+    assert "Accueil" in [element.value for element in app.header]
+
+    app.radio(key="accueil_type_parcours").set_value(type_parcours)
+    app.button(key="accueil_demarrer_suivi").click().run()
+
+    assert not app.exception
+    profil = app.session_state["profil"]
+    parcours, = profil.journeys
+    assert parcours.id == profil.active_journey_id
+    assert parcours.type == type_parcours
+    assert app.radio(key="ecran_consulte").value == ecran
+
+
+def test_accueil_reprend_le_profil_restaure(monkeypatch):
+    """Vérifie que l’accueil retrouve le profil local et reprend son suivi avec la DPA sauvegardée."""
+    from nurtureai.stockage import stockage_navigateur
+
+    profil = UserProfile().demarrer_parcours("pregnancy", date(2026, 1, 1))
+    profil = profil.renseigner_reperes_actifs(
+        PregnancyJourney(
+            dating_method="due_date",
+            estimated_due_date=date(2026, 10, 20),
+        )
+    )
+    monkeypatch.setattr(
+        stockage_navigateur,
+        "lire_sauvegarde_initiale",
+        lambda: {"lecture": "ok", "texte": exporter_profil(profil)},
+    )
+
+    app = AppTest.from_file("../app.py").run()
+    assert not app.exception
+    assert "Parcours actif : Grossesse" in [element.value for element in app.markdown]
+    app.button(key="accueil_reprendre_suivi").click().run()
+
+    assert not app.exception
+    assert app.session_state["profil"] == profil
+    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert "DPA renseignée : 20/10/2026" in [element.value for element in app.markdown]
+
 
 @pytest.fixture(autouse=True)
 def simuler_stockage_navigateur(monkeypatch):
-    import stockage_navigateur
+    """Remplace le stockage navigateur par une réponse modifiable et une lecture initiale vide."""
+    from nurtureai.stockage import stockage_navigateur
 
     reponse = {
         "lecture": "ok",
@@ -17,6 +72,7 @@ def simuler_stockage_navigateur(monkeypatch):
     }
 
     def faux_stockage(json_propose, *, cle_stockage, key, on_effacement, sauvegarde_auto=False,):
+        """Renvoie une copie de la réponse navigateur simulée pour le rendu courant."""
         return reponse.copy()
 
     monkeypatch.setattr(
@@ -34,6 +90,7 @@ def simuler_stockage_navigateur(monkeypatch):
     return reponse
 
 def confirmer_ecriture_transition(app, stockage):
+    """Simule la relecture du candidat et vérifie que la transition installe ce profil en session."""
     candidat, export_candidat = app.session_state["transition_en_attente"]
     assert app.session_state["profil"].active_journey_id != (
         candidat.active_journey_id
@@ -47,7 +104,8 @@ def confirmer_ecriture_transition(app, stockage):
     assert app.session_state["profil"] == candidat
 
 def test_reperes_grossesse_conserves_apres_changement_parcours():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que les repères grossesse restent disponibles lorsque l’utilisateur change d’écran."""
+    app = app_mon_suivi().run()
     assert not app.exception
 
     # Ouvrir le parcours grossesse.
@@ -79,7 +137,8 @@ def test_reperes_grossesse_conserves_apres_changement_parcours():
     )
 
 def test_dpa_conservee_apres_changement_parcours():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’une DPA saisie reste disponible lors du retour à l’écran grossesse."""
+    app = app_mon_suivi().run()
 
     app.radio[0].set_value("Grossesse en cours").run()
 
@@ -101,7 +160,8 @@ def test_dpa_conservee_apres_changement_parcours():
     assert len(app.metric) == 0
 
 def test_date_vide_ne_remplace_pas_les_reperes_valides():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’une date vidée dans le formulaire ne remplace pas les repères déjà enregistrés."""
+    app = app_mon_suivi().run()
     app.radio[0].set_value("Grossesse en cours").run()
 
     # Enregistrer une première saisie valide.
@@ -130,7 +190,8 @@ def test_date_vide_ne_remplace_pas_les_reperes_valides():
     assert app.metric[0].value == "9 SA + 2 jours"
 
 def test_changement_methode_sans_validation_conserve_les_reperes():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’un changement de méthode non validé ne modifie pas les repères enregistrés."""
+    app = app_mon_suivi().run()
     app.radio[0].set_value("Grossesse en cours").run()
 
     # Valider des repères fondés sur les dernières règles.
@@ -164,7 +225,8 @@ def test_changement_methode_sans_validation_conserve_les_reperes():
     ],
 )
 def test_effacement_reperes_grossesse(methode, cle_date, decalage):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie l’effacement des repères grossesse pour les deux méthodes de datation."""
+    app = app_mon_suivi().run()
     app.radio[0].set_value("Grossesse en cours").run()
 
     app.radio(key="methode_datation_grossesse").set_value(methode).run()
@@ -201,7 +263,8 @@ def test_effacement_reperes_grossesse(methode, cle_date, decalage):
     assert app.date_input(key="date_regles_grossesse").value is None
 
 def test_effacement_conception_preserve_grossesse():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que l’effacement des repères conception préserve les données de grossesse."""
+    app = app_mon_suivi().run()
 
     # Enregistrer des repères grossesse.
     app.radio[0].set_value("Grossesse en cours").run()
@@ -260,7 +323,8 @@ def test_effacement_conception_preserve_grossesse():
     assert len(app.metric) == 0
 
 def test_consulter_autre_ecran_ne_change_pas_parcours_actif():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’ouvrir un autre écran de suivi ne change pas le parcours actif."""
+    app = app_mon_suivi().run()
 
     assert not app.exception
     assert app.session_state["profil"].active_journey_id is None
@@ -295,7 +359,8 @@ def test_consulter_autre_ecran_ne_change_pas_parcours_actif():
     )
 
 def test_terminer_parcours_conserve_historique():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la clôture conserve le parcours terminé dans l’historique."""
+    app = app_mon_suivi().run()
 
     app.button(key="demarrer_parcours").click().run()
 
@@ -335,7 +400,8 @@ def test_terminer_parcours_conserve_historique():
     ],
 )
 def test_transition_depuis_parcours_actif(ecran_depart, ecran_consulte, ancien_type, nouveau_type, simuler_stockage_navigateur,):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la transition part du parcours actif même si un autre écran est consulté."""
+    app = app_mon_suivi().run()
 
     # Démarrer le parcours choisi.
     app.radio[0].set_value(ecran_depart).run()
@@ -380,7 +446,8 @@ def test_transition_depuis_parcours_actif(ecran_depart, ecran_consulte, ancien_t
     assert app.button(key="changer_parcours_actif").disabled
 
 def test_transition_ouvre_ecran_du_nouveau_parcours(simuler_stockage_navigateur,):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’après la confirmation du stockage l’écran du nouveau parcours s’ouvre."""
+    app = app_mon_suivi().run()
 
     # Démarrer en conception et rester sur cet écran.
     app.button(key="demarrer_parcours").click().run()
@@ -406,7 +473,8 @@ def test_transition_ouvre_ecran_du_nouveau_parcours(simuler_stockage_navigateur,
     assert app.radio(key="ecran_consulte").value == "Projet de conception"
 
 def test_reperes_conception_conserves_apres_transition(simuler_stockage_navigateur,):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que les repères conception restent attachés au parcours clôturé après la transition."""
+    app = app_mon_suivi().run()
 
     # Démarrer le parcours conception.
     app.button(key="demarrer_parcours").click().run()
@@ -494,7 +562,8 @@ def test_enregistrer_reperes_grossesse(
     decalage,
     methode_modele,
 ):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la validation du formulaire de grossesse enregistre les repères de la méthode choisie."""
+    app = app_mon_suivi().run()
 
     # Démarrer un parcours grossesse.
     app.radio(key="ecran_consulte").set_value("Grossesse en cours").run()
@@ -548,7 +617,8 @@ def test_enregistrer_reperes_grossesse(
     ],
 )
 def test_reprendre_reperes_grossesse(methode, cle_date, decalage):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la reprise des repères grossesse rétablit la méthode et la date enregistrées."""
+    app = app_mon_suivi().run()
 
     # Créer le parcours et enregistrer ses repères.
     app.radio(key="ecran_consulte").set_value("Grossesse en cours").run()
@@ -600,7 +670,8 @@ def test_reprendre_reperes_grossesse(methode, cle_date, decalage):
     )
 
 def test_import_remplace_profil_apres_confirmation():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que l’import remplace le profil uniquement après confirmation."""
+    app = app_mon_suivi().run()
 
     # Créer un profil et une saisie temporaire dans l'application.
     app.button(key="demarrer_parcours").click().run()
@@ -662,7 +733,8 @@ def test_import_remplace_profil_apres_confirmation():
     assert app.button(key="appliquer_import").disabled
 
 def test_changer_fichier_annule_confirmation_import():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’un nouveau fichier annule la confirmation donnée pour le précédent."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
 
     profil_initial = app.session_state["profil"]
@@ -724,7 +796,8 @@ def test_changer_fichier_annule_confirmation_import():
     ],
 )
 def test_import_invalide_preserve_profil(contenu):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’un contenu d’import invalide laisse le profil courant intact."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
 
     profil_initial = app.session_state["profil"]
@@ -747,7 +820,8 @@ def test_import_invalide_preserve_profil(contenu):
     )
 
 def test_effacement_complet_apres_import():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que l’effacement complet supprime aussi les données d’un profil importé."""
+    app = app_mon_suivi().run()
 
     profil_importe = UserProfile().demarrer_parcours(
         "pregnancy",
@@ -796,7 +870,8 @@ def test_effacement_complet_apres_import():
     assert app.file_uploader(key="fichier_import").value is None
 
 def test_nouveau_parcours_conception_demarre_sans_anciens_reperes(simuler_stockage_navigateur,):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’un nouveau parcours conception ne reprend pas les anciens repères."""
+    app = app_mon_suivi().run()
 
     # Créer un premier parcours conception et enregistrer ses repères.
     app.button(key="demarrer_parcours").click().run()
@@ -852,7 +927,8 @@ def test_nouveau_parcours_conception_demarre_sans_anciens_reperes(simuler_stocka
     assert app.radio(key="conception_regularite").value == "Je ne sais pas"
 
 def test_restauration_locale_remplace_profil_apres_confirmation(simuler_stockage_navigateur,):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la restauration locale remplace le profil seulement après confirmation."""
+    app = app_mon_suivi().run()
 
     # Préparer un profil actuel avec une saisie temporaire.
     app.button(key="demarrer_parcours").click().run()
@@ -911,6 +987,7 @@ def test_restauration_locale_remplace_profil_apres_confirmation(simuler_stockage
     assert app.button(key="restaurer_profil_local").disabled
 
 def test_changer_sauvegarde_annule_confirmation_locale(simuler_stockage_navigateur,):
+    """Vérifie qu’un changement de sauvegarde locale annule la confirmation en cours."""
     premier_profil = UserProfile().demarrer_parcours(
         "conception",
         date.today(),
@@ -924,7 +1001,7 @@ def test_changer_sauvegarde_annule_confirmation_locale(simuler_stockage_navigate
     simuler_stockage_navigateur["texte"] = exporter_profil(
         premier_profil
     )
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
 
     assert not app.exception
     profil_initial = app.session_state["profil"]
@@ -976,7 +1053,8 @@ def test_sauvegarde_inutilisable_preserve_profil(
     texte,
     erreur_attendue,
 ):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’une sauvegarde inutilisable laisse le profil courant intact."""
+    app = app_mon_suivi().run()
 
     # Préparer un profil et une saisie temporaire.
     app.button(key="demarrer_parcours").click().run()
@@ -1011,7 +1089,8 @@ def test_sauvegarde_inutilisable_preserve_profil(
 def test_demarrage_attend_puis_restaure_sans_ecraser_la_session(
     monkeypatch,
 ):
-    import stockage_navigateur
+    """Vérifie que l’application attend la lecture initiale et restaure le profil avant toute écriture."""
+    from nurtureai.stockage import stockage_navigateur
 
     # Le navigateur n'a pas encore répondu.
     reponse_initiale = {"resultat": None}
@@ -1022,7 +1101,7 @@ def test_demarrage_attend_puis_restaure_sans_ecraser_la_session(
         lambda: reponse_initiale["resultat"],
     )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
 
     assert not app.exception
     assert "profil" not in app.session_state
@@ -1072,7 +1151,8 @@ def test_sauvegarde_auto_attend_confirmation_et_sarrete_sur_erreur(
     monkeypatch,
     simuler_stockage_navigateur,
 ):
-    import stockage_navigateur
+    """Vérifie les demandes de sauvegarde après modification, confirmation et erreur du navigateur."""
+    from nurtureai.stockage import stockage_navigateur
 
     demandes = []
     reponse = simuler_stockage_navigateur
@@ -1085,6 +1165,7 @@ def test_sauvegarde_auto_attend_confirmation_et_sarrete_sur_erreur(
         on_effacement,
         sauvegarde_auto=False,
     ):
+        """Enregistre les demandes de sauvegarde automatique et retourne la réponse simulée."""
         demandes.append(sauvegarde_auto)
         return reponse.copy()
 
@@ -1095,7 +1176,7 @@ def test_sauvegarde_auto_attend_confirmation_et_sarrete_sur_erreur(
     )
 
     # Un profil initial vide ne déclenche pas de sauvegarde.
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
 
     assert not app.exception
     assert demandes[-1] is False
@@ -1154,7 +1235,8 @@ def test_convention_dpa_conservee_apres_reinitialisation(
     attendu,
     attendu_sg,
 ):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la convention de terme associée à la DPA est conservée après réinitialisation."""
+    app = app_mon_suivi().run()
 
     app.radio(key="ecran_consulte").set_value(
         "Grossesse en cours"
@@ -1214,7 +1296,8 @@ def test_convention_dpa_conservee_apres_reinitialisation(
     ("dpa", None, None),
 ])
 def test_affichage_trimestre_selon_reperes(methode, duree, attendu):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie le trimestre affiché selon les repères et la méthode de datation."""
+    app = app_mon_suivi().run()
 
     app.session_state["suivi_grossesse"] = {
         "methode_datation": methode,
@@ -1249,7 +1332,8 @@ def test_affichage_trimestre_selon_reperes(methode, duree, attendu):
     ],
 )
 def test_barre_progression_grossesse(methode, terme, decalage, attendu):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie la progression affichée selon les repères, le terme choisi et la date de référence."""
+    app = app_mon_suivi().run()
     profil_avant = app.session_state["profil"]
 
     app.session_state["suivi_grossesse"] = {
@@ -1277,7 +1361,8 @@ def test_barre_progression_grossesse(methode, terme, decalage, attendu):
     [(None, None), (280, 50), (287, 48)],
 )
 def test_progression_ddr_et_convention_enregistree(terme, attendu):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la progression depuis les dernières règles utilise la convention enregistrée."""
+    app = app_mon_suivi().run()
     app.radio[0].set_value("Grossesse en cours").run()
     app.button(key="demarrer_parcours").click().run()
 
@@ -1329,7 +1414,8 @@ def test_progression_ddr_et_convention_enregistree(terme, attendu):
     ],
 )
 def test_affichage_dpa_estimee_sans_modifier_reperes(methode, terme):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la DPA estimée s’affiche sans réécrire les repères de grossesse."""
+    app = app_mon_suivi().run()
 
     reference = (
         date.today() - timedelta(days=140)
@@ -1381,7 +1467,8 @@ def test_affichage_dpa_estimee_sans_modifier_reperes(methode, terme):
 def test_dpa_depassee_sans_cloture(
     methode, terme, decalage, message_attendu
 ):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que dépasser la DPA ne clôture pas automatiquement le parcours."""
+    app = app_mon_suivi().run()
 
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
@@ -1412,8 +1499,10 @@ def test_dpa_depassee_sans_cloture(
     [None, date(2026, 10, 15)],
 )
 def test_creer_et_afficher_fiche_rendez_vous(date_rdv):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie la création et l’affichage d’une fiche datée ou laissée sans date."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     identifiant = app.session_state["profil"].active_journey_id
 
@@ -1455,7 +1544,9 @@ def test_creer_et_afficher_fiche_rendez_vous(date_rdv):
 
 
 def test_creation_rendez_vous_absente_sans_parcours():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que la création d’un rendez-vous est indisponible sans parcours."""
+    app = app_mon_suivi().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     assert not app.exception
     assert all(
@@ -1465,6 +1556,7 @@ def test_creation_rendez_vous_absente_sans_parcours():
 
 
 def test_liste_rendez_vous_filtre_et_trie():
+    """Vérifie que la liste du suivi filtre et trie les rendez-vous."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
@@ -1488,9 +1580,9 @@ def test_liste_rendez_vous_filtre_et_trie():
     profil = profil.ajouter_rendez_vous(sans_date)
     profil = profil.ajouter_rendez_vous(datee)
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     assert not app.exception
 
@@ -1513,8 +1605,10 @@ def test_liste_rendez_vous_filtre_et_trie():
     ],
 )
 def test_notes_rendez_vous_saisies_et_affichees(notes):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie la saisie et la restitution des notes dans une fiche de rendez-vous."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     identifiant = app.session_state["profil"].active_journey_id
     champ = app.text_area(key=f"notes_rdv_{identifiant}")
@@ -1552,8 +1646,10 @@ def test_notes_rendez_vous_saisies_et_affichees(notes):
     ],
 )
 def test_themes_rendez_vous_saisis_et_affiches(themes, libelle):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie la saisie des thèmes et l’affichage de leurs libellés."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     identifiant = app.session_state["profil"].active_journey_id
     champ = app.multiselect(key=f"themes_rdv_{identifiant}")
@@ -1604,8 +1700,10 @@ def test_themes_rendez_vous_saisis_et_affiches(themes, libelle):
     ],
 )
 def test_questions_rendez_vous_et_reinitialisation(texte, attendu):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie l’enregistrement des questions puis la réinitialisation du formulaire."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
     identifiant = app.session_state["profil"].active_journey_id
 
     app.text_area(
@@ -1644,8 +1742,10 @@ def test_questions_rendez_vous_et_reinitialisation(texte, attendu):
     ["q" * 501, "\n".join(["Question ?"] * 31)],
 )
 def test_questions_invalides_conservent_saisie(texte):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que les questions invalides sont refusées sans effacer la saisie."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
     identifiant = app.session_state["profil"].active_journey_id
 
     app.text_area(
@@ -1676,13 +1776,15 @@ def test_questions_invalides_conservent_saisie(texte):
     assert len(app.session_state["profil"].appointments) == 1
 
 def test_telechargements_correspondent_aux_fiches(monkeypatch):
+    """Vérifie que chaque téléchargement correspond à la fiche affichée."""
     import streamlit as st
-    from fiches_rendez_vous import exporter_fiche_texte
+    from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte
 
     appels = []
     bouton_original = st.download_button
 
     def observer_telechargement(*args, **kwargs):
+        """Capture les arguments du téléchargement pour comparer son contenu aux fiches."""
         if kwargs.get("label") == "Télécharger la fiche (.txt)":
             appels.append(kwargs.copy())
         return bouton_original(*args, **kwargs)
@@ -1708,9 +1810,9 @@ def test_telechargements_correspondent_aux_fiches(monkeypatch):
     profil = profil.ajouter_rendez_vous(premiere)
     profil = profil.ajouter_rendez_vous(seconde)
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     assert not app.exception
     assert len(appels) == 2
@@ -1728,6 +1830,7 @@ def test_telechargements_correspondent_aux_fiches(monkeypatch):
 
 @pytest.mark.parametrize("nombre_fiches", [1, 2])
 def test_suppression_fiche_confirmee(nombre_fiches):
+    """Vérifie qu’une suppression confirmée retire la fiche voulue et préserve le reste du suivi."""
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 9, 28),
@@ -1740,9 +1843,9 @@ def test_suppression_fiche_confirmee(nombre_fiches):
     for fiche in fiches:
         profil = profil.ajouter_rendez_vous(fiche)
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     cible = fiches[0]
     cle_confirmation = f"confirmer_suppression_rdv_{cible.id}"
@@ -1790,6 +1893,7 @@ def test_suppression_fiche_confirmee(nombre_fiches):
 
 @pytest.fixture
 def fiche_pour_edition():
+    """Fournit un profil de test et sa fiche pour les scénarios d’édition."""
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 9, 28),
@@ -1807,10 +1911,11 @@ def fiche_pour_edition():
 
 
 def test_modifier_fiche_depuis_interface(fiche_pour_edition):
+    """Vérifie la mise à jour de la fiche existante depuis l’interface."""
     profil, fiche = fiche_pour_edition
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     cle = f"edition_rdv_{fiche.id}_{fiche.updated_at.isoformat()}"
     app.checkbox(key=cle).check().run()
@@ -1850,12 +1955,25 @@ def test_modifier_fiche_depuis_interface(fiche_pour_edition):
         element.value for element in app.success
     ]
 
+    app.switch_page("ecrans/mon_suivi.py").run()
+    assert not app.exception
+    assert all(bouton.key != "creer_rendez_vous" for bouton in app.button)
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
+
+    assert not app.exception
+    assert app.session_state["profil"] == resultat
+    fiche_affichee = next(
+        element for element in app.expander if element.label.startswith("Fiche 1 :")
+    )
+    assert modifiee.notes in [element.value for element in fiche_affichee.text]
+
 
 def test_edition_invalide_et_abandon(fiche_pour_edition):
+    """Vérifie qu’une édition invalide ou abandonnée ne modifie pas la fiche existante."""
     profil, fiche = fiche_pour_edition
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     cle = f"edition_rdv_{fiche.id}_{fiche.updated_at.isoformat()}"
     app.checkbox(key=cle).check().run()
@@ -1881,6 +1999,7 @@ def test_edition_invalide_et_abandon(fiche_pour_edition):
 
 @pytest.mark.parametrize("nouveau_parcours", [False, True])
 def test_fiche_archivee_consultable_sans_modification(nouveau_parcours):
+    """Vérifie qu’une fiche archivée reste consultable en lecture seule."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
@@ -1905,7 +2024,7 @@ def test_fiche_archivee_consultable_sans_modification(nouveau_parcours):
             )
         )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
     app.run()
 
@@ -1921,19 +2040,35 @@ def test_fiche_archivee_consultable_sans_modification(nouveau_parcours):
     assert "01/12/2026" in textes
     assert "Notes du nouveau parcours" not in textes
     assert len(archive.get("download_button")) == 1
-    assert len(archive.button) == 0
+    boutons_attendus = [f"consulter_calendrier_archive_{fiche.journey_id}"]
+    if not nouveau_parcours:
+        boutons_attendus.insert(0, f"reprendre_archive_{fiche.journey_id}")
+    assert [bouton.key for bouton in archive.button] == boutons_attendus
     assert len(archive.checkbox) == 0
+
+    archive.button(key=f"consulter_calendrier_archive_{fiche.journey_id}").click().run()
+
+    assert not app.exception
+    assert app.selectbox(key="calendrier_parcours").value == fiche.journey_id
+    assert app.date_input(key="calendrier_mois").value == date(2026, 9, 28)
+
+    app.switch_page("ecrans/page_calendrier.py").run()
+
+    assert not app.exception
+    assert app.selectbox(key="calendrier_parcours").value == fiche.journey_id
+    assert app.date_input(key="calendrier_mois").value == date(2026, 9, 28)
     assert app.session_state["profil"] == profil
 
 
 def test_archive_sans_fiche():
+    """Vérifie le message affiché dans une archive sans fiche et l’absence de téléchargement."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
     )
     profil = profil.terminer_parcours_actif(date(2026, 9, 28))
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
     app.run()
 
@@ -1954,6 +2089,7 @@ def test_archive_sans_fiche():
 def test_apercu_compte_rendez_vous_avant_confirmation(
     origine, nombre_fiches, simuler_stockage_navigateur
 ):
+    """Vérifie que l’aperçu d’import ou de restauration affiche le nombre de fiches avant confirmation."""
     sauvegarde = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
@@ -1971,7 +2107,7 @@ def test_apercu_compte_rendez_vous_avant_confirmation(
             Appointment(journey_id=sauvegarde.active_journey_id) # type: ignore
         )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     profil_initial = app.session_state["profil"]
 
     if origine == "fichier":
@@ -2014,10 +2150,11 @@ def test_apercu_compte_rendez_vous_avant_confirmation(
 def test_restauration_meme_profil_efface_brouillons_rdv(
     fiche_pour_edition, origine, simuler_stockage_navigateur
 ):
+    """Vérifie que la restauration du même profil efface les brouillons de rendez-vous."""
     profil, fiche = fiche_pour_edition
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     cle_creation = f"notes_rdv_{profil.active_journey_id}"
     cle_edition = f"edition_rdv_{fiche.id}_{fiche.updated_at.isoformat()}"
@@ -2077,8 +2214,45 @@ def test_restauration_meme_profil_efface_brouillons_rdv(
         key=f"notes_{cle_edition}"
     ).value == fiche.notes
 
+def test_navigation_calendrier_conserve_le_profil_et_le_suivi(monkeypatch):
+    """Vérifie que consulter le calendrier conserve le profil et l’écran de suivi sélectionné."""
+    from nurtureai.stockage import stockage_navigateur
+
+    profil = UserProfile().demarrer_parcours("pregnancy", date(2026, 1, 1))
+    profil = profil.renseigner_reperes_actifs(
+        PregnancyJourney(
+            dating_method="due_date",
+            estimated_due_date=date(2026, 10, 20),
+        )
+    )
+    monkeypatch.setattr(
+        stockage_navigateur,
+        "lire_sauvegarde_initiale",
+        lambda: {"lecture": "ok", "texte": exporter_profil(profil)},
+    )
+    app = app_mon_suivi().run()
+    assert not app.exception
+    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+
+    app.switch_page("ecrans/page_calendrier.py").run()
+
+    assert not app.exception
+    assert app.selectbox(key="calendrier_parcours").value == profil.active_journey_id
+    app.date_input(key="calendrier_mois").set_value(date(2026, 10, 1)).run()
+    assert "20 ; DPA renseignée" in app.table[0].value.to_numpy().flatten()
+
+    app.switch_page("ecrans/mon_suivi.py").run()
+
+    assert not app.exception
+    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert app.session_state["profil"] == profil
+    assert "DPA renseignée : 20/10/2026" in [element.value for element in app.markdown]
+
+
 def test_calendrier_sans_parcours():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie le rendu du calendrier lorsque le profil ne comporte aucun parcours."""
+    app = app_mon_suivi().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     assert not app.exception
     assert "Aucun parcours disponible pour le calendrier." in [
@@ -2091,6 +2265,7 @@ def test_calendrier_sans_parcours():
 
 
 def test_calendrier_consulte_archive_sans_changer_actif():
+    """Vérifie que consulter le calendrier d’une archive laisse le parcours actif inchangé."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
@@ -2115,9 +2290,9 @@ def test_calendrier_consulte_archive_sans_changer_actif():
         )
     )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     assert app.selectbox(
         key="calendrier_parcours"
@@ -2140,8 +2315,10 @@ def test_calendrier_consulte_archive_sans_changer_actif():
 
 @pytest.mark.parametrize("mois", [None, date(2027, 1, 1)])
 def test_calendrier_date_absente_ou_mois_vide(mois):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie les messages du calendrier sans date sélectionnée ou sans événement dans le mois."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
     app.date_input(key="calendrier_mois").set_value(mois).run()
 
     assert not app.exception
@@ -2161,8 +2338,10 @@ def test_calendrier_date_absente_ou_mois_vide(mois):
     ],
 )
 def test_navigation_mois_change_annee(depart, bouton, attendu):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que les boutons de navigation passent correctement d’une année à l’autre."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     profil = app.session_state["profil"]
     fiche = Appointment(
@@ -2191,8 +2370,10 @@ def test_navigation_mois_change_annee(depart, bouton, attendu):
     ],
 )
 def test_navigation_mois_limites(limite, bouton):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie le comportement des boutons aux limites des dates représentables."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
     app.date_input(key="calendrier_mois").set_value(limite).run()
 
     assert not app.exception
@@ -2200,8 +2381,10 @@ def test_navigation_mois_limites(limite, bouton):
 
 
 def test_navigation_mois_desactivee_sans_date():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que les boutons mensuels sont désactivés sans date sélectionnée."""
+    app = app_mon_suivi().run()
     app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
     app.date_input(key="calendrier_mois").set_value(None).run()
 
     assert not app.exception
@@ -2210,6 +2393,7 @@ def test_navigation_mois_desactivee_sans_date():
 
 @pytest.mark.parametrize("nombre_fiches", [0, 2])
 def test_grille_calendrier_affiche_nombre_rendez_vous(nombre_fiches):
+    """Vérifie que la grille indique le nombre de rendez-vous qui tombent le même jour."""
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 9, 28),
@@ -2223,9 +2407,9 @@ def test_grille_calendrier_affiche_nombre_rendez_vous(nombre_fiches):
             )
         )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.date_input(
         key="calendrier_mois"
@@ -2247,8 +2431,56 @@ def test_grille_calendrier_affiche_nombre_rendez_vous(nombre_fiches):
     assert grille.iloc[4]["Dim"] == ""
     assert app.session_state["profil"] == profil
 
+def test_calendrier_affiche_un_rendez_vous_cree_depuis_un_suivi_conception():
+    """Vérifie qu’un rendez-vous créé dans un suivi conception apparaît dans son calendrier."""
+    import json
+
+    date_rdv = date.today() - timedelta(days=9)
+    app = AppTest.from_file("../app.py").run()
+    app.button(key="accueil_demarrer_suivi").click().run()
+    app.switch_page("ecrans/mon_suivi.py").run()
+
+    assert not app.exception
+    assert "Ouvrir Mes rendez-vous" in [
+        element.proto.label for element in app.get("page_link")
+    ]
+    app.date_input(key="conception_dernieres_regles").set_value(date_rdv)
+    next(
+        bouton for bouton in app.button if bouton.label == "Calculer mes repères"
+    ).click().run()
+    app.button(key="enregistrer_reperes_conception").click().run()
+
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
+    assert not app.exception
+    profil = app.session_state["profil"]
+    parcours, = profil.journeys
+    assert parcours.type == "conception"
+    app.selectbox(key=f"type_rdv_{parcours.id}").set_value("preconception")
+    app.date_input(key=f"date_rdv_{parcours.id}").set_value(date_rdv)
+    app.button(key="creer_rendez_vous").click().run()
+
+    assert not app.exception
+    fiche, = app.session_state["profil"].appointments
+    assert fiche.journey_id == parcours.id
+    assert fiche.appointment_type == "preconception"
+    assert fiche.date == date_rdv
+
+    app.switch_page("ecrans/page_calendrier.py").run()
+    app.date_input(key="calendrier_mois").set_value(date_rdv).run()
+
+    assert not app.exception
+    graphique, = app.get("plotly_chart")
+    trace, = json.loads(graphique.proto.spec)["data"]
+    assert f"{date_rdv:%d/%m/%Y}<br>Début des règles déclaré<br>1 rendez-vous" in [
+        info for semaine in trace["customdata"] for info in semaine
+    ]
+
+
 @pytest.mark.parametrize("archive", [False, True])
 def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
+    """Vérifie que la grille présente à la fois un repère de règles et un rendez-vous le même jour."""
+    import json
+
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
@@ -2274,9 +2506,9 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
             date(2026, 9, 29),
         )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.selectbox(
         key="calendrier_parcours"
@@ -2293,6 +2525,16 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
     )
     assert grille.iloc[4]["Mar"] == "29 ; Jour de règles estimé"
 
+    graphique, = app.get("plotly_chart")
+    trace, = json.loads(graphique.proto.spec)["data"]
+    assert trace["z"][4][0] == 1
+    assert trace["z"][4][1] == 2
+    assert trace["z"][4][6] is None
+    assert trace["text"][4][0] == "28<br>📅 1"
+    assert trace["customdata"][4][0] == (
+        "28/09/2026<br>Début des règles déclaré<br>1 rendez-vous"
+    )
+
     app.date_input(
         key="calendrier_mois"
     ).set_value(date(2026, 10, 1)).run()
@@ -2303,19 +2545,25 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
     assert grille.iloc[0]["Jeu"] == "1 ; Jour de règles estimé"
     assert grille.iloc[0]["Ven"] == "2 ; Jour de règles estimé"
     assert grille.iloc[0]["Sam"] == "3"
+
+    graphique, = app.get("plotly_chart")
+    trace, = json.loads(graphique.proto.spec)["data"]
+    assert trace["z"][0][3:6] == [2, 2, 0]
+    assert trace["customdata"][0][3] == "01/10/2026<br>Jour de règles estimé"
     assert app.session_state["profil"] == profil
 
 
 def test_calendrier_conception_sans_date_ne_projette_pas_regles():
+    """Vérifie qu’un parcours conception sans date de référence ne projette aucun repère de règles."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
     )
     profil = profil.renseigner_reperes_actifs(ConceptionJourney())
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     assert not app.exception
 
@@ -2334,6 +2582,7 @@ def test_calendrier_conception_sans_date_ne_projette_pas_regles():
 def test_calendrier_affiche_dpa_sans_modifier_profil(
     methode, terme, jour, libelle
 ):
+    """Vérifie que la DPA figure dans le calendrier sans modification du profil."""
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 1, 1),
@@ -2363,9 +2612,9 @@ def test_calendrier_affiche_dpa_sans_modifier_profil(
         )
     )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.date_input(
         key="calendrier_mois"
@@ -2391,6 +2640,7 @@ def test_calendrier_affiche_dpa_sans_modifier_profil(
 def test_calendrier_message_mois_vide_tient_compte_dpa(
     mois, mois_vide
 ):
+    """Vérifie qu’une DPA affichée empêche le mois d’être présenté comme vide."""
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 1, 1),
@@ -2402,9 +2652,9 @@ def test_calendrier_message_mois_vide_tient_compte_dpa(
         )
     )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.date_input(
         key="calendrier_mois"
@@ -2428,6 +2678,7 @@ def test_calendrier_message_mois_vide_tient_compte_dpa(
 def test_calendrier_prochaines_regles_et_rendez_vous(
     avec_rendez_vous,
 ):
+    """Vérifie que les prochaines règles estimées et les rendez-vous figurent dans le mois attendu."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 1),
@@ -2450,9 +2701,9 @@ def test_calendrier_prochaines_regles_et_rendez_vous(
             )
         )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/page_calendrier.py").run()
 
     app.date_input(
         key="calendrier_mois"
@@ -2486,7 +2737,8 @@ def test_calendrier_prochaines_regles_et_rendez_vous(
 
 @pytest.mark.parametrize("cas", ["vide", "erreur", "fiche"])
 def test_affichage_timeline_grossesse(monkeypatch, cas):
-    import timeline
+    """Vérifie le rendu d’une timeline contenant une étape, vide ou indisponible."""
+    from nurtureai.suivi import timeline
 
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
@@ -2500,6 +2752,7 @@ def test_affichage_timeline_grossesse(monkeypatch, cas):
     appels = []
 
     def fausse_timeline(reperes_recus, date_reference):
+        """Capture les repères transmis et simule la timeline, son absence ou une erreur."""
         assert type(date_reference) is date
         appels.append(reperes_recus)
 
@@ -2513,7 +2766,9 @@ def test_affichage_timeline_grossesse(monkeypatch, cas):
             {
                 "position": "unknown",
                 "etape": {
+                    "id": "etape_fictive",
                     "title": "Étape fictive de test",
+                    "window": {"start": 77, "end": 97},
                     "when": "Période de test.",
                     "why": "Objectif de test.",
                     "how": "Description de test.",
@@ -2534,7 +2789,7 @@ def test_affichage_timeline_grossesse(monkeypatch, cas):
         fausse_timeline,
     )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
     app.radio(
@@ -2548,20 +2803,29 @@ def test_affichage_timeline_grossesse(monkeypatch, cas):
         element.value for element in app.subheader
     ]
 
+    resume, onglet_timeline = app.tabs
+    assert (resume.label, onglet_timeline.label) == ("Résumé", "Timeline")
+    assert [element.value for element in resume.subheader] == [
+        "Ma fiche de la semaine"
+    ]
+    assert [element.value for element in onglet_timeline.subheader] == [
+        "Les étapes de mon suivi grossesse"
+    ]
+
     if cas == "vide":
         assert (
             "Aucune fiche de suivi disponible pour le moment."
-        ) in [element.value for element in app.info]
+        ) in [element.value for element in onglet_timeline.info]
 
     elif cas == "erreur":
         assert any(
             "Les étapes de suivi sont indisponibles." in element.value
-            for element in app.warning
+            for element in onglet_timeline.warning
         )
 
     else:
         fiche = next(
-            element for element in app.expander
+            element for element in onglet_timeline.expander
             if element.label == "Étape fictive de test"
         )
 
@@ -2582,7 +2846,8 @@ def test_affichage_timeline_grossesse(monkeypatch, cas):
 def test_timeline_reelle_affiche_sources_et_position(
     jours_sa, libelle
 ):
-    from timeline import charger_timeline
+    """Vérifie les sources et la position des étapes dans la timeline livrée."""
+    from nurtureai.suivi.timeline import charger_timeline
 
     etape = next(
         etape for etape in charger_timeline()["etapes"]
@@ -2602,7 +2867,7 @@ def test_timeline_reelle_affiche_sources_et_position(
         )
     )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
     app.radio(
@@ -2676,6 +2941,7 @@ def test_timeline_reelle_affiche_sources_et_position(
 def test_timeline_repere_mis_en_avant(
     jours_sa, type_element, attendu
 ):
+    """Vérifie que l’interface met en avant le repère approprié."""
     origine = date.today() - timedelta(days=jours_sa or 0)
 
     profil = UserProfile().demarrer_parcours(
@@ -2691,7 +2957,7 @@ def test_timeline_repere_mis_en_avant(
             )
         )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
     app.radio(
@@ -2720,11 +2986,13 @@ def test_timeline_repere_mis_en_avant(
     ["sans_parcours", "sans_reperes", "vide", "erreur", "fiche", "licence", "reference",],
 )
 def test_affichage_fiche_hebdomadaire(monkeypatch, cas):
-    import fiches_hebdomadaires
+    """Vérifie le rendu des fiches hebdomadaires avec leurs attributions et leurs états de repli."""
+    from nurtureai.suivi import fiches_hebdomadaires
 
     appels = []
 
     def faux_chargement():
+        """Compte les chargements et retourne la fiche, le résultat vide ou l’erreur simulée."""
         appels.append(True)
 
         if cas == "erreur":
@@ -2781,7 +3049,7 @@ def test_affichage_fiche_hebdomadaire(monkeypatch, cas):
                 )
             )
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
     app.radio(
@@ -2887,6 +3155,7 @@ def test_affichage_fiche_hebdomadaire(monkeypatch, cas):
     ],
 )
 def test_affichage_fiche_reelle_9_sa(methode, duree_reference):
+    """Vérifie que la fiche livrée à 9 SA s’affiche avec les deux méthodes de datation testées."""
     aujourd_hui = date.today()
     origine = aujourd_hui - timedelta(days=65)
 
@@ -2915,7 +3184,7 @@ def test_affichage_fiche_reelle_9_sa(methode, duree_reference):
 
     profil = profil.renseigner_reperes_actifs(reperes)
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
     app.radio(
@@ -2959,8 +3228,9 @@ def test_affichage_fiche_reelle_9_sa(methode, duree_reference):
     assert app.session_state["profil"] == profil
 
 def test_aide_urgence_accessible_pendant_lecture_profil(monkeypatch):
-    import stockage_navigateur
-    from intentions import MESSAGE_URGENCE
+    """Vérifie que l’aide d’urgence reste accessible pendant la lecture initiale du profil."""
+    from nurtureai.stockage import stockage_navigateur
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
     monkeypatch.setattr(
         stockage_navigateur,
@@ -2989,15 +3259,26 @@ def test_aide_urgence_accessible_pendant_lecture_profil(monkeypatch):
 
     assert len(app.radio) == 0
 
+def bouton_envoi_assistant(app):
+    """Repère le bouton d’autorisation et d’envoi dans le chat."""
+    return next(
+        bouton for bouton in app.button
+        if bouton.label == "Autoriser et envoyer à Groq"
+    )
+
+
 def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_edition):
+    """Vérifie que le chat intégré conserve sa réponse pendant la navigation et la retire après effacement."""
     import json
-    import assistant_groq
-    from intentions import MESSAGE_URGENCE
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
     appels = []
     reponse = "Réponse fictive [conception_consultation_objectif]."
+    reponse_affichee = "Réponse fictive ［1］."
 
     def faux_appel(messages, *, cle_api, modele):
+        """Enregistre les requêtes et produit une classification puis une réponse citée simulées."""
         assert cle_api == "cle-fictive"
         appels.append(messages)
 
@@ -3016,27 +3297,32 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
         faux_appel,
     )
 
-    app = AppTest.from_file("../app.py")
+    app = app_mon_suivi()
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     assert not app.exception
     profil_initial, fiche_fictive = fiche_pour_edition
     app.session_state["profil"] = profil_initial
-    app.run()
+    app.switch_page("ecrans/page_assistant.py").run()
     assert not app.exception
 
+    elements_page = list(app.main)
+    saisie = app.chat_input(key="assistant_saisie_chat")
+    mes_donnees = next(element for element in app.subheader if element.value == "Mes données")
+    assert elements_page.index(saisie) < elements_page.index(mes_donnees)
+
+    modele = "qwen/qwen3.8-27b"
+    app.selectbox(key="assistant_modele").set_value(modele).run()
     question = "À quoi sert une consultation avant une grossesse ?"
-    app.text_area(key="assistant_question").set_value(question)
-    app.button(key="assistant_preparer").click().run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
 
     assert not app.exception
     assert len(app.json) == 1
     apercu = json.loads(app.json[0].value)
 
-    app.checkbox(key="assistant_autorisation").check().run()
     assert appels == []
 
-    app.button(key="assistant_envoyer").click().run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert len(appels) == 2
@@ -3056,38 +3342,38 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
         "cle-fictive",
     ):
         assert valeur not in messages_transmis
-    assert reponse in [element.value for element in app.markdown]
+    assert reponse_affichee in [element.value for element in app.markdown]
 
-    # Changer d’écran ne doit ni effacer ni régénérer la réponse.
-    app.radio(key="ecran_consulte").set_value(
-        "Grossesse en cours"
-    ).run()
+    app.switch_page("ecrans/mon_suivi.py").run()
+    assert not app.exception
+    assert not app.chat_input
+
+    app.switch_page("ecrans/page_assistant.py").run()
 
     assert not app.exception
     assert len(appels) == 2
-    assert reponse in [element.value for element in app.markdown]
+    assert app.chat_message[0].name == "user"
+    assert app.chat_message[0].text[0].value == question
+    assert app.selectbox(key="assistant_modele").value == modele
+    assert reponse_affichee in [element.value for element in app.markdown]
 
-    # Une nouvelle question retire la réponse et l’autorisation.
-    app.text_area(key="assistant_question").set_value(
+    # La conversation conserve la réponse pendant la préparation de la question suivante.
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "Quels sujets préparer avant une grossesse ?"
     ).run()
 
     assert not app.exception
     assert "assistant_resultat" not in app.session_state
-    assert reponse not in [
+    assert reponse_affichee in [
         element.value for element in app.markdown
     ]
 
-    app.button(key="assistant_preparer").click().run()
-
-    assert not app.exception
-    assert not app.checkbox(key="assistant_autorisation").value
+    assert len(app.json) == 1
 
     # Le traitement local d’urgence laisse la page accessible.
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "C’est une urgence médicale pour moi."
     ).run()
-    app.button(key="assistant_preparer").click().run()
 
     assert not app.exception
     assert len(appels) == 2
@@ -3102,27 +3388,32 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
 def test_quota_rendez_vous_preserve_edition_manuelle(
     monkeypatch, fiche_pour_edition
 ):
+    """Vérifie qu’une erreur de quota Groq laisse la fiche modifiable manuellement."""
     from types import SimpleNamespace
 
     import httpx
-    import generation_groq
+    from nurtureai.assistant import generation_groq
 
     appels = []
     requete = httpx.Request("POST", "https://example.org/generation")
 
     class FauxClientGroq:
         def __init__(self, **options):
+            """Branche la complétion de test utilisée pour simuler l’erreur de quota."""
             self.chat = SimpleNamespace(
                 completions=SimpleNamespace(create=self.creer)
             )
 
         def __enter__(self):
+            """Renvoie le client simulé à l’entrée du gestionnaire de contexte."""
             return self
 
         def __exit__(self, *args):
+            """Laisse l’erreur de quota se propager à la sortie du gestionnaire de contexte."""
             return False
 
         def creer(self, **parametres):
+            """Enregistre les paramètres et lève une réponse simulée de statut HTTP 429."""
             appels.append(parametres)
             raise generation_groq.APIStatusError(
                 "DETAIL_TECHNIQUE_NON_PUBLIC",
@@ -3133,11 +3424,11 @@ def test_quota_rendez_vous_preserve_edition_manuelle(
     monkeypatch.setattr(generation_groq, "Groq", FauxClientGroq)
 
     profil, fiche = fiche_pour_edition
-    app = AppTest.from_file("../app.py")
+    app = app_mon_suivi()
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.session_state["profil"] = profil
-    app.run()
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
 
     app.checkbox(key=f"preparation_rdv_notes_{fiche.id}").check().run()
     app.button(key=f"preparation_rdv_preparer_{fiche.id}").click().run()
@@ -3179,7 +3470,8 @@ def test_quota_rendez_vous_preserve_edition_manuelle(
     assert len(appels) == 1
 
 def test_transition_refusee_preserve_profil_actif(simuler_stockage_navigateur):
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie qu’un refus d’écriture conserve le profil et le parcours actif précédents."""
+    app = app_mon_suivi().run()
     app.radio(key="ecran_consulte").set_value("Projet de conception").run()
     app.button(key="demarrer_parcours").click().run()
 
@@ -3197,7 +3489,8 @@ def test_transition_refusee_preserve_profil_actif(simuler_stockage_navigateur):
     assert app.session_state["profil"] == profil_avant
 
 def test_simulateur_cycle_fictif_independant_du_profil():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie que l’exemple fictif du simulateur ne modifie pas le profil."""
+    app = app_mon_suivi().run()
     profil_initial = app.session_state["profil"]
     simulateur = next(bloc for bloc in app.expander if bloc.label == "Simulateur d’ovulation et de fenêtre fertile")
 
@@ -3212,7 +3505,8 @@ def test_simulateur_cycle_fictif_independant_du_profil():
 
 
 def test_simulateur_saisie_libre_et_cycle_trop_court():
-    app = AppTest.from_file("../app.py").run()
+    """Vérifie le calcul en saisie libre et le repli pour un cycle trop court."""
+    app = app_mon_suivi().run()
     profil_initial = app.session_state["profil"]
     app.radio(key="simulateur_mode").set_value("Saisie libre").run()
     assert not any("Ovulation simulée" in m.value for m in app.markdown)
@@ -3230,6 +3524,7 @@ def test_simulateur_saisie_libre_et_cycle_trop_court():
 
 @pytest.mark.parametrize("type_actif", ["conception", "pregnancy"])
 def test_metriques_actives_visibles_depuis_autre_ecran(type_actif):
+    """Vérifie que les métriques du parcours actif restent visibles depuis l’autre écran de suivi."""
     origine = date.today() - timedelta(days=11)
     if type_actif == "conception":
         reperes = ConceptionJourney(last_period_date=origine)
@@ -3248,7 +3543,7 @@ def test_metriques_actives_visibles_depuis_autre_ecran(type_actif):
             "DPA (suivi actif)": (origine + timedelta(days=280)).strftime("%d/%m/%Y"),
         }
 
-    app = AppTest.from_file("../app.py").run()
+    app = app_mon_suivi().run()
     profil = UserProfile().demarrer_parcours(type_actif, date.today())
     app.session_state["profil"] = profil.renseigner_reperes_actifs(reperes)
     app.radio(key="ecran_consulte").set_value(ecran).run()
@@ -3258,3 +3553,219 @@ def test_metriques_actives_visibles_depuis_autre_ecran(type_actif):
     assert attendu.items() <= mesures.items()
     if type_actif == "pregnancy":
         assert app.get("progress")[0].proto.text.endswith("4%")
+
+
+@pytest.mark.parametrize("jour_cycle", [None, 10, 29])
+def test_diagramme_cycle_affiche_les_reperes_enregistres(jour_cycle):
+    """Vérifie les repères enregistrés et le placement du jour courant dans le diagramme du cycle."""
+    import json
+
+    aujourd_hui = date.today()
+    debut = (
+        aujourd_hui - timedelta(days=jour_cycle - 1)
+        if jour_cycle is not None
+        else None
+    )
+    profil = UserProfile().demarrer_parcours("conception", aujourd_hui)
+    profil = profil.renseigner_reperes_actifs(
+        ConceptionJourney(last_period_date=debut)
+    )
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.run()
+
+    assert not app.exception
+    graphiques = app.get("plotly_chart")
+    if jour_cycle is None:
+        assert not graphiques
+        assert any("Renseignez le début des dernières règles" in info.value for info in app.info)
+        return
+
+    graphique, = graphiques
+    traces = json.loads(graphique.proto.spec)["data"]
+    assert [trace["name"] for trace in traces[:3]] == [
+        "Début des règles déclaré (J1)",
+        "Jours de règles estimés",
+        "Reste du cycle de référence",
+    ]
+    prochaine_date = debut + timedelta(days=28)
+    assert traces[-1]["name"] == f"Prochaines règles estimées le {prochaine_date:%d/%m/%Y}"
+    assert traces[-1]["marker"]["symbol"] == "diamond"
+    if jour_cycle == 10:
+        assert traces[3]["name"] == "Jour actuel (J10)"
+        assert traces[3]["marker"]["symbol"] == "circle"
+    else:
+        assert len(traces) == 4
+        assert any("Actualisez les repères" in caption.value for caption in app.caption)
+    assert app.session_state["profil"] == profil
+
+
+@pytest.mark.parametrize("duree_cycle", [19, 28])
+def test_diagramme_cycle_affiche_la_fertilite_sur_demande(duree_cycle):
+    """Vérifie l’affichage sur demande de l’ovulation et de la fenêtre fertile simulées."""
+    import json
+
+    aujourd_hui = date.today()
+    debut = aujourd_hui - timedelta(days=9)
+    profil = UserProfile().demarrer_parcours("conception", aujourd_hui)
+    profil = profil.renseigner_reperes_actifs(
+        ConceptionJourney(last_period_date=debut, average_cycle_length=duree_cycle)
+    )
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.run()
+
+    graphique, = app.get("plotly_chart")
+    traces = json.loads(graphique.proto.spec)["data"]
+    assert all("simulée" not in trace["name"] for trace in traces)
+
+    app.toggle(key="conception_diagramme_simulation").set_value(True).run()
+
+    assert not app.exception
+    graphique, = app.get("plotly_chart")
+    traces = json.loads(graphique.proto.spec)["data"]
+    if duree_cycle == 19:
+        assert all("simulée" not in trace["name"] for trace in traces)
+        assert any("six jours" in info.value for info in app.info)
+    else:
+        arc, ovulation = traces[-2:]
+        assert arc["name"] == "Fenêtre fertile simulée"
+        assert arc["width"] == pytest.approx([6 / 28 * 360])
+        assert ovulation["name"] == "Ovulation simulée"
+        assert ovulation["marker"]["symbol"] == "star"
+        assert ovulation["theta"] == pytest.approx([13.5 / 28 * 360])
+        assert "J9 à J14 inclus." in " ".join(
+            element.value for element in app.markdown
+        )
+    assert app.session_state["profil"] == profil
+
+
+@pytest.mark.parametrize("datation_disponible", [False, True])
+def test_graphique_timeline_reutilise_les_fenetres_editoriales(datation_disponible):
+    """Vérifie que le graphique reprend les fenêtres éditoriales et gère une datation absente."""
+    import json
+
+    aujourd_hui = date.today()
+    profil = UserProfile().demarrer_parcours("pregnancy", aujourd_hui)
+    reperes = PregnancyJourney(
+        dating_method="due_date",
+        estimated_due_date=aujourd_hui + timedelta(days=199),
+        term_reference_days=280 if datation_disponible else None,
+        dating_rule_version="sa-reference-v1" if datation_disponible else None,
+    )
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil.renseigner_reperes_actifs(reperes)
+    app.radio(key="ecran_consulte").set_value("Grossesse en cours").run()
+
+    assert not app.exception
+    _, onglet_timeline = app.tabs
+    graphique, = onglet_timeline.get("plotly_chart")
+    specification = json.loads(graphique.proto.spec)
+    trace, = specification["data"]
+    assert trace["base"] == [77, 140, 210]
+    assert trace["x"] == [21, 35, 35]
+    if datation_disponible:
+        assert trace["customdata"][0][2] == "Période en cours"
+        assert specification["layout"]["shapes"][0]["x0"] == 81
+    else:
+        assert all(fiche[2] == "Position indéterminée" for fiche in trace["customdata"])
+        assert "shapes" not in specification["layout"]
+
+
+@pytest.mark.parametrize("sauvegarde_acceptee", [True, False])
+def test_reprise_archive_attend_la_sauvegarde(
+    simuler_stockage_navigateur, sauvegarde_acceptee
+):
+    """Vérifie que la reprise attend la confirmation du navigateur et qu’un refus conserve le profil initial."""
+    jour = date.today() - timedelta(days=1)
+    profil = UserProfile().demarrer_parcours("conception", jour)
+    origine = profil.active_journey_id
+    profil = profil.renseigner_reperes_actifs(
+        ConceptionJourney(last_period_date=jour)
+    )
+    fiche = Appointment(journey_id=origine, date=jour)
+    profil = profil.ajouter_rendez_vous(fiche).terminer_parcours_actif(jour)
+    archive, = profil.journeys
+
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.run()
+    app.text_area(key=f"commentaire_reprise_{archive.id}").set_value("Suivi fictif repris")
+    app.button(key=f"reprendre_archive_{archive.id}").click().run()
+
+    assert not app.exception
+    assert app.session_state["profil"] == profil
+    candidat, _ = app.session_state["transition_en_attente"]
+    reprise = candidat.journeys[-1]
+    app.run()
+    assert app.session_state["transition_en_attente"][0] == candidat
+
+    if sauvegarde_acceptee:
+        confirmer_ecriture_transition(app, simuler_stockage_navigateur)
+
+        assert app.session_state["profil"] == candidat
+        assert candidat.active_journey_id == reprise.id
+        assert candidat.journeys[0] == archive
+        assert candidat.appointments == (fiche,)
+        assert reprise.details is None
+        assert reprise.resumed_from_id == archive.id
+        assert "La reprise a été enregistrée." in [message.value for message in app.success]
+        assert "Reprise du parcours 1." in [message.value for message in app.caption]
+        assert "Suivi fictif repris" in [element.value for element in app.text]
+        assert not any(bouton.key == f"reprendre_archive_{archive.id}" for bouton in app.button)
+    else:
+        simuler_stockage_navigateur["erreur_operation"] = "Écriture refusée pour le test."
+        app.run()
+
+        assert not app.exception
+        assert app.session_state["profil"] == profil
+        assert "transition_en_attente" not in app.session_state
+        assert "Écriture refusée pour le test." in [message.value for message in app.error]
+        assert app.button(key=f"reprendre_archive_{archive.id}")
+
+
+def test_copie_fiche_archivee_vers_le_suivi_repris():
+    """Vérifie que la copie conserve les données de la fiche archivée dans le suivi repris, sans date."""
+    jour = date.today() - timedelta(days=1)
+    profil = UserProfile().demarrer_parcours("conception", jour)
+    origine = profil.active_journey_id
+    source = Appointment(
+        journey_id=origine,
+        appointment_type="preconception",
+        date=jour,
+        notes="Note fictive",
+        questions=("Question fictive ?",),
+        topics=("nutrition",),
+    )
+    profil = profil.ajouter_rendez_vous(source).terminer_parcours_actif(jour)
+    profil = profil.reprendre_parcours(origine, date.today())
+
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.run()
+    cle = f"copier_fiche_archivee_{source.id}"
+    app.button(key=cle).click().run()
+
+    assert not app.exception
+    nouveau = app.session_state["profil"]
+    originale, copie = nouveau.appointments
+    assert originale == source
+    assert copie.date is None
+    assert copie.id != source.id
+    assert copie.journey_id == profil.active_journey_id
+    assert copie.copied_from_id == source.id
+    assert (copie.appointment_type, copie.notes, copie.questions, copie.topics) == (
+        source.appointment_type, source.notes, source.questions, source.topics
+    )
+    assert nouveau.copier_fiche_archivee(source.id) == nouveau
+    assert importer_profil(exporter_profil(nouveau)) == nouveau
+    assert not any(bouton.key == cle for bouton in app.button)
+
+    app.switch_page("ecrans/mes_rendez_vous.py").run()
+    assert not app.exception
+    assert "Fiche 1 : Consultation préconceptionnelle (Date à définir)" in [
+        element.label for element in app.expander
+    ]
+    assert "Fiche copiée depuis le parcours d’origine." in [
+        element.value for element in app.caption
+    ]

@@ -2,7 +2,7 @@ import pytest
 import json
 from copy import deepcopy
 
-from fiches_hebdomadaires import selectionner_fiche_semaine, fiche_hebdomadaire_affichable, charger_fiches_hebdomadaires
+from nurtureai.suivi.fiches_hebdomadaires import selectionner_fiche_semaine, fiche_hebdomadaire_affichable, charger_fiches_hebdomadaires
 
 
 @pytest.mark.parametrize(
@@ -19,6 +19,7 @@ from fiches_hebdomadaires import selectionner_fiche_semaine, fiche_hebdomadaire_
     ],
 )
 def test_selection_semaine_exacte(jours_sa, identifiant_attendu):
+    """Vérifie la sélection d’une fiche sur sa semaine SA exacte, du premier au dernier jour."""
     fiches = (
         {"id": "semaine_9", "week_sa": 9},
         {"id": "semaine_11", "week_sa": 11},
@@ -38,11 +39,13 @@ def test_selection_semaine_exacte(jours_sa, identifiant_attendu):
     [-1, True, False, 63.5, "63"],
 )
 def test_selection_refuse_age_invalide(jours_sa):
+    """Rejette un âge SA invalide avant la sélection hebdomadaire."""
     with pytest.raises(ValueError):
         selectionner_fiche_semaine((), jours_sa)
 
 
 def test_selection_refuse_semaine_ambigue():
+    """Rejette la sélection lorsque plusieurs fiches correspondent à la même semaine."""
     fiches = (
         {"week_sa": 9},
         {"week_sa": 9},
@@ -53,6 +56,7 @@ def test_selection_refuse_semaine_ambigue():
 
 @pytest.fixture
 def fiche_semaine():
+    """Fournit une fiche hebdomadaire fictive à 9 SA, approuvée et revue."""
     return {
         "id": "semaine_test",
         "week_sa": 9,
@@ -83,6 +87,7 @@ def fiche_semaine():
 def test_conditions_affichage(
     fiche_semaine, statut, reutilisation, revue
 ):
+    """Vérifie que l’affichage exige les deux approbations et une date de revue."""
     fiche_semaine["editorial_status"] = statut
     fiche_semaine["source"]["reuse_status"] = reutilisation
     fiche_semaine["reviewed_at"] = revue
@@ -111,12 +116,14 @@ def test_conditions_affichage(
 def test_fiche_hebdomadaire_invalide(
     fiche_semaine, champ, valeur
 ):
+    """Rejette les champs invalides d’une fiche hebdomadaire."""
     fiche_semaine[champ] = valeur
 
     with pytest.raises(ValueError):
         fiche_hebdomadaire_affichable(fiche_semaine)
 
 def ecrire_fiches(tmp_path, fiches):
+    """Écrit les fiches dans une enveloppe JSON temporaire et renvoie le chemin."""
     chemin = tmp_path / "fiches.json"
     chemin.write_text(
         json.dumps({
@@ -132,6 +139,7 @@ def ecrire_fiches(tmp_path, fiches):
 def test_charger_fiches_vide_independant_du_dossier(
     tmp_path, monkeypatch
 ):
+    """Vérifie la lecture d’un fichier de fiches vide depuis un autre répertoire courant."""
     chemin = ecrire_fiches(tmp_path, [])
 
     monkeypatch.chdir(tmp_path)
@@ -140,6 +148,7 @@ def test_charger_fiches_vide_independant_du_dossier(
 
 
 def test_charger_fiches_filtre_et_trie(tmp_path, fiche_semaine):
+    """Vérifie que le chargement exclut les fiches non affichables et trie les autres par semaine SA."""
     suivante = deepcopy(fiche_semaine)
     suivante.update(id="semaine_11", week_sa=11)
 
@@ -163,6 +172,7 @@ def test_charger_fiches_filtre_et_trie(tmp_path, fiche_semaine):
 def test_charger_fiches_refuse_doublon(
     tmp_path, fiche_semaine, champ
 ):
+    """Rejette des fiches qui partagent un identifiant ou une semaine SA."""
     autre = deepcopy(fiche_semaine)
     autre.update(
         id="autre", week_sa=10, editorial_status="draft"
@@ -188,6 +198,7 @@ def test_charger_fiches_refuse_doublon(
 def test_charger_fiches_refuse_structure(
     tmp_path, champ, valeur
 ):
+    """Rejette une enveloppe de fiches dont la structure ou la version est invalide."""
     chemin = ecrire_fiches(tmp_path, [])
     donnees = json.loads(chemin.read_text(encoding="utf-8"))
     donnees[champ] = valeur
@@ -203,6 +214,7 @@ def test_charger_fiches_refuse_structure(
 def test_charger_fiches_refuse_fichier_illisible(
     tmp_path, contenu
 ):
+    """Rejette un fichier de fiches absent ou illisible."""
     chemin = tmp_path / "fiches.json"
 
     if contenu is not None:
@@ -214,6 +226,7 @@ def test_charger_fiches_refuse_fichier_illisible(
 def test_fiche_reelle_9_sa_affichee_aux_bonnes_dates(
     tmp_path, monkeypatch
 ):
+    """Vérifie les bornes de la fiche livrée à 9 SA, ainsi que l’attribution et la date de revue."""
     monkeypatch.chdir(tmp_path)
     fiches = charger_fiches_hebdomadaires()
 
@@ -230,6 +243,7 @@ def test_fiche_reelle_9_sa_affichee_aux_bonnes_dates(
 
 @pytest.mark.parametrize("mode", ["licence", "reference"])
 def test_fiche_accepte_attribution(fiche_semaine, mode):
+    """Vérifie qu’une attribution par licence ou par référence peut être chargée."""
     fiche_semaine["attribution"] = {
         "mode": mode,
         "text": "Mention de test.",
@@ -269,6 +283,7 @@ def test_fiche_accepte_attribution(fiche_semaine, mode):
 def test_fiche_refuse_attribution_invalide(
     fiche_semaine, attribution
 ):
+    """Rejette une attribution dont le mode, le texte ou l’URL est invalide."""
     fiche_semaine["attribution"] = attribution
 
     with pytest.raises(ValueError):

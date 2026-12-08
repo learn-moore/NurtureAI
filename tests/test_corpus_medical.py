@@ -4,8 +4,8 @@ from copy import deepcopy
 
 import pytest
 
-from corpus_documentaire import charger_corpus
-from recherche_documentaire import (
+from nurtureai.assistant.corpus_documentaire import charger_corpus
+from nurtureai.assistant.recherche_documentaire import (
     rechercher_corpus,
     rechercher_passages,
 )
@@ -13,12 +13,13 @@ from recherche_documentaire import (
 
 CHEMIN = (
     Path(__file__).resolve().parents[1]
-    / "donnees"
+    / "donnees" / "application"
     / "corpus_medical.json"
 )
 
 
 def test_corpus_medical_charge_les_passages_retenus():
+    """Vérifie que les passages retenus sur la consultation préconceptionnelle portent les approbations et la date de revue attendues."""
     corpus = charger_corpus(CHEMIN)
 
     attendus = {
@@ -47,6 +48,7 @@ def test_corpus_medical_charge_les_passages_retenus():
     ],
 )
 def test_brouillons_medicaux_exclus_de_la_recherche(question):
+    """Vérifie qu’un brouillon reste exclu de la recherche même lorsqu’il correspond lexicalement à la question."""
     corpus = charger_corpus(CHEMIN)
 
     corpus = deepcopy(corpus)
@@ -62,10 +64,11 @@ def test_brouillons_medicaux_exclus_de_la_recherche(question):
     assert rechercher_corpus(question, corpus) == ()
 
 def test_version_source_conservee_dans_contexte_et_reference():
+    """Vérifie que la version de la source est conservée dans le contexte puis dans la référence résolue."""
     import json
 
-    from contexte_documentaire import construire_contexte
-    from citations_documentaires import retrouver_sources_citees
+    from nurtureai.assistant.contexte_documentaire import construire_contexte
+    from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
 
     passage = charger_corpus(CHEMIN)[0]
 
@@ -176,33 +179,42 @@ def test_recherche_sur_corpus_retenu(
     question,
     premier_attendu,
 ):
+    """Vérifie que les questions de référence retrouvent les passages attendus dans le corpus livré."""
     corpus = charger_corpus(CHEMIN)
     resultats = rechercher_corpus(question, corpus)
 
     assert resultats
     assert resultats[0]["passage"]["id"] == premier_attendu
 
-def test_passage_sa_sg_provisoire_exclu():
-    corpus = charger_corpus(CHEMIN)
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Que signifient semaines d’aménorrhée et semaines de grossesse ?",
+        "Quelle différence entre SA et SG ?",
+        "L’écart entre SA et SG permet-il de connaître exactement la date de fécondation ?",
+    ],
+)
+def test_passage_sa_sg_retrouve_avec_attribution(question):
+    """Vérifie que le passage sur les SA et SG est retrouvé avec la version de la source et sa mention de réutilisation."""
+    import json
+
+    from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
+    from nurtureai.assistant.contexte_documentaire import construire_contexte
+
+    resultat, *_ = rechercher_corpus(question, charger_corpus(CHEMIN))
+    passage = resultat["passage"]
     identifiant = "grossesse_definitions_sa_sg"
-    passage = next(
-        passage
-        for passage in corpus
-        if passage["id"] == identifiant
-    )
+    assert passage["id"] == identifiant
+    assert passage["editorial_status"] == "approved"
+    assert passage["reuse_status"] == "approved"
+    assert passage["usage"] == "rag"
 
-    assert passage["editorial_status"] == "draft"
-    assert passage["reuse_status"] == "to_review"
-    assert passage["usage"] == "cross_check"
-
-    question = "Que signifient semaines d’aménorrhée et semaines de grossesse ?"
-
-    # Le passage correspond à la question.
-    assert rechercher_passages(question, (passage,))
-
-    # Il reste exclu des résultats utilisables par l’assistant.
-    resultats = rechercher_corpus(question, corpus)
-    assert identifiant not in {
-        resultat["passage"]["id"]
-        for resultat in resultats
-    }
+    contexte = construire_contexte((resultat,))
+    document, = json.loads(contexte)
+    assert document["id"] == identifiant
+    source, = retrouver_sources_citees(f"Source [{identifiant}].", contexte)
+    assert source["source"] == "National Library of Medicine (NLM), MeSH"
+    assert source["url"] == "https://meshb.nlm.nih.gov/record/ui?ui=D005865"
+    assert "MeSH 2027" in source["source_version"]
+    assert "Synthèse française rédigée par NurtureAI" in source["reuse_notice"]
+    assert "terms_and_conditions_mesh.html" in source["reuse_notice"]

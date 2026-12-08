@@ -4,23 +4,24 @@ from pathlib import Path
 import pytest
 import json
 
-from corpus_documentaire import charger_corpus
-from recherche_documentaire import rechercher_corpus
-from rapport_recherche import construire_rapport_recherche
-from contexte_documentaire import construire_contexte
-from citations_documentaires import trouver_citations_inconnues, retrouver_sources_citees
-from messages_assistant import preparer_messages
-from generation_simulee import generer_reponse_simulee
-from intentions import Intention
+from nurtureai.assistant.corpus_documentaire import charger_corpus
+from nurtureai.assistant.recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.rapport_recherche import construire_rapport_recherche
+from nurtureai.assistant.contexte_documentaire import construire_contexte
+from nurtureai.assistant.citations_documentaires import trouver_citations_inconnues, retrouver_sources_citees
+from nurtureai.assistant.messages_assistant import preparer_messages
+from nurtureai.assistant.generation_simulee import generer_reponse_simulee
+from nurtureai.assistant.intentions import Intention
 
-import assistant_documentaire
+from nurtureai.assistant import assistant_documentaire
 
 
-CHEMIN = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"
+CHEMIN = Path(__file__).resolve().parents[1] / "donnees" / "essais" / "corpus_fictif.json"
 
 
 @pytest.fixture
 def corpus():
+    """Charge le corpus fictif utilisé par les tests de l’atelier documentaire."""
     return charger_corpus(CHEMIN)
 
 
@@ -37,11 +38,13 @@ def corpus():
     ],
 )
 def test_atelier_classement(corpus, question, theme, attendus):
+    """Vérifie les identifiants retournés par le classement lexical avec ou sans filtre thématique."""
     resultats = rechercher_corpus(question, corpus, theme=theme)
     assert [r["passage"]["id"] for r in resultats] == attendus
 
 
 def test_atelier_mots_expliquent_score(corpus):
+    """Vérifie que les mots communs affichés expliquent le score attribué au passage."""
     resultats = rechercher_corpus("calendrier calendrier rendez-vous", corpus)
     assert len(resultats) == 1
     assert resultats[0]["mots_communs"] == ("calendrier", "rendez", "vous")
@@ -49,12 +52,14 @@ def test_atelier_mots_expliquent_score(corpus):
 
 
 def test_atelier_recherche_ne_modifie_pas_corpus(corpus):
+    """Vérifie que la recherche ne modifie ni les données ni l’ordre du corpus."""
     avant = deepcopy(corpus)
     rechercher_corpus("profil", corpus)
     assert corpus == avant
 
 
 def test_atelier_rapport_sans_resultat():
+    """Vérifie le texte du rapport lorsqu’aucun passage ne correspond."""
     texte = construire_rapport_recherche("banane", ())
     assert "Question : banane" in texte
     assert "Aucun passage correspondant." in texte
@@ -62,6 +67,7 @@ def test_atelier_rapport_sans_resultat():
 
 
 def test_atelier_rapport_conserve_passages_et_sources(corpus):
+    """Vérifie que le rapport conserve le contenu et l’URL des passages retrouvés."""
     resultats = rechercher_corpus("profil", corpus)
     texte = construire_rapport_recherche("profil", resultats)
     for numero, resultat in enumerate(resultats, start=1):
@@ -75,11 +81,13 @@ def test_atelier_rapport_conserve_passages_et_sources(corpus):
 
 
 def test_atelier_chargement_independant_du_dossier(corpus, tmp_path, monkeypatch):
+    """Vérifie que le corpus peut être chargé après changement du répertoire courant."""
     monkeypatch.chdir(tmp_path)
     assert charger_corpus(CHEMIN) == corpus
 
 
 def test_contexte_depuis_recherche_sur_corpus(corpus):
+    """Vérifie que le contexte établi depuis la recherche conserve les documents et leurs sources."""
     resultats = rechercher_corpus("profil", corpus)
 
     contexte = construire_contexte(resultats)
@@ -97,6 +105,7 @@ def test_contexte_depuis_recherche_sur_corpus(corpus):
 
 
 def test_contexte_limite_depuis_recherche_sur_corpus(corpus):
+    """Vérifie que le budget réduit le contexte aux passages complets qui y tiennent."""
     resultats = rechercher_corpus("profil", corpus)
 
     contexte_premier_resultat = construire_contexte(resultats[:1])
@@ -115,6 +124,7 @@ def test_contexte_limite_depuis_recherche_sur_corpus(corpus):
     assert documents[0]["url"] == "https://example.org/calendrier"
 
 def test_citations_limitees_aux_documents_transmis(corpus):
+    """Vérifie qu’un passage retrouvé mais écarté du contexte ne constitue plus une référence reconnue."""
     resultats = rechercher_corpus("profil", corpus)
 
     assert [resultat["passage"]["id"] for resultat in resultats] == [
@@ -163,6 +173,7 @@ def test_generation_simulee_utilise_document_transmis(
     theme,
     identifiant_attendu,
 ):
+    """Vérifie que la réponse simulée reprend le contenu du document transmis et cite sa source."""
     resultats = rechercher_corpus("profil", corpus, theme=theme)
     messages = preparer_messages("profil", resultats)
 
@@ -186,6 +197,7 @@ def test_generation_simulee_utilise_document_transmis(
 
 
 def test_generation_simulee_refuse_messages_vides():
+    """Rejette une génération simulée ne recevant aucun message."""
     with pytest.raises(ValueError, match="nécessite des messages"):
         generer_reponse_simulee(())
 
@@ -202,9 +214,11 @@ def test_assistant_ne_genere_pas_sans_contexte(
     question,
     budget,
 ):
+    """Vérifie que l’assistant ne génère rien quand les résultats ne fournissent aucun contexte exploitable."""
     resultats = rechercher_corpus(question, corpus)
 
     def generation_interdite(messages):
+        """Fait échouer le test si une génération est tentée sans contexte."""
         pytest.fail("Le générateur ne devait pas être appelé.")
 
     monkeypatch.setattr(
@@ -225,10 +239,12 @@ def test_assistant_ne_genere_pas_sans_contexte(
 
 
 def test_assistant_refuse_reference_inventee(corpus, monkeypatch):
+    """Vérifie qu’une référence inventée entraîne le rejet de la réponse."""
     resultats = rechercher_corpus("profil", corpus)
     appels = []
 
     def generation_invalide(messages):
+        """Simule une réponse qui cite un identifiant absent du contexte."""
         appels.append(messages)
         return "Une information fictive [invente]."
 
@@ -252,9 +268,11 @@ def test_assistant_refuse_generation_inexploitable(
     monkeypatch,
     reponse,
 ):
+    """Vérifie que les sorties non exploitables sont rejetées avant affichage."""
     resultats = rechercher_corpus("profil", corpus)
 
     def generation_inexploitable(messages):
+        """Renvoie la sortie inexploitable paramétrée pour le cas."""
         return reponse
 
     monkeypatch.setattr(
@@ -281,9 +299,11 @@ def test_assistant_signale_absence_de_citation(
     monkeypatch,
     reponse,
 ):
+    """Vérifie qu’une réponse sans citation produit le statut prévu."""
     resultats = rechercher_corpus("profil", corpus)
 
     def generation_sans_citation(messages):
+        """Renvoie la réponse simulée sans ajouter de citation."""
         return reponse
 
     monkeypatch.setattr(
@@ -302,10 +322,12 @@ def test_assistant_signale_absence_de_citation(
     assert resultat["sources"] == ()
 
 def test_assistant_utilise_generateur_fourni(corpus):
+    """Vérifie que la chaîne utilise le générateur injecté avec les messages préparés."""
     resultats = rechercher_corpus("profil", corpus)
     appels = []
 
     def autre_generateur(messages):
+        """Capture les messages et retourne une réponse de remplacement citée."""
         appels.append(messages)
         return "Le profil est conservé dans le navigateur [sauvegarde]."
 
@@ -343,10 +365,12 @@ def test_assistant_utilise_generateur_fourni(corpus):
     )
 
 def test_assistant_transmet_indisponibilite_generateur(corpus):
+    """Vérifie que l’appelant peut traiter l’indisponibilité du générateur."""
     resultats = rechercher_corpus("profil", corpus)
     appels = []
 
     def generateur_indisponible(messages):
+        """Simule l’indisponibilité du générateur après réception des messages."""
         appels.append(messages)
         raise assistant_documentaire.GenerationIndisponible(
             "Indisponibilité simulée"
@@ -380,13 +404,16 @@ def test_traiter_demande_generale_sur_corpus(
     statut_attendu,
     source_attendue,
 ):
+    """Vérifie la chaîne de bout en bout pour une question générale avec ou sans contexte exploitable."""
     etapes = []
 
     def faux_classifieur(texte):
+        """Enregistre la question classée et simule une intention d’information générale."""
         etapes.append(("classification", texte))
         return Intention.GENERAL_INFORMATION
 
     def generateur_fictif(messages):
+        """Contrôle le document transmis puis délègue à la génération simulée."""
         etapes.append(("generation", None))
 
         donnees = json.loads(messages[1]["content"])
@@ -421,13 +448,16 @@ def test_traiter_demande_generale_sur_corpus(
         )
 
 def test_traiter_demande_generation_indisponible(corpus):
+    """Vérifie qu’une indisponibilité pendant la génération se traduit par un statut de repli."""
     etapes = []
 
     def faux_classifieur(question):
+        """Enregistre la question et autorise la demande en la classant comme générale."""
         etapes.append("classification")
         return Intention.GENERAL_INFORMATION
 
     def generateur_indisponible(messages):
+        """Enregistre la tentative de génération puis simule une indisponibilité."""
         etapes.append("generation")
 
         donnees = json.loads(messages[1]["content"])
@@ -470,9 +500,11 @@ def test_traiter_demande_generation_indisponible(corpus):
     ],
 )
 def test_traiter_demande_rejette_reponse_invalide(corpus, reponse, motif):
+    """Vérifie qu’une réponse invalide est masquée et accompagnée du motif de rejet attendu."""
     appels = []
 
     def faux_generateur(messages):
+        """Capture l’appel puis retourne la réponse invalide fournie par le cas."""
         appels.append(messages)
         return reponse
 
@@ -504,9 +536,11 @@ def test_traiter_demande_masque_reponse_sans_citation(
     corpus,
     reponse_brute,
 ):
+    """Vérifie que le texte brut d’une réponse sans citation est remplacé par le message prévu."""
     appels = []
 
     def faux_generateur(messages):
+        """Capture l’appel puis retourne le texte non cité du cas."""
         appels.append(messages)
         return reponse_brute
 
@@ -528,7 +562,8 @@ def test_traiter_demande_masque_reponse_sans_citation(
     assert reponse_brute not in resultat["reponse"]
 
 def test_sortie_documentaire_accepte_insuffisance():
-    from assistant_documentaire import lire_sortie_documentaire
+    """Vérifie l’interprétation du marqueur JSON d’insuffisance documentaire."""
+    from nurtureai.assistant.assistant_documentaire import lire_sortie_documentaire
 
     assert lire_sortie_documentaire(
         '{"type": "information_insuffisante"}'
@@ -536,7 +571,8 @@ def test_sortie_documentaire_accepte_insuffisance():
 
 
 def test_sortie_documentaire_accepte_reponse():
-    from assistant_documentaire import lire_sortie_documentaire
+    """Vérifie l’interprétation d’une réponse textuelle dans l’enveloppe JSON attendue."""
+    from nurtureai.assistant.assistant_documentaire import lire_sortie_documentaire
 
     assert lire_sortie_documentaire(
         '{"type": "reponse", "texte": " Réponse [source]. "}'
@@ -547,9 +583,10 @@ def test_sortie_documentaire_accepte_reponse():
 
 
 def test_sortie_documentaire_refuse_formats_invalides():
+    """Rejette les formes qui ne respectent pas le contrat de sortie documentaire."""
     import pytest
 
-    from assistant_documentaire import (
+    from nurtureai.assistant.assistant_documentaire import (
         ReponseInvalide,
         lire_sortie_documentaire,
     )
@@ -591,6 +628,7 @@ def test_sortie_documentaire_refuse_formats_invalides():
     ],
 )
 def test_sortie_medicale_controlee(corpus, sortie, statut):
+    """Vérifie les statuts du mode médical pour les sorties insuffisantes ou rejetées."""
     resultat = assistant_documentaire.traiter_demande(
         "calendrier",
         corpus,
@@ -622,6 +660,7 @@ def test_sortie_medicale_controlee(corpus, sortie, statut):
     ],
 )
 def test_rejet_medical_precise_le_motif(corpus, sortie, motif):
+    """Vérifie que le mode médical distingue le format invalide d’une référence inconnue."""
     resultat = assistant_documentaire.traiter_demande(
         "calendrier",
         corpus,

@@ -7,6 +7,7 @@ from streamlit.testing.v1 import AppTest
 
 CHEMIN_APP = (
     Path(__file__).resolve().parents[1]
+    / "laboratoires"
     / "essai_assistant.py"
 )
 
@@ -82,6 +83,7 @@ CHEMIN_APP = (
     ],
 )
 def test_scenario_assistant(scenario, statut, appels):
+    """Vérifie le statut affiché par le laboratoire et les étapes simulées pour chaque scénario."""
     app = AppTest.from_file(str(CHEMIN_APP)).run()
 
     app.selectbox(

@@ -2,11 +2,12 @@ import json
 
 import pytest
 
-from contexte_documentaire import construire_contexte
+from nurtureai.assistant.contexte_documentaire import construire_contexte
 
 
 @pytest.fixture
 def resultats():
+    """Fournit deux résultats de recherche fictifs, classés et accompagnés de leurs sources."""
     return (
         {
             "passage": {
@@ -32,6 +33,7 @@ def resultats():
 
 
 def test_contexte_conserve_ordre_contenu_et_sources(resultats):
+    """Vérifie que le contexte garde l’ordre des résultats, le texte et les métadonnées de source."""
     documents = json.loads(construire_contexte(resultats))
 
     assert documents == [
@@ -40,6 +42,7 @@ def test_contexte_conserve_ordre_contenu_et_sources(resultats):
 
 
 def test_contexte_accepte_taille_exacte(resultats):
+    """Vérifie qu’un contexte dont la taille correspond exactement à la limite est conservé."""
     complet = construire_contexte(resultats)
 
     assert construire_contexte(
@@ -49,6 +52,7 @@ def test_contexte_accepte_taille_exacte(resultats):
 
 
 def test_contexte_retire_passage_entier_si_budget_depasse(resultats):
+    """Vérifie qu’un dépassement du budget écarte un passage entier et préserve le JSON."""
     complet = construire_contexte(resultats)
     limite = len(complet) - 1
 
@@ -59,14 +63,17 @@ def test_contexte_retire_passage_entier_si_budget_depasse(resultats):
 
 
 def test_contexte_vide_si_premier_passage_trop_long(resultats):
+    """Vérifie qu’aucun passage n’est retenu quand le premier dépasse à lui seul le budget."""
     assert construire_contexte(resultats, max_caracteres=2) == "[]"
 
 
 def test_contexte_sans_resultat():
+    """Vérifie qu’une recherche sans résultat produit un tableau JSON vide."""
     assert construire_contexte(()) == "[]"
 
 
 @pytest.mark.parametrize("limite", [0, 1, -1, True, 3.5, "6000"])
 def test_contexte_refuse_budget_invalide(limite):
+    """Rejette un budget de caractères incompatible avec la construction du contexte."""
     with pytest.raises(ValueError):
         construire_contexte((), max_caracteres=limite)

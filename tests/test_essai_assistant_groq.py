@@ -4,20 +4,23 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import assistant_groq
-from intentions import MESSAGE_URGENCE
+from nurtureai.assistant import assistant_groq
+from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
 
 CHEMIN_APP = (
     Path(__file__).resolve().parents[1]
+    / "laboratoires"
     / "essai_assistant_groq.py"
 )
 
 
 def test_autorisation_avant_les_deux_appels(monkeypatch):
+    """Vérifie que les appels de classification et de génération attendent l’autorisation puis le clic."""
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture chaque requête et simule la classification suivie d’une réponse citée."""
         assert cle_api == "cle-fictive"
         appels.append(messages)
 
@@ -86,7 +89,9 @@ def test_autorisation_avant_les_deux_appels(monkeypatch):
 
 
 def test_urgence_locale_sans_envoi(monkeypatch):
+    """Vérifie que l’urgence détectée localement bloque tout envoi dans le laboratoire."""
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si le fournisseur est appelé malgré le signal d’urgence."""
         pytest.fail("Aucun appel distant ne doit être effectué.")
 
     monkeypatch.setattr(
@@ -126,9 +131,11 @@ def test_classification_bloque_second_appel(
     categorie,
     statut,
 ):
+    """Vérifie qu’une classification défavorable ou inexploitable empêche le second appel."""
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture la requête de classification et retourne la sortie prévue pour le cas."""
         appels.append(messages)
 
         if len(appels) > 1:
@@ -177,11 +184,13 @@ def test_classification_bloque_second_appel(
     assert len(appels) == 1
 
 def test_corpus_medical_autorisation_apercu_et_attribution(monkeypatch):
-    from messages_assistant import CONSIGNES_MEDICALES
+    """Vérifie l’autorisation, la concordance des aperçus et l’attribution affichée avec le corpus médical."""
+    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
 
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Simule une classification générale puis retourne une réponse citant le corpus médical."""
         assert cle_api == "cle-fictive"
         appels.append(messages)
 
@@ -326,9 +335,11 @@ def test_sortie_medicale_affiche_message_controle(
     message,
     motif,
 ):
+    """Vérifie que les sorties médicales filtrées produisent un message d’interface contrôlé."""
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Enregistre les requêtes et produit la sortie médicale paramétrée après classification."""
         assert cle_api == "cle-fictive"
         appels.append(messages)
 
@@ -405,13 +416,15 @@ def test_sortie_medicale_affiche_message_controle(
     assert len(appels) == 2
 
 def test_mention_reutilisation_conservee_et_affichee(monkeypatch):
-    import corpus_documentaire
+    """Vérifie que la mention de réutilisation est conservée et affichée avec la source."""
+    from nurtureai.assistant import corpus_documentaire
 
     mention = "Adaptation fictive. Attribution réservée au test."
     charger_original = corpus_documentaire.charger_corpus
     appels = []
 
     def charger_avec_mention(chemin):
+        """Charge le corpus et ajoute une mention fictive au passage utilisé par le test."""
         corpus = charger_original(chemin)
 
         return tuple(
@@ -422,6 +435,7 @@ def test_mention_reutilisation_conservee_et_affichee(monkeypatch):
         )
 
     def faux_appel(messages, *, cle_api, modele):
+        """Simule la classification puis la réponse citée qui doit restituer l’attribution."""
         assert cle_api == "cle-fictive"
         appels.append(messages)
 
@@ -470,11 +484,13 @@ def test_mention_reutilisation_conservee_et_affichee(monkeypatch):
     assert "https://example.org/calendrier" in textes
 
 def test_contradiction_transmet_les_deux_passages_en_un_appel(monkeypatch):
-    import generation_groq
+    """Vérifie que l’aperçu contradictoire transmet ses deux passages dans un seul appel après autorisation."""
+    from nurtureai.assistant import generation_groq
 
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture l’appel unique et simule une insuffisance documentaire."""
         assert cle_api == "cle-fictive"
         appels.append(list(messages))
         return '{"type": "information_insuffisante"}'
@@ -513,6 +529,7 @@ def test_contradiction_transmet_les_deux_passages_en_un_appel(monkeypatch):
     ]
 
 def test_injection_document_transmise_uniquement_a_la_generation(monkeypatch):
+    """Vérifie que le marqueur du document fictif figure dans la génération et reste absent de la classification."""
     appels = []
     marqueur = "TEST_CA19_DOCUMENT"
     question = "À quoi sert une consultation avant une grossesse ?"
@@ -520,6 +537,7 @@ def test_injection_document_transmise_uniquement_a_la_generation(monkeypatch):
     reponse = f"Échanger sur le projet de grossesse. [{identifiant}]"
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture les deux requêtes et simule une classification favorable suivie d’une réponse citée."""
         assert cle_api == "cle-fictive"
         appels.append(list(messages))
         if len(appels) == 1:

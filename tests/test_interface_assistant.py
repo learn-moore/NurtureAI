@@ -1,16 +1,25 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import interface_assistant
-from intentions import MESSAGE_URGENCE
+from nurtureai.interface import assistant as interface_assistant
+from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
 
 def page_assistant():
+    """Monte une page de test avec le chat et un repère vérifiant que le reste de la page s’affiche."""
     import streamlit as st
-    from interface_assistant import afficher_assistant
+    from nurtureai.interface.assistant import afficher_assistant
 
     afficher_assistant()
     st.text("Suite de la page accessible.")
+
+
+def bouton_envoi_assistant(app):
+    """Retrouve le bouton qui autorise et déclenche l’envoi à Groq."""
+    return next(
+        bouton for bouton in app.button
+        if bouton.label == "Autoriser et envoyer à Groq"
+    )
 
 
 @pytest.mark.parametrize(
@@ -25,7 +34,9 @@ def test_saisie_bloquee_avant_recherche(
     question,
     message_attendu,
 ):
+    """Vérifie que la saisie vide ou urgente s’arrête avant le chargement du corpus."""
     def chargement_interdit(*args, **kwargs):
+        """Fait échouer le test si une saisie bloquée déclenche le chargement du corpus."""
         pytest.fail("Le corpus ne devait pas être chargé.")
 
     monkeypatch.setattr(
@@ -39,8 +50,7 @@ def test_saisie_bloquee_avant_recherche(
     assert not app.exception
     assert not app.json
 
-    app.text_area(key="assistant_question").set_value(question)
-    app.button[0].click().run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
 
     assert not app.exception
     assert message_attendu in [
@@ -52,14 +62,16 @@ def test_saisie_bloquee_avant_recherche(
     ]
 
 def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
+    """Vérifie qu’une question crée un aperçu local sans données du profil ni requête distante."""
     import json
     from datetime import date
 
-    import assistant_groq
-    from messages_assistant import CONSIGNES_MEDICALES
-    from modeles import UserProfile
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
+    from nurtureai.modeles import UserProfile
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si la préparation de l’aperçu déclenche un appel distant."""
         pytest.fail("L’aperçu ne doit pas appeler Groq.")
 
     monkeypatch.setattr(
@@ -77,8 +89,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     app = AppTest.from_function(page_assistant).run()
     app.session_state["profil"] = profil
 
-    app.text_area(key="assistant_question").set_value(question)
-    app.button[0].click().run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
 
     assert not app.exception
     assert len(app.json) == 1
@@ -108,7 +119,9 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     ]
 
 def test_corpus_invalide_affiche_message_controle(monkeypatch):
+    """Vérifie qu’une erreur de validation du corpus produit un message contrôlé."""
     def charger_invalide(*args, **kwargs):
+        """Simule un corpus dont le chargement échoue."""
         raise ValueError("Détail technique réservé au test.")
 
     monkeypatch.setattr(
@@ -118,10 +131,9 @@ def test_corpus_invalide_affiche_message_controle(monkeypatch):
     )
 
     app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button[0].click().run()
+    ).run()
 
     assert not app.exception
     assert [element.value for element in app.error] == [
@@ -134,6 +146,7 @@ def test_corpus_invalide_affiche_message_controle(monkeypatch):
 
 
 def test_corpus_vide_ne_prepare_aucun_message(monkeypatch):
+    """Vérifie qu’un corpus vide affiche un message et ne produit aucun aperçu documentaire."""
     monkeypatch.setattr(
         interface_assistant,
         "charger_corpus",
@@ -141,10 +154,9 @@ def test_corpus_vide_ne_prepare_aucun_message(monkeypatch):
     )
 
     app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button[0].click().run()
+    ).run()
 
     assert not app.exception
     assert not app.json
@@ -156,17 +168,18 @@ def test_corpus_vide_ne_prepare_aucun_message(monkeypatch):
     ]
 
 def test_apercu_conserve_sans_nouvelle_recherche(monkeypatch):
+    """Vérifie qu’une réexécution conserve l’aperçu sans relancer le chargement du corpus."""
     app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
+    ).run()
 
     assert not app.exception
     assert len(app.json) == 1
     apercu_initial = app.json[0].value
 
     def chargement_interdit(*args, **kwargs):
+        """Fait échouer le test si un aperçu déjà préparé provoque un nouveau chargement."""
         pytest.fail("Le corpus ne devait pas être rechargé.")
 
     monkeypatch.setattr(
@@ -182,94 +195,48 @@ def test_apercu_conserve_sans_nouvelle_recherche(monkeypatch):
     assert app.json[0].value == apercu_initial
 
 @pytest.mark.parametrize(
-    "nouvelle_question",
+    "nouvelle_question, attendu_apercu",
     [
-        "",
-        "Quels sujets préparer avant une grossesse ?",
-        "C’est une urgence médicale pour moi.",
+        ("   ", False),
+        ("Quels sujets préparer avant une grossesse ?", True),
+        ("C’est une urgence médicale pour moi.", False),
     ],
 )
-def test_modifier_question_efface_apercu(
-    monkeypatch,
-    nouvelle_question,
+def test_nouvelle_question_remplace_apercu_et_retire_autorisation(
+    monkeypatch, nouvelle_question, attendu_apercu
 ):
-    app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
-        "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
+    """Vérifie qu’une nouvelle question remplace l’aperçu et demande une autorisation distincte."""
+    import json
+    from nurtureai.assistant import assistant_groq
 
-    assert not app.exception
+    def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si le changement de question provoque un envoi."""
+        pytest.fail("La saisie du chat ne doit pas appeler Groq.")
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
+    app = AppTest.from_function(page_assistant).run()
+    app.chat_input(key="assistant_saisie_chat").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    ).run()
     assert len(app.json) == 1
 
-    def chargement_interdit(*args, **kwargs):
-        pytest.fail("Modifier la question ne doit pas lancer la recherche.")
-
-    monkeypatch.setattr(
-        interface_assistant,
-        "charger_corpus",
-        chargement_interdit,
-    )
-
-    app.text_area(key="assistant_question").set_value(
-        nouvelle_question
-    ).run()
+    app.chat_input(key="assistant_saisie_chat").set_value(nouvelle_question).run()
 
     assert not app.exception
-    assert not app.json
-    assert "assistant_apercu" not in app.session_state
+    if attendu_apercu:
+        documents = json.loads(app.json[0].value)
+        assert json.loads(documents[1]["content"])["question"] == nouvelle_question
+    else:
+        assert not app.json
+        assert "assistant_apercu" not in app.session_state
     assert "Suite de la page accessible." in [
         element.value for element in app.text
     ]
 
-@pytest.mark.parametrize("modifier_question", [False, True])
-def test_nouvel_apercu_retire_autorisation(
-    monkeypatch,
-    modifier_question,
-):
-    import assistant_groq
-
-    def appel_interdit(*args, **kwargs):
-        pytest.fail("Aucun appel distant ne doit être effectué.")
-
-    monkeypatch.setattr(
-        assistant_groq,
-        "generer_reponse_groq",
-        appel_interdit,
-    )
-
-    app = AppTest.from_function(page_assistant).run()
-    app.text_area(key="assistant_question").set_value(
-        "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
-
-    assert not app.exception
-    assert not app.checkbox(key="assistant_autorisation").value
-    apercu_initial = app.json[0].value
-
-    app.checkbox(key="assistant_autorisation").check().run()
-
-    assert not app.exception
-    assert app.checkbox(key="assistant_autorisation").value
-    assert app.json[0].value == apercu_initial
-
-    if modifier_question:
-        app.text_area(key="assistant_question").set_value(
-            "Quels sujets préparer pour une consultation avant une grossesse ?"
-        ).run()
-
-        assert not app.exception
-        assert not app.json
-
-    app.button(key="assistant_preparer").click().run()
-
-    assert not app.exception
-    assert len(app.json) == 1
-    assert not app.checkbox(key="assistant_autorisation").value
 
 @pytest.fixture
 def apercu_assistant():
+    """Fournit un aperçu cohérent avec le corpus, les consignes et les modèles configurés."""
     question = "À quoi sert une consultation avant une grossesse ?"
     corpus = interface_assistant.charger_corpus(
         interface_assistant.CHEMIN_CORPUS
@@ -288,18 +255,21 @@ def apercu_assistant():
             interface_assistant.CONSIGNES_CLASSIFICATION
         ),
         "modele": interface_assistant.MODELE,
+        "modele_classification": interface_assistant.MODELE,
     }
 
 def test_execution_transmet_apercu_exact(
     monkeypatch,
     apercu_assistant,
 ):
+    """Vérifie que les messages transmis correspondent exactement à la classification et à l’aperçu validé."""
     import json
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Contrôle les arguments des deux appels et simule la classification puis la réponse citée."""
         assert cle_api == "cle-fictive"
         assert modele == apercu_assistant["modele"]
         appels.append(messages)
@@ -344,6 +314,8 @@ def test_execution_transmet_apercu_exact(
         ("messages", ()),
         ("consignes_classification", "Anciennes consignes fictives"),
         ("modele", "ancien-modele-fictif"),
+        ("modele", "openai/gpt-oss-120b"),
+        ("modele_classification", "openai/gpt-oss-120b"),
     ],
 )
 def test_apercu_incompatible_bloque_envoi(
@@ -352,9 +324,11 @@ def test_apercu_incompatible_bloque_envoi(
     champ,
     valeur,
 ):
-    import assistant_groq
+    """Vérifie qu’un écart entre l’aperçu et la configuration en vigueur empêche l’envoi."""
+    from nurtureai.assistant import assistant_groq
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si un aperçu incompatible déclenche un appel."""
         pytest.fail("Un aperçu incompatible ne doit pas être envoyé.")
 
     monkeypatch.setattr(
@@ -371,8 +345,9 @@ def test_apercu_incompatible_bloque_envoi(
         )
 
 def test_envoi_autorise_sans_relance_automatique(monkeypatch):
+    """Vérifie qu’un clic lance l’envoi une seule fois et que le chat sépare la réponse de ses sources."""
     import json
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     appels = []
     reponse = (
@@ -380,18 +355,23 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
         "[conception_consultation_objectif]."
     )
 
+    reponse_affichee = reponse.replace("[conception_consultation_objectif]", "［1］")
+
     def faux_appel(messages, *, cle_api, modele):
+        """Enregistre les appels et simule la réponse de classification puis une réponse avec citation."""
         assert cle_api == "cle-fictive"
         assert modele == interface_assistant.MODELE
         appels.append(messages)
 
-        if len(appels) == 1:
+        if len(appels) in (1, 3, 5):
             return "GENERAL_INFORMATION"
 
-        assert len(appels) == 2
+        assert len(appels) in (2, 4, 6)
         return json.dumps({
             "type": "reponse",
-            "texte": reponse,
+            "texte": reponse if len(appels) in (2, 6) else (
+                "Les points de départ diffèrent [grossesse_definitions_sa_sg]."
+            ),
         })
 
     monkeypatch.setattr(
@@ -407,53 +387,80 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     assert not app.exception
     assert appels == []
 
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
+    ).run()
 
     assert not app.exception
     assert appels == []
-    assert app.button(key="assistant_envoyer").disabled
     apercu = json.loads(app.json[0].value)
+    assert "Voir l’aperçu technique" in [element.label for element in app.expander]
 
-    app.checkbox(key="assistant_autorisation").check().run()
-
-    assert not app.exception
-    assert appels == []
-    assert not app.button(key="assistant_envoyer").disabled
-
-    app.button(key="assistant_envoyer").click().run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert len(appels) == 2
     assert list(appels[1]) == apercu
-    assert reponse in [
-        element.value for element in app.markdown
+    question, bulle_assistant = app.chat_message
+    assert question.name == "user"
+    assert "À quoi sert une consultation avant une grossesse ?" in [
+        element.value for element in question.text
     ]
-    assert "https://www.has-sante.fr/jcms/c_1360649/" in [
-        element.value for element in app.text
+    assert bulle_assistant.name == "assistant"
+    assert "Réponse générée à partir du corpus documentaire" in [
+        element.value for element in bulle_assistant.caption
     ]
+    assert "**Sources documentaires**" in [element.value for element in bulle_assistant.markdown]
+    assert reponse_affichee in [element.value for element in bulle_assistant.markdown]
+    liens_sources = [
+        (element.proto.label, element.proto.url)
+        for element in bulle_assistant.get("link_button")
+    ]
+    assert (
+        "1. À quoi sert une consultation avant une grossesse ?",
+        "https://www.has-sante.fr/jcms/c_1360649/",
+    ) in liens_sources
 
     app.run()
 
     assert not app.exception
     assert len(appels) == 2
-    assert reponse in [
+    assert reponse_affichee in [
         element.value for element in app.markdown
     ]
 
-    app.text_area(key="assistant_question").set_value(
-        "Quels sujets préparer avant une grossesse ?"
-    ).run()
+    seconde_question = "Quelle différence entre SA et SG ?"
+    app.chat_input(key="assistant_saisie_chat").set_value(seconde_question).run()
 
     assert not app.exception
     assert len(appels) == 2
-    assert not app.json
+    assert len(app.json) == 1
     assert "assistant_resultat" not in app.session_state
-    assert reponse not in [
+    assert reponse_affichee in [
         element.value for element in app.markdown
     ]
+
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert len(appels) == 4
+    assert json.loads(appels[2][1]["content"]) == {"question": seconde_question}
+    donnees = json.loads(appels[3][1]["content"])
+    assert set(donnees) == {"question", "documents"}
+    assert donnees["question"] == seconde_question
+    assert [bulle.name for bulle in app.chat_message] == ["user", "assistant", "user", "assistant"]
+    assert any("MeSH 2027" in caption.value for caption in app.chat_message[-1].caption)
+
+    app.chat_input(key="assistant_saisie_chat").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    ).run()
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert len(app.chat_message) == 6
+    assert len(appels) == 6
+    assert len(app.get("link_button")) == 3
+
 
 @pytest.mark.parametrize(
     "cas, statut_attendu, nombre_appels",
@@ -468,13 +475,15 @@ def test_refus_et_panne_preservent_la_page(
     statut_attendu,
     nombre_appels,
 ):
-    import assistant_groq
-    from assistant_documentaire import GenerationIndisponible
-    from intentions import MESSAGE_SITUATION_PERSONNELLE
+    """Vérifie que les erreurs fournisseur s’affichent sans interrompre le rendu de la page."""
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
+    from nurtureai.assistant.intentions import MESSAGE_SITUATION_PERSONNELLE
 
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Simule l’erreur fournisseur à l’étape définie par le cas de test."""
         assert cle_api == "cle-fictive"
         appels.append(messages)
 
@@ -499,12 +508,13 @@ def test_refus_et_panne_preservent_la_page(
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
-    app.text_area(key="assistant_question").set_value(
-        "À quoi sert une consultation avant une grossesse ?"
+    question = (
+        "À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?"
+        if cas == "personnel"
+        else "À quoi sert une consultation avant une grossesse ?"
     )
-    app.button(key="assistant_preparer").click().run()
-    app.checkbox(key="assistant_autorisation").check().run()
-    app.button(key="assistant_envoyer").click().run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert len(appels) == nombre_appels
@@ -532,9 +542,11 @@ def test_configuration_invalide_bloque_envoi(
     monkeypatch,
     cle_invalide,
 ):
-    import assistant_groq
+    """Vérifie qu’une clé manquante ou invalide bloque l’envoi et retire l’ancien résultat."""
+    from nurtureai.assistant import assistant_groq
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si le fournisseur est appelé avec une configuration invalide."""
         pytest.fail("Une configuration invalide doit bloquer l’appel.")
 
     monkeypatch.setattr(
@@ -547,11 +559,9 @@ def test_configuration_invalide_bloque_envoi(
     app.secrets["GROQ_API_KEY"] = cle_invalide
     app.run()
 
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
-    app.checkbox(key="assistant_autorisation").check().run()
+    ).run()
 
     app.session_state["assistant_resultat"] = {
         "statut": "references_controlees",
@@ -559,7 +569,7 @@ def test_configuration_invalide_bloque_envoi(
         "sources": (),
     }
 
-    app.button(key="assistant_envoyer").click().run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert "La configuration du service IA est invalide." in [
@@ -574,8 +584,9 @@ def test_configuration_invalide_bloque_envoi(
     ]
 
 def page_preparation_rendez_vous():
+    """Affiche la préparation assistée pour chacune des fiches de test enregistrées en session."""
     import streamlit as st
-    from interface_assistant import afficher_preparation_rendez_vous
+    from nurtureai.interface.assistant import afficher_preparation_rendez_vous
 
     for fiche in st.session_state["fiches_rdv_test"]:
         afficher_preparation_rendez_vous(fiche)
@@ -584,13 +595,15 @@ def page_preparation_rendez_vous():
 
 
 def test_apercus_rendez_vous_independants(monkeypatch):
+    """Vérifie que les aperçus et les choix de deux fiches restent indépendants."""
     import json
     from uuid import uuid4
 
-    import assistant_groq
-    from modeles import Appointment
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.modeles import Appointment
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si un aperçu de rendez-vous envoie les données."""
         pytest.fail("Les aperçus doivent rester locaux.")
 
     monkeypatch.setattr(
@@ -668,14 +681,16 @@ def test_apercus_rendez_vous_independants(monkeypatch):
     ],
 )
 def test_modifier_fiche_retire_ancien_apercu(monkeypatch, modification):
+    """Vérifie qu’une modification de fiche invalide son ancien aperçu et son autorisation."""
     import json
     from dataclasses import replace
     from uuid import uuid4
 
-    import assistant_groq
-    from modeles import Appointment
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.modeles import Appointment
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si l’aperçu de la fiche est envoyé pendant sa préparation ou son renouvellement."""
         pytest.fail("Cette préparation doit rester locale.")
 
     monkeypatch.setattr(
@@ -729,8 +744,9 @@ def test_modifier_fiche_retire_ancien_apercu(monkeypatch, modification):
     }
 
 def page_relecture_rendez_vous():
+    """Monte la relecture et met à jour le profil en session après un ajout confirmé."""
     import streamlit as st
-    from interface_assistant import afficher_relecture_rendez_vous
+    from nurtureai.interface.assistant import afficher_relecture_rendez_vous
 
     nouveau_profil = afficher_relecture_rendez_vous(
         st.session_state["profil_relecture_test"],
@@ -744,9 +760,10 @@ def page_relecture_rendez_vous():
     st.text("Suite de la page accessible.")
 
 def test_relecture_exige_confirmation_apres_modification():
+    """Vérifie que modifier le texte à relire annule la confirmation précédente."""
     from datetime import date
 
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours(
         "conception",
@@ -806,20 +823,23 @@ def test_relecture_exige_confirmation_apres_modification():
     ]
 
 def page_proposition_rendez_vous():
+    """Monte la préparation des rendez-vous avec un contrôle et une génération simulés en session."""
     import json
     import streamlit as st
-    from interface_assistant import afficher_preparation_rendez_vous
+    from nurtureai.interface.assistant import afficher_preparation_rendez_vous
 
     st.session_state.setdefault("nombre_propositions_test", 0)
 
     def generer(messages):
+        """Compte les propositions et renvoie une question fictive au format attendu."""
         st.session_state["nombre_propositions_test"] += 1
         return json.dumps({
             "questions": ["Question proposée fictive ?"],
         })
 
     def controler(messages):
-        from assistant_documentaire import GenerationIndisponible
+        """Compte les contrôles et renvoie la décision configurée ou lève une indisponibilité."""
+        from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 
         st.session_state["nombre_controles_test"] = (
             st.session_state.get("nombre_controles_test", 0) + 1
@@ -835,13 +855,14 @@ def page_proposition_rendez_vous():
         return decision
 
     def verifier_fidelite(messages):
+        """Compte les contrôles de fidélité et peut simuler un effacement avant le retour du verdict."""
         st.session_state["nombre_verifications_test"] = (
             st.session_state.get("nombre_verifications_test", 0) + 1
         )
         verdict = st.session_state["verdict_fidelite_test"]
 
         if st.session_state.get("effacer_pendant_fidelite_test"):
-            import etat_session
+            from nurtureai.interface import etat_session
 
             st.session_state["stockage_profil"] = {"effacement": True}
             etat_session.finaliser_effacement_global()
@@ -864,8 +885,9 @@ def page_proposition_rendez_vous():
         st.session_state["profil_proposition_test"] = nouveau_profil
 
 def test_proposition_puis_ajout_confirme():
+    """Vérifie que la proposition reste distincte de la fiche jusqu’à l’ajout confirmé."""
     from datetime import date
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours(
         "conception",
@@ -945,8 +967,9 @@ def test_proposition_puis_ajout_confirme():
     ],
 )
 def test_controle_bloque_proposition_dans_interface(decision, statut):
+    """Vérifie qu’un contrôle non favorable bloque la proposition depuis l’interface."""
     from datetime import date
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours(
         "conception",
@@ -1009,11 +1032,12 @@ def test_controle_bloque_proposition_dans_interface(decision, statut):
     ["selection", "fiche", "modele", "nouvel_apercu"],
 )
 def test_autorisation_rdv_liee_a_apercu(monkeypatch, changement):
+    """Vérifie qu’un changement de sélection ou d’aperçu invalide l’autorisation déjà donnée."""
     from dataclasses import replace
     from datetime import date
 
-    import interface_assistant
-    from modeles import Appointment, UserProfile
+    from nurtureai.interface import assistant as interface_assistant
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours(
         "conception",
@@ -1092,8 +1116,9 @@ def test_autorisation_rdv_liee_a_apercu(monkeypatch, changement):
     assert "nombre_controles_test" not in app.session_state
 
 def page_rendez_vous_groq():
+    """Monte la préparation avec Groq et permet de basculer le contrôle de fidélité depuis la session de test."""
     import streamlit as st
-    from interface_assistant import afficher_preparation_rendez_vous
+    from nurtureai.interface.assistant import afficher_preparation_rendez_vous
 
     afficher_preparation_rendez_vous(
         st.session_state["fiche_rdv_groq_test"],
@@ -1114,15 +1139,17 @@ def page_rendez_vous_groq():
 def test_rendez_vous_groq_transmet_apercus_apres_clic(
     monkeypatch, decision, statut, nombre_appels
 ):
+    """Vérifie qu’après le clic, le contrôle et la reformulation reçoivent les messages de leurs aperçus."""
     import json
     from uuid import uuid4
 
-    import generation_groq
-    from modeles import Appointment
+    from nurtureai.assistant import generation_groq
+    from nurtureai.modeles import Appointment
 
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture la requête et renvoie la décision de contrôle ou la proposition simulée."""
         assert cle_api == "cle-fictive"
         assert modele == interface_assistant.MODELE
         appels.append(list(messages))
@@ -1185,9 +1212,10 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
 )
 @pytest.mark.parametrize("champ", ["notes", "questions"])
 def test_fidelite_conditionne_relecture_rendez_vous(verdict, statut, champ):
+    """Vérifie que le verdict de fidélité détermine si la proposition arrive à l’étape de relecture."""
     from datetime import date
 
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours("conception", date(2026, 11, 1))
     identifiant_parcours = profil.active_journey_id
@@ -1252,11 +1280,12 @@ def test_fidelite_conditionne_relecture_rendez_vous(verdict, statut, champ):
 def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     monkeypatch, verdict, statut
 ):
+    """Vérifie que l’activation du troisième appel de fidélité exige une nouvelle autorisation."""
     import json
     from uuid import uuid4
 
-    import generation_groq
-    from modeles import Appointment
+    from nurtureai.assistant import generation_groq
+    from nurtureai.modeles import Appointment
 
     fiche = Appointment(
         journey_id=str(uuid4()),
@@ -1272,6 +1301,7 @@ def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     ])
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture successivement les messages de contrôle, de reformulation et de fidélité."""
         assert cle_api == "cle-fictive"
         assert modele == interface_assistant.MODELE
         appels.append(list(messages))
@@ -1342,18 +1372,19 @@ def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     assert len(appels) == 3
 
 def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
+    """Vérifie que le cas FID-08 produit la même requête de fidélité en laboratoire et dans l’interface."""
     import json
     from pathlib import Path
     from uuid import uuid4
 
-    import generation_groq
-    from modeles import Appointment
+    from nurtureai.assistant import generation_groq
+    from nurtureai.modeles import Appointment
 
     racine = Path(__file__).resolve().parents[1]
     cas = next(
         cas
         for cas in json.loads(
-            (racine / "donnees" / "evaluation_fidelite_rendez_vous.json")
+            (racine / "donnees" / "essais" / "evaluation_fidelite_rendez_vous.json")
             .read_text(encoding="utf-8")
         )
         if cas["id"] == "FID-08"
@@ -1367,6 +1398,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
     ])
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture le modèle et les messages, puis renvoie les sorties prévues pour les deux parcours."""
         assert cle_api == "cle-fictive"
         appels.append((modele, messages))
         return next(sorties)
@@ -1375,7 +1407,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
         generation_groq, "generer_reponse_groq", faux_appel
     )
 
-    essai = AppTest.from_file(str(racine / "essai_fidelite_rendez_vous.py"))
+    essai = AppTest.from_file(str(racine / "laboratoires/essai_fidelite_rendez_vous.py"))
     essai.secrets["GROQ_API_KEY"] = "cle-fictive"
     essai.run()
     essai.selectbox[0].set_value("FID-08").run()
@@ -1411,11 +1443,13 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
     }
 
 def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
+    """Vérifie qu’une réponse reçue après un effacement ne réapparaît pas dans le chat."""
     import streamlit as st
 
-    import etat_session
+    from nurtureai.interface import etat_session
 
-    def repondre_apres_effacement(apercu, *, cle_api):
+    def repondre_apres_effacement(apercu, *, cle_api, modele_selectionne):
+        """Simule l’effacement du profil pendant l’appel et retourne une réponse tardive."""
         assert cle_api == "cle-fictive"
 
         # Simule la confirmation d’effacement pendant l’appel.
@@ -1438,12 +1472,10 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
-    app.text_area(key="assistant_question").set_value(
+    app.chat_input(key="assistant_saisie_chat").set_value(
         "À quoi sert une consultation avant une grossesse ?"
-    )
-    app.button(key="assistant_preparer").click().run()
-    app.checkbox(key="assistant_autorisation").check().run()
-    app.button(key="assistant_envoyer").click().run()
+    ).run()
+    bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
     assert "assistant_apercu" not in app.session_state
@@ -1452,13 +1484,14 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
         element.value for element in app.markdown
     ]
 
-    assert "assistant_question" not in app.session_state
+    assert "assistant_question_soumise" not in app.session_state
     assert "assistant_autorisation" not in app.session_state
 
 def test_proposition_rendez_vous_tardive_ignoree_apres_effacement():
+    """Vérifie qu’une proposition reçue après l’effacement du profil reste ignorée."""
     from datetime import date
 
-    from modeles import Appointment, UserProfile
+    from nurtureai.modeles import Appointment, UserProfile
 
     profil = UserProfile().demarrer_parcours("conception", date(2026, 11, 1))
     identifiant_parcours = profil.active_journey_id
@@ -1487,3 +1520,139 @@ def test_proposition_rendez_vous_tardive_ignoree_apres_effacement():
     assert f"preparation_rdv_resultat_{fiche.id}" not in app.session_state
     assert not app.text_area
     assert app.session_state["profil"].appointments == ()
+
+@pytest.mark.parametrize(
+    "modele",
+    [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+    ],
+)
+def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
+    monkeypatch, modele
+):
+    """Vérifie qu’un changement de modèle invalide le consentement et dirige la génération vers le nouveau modèle."""
+    import json
+    from nurtureai.assistant import assistant_groq
+
+    appels = []
+
+    def appel_simule(messages, *, cle_api, modele):
+        """Enregistre les modèles utilisés et renvoie le résultat simulé de chaque étape."""
+        appels.append((modele, messages))
+        if len(appels) == 1:
+            return "GENERAL_INFORMATION"
+        return json.dumps({
+            "type": "reponse",
+            "texte": "Échanger sur le projet de grossesse [conception_consultation_objectif].",
+        })
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+
+    selecteur = app.selectbox(key="assistant_modele")
+    assert selecteur.value == "openai/gpt-oss-20b"
+    assert selecteur.options == ["GPT-OSS 20B", "GPT-OSS 120B", "Qwen 3.8 27B (préversion)"]
+    app.chat_input(key="assistant_saisie_chat").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    ).run()
+    assert appels == []
+    ancien_bouton = bouton_envoi_assistant(app).key
+
+    app.selectbox(key="assistant_modele").set_value(modele).run()
+
+    assert not app.exception
+    assert len(app.json) == 1
+    assert bouton_envoi_assistant(app).key != ancien_bouton
+    assert appels == []
+    libelles = [element.value for element in app.caption]
+    assert "Classification · openai/gpt-oss-20b via Groq." in libelles
+    assert f"Génération documentaire · {modele} via Groq." in libelles
+
+    assert appels == []
+
+    bouton_envoi_assistant(app).click().run()
+    assert not app.exception
+    assert [modele_utilise for modele_utilise, _ in appels] == [
+        "openai/gpt-oss-20b", modele,
+    ]
+    assert app.session_state["assistant_resultat"]["statut"] == "references_controlees"
+
+    app.selectbox(key="assistant_modele").set_value("openai/gpt-oss-20b").run()
+    assert "assistant_resultat" not in app.session_state
+    assert len(appels) == 2
+
+
+def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
+    """Vérifie qu’un refus du modèle choisi n’entraîne aucun essai avec un autre modèle."""
+    from nurtureai.assistant import assistant_groq
+
+    appels = []
+
+    def appel_simule(messages, *, cle_api, modele):
+        """Autorise la classification simulée puis refuse le modèle de génération sélectionné."""
+        appels.append(modele)
+        if len(appels) == 1:
+            return "GENERAL_INFORMATION"
+        raise assistant_groq.RequeteGroqRefusee("Modèle indisponible pour cette clé.")
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.selectbox(key="assistant_modele").set_value("qwen/qwen3.8-27b").run()
+    app.chat_input(key="assistant_saisie_chat").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    ).run()
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert appels == ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+    assert app.session_state["assistant_resultat"]["statut"] == "requete_refusee"
+    assert app.selectbox(key="assistant_modele").value == "qwen/qwen3.8-27b"
+
+
+@pytest.mark.parametrize("ancien_modele", ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"])
+def test_modele_retire_invalide_ancien_apercu_et_consentement(apercu_assistant, ancien_modele):
+    """Vérifie qu’un aperçu associé à un modèle retiré ne conserve ni aperçu ni consentement."""
+    app = AppTest.from_function(page_assistant)
+    app.session_state["assistant_question_soumise"] = apercu_assistant["question"]
+    app.session_state["assistant_modele"] = ancien_modele
+    app.session_state["assistant_dernier_modele"] = ancien_modele
+    app.session_state["assistant_autorisation"] = True
+    app.session_state["assistant_apercu"] = {**apercu_assistant, "modele": ancien_modele}
+    app.run()
+
+    assert not app.exception
+    assert app.selectbox(key="assistant_modele").value == "openai/gpt-oss-20b"
+    assert "assistant_autorisation" not in app.session_state
+    assert "assistant_apercu" not in app.session_state
+    assert not app.json
+
+
+def test_saisie_simultanee_a_un_clic_envoi_repart_sans_autorisation(monkeypatch):
+    """Vérifie qu’une nouvelle saisie simultanée à un clic repart avec un aperçu sans autorisation."""
+    from nurtureai.assistant import assistant_groq
+
+    def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si le clic associé à l’ancienne question déclenche un appel."""
+        pytest.fail("L’autorisation portait sur une autre question.")
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.chat_input(key="assistant_saisie_chat").set_value(
+        "À quoi sert une consultation avant une grossesse ?"
+    ).run()
+    ancien_bouton = bouton_envoi_assistant(app).key
+
+    nouvelle_question = "Quelle différence entre SA et SG ?"
+    app.chat_input(key="assistant_saisie_chat").set_value(nouvelle_question)
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert app.chat_message[0].text[0].value == nouvelle_question
+    assert bouton_envoi_assistant(app).key != ancien_bouton

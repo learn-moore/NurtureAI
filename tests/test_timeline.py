@@ -3,10 +3,11 @@ import pytest
 from datetime import date
 from copy import deepcopy
 
-from timeline import charger_timeline, charger_etapes_affichables, situer_fenetre_timeline, calculer_jours_sa_timeline, construire_timeline, choisir_etape_a_mettre_en_avant
-from modeles import PregnancyJourney
+from nurtureai.suivi.timeline import charger_timeline, charger_etapes_affichables, situer_fenetre_timeline, calculer_jours_sa_timeline, construire_timeline, choisir_etape_a_mettre_en_avant
+from nurtureai.modeles import PregnancyJourney
 
 def donnees_timeline_test():
+    """Fournit une timeline réduite à une étape à revoir, dérivée du contenu livré."""
     donnees = charger_timeline()
     etape = donnees["etapes"][0]
     donnees["etapes"] = [etape]
@@ -24,6 +25,7 @@ def donnees_timeline_test():
 def test_charger_timeline_independamment_du_dossier_courant(
     tmp_path, monkeypatch
 ):
+    """Vérifie que la timeline livrée se charge après changement du répertoire courant."""
     monkeypatch.chdir(tmp_path)
 
     donnees = charger_timeline()
@@ -49,6 +51,7 @@ def test_charger_timeline_independamment_du_dossier_courant(
 def test_charger_timeline_refuse_enveloppe_invalide(
     tmp_path, champ, valeur
 ):
+    """Rejette une enveloppe JSON dont la structure ou la version est invalide."""
     donnees = {
         "schema_version": 1,
         "content_version": "2026-10-02",
@@ -73,6 +76,7 @@ def test_charger_timeline_refuse_enveloppe_invalide(
 def test_charger_timeline_refuse_fichier_inexploitable(
     tmp_path, contenu
 ):
+    """Rejette une timeline manquante ou dont le contenu ne peut pas être lu."""
     chemin = tmp_path / "timeline.json"
 
     if contenu is not None:
@@ -99,6 +103,7 @@ def test_charger_timeline_refuse_fichier_inexploitable(
 def test_charger_timeline_refuse_fenetre_invalide(
     tmp_path, fenetre
 ):
+    """Rejette une fenêtre mal structurée ou dont les bornes ou unités sont invalides."""
     donnees = donnees_timeline_test()
     donnees["etapes"][0]["window"] = fenetre
 
@@ -119,6 +124,7 @@ def test_charger_timeline_refuse_fenetre_invalide(
 def test_charger_timeline_accepte_fenetre_inclusive(
     tmp_path, debut, fin
 ):
+    """Vérifie que le chargement accepte une fenêtre à bornes inclusives."""
     donnees = donnees_timeline_test()
     donnees["etapes"][0]["window"]["start"] = debut
     donnees["etapes"][0]["window"]["end"] = fin
@@ -148,6 +154,7 @@ def test_charger_timeline_accepte_fenetre_inclusive(
 def test_charger_timeline_refuse_texte_invalide(
     tmp_path, champ, valeur
 ):
+    """Rejette les étapes dont les champs descriptifs ou les questions sont invalides."""
     donnees = donnees_timeline_test()
     donnees["etapes"][0][champ] = valeur
 
@@ -164,6 +171,7 @@ def test_charger_timeline_refuse_texte_invalide(
 def test_charger_timeline_refuse_identifiants_dupliques(
     tmp_path,
 ):
+    """Rejette deux étapes qui partagent le même identifiant."""
     donnees = donnees_timeline_test()
 
     copie = donnees["etapes"][0].copy()
@@ -201,6 +209,7 @@ def test_charger_timeline_refuse_identifiants_dupliques(
 def test_timeline_refuse_source_invalide(
     tmp_path, champ, valeur
 ):
+    """Rejette une source principale dont les métadonnées sont invalides."""
     donnees = donnees_timeline_test()
     donnees["etapes"][0]["source"][champ] = valeur
 
@@ -225,6 +234,7 @@ def test_timeline_refuse_source_invalide(
     ],
 )
 def test_timeline_date_revue(tmp_path, revue):
+    """Vérifie que la revue peut être absente et que sa date valide ne précède pas la consultation."""
     donnees = donnees_timeline_test()
     donnees["etapes"][0]["reviewed_at"] = revue
 
@@ -255,6 +265,7 @@ def test_timeline_date_revue(tmp_path, revue):
 def test_timeline_selection_editoriale(
     tmp_path, statut, reutilisation, revue, affichee
 ):
+    """Vérifie que l’affichage exige une étape approuvée, une réutilisation approuvée et une date de revue."""
     donnees = donnees_timeline_test()
     etape = donnees["etapes"][0]
 
@@ -276,6 +287,7 @@ def test_timeline_selection_editoriale(
 def test_timeline_refuse_statut_editorial_inconnu(
     tmp_path, statut
 ):
+    """Rejette un statut éditorial inconnu."""
     donnees = donnees_timeline_test()
     donnees["etapes"][0]["editorial_status"] = statut
 
@@ -301,6 +313,7 @@ def test_timeline_refuse_statut_editorial_inconnu(
 def test_situer_fenetre_timeline_aux_bornes(
     jours_sa, attendu
 ):
+    """Vérifie la position d’une fenêtre avant, sur et après ses bornes inclusives."""
     fenetre = {
         "unit": "days_sa",
         "start": 77,
@@ -323,6 +336,7 @@ def test_situer_fenetre_timeline_aux_bornes(
 def test_situer_fenetre_timeline_refuse_age_invalide(
     jours_sa,
 ):
+    """Rejette un âge SA invalide pour le positionnement de la fenêtre."""
     fenetre = {
         "unit": "days_sa",
         "start": 77,
@@ -345,6 +359,7 @@ def test_situer_fenetre_timeline_refuse_age_invalide(
 def test_situer_fenetre_timeline_un_seul_jour(
     jours_sa, attendu
 ):
+    """Vérifie qu’une fenêtre d’un seul jour est en cours ce jour-là uniquement."""
     fenetre = {
         "unit": "days_sa",
         "start": 77,
@@ -369,6 +384,7 @@ def test_situer_fenetre_timeline_un_seul_jour(
 def test_jours_sa_timeline_respecte_methode(
     methode, terme, attendu
 ):
+    """Vérifie que les jours SA dépendent de la méthode de datation et des repères fournis."""
     reperes = PregnancyJourney(
         dating_method=methode,
         last_period_date=date(2026, 1, 1),
@@ -386,6 +402,7 @@ def test_jours_sa_timeline_respecte_methode(
 
 
 def test_jours_sa_timeline_sans_reperes():
+    """Vérifie que l’absence de repères ne produit aucun âge SA."""
     assert calculer_jours_sa_timeline(
         None,
         date(2026, 3, 19),
@@ -397,6 +414,7 @@ def test_jours_sa_timeline_sans_reperes():
     ["last_period", "due_date"],
 )
 def test_jours_sa_timeline_refuse_age_negatif(methode):
+    """Rejette un âge négatif quelle que soit la méthode de datation utilisée."""
     reperes = PregnancyJourney(
         dating_method=methode,
         last_period_date=date(2026, 1, 1),
@@ -415,6 +433,7 @@ def test_jours_sa_timeline_refuse_age_negatif(methode):
 def test_construire_timeline_trie_filtre_et_positionne(
     tmp_path, reperes_connus
 ):
+    """Vérifie que la timeline écarte les étapes non affichables, trie les restantes et calcule leur position."""
     donnees = donnees_timeline_test()
     modele = donnees["etapes"][0]
     donnees["etapes"] = []
@@ -470,6 +489,7 @@ def test_construire_timeline_trie_filtre_et_positionne(
 
 
 def test_construire_timeline_sans_fiche_affichable(tmp_path):
+    """Vérifie que la timeline est vide si aucune fiche ne remplit les conditions d’affichage."""
     chemin = tmp_path / "timeline.json"
     chemin.write_text(
         json.dumps({
@@ -487,6 +507,7 @@ def test_construire_timeline_sans_fiche_affichable(tmp_path):
     ) == ()
 
 def source_secondaire_test():
+    """Fournit une source secondaire dédiée à la vérification croisée, avec ses propres URL."""
     source = deepcopy(
         donnees_timeline_test()["etapes"][0]["source"]
     )
@@ -507,6 +528,7 @@ def source_secondaire_test():
 def test_secondaire_ne_decide_pas_affichage(
     tmp_path, principal_approuve, reutilisation
 ):
+    """Vérifie que l’affichage dépend de la source principale quel que soit le statut de la source secondaire."""
     donnees = donnees_timeline_test()
     etape = donnees["etapes"][0]
 
@@ -543,6 +565,7 @@ def test_secondaire_ne_decide_pas_affichage(
 def test_timeline_refuse_secondaire_invalide(
     tmp_path, champ, valeur
 ):
+    """Rejette une source secondaire dont le rôle, l’usage, l’URL ou la date sont invalides."""
     donnees = donnees_timeline_test()
     secondaire = source_secondaire_test()
     secondaire[champ] = valeur
@@ -571,6 +594,7 @@ def test_timeline_refuse_secondaire_invalide(
 def test_choisir_etape_a_mettre_en_avant(
     positions, index_attendu
 ):
+    """Vérifie la priorité donnée à la première étape en cours puis à la première étape à venir."""
     elements = tuple(
         {
             "etape": {"id": f"etape_{index}"},
@@ -607,6 +631,7 @@ def test_choisir_etape_a_mettre_en_avant(
 def test_timeline_reelle_selectionne_la_bonne_fiche(
     jours_sa, positions, identifiant_attendu
 ):
+    """Vérifie le repère mis en avant pour les âges testés sur la timeline livrée."""
     from datetime import timedelta
 
     origine = date(2026, 1, 1)

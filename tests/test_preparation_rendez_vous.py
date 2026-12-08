@@ -4,11 +4,11 @@ from uuid import uuid4
 from dataclasses import replace
 from datetime import date, timedelta
 
-from assistant_documentaire import GenerationIndisponible
-from fiches_rendez_vous import exporter_fiche_texte
-from intentions import MESSAGE_URGENCE
-from modeles import Appointment, UserProfile
-from preparation_rendez_vous import (
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
+from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte
+from nurtureai.assistant.intentions import MESSAGE_URGENCE
+from nurtureai.modeles import Appointment, UserProfile
+from nurtureai.rendez_vous.preparation_rendez_vous import (
     proposer_questions_rendez_vous,
     enregistrer_questions_relues,
     controler_et_proposer_questions,
@@ -18,6 +18,7 @@ from preparation_rendez_vous import (
 
 @pytest.fixture
 def fiche():
+    """Fournit une fiche fictive avec des notes et une question existante pour tester la préparation."""
     return Appointment(
         journey_id=str(uuid4()),
         appointment_type="follow_up",
@@ -52,10 +53,12 @@ def test_proposition_separee_de_la_fiche(
     statut,
     questions,
 ):
+    """Vérifie les statuts de proposition et la conservation de la fiche source, y compris si la sortie est invalide."""
     appels = []
     export_original = exporter_fiche_texte(fiche)
 
     def faux_generateur(messages):
+        """Vérifie que l’appel ne reçoit que les notes sélectionnées puis renvoie la sortie paramétrée."""
         appels.append(messages)
         assert json.loads(messages[1]["content"]) == {
             "contenu_selectionne": {"notes": fiche.notes},
@@ -76,10 +79,12 @@ def test_proposition_separee_de_la_fiche(
 
 
 def test_panne_preserve_fiche_sans_relance(fiche):
+    """Vérifie qu’une panne donne un statut de repli, préserve la fiche et ne déclenche aucune relance."""
     appels = []
     export_original = exporter_fiche_texte(fiche)
 
     def generateur_indisponible(messages):
+        """Enregistre la tentative puis simule une indisponibilité avec un détail technique."""
         appels.append(messages)
         raise GenerationIndisponible("DETAIL_TECHNIQUE_NON_PUBLIC")
 
@@ -97,6 +102,7 @@ def test_panne_preserve_fiche_sans_relance(fiche):
 
 
 def test_urgence_locale_bloque_generateur():
+    """Vérifie qu’une déclaration d’urgence dans le contenu sélectionné bloque la génération."""
     fiche = Appointment(
         journey_id=str(uuid4()),
         appointment_type="other",
@@ -105,6 +111,7 @@ def test_urgence_locale_bloque_generateur():
     export_original = exporter_fiche_texte(fiche)
 
     def generateur_interdit(messages):
+        """Fait échouer le test si le générateur reçoit un contenu signalé comme urgent."""
         pytest.fail("Une urgence reconnue doit bloquer le générateur.")
 
     resultat = proposer_questions_rendez_vous(
@@ -122,6 +129,7 @@ def test_urgence_locale_bloque_generateur():
 
 @pytest.fixture
 def profil_avec_fiche():
+    """Fournit un profil actif et sa fiche pour tester l’enregistrement d’une proposition."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 11, 1),
@@ -141,6 +149,7 @@ def test_enregistrement_exige_confirmation(
     profil_avec_fiche,
     confirmer,
 ):
+    """Vérifie que seul l’ajout confirmé fusionne les questions et actualise l’horodatage de la fiche."""
     profil, fiche = profil_avec_fiche
     export_original = exporter_fiche_texte(fiche)
     instant = fiche.created_at + timedelta(seconds=1)
@@ -174,6 +183,7 @@ def test_fiche_obsolete_refuse_enregistrement(
     profil_avec_fiche,
     supprimer,
 ):
+    """Vérifie qu’une proposition préparée ne s’applique plus à une fiche modifiée ou supprimée."""
     profil, fiche = profil_avec_fiche
 
     if supprimer:
@@ -222,15 +232,18 @@ def test_controle_defavorable_bloque_reformulation(
     sortie,
     statut,
 ):
+    """Vérifie qu’un contrôle non favorable bloque la reformulation et renvoie le statut attendu."""
     appels = []
 
     def controler(messages):
+        """Compte le contrôle puis renvoie sa décision ou lève l’erreur simulée."""
         appels.append("controle")
         if isinstance(sortie, Exception):
             raise sortie
         return sortie
 
     def generer(messages):
+        """Fait échouer le test si la reformulation démarre malgré un contrôle défavorable."""
         pytest.fail("La reformulation devait être bloquée.")
 
     resultat = controler_et_proposer_questions(
@@ -250,13 +263,16 @@ def test_controle_defavorable_bloque_reformulation(
 
 
 def test_controle_favorable_precede_reformulation(fiche):
+    """Vérifie que le contrôle précède la reformulation et que les deux reçoivent la même sélection."""
     appels = []
 
     def controler(messages):
+        """Enregistre les messages du contrôle et autorise la préparation."""
         appels.append(("controle", messages))
         return "PREPARATION_AUTORISEE"
 
     def generer(messages):
+        """Enregistre les messages de reformulation et renvoie une question fictive."""
         appels.append(("reformulation", messages))
         return '{"questions": ["Quels sujets alimentaires aborder ?"]}'
 
@@ -283,12 +299,14 @@ def test_controle_favorable_precede_reformulation(fiche):
 
 
 def test_urgence_locale_bloque_controle_et_reformulation(fiche):
+    """Vérifie que l’urgence détectée localement bloque le contrôle et la reformulation."""
     fiche_urgente = replace(
         fiche,
         notes="C’est une urgence médicale pour moi.",
     )
 
     def appel_interdit(messages):
+        """Fait échouer le test si l’un des appels est tenté malgré la détection locale."""
         pytest.fail("Aucun appel ne devait être effectué.")
 
     resultat = controler_et_proposer_questions(
@@ -315,19 +333,23 @@ def test_urgence_locale_bloque_controle_et_reformulation(fiche):
     ],
 )
 def test_seule_une_proposition_fidele_est_retournee(fiche, sortie, statut):
+    """Vérifie que seule la proposition jugée fidèle est retournée et que la fiche reste intacte."""
     appels = []
     question = "Pourrions-nous parler de mon alimentation ?"
     fiche_avant = exporter_fiche_texte(fiche)
 
     def controler(messages):
+        """Enregistre le contrôle de sécurité et autorise la préparation."""
         appels.append("securite")
         return "PREPARATION_AUTORISEE"
 
     def generer(messages):
+        """Enregistre la reformulation et renvoie la question qui sera vérifiée."""
         appels.append("reformulation")
         return json.dumps({"questions": [question]})
 
     def verifier_fidelite(messages):
+        """Contrôle le contenu comparé et renvoie le verdict paramétré ou une indisponibilité."""
         appels.append("fidelite")
         assert json.loads(messages[1]["content"]) == {
             "contenu_selectionne": {"notes": fiche.notes},
@@ -366,11 +388,14 @@ def test_seule_une_proposition_fidele_est_retournee(fiche, sortie, statut):
     ],
 )
 def test_pas_de_controle_fidelite_sans_proposition(fiche, decision, sortie, statut):
+    """Vérifie que le contrôle de fidélité est omis quand la reformulation est bloquée, vide ou invalide."""
     def generer(messages):
+        """Renvoie la sortie simulée et signale tout appel lorsque la reformulation devait être bloquée."""
         assert sortie is not None, "La reformulation devait être bloquée."
         return sortie
 
     def verifier_fidelite(messages):
+        """Fait échouer le test si la fidélité est vérifiée sans proposition exploitable."""
         pytest.fail("Aucune proposition ne devait être transmise au vérificateur.")
 
     resultat = controler_proposer_et_verifier_questions(

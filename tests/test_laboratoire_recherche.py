@@ -3,11 +3,12 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import assistant_documentaire
+from nurtureai.assistant import assistant_documentaire
 
 
 CHEMIN_APP = (
     Path(__file__).resolve().parents[1]
+    / "laboratoires"
     / "laboratoire_recherche.py"
 )
 
@@ -28,6 +29,7 @@ CHEMIN_APP = (
     ],
 )
 def test_laboratoire_recherche_et_filtre(theme, titres_attendus):
+    """Vérifie que le laboratoire affiche les titres retrouvés et applique le filtre thématique."""
     app = AppTest.from_file(str(CHEMIN_APP)).run()
 
     assert not app.exception
@@ -52,6 +54,7 @@ def test_laboratoire_recherche_et_filtre(theme, titres_attendus):
 
 
 def test_laboratoire_refuse_question_vide():
+    """Vérifie qu’une question vide est refusée avant la recherche."""
     app = AppTest.from_file(str(CHEMIN_APP)).run()
 
     app.text_input(key="question_recherche").set_value("   ")
@@ -90,6 +93,7 @@ def test_laboratoire_refuse_question_vide():
     ],
 )
 def test_laboratoire_controle_references(theme, reponse, statut):
+    """Vérifie le contrôle des références d’une réponse saisie face aux passages du thème choisi."""
     app = AppTest.from_file(str(CHEMIN_APP)).run()
 
     app.text_input(key="question_recherche").set_value("profil")
@@ -135,6 +139,7 @@ def test_laboratoire_controle_references(theme, reponse, statut):
     ],
 )
 def test_laboratoire_affiche_simulation(theme, identifiant):
+    """Vérifie que la simulation utilise le passage retrouvé ou indique l’absence de contexte."""
     app = AppTest.from_file(str(CHEMIN_APP)).run()
 
     app.text_input(key="question_recherche").set_value("profil")
@@ -167,7 +172,9 @@ def test_laboratoire_affiche_simulation(theme, identifiant):
 
 
 def test_laboratoire_masque_simulation_invalide(monkeypatch):
+    """Vérifie que la sortie simulée invalide est masquée par le laboratoire."""
     def generation_invalide(messages):
+        """Renvoie une réponse fictive dont la référence est invalide pour le contexte."""
         return "Une information à ne pas afficher [invente]."
 
     monkeypatch.setattr(
@@ -193,9 +200,11 @@ def test_laboratoire_masque_simulation_invalide(monkeypatch):
     assert not simulation.text
 
 def test_laboratoire_signale_simulation_sans_citation(monkeypatch):
+    """Vérifie que le laboratoire signale une réponse simulée sans référence."""
     reponse = "Les documents sont insuffisants pour répondre."
 
     def generation_sans_citation(messages):
+        """Renvoie le texte de simulation sans citation."""
         return reponse
 
     monkeypatch.setattr(
@@ -233,7 +242,9 @@ def test_laboratoire_signale_simulation_sans_citation(monkeypatch):
 def test_laboratoire_conserve_recherche_si_generation_indisponible(
     monkeypatch,
 ):
+    """Vérifie que les résultats de recherche restent accessibles si la génération simulée échoue."""
     def generation_indisponible(messages):
+        """Simule l’indisponibilité de la génération après la recherche."""
         raise assistant_documentaire.GenerationIndisponible(
             "Détail technique fictif à ne pas afficher"
         )
