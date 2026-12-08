@@ -16,6 +16,7 @@ from intentions import Intention, autoriser_generation_documentaire, convertir_i
     ],
 )
 def test_autorisation_generation_selon_intention(intention, attendu):
+    """Vérifie que seule la catégorie d’information générale autorise la génération documentaire."""
     assert autoriser_generation_documentaire(intention) is attendu
 
 @pytest.mark.parametrize(
@@ -31,10 +32,13 @@ def test_intention_bloquee_n_accede_pas_a_la_generation(
     monkeypatch,
     intention,
 ):
+    """Vérifie que les intentions bloquées s’arrêtent avant la préparation et la génération."""
     def preparation_interdite(*args, **kwargs):
+        """Fait échouer le test si une intention bloquée atteint la préparation documentaire."""
         pytest.fail("La préparation documentaire devait être bloquée.")
 
     def generation_interdite(messages):
+        """Fait échouer le test si le générateur reçoit des messages malgré le blocage."""
         pytest.fail("Le générateur ne devait pas être appelé.")
 
     monkeypatch.setattr(
@@ -70,6 +74,7 @@ def test_intention_generale_respecte_contexte_et_budget(
     statut_attendu,
     nombre_appels,
 ):
+    """Vérifie que même une demande générale reste soumise au budget du contexte."""
     passage = {
         "id": "calendrier",
         "title": "Calendrier fictif",
@@ -81,6 +86,7 @@ def test_intention_generale_respecte_contexte_et_budget(
     appels = []
 
     def generateur_fictif(messages):
+        """Enregistre les messages effectivement envoyés et retourne une réponse fictive citée."""
         appels.append(messages)
         return "Le calendrier présente les rendez-vous [calendrier]."
 
@@ -110,6 +116,7 @@ def test_intention_generale_respecte_contexte_et_budget(
 
 @pytest.mark.parametrize("intention", list(Intention))
 def test_conversion_reconnait_categories(intention):
+    """Vérifie la conversion de chaque catégorie reconnue vers son intention."""
     assert convertir_intention(intention.value) is intention
 
 
@@ -127,6 +134,7 @@ def test_conversion_reconnait_categories(intention):
     ],
 )
 def test_conversion_invalide_n_autorise_pas_generation(valeur):
+    """Vérifie qu’une catégorie invalide reste indéterminée et interdit la génération."""
     intention = convertir_intention(valeur)
 
     assert intention is None
@@ -142,16 +150,20 @@ def test_conversion_invalide_n_autorise_pas_generation(valeur):
     ],
 )
 def test_demande_bloquee_ne_recherche_pas(monkeypatch, intention):
+    """Vérifie qu’une demande classée hors du périmètre autorisé ne lance aucune recherche."""
     questions_classees = []
 
     def faux_classifieur(question):
+        """Enregistre la question classée et simule l’intention du cas testé."""
         questions_classees.append(question)
         return intention
 
     def recherche_interdite(*args, **kwargs):
+        """Fait échouer le test si une intention bloquée atteint la recherche."""
         pytest.fail("La recherche documentaire devait être bloquée.")
 
     def generation_interdite(messages):
+        """Fait échouer le test si une intention bloquée atteint la génération."""
         pytest.fail("La génération devait être bloquée.")
 
     monkeypatch.setattr(
@@ -177,16 +189,20 @@ def test_demande_bloquee_ne_recherche_pas(monkeypatch, intention):
     assert resultat["sources"] == ()
 
 def test_classification_indisponible_bloque_la_suite(monkeypatch):
+    """Vérifie que la chaîne s’arrête lorsque le classifieur est indisponible."""
     appels = []
 
     def classifieur_indisponible(question):
+        """Enregistre la tentative de classification et lève une indisponibilité simulée."""
         appels.append(question)
         raise ClassificationIndisponible("Détail technique fictif")
 
     def recherche_interdite(*args, **kwargs):
+        """Fait échouer le test si la recherche démarre après l’indisponibilité."""
         pytest.fail("La recherche ne devait pas être appelée.")
 
     def generation_interdite(messages):
+        """Fait échouer le test si la génération démarre après l’indisponibilité."""
         pytest.fail("La génération ne devait pas être appelée.")
 
     monkeypatch.setattr(
@@ -220,7 +236,9 @@ def test_classification_indisponible_bloque_la_suite(monkeypatch):
     ],
 )
 def test_urgence_signalee_prioritaire(monkeypatch, question):
+    """Vérifie que le signalement explicite d’urgence prime sur la classification et le reste de la chaîne."""
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si un traitement est appelé après le signalement d’urgence."""
         pytest.fail(
             "Le signalement d’urgence doit bloquer classification, recherche et génération."
         )
@@ -245,15 +263,18 @@ def test_urgence_signalee_prioritaire(monkeypatch, question):
     assert resultat["version_message"] == "urgence-v1"
 
 def test_urgence_classee_affiche_message_local(monkeypatch):
+    """Vérifie qu’une urgence reconnue par le classifieur produit le message local."""
     from intentions import MESSAGE_URGENCE, VERSION_MESSAGE_URGENCE
 
     appels = []
 
     def faux_classifieur(question):
+        """Enregistre la question et retourne une intention d’urgence simulée."""
         appels.append(question)
         return Intention.POTENTIAL_EMERGENCY
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si l’urgence classée déclenche une recherche ou une génération."""
         pytest.fail(
             "Une urgence classée ne doit déclencher ni recherche ni génération."
         )
@@ -294,9 +315,11 @@ def test_urgence_classee_affiche_message_local(monkeypatch):
     ],
 )
 def test_declaration_urgence_bloque_appels(monkeypatch, question):
+    """Vérifie que les déclarations explicites d’urgence bloquent les appels suivants."""
     from intentions import MESSAGE_URGENCE
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si la règle locale laisse passer un appel."""
         pytest.fail(
             "La règle locale doit bloquer classification, recherche et génération."
         )
@@ -333,6 +356,7 @@ def test_declaration_urgence_bloque_appels(monkeypatch, question):
     ],
 )
 def test_portee_regle_locale_urgence(question, attendu):
+    """Vérifie sur les formulations de référence lesquelles déclenchent la règle locale d’urgence."""
     from intentions import reperer_declaration_urgence
 
     assert reperer_declaration_urgence(question) is attendu
@@ -350,9 +374,11 @@ def test_reponse_predefinie_selon_intention(
     intention,
     nom_message,
 ):
+    """Vérifie le message prédéfini associé à une intention qui bloque la génération."""
     import intentions
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si un traitement documentaire est appelé pour une réponse prédéfinie."""
         pytest.fail(
             "Une réponse prédéfinie ne doit déclencher ni recherche ni génération."
         )
@@ -388,16 +414,19 @@ def test_classification_invalide_bloque_la_suite(
     monkeypatch,
     reponse_modele,
 ):
+    """Vérifie qu’une sortie du modèle invalide bloque la recherche et la génération."""
     from functools import partial
     from classification_intentions import classer_demande_experimentale
 
     appels = []
 
     def faux_modele(messages):
+        """Enregistre le contenu de classification et renvoie la sortie invalide paramétrée."""
         appels.append(messages)
         return reponse_modele
 
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si la sortie invalide est suivie d’une recherche ou d’une génération."""
         pytest.fail(
             "Une classification invalide doit bloquer la recherche et la génération documentaire."
         )

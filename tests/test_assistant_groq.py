@@ -15,9 +15,11 @@ CHEMIN_CORPUS = (
 
 
 def test_branchement_classification_puis_generation(monkeypatch):
+    """Vérifie que Groq reçoit la classification avant la génération avec contexte et citations."""
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Contrôle les arguments reçus et simule une classification générale puis une réponse citée."""
         assert cle_api == "cle-fictive"
         assert modele == "modele-fictif"
 
@@ -74,7 +76,9 @@ def test_branchement_urgence_sans_appel(
     signalement,
     statut,
 ):
+    """Vérifie que le parcours d’urgence répond sans appeler Groq."""
     def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si le fournisseur est appelé dans un cas d’urgence."""
         pytest.fail("Aucun appel distant ne doit être effectué.")
 
     monkeypatch.setattr(
@@ -112,9 +116,11 @@ def test_erreur_fournisseur_interrompt_la_chaine(
     type_erreur,
     statut,
 ):
+    """Vérifie que l’échec du fournisseur interrompt la chaîne avec le statut et l’étape attendus."""
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Compte les appels et déclenche l’erreur au stade choisi par le cas de test."""
         appels.append(messages)
 
         if len(appels) == appel_en_echec:
@@ -151,6 +157,7 @@ def test_erreur_fournisseur_interrompt_la_chaine(
 
 @pytest.mark.parametrize("mode", ["laboratoire", "medical"])
 def test_branchement_transmet_mode_generation(monkeypatch, mode):
+    """Vérifie que le mode sélectionne les consignes et le format du second appel."""
     from classification_intentions import CONSIGNES_CLASSIFICATION
     from messages_assistant import (
         CONSIGNES_LABORATOIRE,
@@ -160,6 +167,7 @@ def test_branchement_transmet_mode_generation(monkeypatch, mode):
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
+        """Simule la classification puis une réponse de laboratoire ou une sortie JSON selon le mode."""
         appels.append(messages)
 
         if len(appels) == 1:

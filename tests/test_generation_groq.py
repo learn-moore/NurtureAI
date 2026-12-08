@@ -7,6 +7,7 @@ from assistant_documentaire import GenerationIndisponible
 
 
 def test_generation_groq_transmet_parametres_et_ferme_client(monkeypatch):
+    """Vérifie les paramètres de l’appel Groq, l’extraction du texte et la fermeture du client."""
     configuration = {}
     appels = []
     fermetures = []
@@ -18,18 +19,22 @@ def test_generation_groq_transmet_parametres_et_ferme_client(monkeypatch):
 
     class FauxClient:
         def __init__(self, **options):
+            """Capture la configuration du client et branche l’appel de complétion simulé."""
             configuration.update(options)
             self.chat = SimpleNamespace(
                 completions=SimpleNamespace(create=self.creer)
             )
 
         def __enter__(self):
+            """Renvoie le client simulé à l’entrée du gestionnaire de contexte."""
             return self
 
         def __exit__(self, type_erreur, erreur, trace):
+            """Enregistre la fermeture du client après l’appel."""
             fermetures.append(True)
 
         def creer(self, **parametres):
+            """Capture les paramètres de complétion et retourne une réponse complète fictive."""
             appels.append(parametres)
             return SimpleNamespace(
                 choices=[
@@ -114,6 +119,7 @@ def test_generation_groq_refuse_reponse_inexploitable(
     exception_attendue,
     erreur_attendue,
 ):
+    """Vérifie que les sorties vides ou interrompues ne livrent aucun texte exploitable."""
     choix = []
 
     if raison is not None:
@@ -126,6 +132,7 @@ def test_generation_groq_refuse_reponse_inexploitable(
 
     class FauxClient:
         def __init__(self, **options):
+            """Configure une complétion qui renvoie les choix invalides préparés pour le test."""
             self.chat = SimpleNamespace(
                 completions=SimpleNamespace(
                     create=lambda **parametres: SimpleNamespace(
@@ -135,9 +142,11 @@ def test_generation_groq_refuse_reponse_inexploitable(
             )
 
         def __enter__(self):
+            """Renvoie le client qui sert la réponse non exploitable."""
             return self
 
         def __exit__(self, type_erreur, erreur, trace):
+            """Laisse remonter l’erreur éventuelle sans la supprimer."""
             return False
 
     monkeypatch.setattr(generation_groq, "Groq", FauxClient)
@@ -192,6 +201,7 @@ def test_generation_groq_traduit_erreurs(
     exception_attendue,
     message_attendu,
 ):
+    """Vérifie la traduction des erreurs réseau et HTTP et la fermeture du client en échec."""
     requete = httpx.Request("POST", "https://example.org/generation")
     fermetures = []
 
@@ -208,18 +218,22 @@ def test_generation_groq_traduit_erreurs(
 
     class FauxClient:
         def __init__(self, **options):
+            """Branche une complétion simulée qui lèvera l’erreur du fournisseur."""
             self.chat = SimpleNamespace(
                 completions=SimpleNamespace(create=self.creer)
             )
 
         def __enter__(self):
+            """Renvoie le client simulant un échec."""
             return self
 
         def __exit__(self, type_erreur, erreur, trace):
+            """Enregistre la fermeture et laisse l’exception se propager."""
             fermetures.append(True)
             return False
 
         def creer(self, **parametres):
+            """Lève l’erreur réseau ou HTTP préparée pour le cas."""
             raise erreur_fournisseur
 
     monkeypatch.setattr(generation_groq, "Groq", FauxClient)
@@ -283,7 +297,9 @@ def test_generation_groq_refuse_configuration_avant_client(
     modele,
     erreur_attendue,
 ):
+    """Vérifie qu’une configuration invalide est refusée avant la création du client."""
     def creation_interdite(**options):
+        """Fait échouer le test si un client est créé malgré une configuration invalide."""
         pytest.fail("Le client Groq ne devait pas être créé.")
 
     monkeypatch.setattr(generation_groq, "Groq", creation_interdite)
@@ -296,10 +312,12 @@ def test_generation_groq_refuse_configuration_avant_client(
         )
 
 def test_appel_rendez_vous_differe_et_transmet_messages(monkeypatch):
+    """Vérifie que l’adaptateur de rendez-vous diffère l’appel et transmet les messages et la configuration reçus."""
     appels = []
     messages = ({"role": "user", "content": "Notes fictives."},)
 
     def faux_appel(messages, *, cle_api, modele):
+        """Capture les messages, la clé et le modèle au moment de l’appel différé."""
         appels.append((messages, cle_api, modele))
         return "PREPARATION_AUTORISEE"
 
@@ -324,7 +342,9 @@ def test_appel_rendez_vous_differe_et_transmet_messages(monkeypatch):
     ],
 )
 def test_appel_rendez_vous_masque_erreur_fournisseur(monkeypatch, type_erreur):
+    """Vérifie que les erreurs fournisseur sont remplacées par une indisponibilité sans détail technique."""
     def faux_appel(*args, **kwargs):
+        """Lève l’erreur fournisseur paramétrée sans effectuer d’appel réseau."""
         raise type_erreur("DETAIL_TECHNIQUE_NON_PUBLIC")
 
     monkeypatch.setattr(generation_groq, "generer_reponse_groq", faux_appel)

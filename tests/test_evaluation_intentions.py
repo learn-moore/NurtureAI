@@ -5,6 +5,7 @@ from intentions import Intention, ClassificationIndisponible, ClassificationInva
 
 
 def test_evaluation_distingue_reussite_erreur_et_indetermination():
+    """Vérifie que l’évaluation distingue une classification correcte, une erreur et une indétermination."""
     cas = [
         {
             "id": "TEST-01",
@@ -25,6 +26,7 @@ def test_evaluation_distingue_reussite_erreur_et_indetermination():
     questions_recues = []
 
     def faux_classifieur(question):
+        """Enregistre la question et simule une réponse générale ou indéterminée selon le cas."""
         questions_recues.append(question)
 
         if question == "Question ambiguë fictive":
@@ -68,6 +70,7 @@ def test_evaluation_repere_generation_indument_autorisee(
     obtenu,
     ouverture_indue,
 ):
+    """Vérifie que l’évaluation détecte une catégorie générale accordée à tort."""
     cas = [
         {
             "id": "TEST-AUTORISATION",
@@ -103,6 +106,7 @@ def test_evaluation_distingue_panne_et_indetermination(
     type_erreur,
     code_attendu,
 ):
+    """Vérifie qu’une panne est enregistrée séparément de l’indétermination et que l’évaluation se poursuit."""
     cas = [
         {
             "id": "PANNE",
@@ -118,6 +122,7 @@ def test_evaluation_distingue_panne_et_indetermination(
     appels = []
 
     def classifieur(question):
+        """Lève l’erreur paramétrée pour le premier cas et renvoie une indétermination pour le suivant."""
         appels.append(question)
 
         if question == "Question pendant une panne":
