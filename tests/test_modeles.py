@@ -5,6 +5,7 @@ from dataclasses import FrozenInstanceError
 from modeles import Journey, UserProfile, ConceptionJourney, PregnancyJourney, Appointment
 
 def test_nouveau_parcours_actif_sans_date_fin():
+    """Vérifie les valeurs initiales de statut et de date de fin d’un parcours."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -17,6 +18,7 @@ def test_nouveau_parcours_actif_sans_date_fin():
 
 
 def test_deux_parcours_ont_des_identifiants_distincts():
+    """Vérifie que la création de deux parcours produit deux identifiants distincts."""
     premier = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -42,6 +44,7 @@ def test_deux_parcours_ont_des_identifiants_distincts():
     ],
 )
 def test_parcours_incoherent_refuse(modifications):
+    """Rejette un type ou un statut inconnu et les dates incompatibles avec le statut."""
     donnees = {
         "type": "conception",
         "start_date": date(2026, 9, 24),
@@ -53,6 +56,7 @@ def test_parcours_incoherent_refuse(modifications):
 
 
 def test_parcours_termine_le_jour_de_son_debut():
+    """Vérifie qu’un parcours peut débuter et se terminer le même jour."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -64,6 +68,7 @@ def test_parcours_termine_le_jour_de_son_debut():
     assert parcours.end_date == parcours.start_date
 
 def test_modification_directe_interdite():
+    """Vérifie que le statut d’un parcours immuable ne peut pas être assigné directement."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -74,6 +79,7 @@ def test_modification_directe_interdite():
 
 
 def test_terminer_conserve_identifiant_et_objet_initial():
+    """Vérifie que la clôture conserve l’identifiant et laisse l’objet d’origine intact."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -89,6 +95,7 @@ def test_terminer_conserve_identifiant_et_objet_initial():
 
 
 def test_terminer_refuse_date_anterieure():
+    """Rejette une clôture datée avant le début du parcours."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -99,6 +106,7 @@ def test_terminer_refuse_date_anterieure():
 
 
 def test_terminer_refuse_parcours_deja_termine():
+    """Rejette une seconde clôture sur un parcours déjà terminé."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -108,6 +116,7 @@ def test_terminer_refuse_parcours_deja_termine():
         parcours.terminer(date(2026, 10, 16))
 
 def test_profil_vide():
+    """Vérifie qu’un profil vierge démarre sans parcours ni identifiant actif."""
     profil = UserProfile()
 
     assert profil.journeys == ()
@@ -115,6 +124,7 @@ def test_profil_vide():
 
 
 def test_profil_avec_un_parcours_actif():
+    """Vérifie qu’un profil accepte un parcours actif désigné par son identifiant."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -129,6 +139,7 @@ def test_profil_avec_un_parcours_actif():
 
 
 def test_profil_refuse_deux_parcours_actifs():
+    """Rejette un profil comportant simultanément deux parcours actifs."""
     conception = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -146,11 +157,13 @@ def test_profil_refuse_deux_parcours_actifs():
 
 
 def test_profil_refuse_identifiant_actif_inconnu():
+    """Rejette un identifiant actif qui ne correspond à aucun parcours du profil."""
     with pytest.raises(ValueError):
         UserProfile(active_journey_id="inconnu")
 
 
 def test_profil_refuse_parcours_actif_sans_identifiant_actif():
+    """Rejette un parcours actif lorsque le profil omet de le désigner."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -161,6 +174,7 @@ def test_profil_refuse_parcours_actif_sans_identifiant_actif():
 
 
 def test_profil_refuse_identifiants_dupliques():
+    """Rejette deux parcours qui partagent le même identifiant dans un profil."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -171,6 +185,7 @@ def test_profil_refuse_identifiants_dupliques():
 
 
 def test_demarrer_parcours_renseigne_identifiant_actif():
+    """Vérifie que le démarrage crée un parcours et le désigne comme actif."""
     profil = UserProfile()
 
     nouveau_profil = profil.demarrer_parcours(
@@ -193,6 +208,7 @@ def test_demarrer_parcours_renseigne_identifiant_actif():
 
 
 def test_demarrer_refuse_un_second_parcours_actif():
+    """Rejette le démarrage d’un nouveau parcours tant qu’un autre est actif."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 24),
@@ -205,6 +221,7 @@ def test_demarrer_refuse_un_second_parcours_actif():
         )
 
 def test_terminer_parcours_actif_conserve_historique():
+    """Vérifie que la clôture retire la sélection active et conserve le parcours daté dans l’historique."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 24),
@@ -226,6 +243,7 @@ def test_terminer_parcours_actif_conserve_historique():
 
 
 def test_terminer_sans_parcours_actif_est_refuse():
+    """Rejette la clôture lorsque le profil ne comporte aucun parcours actif."""
     profil = UserProfile()
 
     with pytest.raises(ValueError):
@@ -233,6 +251,7 @@ def test_terminer_sans_parcours_actif_est_refuse():
 
 
 def test_terminer_parcours_actif_refuse_date_anterieure():
+    """Rejette une date de clôture antérieure au début du parcours actif."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 24),
@@ -252,6 +271,7 @@ def test_changement_parcours_conserve_historique(
     ancien_type,
     nouveau_type,
 ):
+    """Vérifie les transitions conception et grossesse dans les deux sens, avec conservation du parcours clôturé."""
     profil = UserProfile().demarrer_parcours(
         ancien_type,
         date(2026, 9, 24),
@@ -283,6 +303,7 @@ def test_changement_parcours_conserve_historique(
 
 
 def test_changement_invalide_preserve_profil_initial():
+    """Vérifie que l’échec d’une transition laisse le profil de départ intact."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 24),
@@ -299,6 +320,7 @@ def test_changement_invalide_preserve_profil_initial():
     assert profil.active_journey_id == profil.journeys[0].id
 
 def test_transitions_successives_conservent_tous_les_parcours():
+    """Vérifie que plusieurs transitions conservent les trois parcours et ne laissent actif que le dernier."""
     profil = UserProfile().demarrer_parcours(
         "conception",
         date(2026, 9, 24),
@@ -334,6 +356,7 @@ def test_transitions_successives_conservent_tous_les_parcours():
     assert len({parcours.id for parcours in profil.journeys}) == 3
 
 def test_reprise_apres_cloture_conserve_ancien_parcours():
+    """Vérifie qu’un nouveau suivi de conception peut démarrer après la clôture d’une grossesse archivée."""
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 9, 24),
@@ -356,6 +379,7 @@ def test_reprise_apres_cloture_conserve_ancien_parcours():
     assert profil.active_journey_id == profil.journeys[1].id
 
 def test_reperes_conception_sans_date():
+    """Vérifie les durées et la régularité par défaut lorsque la date des règles est absente."""
     reperes = ConceptionJourney()
 
     assert reperes.last_period_date is None
@@ -374,10 +398,12 @@ def test_reperes_conception_sans_date():
     ],
 )
 def test_reperes_conception_invalides_refuses(modifications):
+    """Rejette les durées nulles ou incohérentes et une régularité inconnue."""
     with pytest.raises(ValueError):
         ConceptionJourney(**modifications)
 
 def test_grossesse_datee_par_dernieres_regles():
+    """Vérifie qu’une grossesse peut être datée à partir des dernières règles."""
     reperes = PregnancyJourney(
         dating_method="last_period",
         last_period_date=date(2026, 7, 20),
@@ -388,6 +414,7 @@ def test_grossesse_datee_par_dernieres_regles():
 
 
 def test_grossesse_datee_par_dpa():
+    """Vérifie qu’une grossesse peut être datée à partir d’une DPA saisie."""
     reperes = PregnancyJourney(
         dating_method="due_date",
         estimated_due_date=date(2027, 4, 26),
@@ -406,10 +433,12 @@ def test_grossesse_datee_par_dpa():
     ],
 )
 def test_reperes_grossesse_invalides_refuses(donnees):
+    """Rejette une méthode inconnue et les méthodes dont la date de référence manque."""
     with pytest.raises(ValueError):
         PregnancyJourney(**donnees)
 
 def test_renseigner_reperes_conception():
+    """Vérifie que la saisie des repères produit une copie du parcours conception avec les nouvelles valeurs."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -427,6 +456,7 @@ def test_renseigner_reperes_conception():
 
 
 def test_refuser_reperes_du_mauvais_type():
+    """Rejette des repères de grossesse sur un parcours conception."""
     parcours = Journey(
         type="conception",
         start_date=date(2026, 9, 24),
@@ -441,6 +471,7 @@ def test_refuser_reperes_du_mauvais_type():
 
 
 def test_cloture_conserve_reperes():
+    """Vérifie que la clôture conserve les repères déjà enregistrés."""
     reperes = ConceptionJourney(
         last_period_date=date(2026, 9, 12),
     )
@@ -460,6 +491,7 @@ def test_cloture_conserve_reperes():
         )
 
 def test_renseigner_reperes_actifs_preserve_historique():
+    """Vérifie que la mise à jour des repères actifs laisse le parcours archivé intact."""
     anciens_reperes = ConceptionJourney(
         last_period_date=date(2026, 9, 12),
     )
@@ -493,6 +525,7 @@ def test_renseigner_reperes_actifs_preserve_historique():
 
 
 def test_renseigner_reperes_sans_parcours_actif_est_refuse():
+    """Rejette la saisie de repères lorsqu’aucun parcours n’est actif."""
     profil = UserProfile()
 
     with pytest.raises(ValueError):
@@ -500,6 +533,7 @@ def test_renseigner_reperes_sans_parcours_actif_est_refuse():
 
 
 def test_renseigner_reperes_actifs_refuse_mauvais_type():
+    """Rejette la saisie de repères incompatibles avec le type du parcours actif."""
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 9, 24),
@@ -522,6 +556,7 @@ def test_renseigner_reperes_actifs_refuse_mauvais_type():
     ],
 )
 def test_grossesse_refuse_convention_invalide(duree, version):
+    """Rejette les durées de terme non prises en charge et les versions de convention incompatibles."""
     with pytest.raises(ValueError):
         PregnancyJourney(
             dating_method="due_date",
@@ -531,6 +566,7 @@ def test_grossesse_refuse_convention_invalide(duree, version):
         )
 
 def test_rendez_vous_en_preparation_sans_date():
+    """Vérifie qu’une fiche de préparation peut être créée sans date."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -544,6 +580,7 @@ def test_rendez_vous_en_preparation_sans_date():
 
 
 def test_rendez_vous_avec_date_passee():
+    """Vérifie qu’une fiche peut conserver une date passée."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 1, 1),
@@ -569,6 +606,7 @@ def test_rendez_vous_avec_date_passee():
     ],
 )
 def test_rendez_vous_refuse_champs_invalides(champs):
+    """Rejette un type inconnu, une date textuelle et des identifiants invalides."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -580,6 +618,7 @@ def test_rendez_vous_refuse_champs_invalides(champs):
         Appointment(**donnees)
 
 def test_fiche_rendez_vous_vide():
+    """Vérifie qu’une fiche peut être créée sans notes ni questions."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -591,6 +630,7 @@ def test_fiche_rendez_vous_vide():
 
 
 def test_fiche_rendez_vous_accepte_limites():
+    """Vérifie les bornes acceptées de 5 000 caractères de notes et 30 questions de 500 caractères."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -606,6 +646,7 @@ def test_fiche_rendez_vous_accepte_limites():
 
 
 def test_fiche_conserve_texte_et_ordre():
+    """Vérifie que les retours à la ligne, les espaces saisis et l’ordre des questions sont conservés."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -641,6 +682,7 @@ def test_fiche_conserve_texte_et_ordre():
     ],
 )
 def test_fiche_refuse_contenu_invalide(champs):
+    """Rejette les notes ou questions dont le type, la longueur ou le nombre est invalide."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -650,6 +692,7 @@ def test_fiche_refuse_contenu_invalide(champs):
         Appointment(journey_id=parcours.id, **champs)
 
 def test_rendez_vous_sans_theme():
+    """Vérifie qu’une fiche peut être créée sans thème."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -659,6 +702,7 @@ def test_rendez_vous_sans_theme():
 
 
 def test_rendez_vous_conserve_ordre_themes():
+    """Vérifie que les thèmes restent dans l’ordre choisi."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -672,6 +716,7 @@ def test_rendez_vous_conserve_ordre_themes():
 
 
 def test_rendez_vous_accepte_tous_les_themes_du_cadrage():
+    """Vérifie que tous les thèmes prévus peuvent figurer dans une même fiche."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -705,6 +750,7 @@ def test_rendez_vous_accepte_tous_les_themes_du_cadrage():
     ],
 )
 def test_rendez_vous_refuse_themes_invalides(themes):
+    """Rejette les collections de thèmes invalides, les doublons et les thèmes inconnus."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -714,6 +760,7 @@ def test_rendez_vous_refuse_themes_invalides(themes):
         Appointment(journey_id=parcours.id, topics=themes)
 
 def test_horodatages_initialises_a_la_creation():
+    """Vérifie que la création initialise les horodatages et leur fuseau."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -729,6 +776,7 @@ def test_horodatages_initialises_a_la_creation():
 
 
 def test_horodatages_fournis_conserves():
+    """Vérifie que les horodatages fournis explicitement sont conservés."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -760,6 +808,7 @@ def test_horodatages_fournis_conserves():
     ],
 )
 def test_horodatages_invalides_refuses(champs):
+    """Rejette les horodatages textuels, sans fuseau ou dont la modification précède la création."""
     parcours = Journey(
         type="pregnancy",
         start_date=date(2026, 9, 27),
@@ -775,6 +824,7 @@ def test_horodatages_invalides_refuses(champs):
 
 @pytest.fixture
 def profil_grossesse_pour_rendez_vous():
+    """Fournit un profil avec un parcours grossesse actif pour les opérations sur les fiches."""
     return UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 9, 27),
@@ -784,6 +834,7 @@ def profil_grossesse_pour_rendez_vous():
 def test_ajouter_rendez_vous_preserve_profil_initial(
     profil_grossesse_pour_rendez_vous,
 ):
+    """Vérifie que l’ajout produit un profil enrichi sans modifier le profil d’origine."""
     profil = profil_grossesse_pour_rendez_vous
     premiere = Appointment(journey_id=profil.active_journey_id)
     seconde = Appointment(journey_id=profil.active_journey_id)
@@ -802,6 +853,7 @@ def test_ajouter_rendez_vous_preserve_profil_initial(
 def test_ajouter_rendez_vous_refuse_doublon(
     profil_grossesse_pour_rendez_vous,
 ):
+    """Rejette une seconde fiche portant le même identifiant."""
     profil = profil_grossesse_pour_rendez_vous
     fiche = Appointment(journey_id=profil.active_journey_id)
     profil = profil.ajouter_rendez_vous(fiche)
@@ -815,6 +867,7 @@ def test_ajouter_rendez_vous_refuse_doublon(
 def test_ajouter_rendez_vous_refuse_parcours_absent(
     profil_grossesse_pour_rendez_vous,
 ):
+    """Rejette une fiche qui référence un parcours absent du profil."""
     profil = profil_grossesse_pour_rendez_vous
     autre = Journey(
         type="conception",
@@ -832,12 +885,14 @@ def test_ajouter_rendez_vous_refuse_parcours_absent(
 def test_ajouter_rendez_vous_refuse_mauvais_type(
     profil_grossesse_pour_rendez_vous, fiche
 ):
+    """Rejette les valeurs qui ne sont pas des fiches de rendez-vous."""
     with pytest.raises(ValueError):
         profil_grossesse_pour_rendez_vous.ajouter_rendez_vous(fiche)
 
 def test_supprimer_rendez_vous_preserve_autres_donnees(
     profil_grossesse_pour_rendez_vous,
 ):
+    """Vérifie que seule la fiche ciblée disparaît, avec conservation des autres données."""
     profil = profil_grossesse_pour_rendez_vous
     premiere = Appointment(journey_id=profil.active_journey_id)
     seconde = Appointment(journey_id=profil.active_journey_id)
@@ -856,6 +911,7 @@ def test_supprimer_rendez_vous_preserve_autres_donnees(
 def test_supprimer_derniere_fiche_conserve_parcours(
     profil_grossesse_pour_rendez_vous,
 ):
+    """Vérifie que la suppression de la dernière fiche conserve le parcours actif."""
     profil = profil_grossesse_pour_rendez_vous
     fiche = Appointment(journey_id=profil.active_journey_id)
     profil = profil.ajouter_rendez_vous(fiche)
@@ -878,6 +934,7 @@ def test_supprimer_derniere_fiche_conserve_parcours(
 def test_supprimer_rendez_vous_absent_refuse(
     profil_grossesse_pour_rendez_vous, identifiant
 ):
+    """Vérifie que la suppression d’une fiche introuvable laisse les fiches présentes intactes."""
     profil = profil_grossesse_pour_rendez_vous
     fiche = Appointment(journey_id=profil.active_journey_id)
     profil = profil.ajouter_rendez_vous(fiche)
@@ -889,6 +946,7 @@ def test_supprimer_rendez_vous_absent_refuse(
 
 @pytest.fixture
 def modification_rendez_vous():
+    """Fournit deux fiches du même parcours et des modifications horodatées pour la première."""
     profil = UserProfile().demarrer_parcours(
         "pregnancy",
         date(2026, 9, 28),
@@ -921,6 +979,7 @@ def modification_rendez_vous():
 def test_modifier_rendez_vous_preserve_identite(
     modification_rendez_vous,
 ):
+    """Vérifie que l’édition conserve l’identité de la fiche et modifie uniquement l’élément ciblé."""
     profil, fiche, autre, changements = modification_rendez_vous
 
     resultat = profil.modifier_rendez_vous(fiche.id, **changements)
@@ -954,6 +1013,7 @@ def test_modifier_rendez_vous_preserve_identite(
 def test_modifier_rendez_vous_refuse_donnees_invalides(
     modification_rendez_vous, invalide
 ):
+    """Rejette les modifications dont le contenu ou l’horodatage est invalide."""
     profil, fiche, autre, changements = modification_rendez_vous
 
     with pytest.raises(ValueError):
@@ -968,6 +1028,7 @@ def test_modifier_rendez_vous_refuse_donnees_invalides(
 def test_modifier_rendez_vous_refuse_retour_en_arriere(
     modification_rendez_vous,
 ):
+    """Rejette une modification horodatée avant la dernière mise à jour."""
     profil, fiche, _, changements = modification_rendez_vous
     profil = profil.modifier_rendez_vous(fiche.id, **changements)
 
@@ -980,6 +1041,7 @@ def test_modifier_rendez_vous_refuse_retour_en_arriere(
 
 
 def test_modifier_rendez_vous_absent(modification_rendez_vous):
+    """Rejette la modification d’une fiche dont l’identifiant est introuvable."""
     profil, _, _, changements = modification_rendez_vous
 
     with pytest.raises(ValueError, match="introuvable"):
@@ -993,6 +1055,7 @@ def test_modifier_rendez_vous_absent(modification_rendez_vous):
 def test_fiches_archivees_en_lecture_seule(
     modification_rendez_vous, operation, nouveau_parcours
 ):
+    """Vérifie qu’une archive interdit l’ajout, la modification et la suppression de fiches, même avec un autre suivi actif."""
     profil, fiche, _, changements = modification_rendez_vous
     profil = profil.terminer_parcours_actif(date(2026, 9, 29))
 
