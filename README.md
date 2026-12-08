@@ -1,12 +1,15 @@
-# NurtureAI
+# NurtureAI 🌱
 
-Prototype pédagogique en Python 3.12 et Streamlit pour suivre un projet de conception ou une grossesse. L’application fournit des informations générales et des estimations. Elle ne pose pas de diagnostic et ne fournit pas de recommandation médicale personnalisée.
+![Version V2](https://img.shields.io/badge/version-V2-357960)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-interface-FF4B4B?logo=streamlit&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-assistant_documentaire-F55036)
 
-**Démo publique V1** · [Ouvrir NurtureAI](https://nurture-ai.streamlit.app) · [Code de la V1](https://github.com/learn-moore/NurtureAI/tree/v1.0.0) · [Recette hébergée V1](docs/RECETTE_V1.md). Utilisez un profil fictif pour découvrir la démo.
+**Un prototype pédagogique pour suivre un projet de conception ou une grossesse.** NurtureAI propose des repères de suivi, un calendrier, des fiches de rendez-vous et un assistant documentaire avec des sources. Les informations et estimations restent générales.
 
-**Branche `v2`** · Version en cours de recette. Elle ajoute la navigation par pages, les onglets du suivi grossesse, les graphiques du cycle, du calendrier et de la timeline, le chat avec sources et choix du modèle Groq, ainsi que la reprise d’une archive et la copie de ses fiches sans date.
+[Ouvrir la démo publique](https://nurture-ai.streamlit.app) · [Captures V2](#captures-de-la-v2) · [Prise en main](#prise-en-main) · [Organisation du dépôt](#organisation-du-dépôt)
 
-[Prise en main](#prise-en-main) · [Organisation du dépôt](#organisation-du-dépôt) · [Sauvegarde et import](#sauvegarder-et-restaurer-ses-données) · [Assistant](#assistant-dans-lapplication-principale)
+Utilisez un profil fictif pour découvrir la démo.
 
 ## Prise en main
 
@@ -33,13 +36,19 @@ python -m pytest
 
 Les tests d’interface simulent le stockage navigateur et les appels à Groq. La recette en navigateur vérifie la persistance réelle.
 
-## Captures de la démo V1
+## Captures de la V2
 
-Les captures ont été réalisées sur l’instance hébergée avec un profil fictif.
+Captures réalisées dans Chrome sur la V2 locale avec des données fictives.
 
-- [Suivi conception au jour 12](docs/captures-v1/01-conception.png)
-- [Suivi grossesse à 24 SA et fiche hebdomadaire](docs/captures-v1/02-grossesse.png)
-- [Réponse de l’assistant documentaire avec sa référence HAS](docs/captures-v1/03-assistant.png)
+**Fiche copiée depuis un parcours repris**
+
+![Page Mes rendez-vous avec une fiche copiée sans date](docs/captures-v2/01-rendez-vous.png)
+
+**Assistant documentaire et citations**
+
+![Réponse de l’assistant sur les SA et les SG avec sa source](docs/captures-v2/02-assistant.png)
+
+La [recette V1](docs/RECETTE_V1.md) et les [captures historiques](docs/captures-v1/) documentent la première démo publique.
 
 ## Ce que couvre le prototype
 
@@ -335,7 +344,8 @@ NurtureAI/
 │   └── fixtures/                # Documents fictifs pour les tests d’extraction
 ├── docs/
 │   ├── RECETTE_V1.md            # Scénarios et résultats de vérification V1
-│   └── captures-v1/             # Captures de la démo V1
+│   ├── captures-v1/             # Captures historiques de la V1
+│   └── captures-v2/             # Captures de la V2 en local
 ├── .github/workflows/           # Exécution des tests dans GitHub Actions
 └── .devcontainer/               # Configuration de l’environnement de développement
 ```
