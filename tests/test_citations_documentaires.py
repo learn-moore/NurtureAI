@@ -39,11 +39,13 @@ from citations_documentaires import (
     ],
 )
 def test_extraire_citations(reponse, attendus):
+    """Vérifie l’extraction des références entre crochets, leur ordre et la suppression des doublons."""
     assert extraire_citations(reponse) == attendus
 
 
 @pytest.mark.parametrize("reponse", [None, 42])
 def test_extraire_citations_refuse_valeur_non_textuelle(reponse):
+    """Rejette une réponse non textuelle lors de l’extraction des références."""
     with pytest.raises(ValueError, match="texte"):
         extraire_citations(reponse)
 
@@ -85,10 +87,12 @@ def test_extraire_citations_refuse_valeur_non_textuelle(reponse):
     ],
 )
 def test_trouver_citations_inconnues(reponse, contexte, attendus):
+    """Vérifie que les références absentes du contexte sont signalées."""
     assert trouver_citations_inconnues(reponse, contexte) == attendus
 
 
 def test_sources_conservent_metadonnees_et_ordre_des_citations():
+    """Vérifie que les sources résolues gardent leurs métadonnées et suivent l’ordre des citations."""
     calendrier = {
         "id": "calendrier",
         "title": "Calendrier fictif",
@@ -118,6 +122,7 @@ def test_sources_conservent_metadonnees_et_ordre_des_citations():
 
 
 def test_sources_refusent_reference_inconnue():
+    """Vérifie qu’une référence absente du contexte déclenche une erreur."""
     with pytest.raises(ValueError, match="invente"):
         retrouver_sources_citees(
             "Une information [invente].",
@@ -126,12 +131,14 @@ def test_sources_refusent_reference_inconnue():
 
 
 def test_sources_vides_sans_citation():
+    """Vérifie qu’une réponse sans citation ne produit aucune source."""
     assert retrouver_sources_citees(
         "Les documents sont insuffisants.",
         "[]",
     ) == ()
 
 def test_sources_refusent_melange_valide_et_inconnu():
+    """Vérifie qu’une référence inconnue invalide la résolution même si une autre référence est connue."""
     contexte = json.dumps(
         [
             {

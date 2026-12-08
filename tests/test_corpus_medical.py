@@ -19,6 +19,7 @@ CHEMIN = (
 
 
 def test_corpus_medical_charge_les_passages_retenus():
+    """Vérifie que les passages retenus sur la consultation préconceptionnelle portent les approbations et la date de revue attendues."""
     corpus = charger_corpus(CHEMIN)
 
     attendus = {
@@ -47,6 +48,7 @@ def test_corpus_medical_charge_les_passages_retenus():
     ],
 )
 def test_brouillons_medicaux_exclus_de_la_recherche(question):
+    """Vérifie qu’un brouillon reste exclu de la recherche même lorsqu’il correspond lexicalement à la question."""
     corpus = charger_corpus(CHEMIN)
 
     corpus = deepcopy(corpus)
@@ -62,6 +64,7 @@ def test_brouillons_medicaux_exclus_de_la_recherche(question):
     assert rechercher_corpus(question, corpus) == ()
 
 def test_version_source_conservee_dans_contexte_et_reference():
+    """Vérifie que la version de la source est conservée dans le contexte puis dans la référence résolue."""
     import json
 
     from contexte_documentaire import construire_contexte
@@ -176,6 +179,7 @@ def test_recherche_sur_corpus_retenu(
     question,
     premier_attendu,
 ):
+    """Vérifie que les questions de référence retrouvent les passages attendus dans le corpus livré."""
     corpus = charger_corpus(CHEMIN)
     resultats = rechercher_corpus(question, corpus)
 
@@ -191,6 +195,7 @@ def test_recherche_sur_corpus_retenu(
     ],
 )
 def test_passage_sa_sg_retrouve_avec_attribution(question):
+    """Vérifie que le passage sur les SA et SG est retrouvé avec la version de la source et sa mention de réutilisation."""
     import json
 
     from citations_documentaires import retrouver_sources_citees
