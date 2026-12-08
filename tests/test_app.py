@@ -3230,7 +3230,7 @@ def test_affichage_fiche_reelle_9_sa(methode, duree_reference):
 def test_aide_urgence_accessible_pendant_lecture_profil(monkeypatch):
     """Vérifie que l’aide d’urgence reste accessible pendant la lecture initiale du profil."""
     from nurtureai.stockage import stockage_navigateur
-    from intentions import MESSAGE_URGENCE
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
     monkeypatch.setattr(
         stockage_navigateur,
@@ -3270,8 +3270,8 @@ def bouton_envoi_assistant(app):
 def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_edition):
     """Vérifie que le chat intégré conserve sa réponse pendant la navigation et la retire après effacement."""
     import json
-    import assistant_groq
-    from intentions import MESSAGE_URGENCE
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
     appels = []
     reponse = "Réponse fictive [conception_consultation_objectif]."
@@ -3392,7 +3392,7 @@ def test_quota_rendez_vous_preserve_edition_manuelle(
     from types import SimpleNamespace
 
     import httpx
-    import generation_groq
+    from nurtureai.assistant import generation_groq
 
     appels = []
     requete = httpx.Request("POST", "https://example.org/generation")

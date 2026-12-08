@@ -5,12 +5,12 @@ from pathlib import Path
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import generation_groq
-from classification_intentions import (
+from nurtureai.assistant import generation_groq
+from nurtureai.assistant.classification_intentions import (
     CONSIGNES_CLASSIFICATION,
     VERSION_CLASSIFICATION,
 )
-from assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 
 
 CHEMIN_APP = (

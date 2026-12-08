@@ -1,7 +1,7 @@
 import json
 import pytest
 
-from messages_assistant import (
+from nurtureai.assistant.messages_assistant import (
     CONSIGNES_LABORATOIRE,
     CONSIGNES_MEDICALES,
     CONSIGNES_RENDEZ_VOUS,
@@ -184,7 +184,7 @@ def test_preparation_rendez_vous_controle_champs_selectionnes(
         PreparationRendezVousUrgente,
         exporter_fiche_texte,
     )
-    from intentions import MESSAGE_URGENCE
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE
     from modeles import Appointment
 
     signal = "C’est une urgence médicale pour moi."

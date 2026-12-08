@@ -7,13 +7,13 @@ from uuid import uuid4
 
 import streamlit as st
 
-from classification_intentions import (
+from nurtureai.assistant.classification_intentions import (
     VERSION_CLASSIFICATION,
     CONSIGNES_CLASSIFICATION,
     classer_demande_experimentale,
 )
-from evaluation_intentions import evaluer_classifieur
-from generation_groq import (
+from nurtureai.assistant.evaluation_intentions import evaluer_classifieur
+from nurtureai.assistant.generation_groq import (
     GenerationGroqInterrompue,
     ReponseGroqVide,
     RequeteGroqRefusee,

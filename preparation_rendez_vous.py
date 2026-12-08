@@ -1,15 +1,15 @@
 from collections.abc import Callable
 from datetime import datetime
 
-from assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 from fiches_rendez_vous import (
     PreparationRendezVousUrgente,
     lire_proposition_questions,
     fusionner_questions_rendez_vous,
     preparer_contenu_ia,
 )
-from intentions import MESSAGE_URGENCE
-from messages_assistant import preparer_messages_rendez_vous
+from nurtureai.assistant.intentions import MESSAGE_URGENCE
+from nurtureai.assistant.messages_assistant import preparer_messages_rendez_vous
 from modeles import Appointment, UserProfile
 from securite_rendez_vous import (
     DecisionPreparation,

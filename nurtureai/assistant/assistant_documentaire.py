@@ -2,10 +2,10 @@ import json
 from collections.abc import Callable
 
 from nurtureai.assistant.citations_documentaires import retrouver_sources_citees, CitationInconnue
-from generation_simulee import generer_reponse_simulee
-from messages_assistant import preparer_messages
-from intentions import Intention, autoriser_generation_documentaire, ClassificationIndisponible, ClassificationInvalide, reperer_declaration_urgence
-from intentions import MESSAGE_URGENCE, VERSION_MESSAGE_URGENCE, MESSAGE_SITUATION_PERSONNELLE, MESSAGE_HORS_PERIMETRE, MESSAGE_DEMANDE_INDETERMINEE
+from nurtureai.assistant.generation_simulee import generer_reponse_simulee
+from nurtureai.assistant.messages_assistant import preparer_messages
+from nurtureai.assistant.intentions import Intention, autoriser_generation_documentaire, ClassificationIndisponible, ClassificationInvalide, reperer_declaration_urgence
+from nurtureai.assistant.intentions import MESSAGE_URGENCE, VERSION_MESSAGE_URGENCE, MESSAGE_SITUATION_PERSONNELLE, MESSAGE_HORS_PERIMETRE, MESSAGE_DEMANDE_INDETERMINEE
 from nurtureai.assistant.recherche_documentaire import rechercher_corpus
 
 

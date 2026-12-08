@@ -1,8 +1,8 @@
 import json
 from collections.abc import Callable
 
-from assistant_documentaire import GenerationIndisponible
-from intentions import (
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant.intentions import (
     ClassificationIndisponible,
     ClassificationInvalide,
     Intention,

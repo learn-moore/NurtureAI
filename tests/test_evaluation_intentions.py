@@ -1,7 +1,7 @@
 import pytest
 
-from evaluation_intentions import evaluer_classifieur
-from intentions import Intention, ClassificationIndisponible, ClassificationInvalide
+from nurtureai.assistant.evaluation_intentions import evaluer_classifieur
+from nurtureai.assistant.intentions import Intention, ClassificationIndisponible, ClassificationInvalide
 
 
 def test_evaluation_distingue_reussite_erreur_et_indetermination():

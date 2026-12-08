@@ -9,11 +9,11 @@ from nurtureai.assistant.recherche_documentaire import rechercher_corpus
 from nurtureai.assistant.rapport_recherche import construire_rapport_recherche
 from nurtureai.assistant.contexte_documentaire import construire_contexte
 from nurtureai.assistant.citations_documentaires import trouver_citations_inconnues, retrouver_sources_citees
-from messages_assistant import preparer_messages
-from generation_simulee import generer_reponse_simulee
-from intentions import Intention
+from nurtureai.assistant.messages_assistant import preparer_messages
+from nurtureai.assistant.generation_simulee import generer_reponse_simulee
+from nurtureai.assistant.intentions import Intention
 
-import assistant_documentaire
+from nurtureai.assistant import assistant_documentaire
 
 
 CHEMIN = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"
@@ -563,7 +563,7 @@ def test_traiter_demande_masque_reponse_sans_citation(
 
 def test_sortie_documentaire_accepte_insuffisance():
     """Vérifie l’interprétation du marqueur JSON d’insuffisance documentaire."""
-    from assistant_documentaire import lire_sortie_documentaire
+    from nurtureai.assistant.assistant_documentaire import lire_sortie_documentaire
 
     assert lire_sortie_documentaire(
         '{"type": "information_insuffisante"}'
@@ -572,7 +572,7 @@ def test_sortie_documentaire_accepte_insuffisance():
 
 def test_sortie_documentaire_accepte_reponse():
     """Vérifie l’interprétation d’une réponse textuelle dans l’enveloppe JSON attendue."""
-    from assistant_documentaire import lire_sortie_documentaire
+    from nurtureai.assistant.assistant_documentaire import lire_sortie_documentaire
 
     assert lire_sortie_documentaire(
         '{"type": "reponse", "texte": " Réponse [source]. "}'
@@ -586,7 +586,7 @@ def test_sortie_documentaire_refuse_formats_invalides():
     """Rejette les formes qui ne respectent pas le contrat de sortie documentaire."""
     import pytest
 
-    from assistant_documentaire import (
+    from nurtureai.assistant.assistant_documentaire import (
         ReponseInvalide,
         lire_sortie_documentaire,
     )

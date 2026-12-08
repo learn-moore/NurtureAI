@@ -3,15 +3,15 @@ from pathlib import Path
 
 import streamlit as st
 
-from assistant_groq import traiter_demande_groq
-from classification_intentions import CONSIGNES_CLASSIFICATION
+from nurtureai.assistant.assistant_groq import traiter_demande_groq
+from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION
 from nurtureai.assistant.corpus_documentaire import charger_corpus
-from intentions import MESSAGE_URGENCE, reperer_declaration_urgence
-from messages_assistant import preparer_messages
+from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
+from nurtureai.assistant.messages_assistant import preparer_messages
 from nurtureai.assistant.recherche_documentaire import rechercher_corpus
-from assistant_documentaire import traiter_demande
-from generation_groq import creer_appel_groq_rendez_vous
-from intentions import Intention
+from nurtureai.assistant.assistant_documentaire import traiter_demande
+from nurtureai.assistant.generation_groq import creer_appel_groq_rendez_vous
+from nurtureai.assistant.intentions import Intention
 
 
 MODELE = "openai/gpt-oss-20b"

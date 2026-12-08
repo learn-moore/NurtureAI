@@ -6,16 +6,16 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from nurtureai.assistant.corpus_documentaire import charger_corpus
-from intentions import MESSAGE_URGENCE, reperer_declaration_urgence
-from messages_assistant import preparer_messages
+from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
+from nurtureai.assistant.messages_assistant import preparer_messages
 from nurtureai.assistant.recherche_documentaire import rechercher_corpus
-from classification_intentions import CONSIGNES_CLASSIFICATION
-from assistant_groq import traiter_demande_groq
+from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION
+from nurtureai.assistant.assistant_groq import traiter_demande_groq
 from fiches_rendez_vous import PreparationRendezVousUrgente
-from messages_assistant import preparer_messages_rendez_vous
+from nurtureai.assistant.messages_assistant import preparer_messages_rendez_vous
 from preparation_rendez_vous import enregistrer_questions_relues, controler_et_proposer_questions
 from securite_rendez_vous import preparer_controle_rendez_vous
-from generation_groq import creer_appel_groq_rendez_vous
+from nurtureai.assistant.generation_groq import creer_appel_groq_rendez_vous
 from fidelite_rendez_vous import CONSIGNES_FIDELITE_RENDEZ_VOUS
 from preparation_rendez_vous import controler_proposer_et_verifier_questions
 

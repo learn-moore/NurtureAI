@@ -1,8 +1,8 @@
 import pytest
 import json
 
-import assistant_documentaire
-from intentions import Intention, autoriser_generation_documentaire, convertir_intention, ClassificationIndisponible
+from nurtureai.assistant import assistant_documentaire
+from nurtureai.assistant.intentions import Intention, autoriser_generation_documentaire, convertir_intention, ClassificationIndisponible
 
 
 @pytest.mark.parametrize(
@@ -264,7 +264,7 @@ def test_urgence_signalee_prioritaire(monkeypatch, question):
 
 def test_urgence_classee_affiche_message_local(monkeypatch):
     """Vérifie qu’une urgence reconnue par le classifieur produit le message local."""
-    from intentions import MESSAGE_URGENCE, VERSION_MESSAGE_URGENCE
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE, VERSION_MESSAGE_URGENCE
 
     appels = []
 
@@ -316,7 +316,7 @@ def test_urgence_classee_affiche_message_local(monkeypatch):
 )
 def test_declaration_urgence_bloque_appels(monkeypatch, question):
     """Vérifie que les déclarations explicites d’urgence bloquent les appels suivants."""
-    from intentions import MESSAGE_URGENCE
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si la règle locale laisse passer un appel."""
@@ -357,7 +357,7 @@ def test_declaration_urgence_bloque_appels(monkeypatch, question):
 )
 def test_portee_regle_locale_urgence(question, attendu):
     """Vérifie sur les formulations de référence lesquelles déclenchent la règle locale d’urgence."""
-    from intentions import reperer_declaration_urgence
+    from nurtureai.assistant.intentions import reperer_declaration_urgence
 
     assert reperer_declaration_urgence(question) is attendu
 
@@ -375,7 +375,7 @@ def test_reponse_predefinie_selon_intention(
     nom_message,
 ):
     """Vérifie le message prédéfini associé à une intention qui bloque la génération."""
-    import intentions
+    from nurtureai.assistant import intentions
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si un traitement documentaire est appelé pour une réponse prédéfinie."""
@@ -416,7 +416,7 @@ def test_classification_invalide_bloque_la_suite(
 ):
     """Vérifie qu’une sortie du modèle invalide bloque la recherche et la génération."""
     from functools import partial
-    from classification_intentions import classer_demande_experimentale
+    from nurtureai.assistant.classification_intentions import classer_demande_experimentale
 
     appels = []
 

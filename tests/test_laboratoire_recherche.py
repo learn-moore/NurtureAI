@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import assistant_documentaire
+from nurtureai.assistant import assistant_documentaire
 
 
 CHEMIN_APP = (

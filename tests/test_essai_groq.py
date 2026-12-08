@@ -3,8 +3,8 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-import generation_groq
-from assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant import generation_groq
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 
 
 CHEMIN_APP = Path(__file__).resolve().parents[1] / "laboratoires/essai_groq.py"

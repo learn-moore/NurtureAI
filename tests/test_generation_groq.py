@@ -2,8 +2,8 @@ import pytest
 import httpx
 from types import SimpleNamespace
 
-import generation_groq
-from assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant import generation_groq
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 
 
 def test_generation_groq_transmet_parametres_et_ferme_client(monkeypatch):

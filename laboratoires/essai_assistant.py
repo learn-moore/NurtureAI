@@ -2,13 +2,13 @@ from pathlib import Path
 
 import streamlit as st
 
-from assistant_documentaire import (
+from nurtureai.assistant.assistant_documentaire import (
     GenerationIndisponible,
     traiter_demande,
 )
 from nurtureai.assistant.corpus_documentaire import charger_corpus
-from generation_simulee import generer_reponse_simulee
-from intentions import (
+from nurtureai.assistant.generation_simulee import generer_reponse_simulee
+from nurtureai.assistant.intentions import (
     ClassificationIndisponible,
     ClassificationInvalide,
     Intention,

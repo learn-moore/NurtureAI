@@ -1,6 +1,6 @@
 from groq import APIConnectionError, APIStatusError, Groq
 
-from assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 
 
 class RequeteGroqRefusee(ValueError):

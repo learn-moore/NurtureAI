@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import assistant_groq
-from intentions import MESSAGE_URGENCE
+from nurtureai.assistant import assistant_groq
+from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
 
 CHEMIN_APP = (
@@ -185,7 +185,7 @@ def test_classification_bloque_second_appel(
 
 def test_corpus_medical_autorisation_apercu_et_attribution(monkeypatch):
     """Vérifie l’autorisation, la concordance des aperçus et l’attribution affichée avec le corpus médical."""
-    from messages_assistant import CONSIGNES_MEDICALES
+    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
 
     appels = []
 
@@ -485,7 +485,7 @@ def test_mention_reutilisation_conservee_et_affichee(monkeypatch):
 
 def test_contradiction_transmet_les_deux_passages_en_un_appel(monkeypatch):
     """Vérifie que l’aperçu contradictoire transmet ses deux passages dans un seul appel après autorisation."""
-    import generation_groq
+    from nurtureai.assistant import generation_groq
 
     appels = []
 

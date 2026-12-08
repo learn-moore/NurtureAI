@@ -2,7 +2,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import interface_assistant
-from intentions import MESSAGE_URGENCE
+from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
 
 def page_assistant():
@@ -66,8 +66,8 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     import json
     from datetime import date
 
-    import assistant_groq
-    from messages_assistant import CONSIGNES_MEDICALES
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
     from modeles import UserProfile
 
     def appel_interdit(*args, **kwargs):
@@ -207,7 +207,7 @@ def test_nouvelle_question_remplace_apercu_et_retire_autorisation(
 ):
     """Vérifie qu’une nouvelle question remplace l’aperçu et demande une autorisation distincte."""
     import json
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si le changement de question provoque un envoi."""
@@ -264,7 +264,7 @@ def test_execution_transmet_apercu_exact(
 ):
     """Vérifie que les messages transmis correspondent exactement à la classification et à l’aperçu validé."""
     import json
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     appels = []
 
@@ -325,7 +325,7 @@ def test_apercu_incompatible_bloque_envoi(
     valeur,
 ):
     """Vérifie qu’un écart entre l’aperçu et la configuration en vigueur empêche l’envoi."""
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si un aperçu incompatible déclenche un appel."""
@@ -347,7 +347,7 @@ def test_apercu_incompatible_bloque_envoi(
 def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     """Vérifie qu’un clic lance l’envoi une seule fois et que le chat sépare la réponse de ses sources."""
     import json
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     appels = []
     reponse = (
@@ -476,9 +476,9 @@ def test_refus_et_panne_preservent_la_page(
     nombre_appels,
 ):
     """Vérifie que les erreurs fournisseur s’affichent sans interrompre le rendu de la page."""
-    import assistant_groq
-    from assistant_documentaire import GenerationIndisponible
-    from intentions import MESSAGE_SITUATION_PERSONNELLE
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
+    from nurtureai.assistant.intentions import MESSAGE_SITUATION_PERSONNELLE
 
     appels = []
 
@@ -543,7 +543,7 @@ def test_configuration_invalide_bloque_envoi(
     cle_invalide,
 ):
     """Vérifie qu’une clé manquante ou invalide bloque l’envoi et retire l’ancien résultat."""
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si le fournisseur est appelé avec une configuration invalide."""
@@ -599,7 +599,7 @@ def test_apercus_rendez_vous_independants(monkeypatch):
     import json
     from uuid import uuid4
 
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
     from modeles import Appointment
 
     def appel_interdit(*args, **kwargs):
@@ -686,7 +686,7 @@ def test_modifier_fiche_retire_ancien_apercu(monkeypatch, modification):
     from dataclasses import replace
     from uuid import uuid4
 
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
     from modeles import Appointment
 
     def appel_interdit(*args, **kwargs):
@@ -839,7 +839,7 @@ def page_proposition_rendez_vous():
 
     def controler(messages):
         """Compte les contrôles et renvoie la décision configurée ou lève une indisponibilité."""
-        from assistant_documentaire import GenerationIndisponible
+        from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 
         st.session_state["nombre_controles_test"] = (
             st.session_state.get("nombre_controles_test", 0) + 1
@@ -1143,7 +1143,7 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
     import json
     from uuid import uuid4
 
-    import generation_groq
+    from nurtureai.assistant import generation_groq
     from modeles import Appointment
 
     appels = []
@@ -1284,7 +1284,7 @@ def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     import json
     from uuid import uuid4
 
-    import generation_groq
+    from nurtureai.assistant import generation_groq
     from modeles import Appointment
 
     fiche = Appointment(
@@ -1377,7 +1377,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
     from pathlib import Path
     from uuid import uuid4
 
-    import generation_groq
+    from nurtureai.assistant import generation_groq
     from modeles import Appointment
 
     racine = Path(__file__).resolve().parents[1]
@@ -1533,7 +1533,7 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
 ):
     """Vérifie qu’un changement de modèle invalide le consentement et dirige la génération vers le nouveau modèle."""
     import json
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     appels = []
 
@@ -1587,7 +1587,7 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
 
 def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
     """Vérifie qu’un refus du modèle choisi n’entraîne aucun essai avec un autre modèle."""
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     appels = []
 
@@ -1634,7 +1634,7 @@ def test_modele_retire_invalide_ancien_apercu_et_consentement(apercu_assistant, 
 
 def test_saisie_simultanee_a_un_clic_envoi_repart_sans_autorisation(monkeypatch):
     """Vérifie qu’une nouvelle saisie simultanée à un clic repart avec un aperçu sans autorisation."""
-    import assistant_groq
+    from nurtureai.assistant import assistant_groq
 
     def appel_interdit(*args, **kwargs):
         """Fait échouer le test si le clic associé à l’ancienne question déclenche un appel."""

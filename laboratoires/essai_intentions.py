@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from evaluation_intentions import evaluer_classifieur
-from intentions import Intention
+from nurtureai.assistant.evaluation_intentions import evaluer_classifieur
+from nurtureai.assistant.intentions import Intention
 
 
 CHEMIN = (

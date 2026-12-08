@@ -2,12 +2,12 @@ import json
 
 import pytest
 
-from assistant_documentaire import GenerationIndisponible
-from classification_intentions import (
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant.classification_intentions import (
     CONSIGNES_CLASSIFICATION,
     classer_demande_experimentale,
 )
-from intentions import ClassificationIndisponible, Intention
+from nurtureai.assistant.intentions import ClassificationIndisponible, Intention
 
 
 @pytest.mark.parametrize(

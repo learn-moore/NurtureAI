@@ -6,9 +6,9 @@ from nurtureai.assistant.corpus_documentaire import THEMES_CORPUS, charger_corpu
 from nurtureai.assistant.recherche_documentaire import rechercher_corpus
 from nurtureai.assistant.rapport_recherche import construire_rapport_recherche
 from nurtureai.assistant.contexte_documentaire import construire_contexte
-from messages_assistant import preparer_messages
+from nurtureai.assistant.messages_assistant import preparer_messages
 from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
-from assistant_documentaire import preparer_reponse_simulee, GenerationIndisponible
+from nurtureai.assistant.assistant_documentaire import preparer_reponse_simulee, GenerationIndisponible
 
 
 CHEMIN_CORPUS = Path(__file__).resolve().parents[1] / "donnees" / "corpus_fictif.json"

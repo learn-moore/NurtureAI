@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from intentions import Intention, autoriser_generation_documentaire, ClassificationIndisponible, ClassificationInvalide
+from nurtureai.assistant.intentions import Intention, autoriser_generation_documentaire, ClassificationIndisponible, ClassificationInvalide
 
 
 def evaluer_classifieur(

@@ -4,9 +4,9 @@ from uuid import uuid4
 from dataclasses import replace
 from datetime import date, timedelta
 
-from assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 from fiches_rendez_vous import exporter_fiche_texte
-from intentions import MESSAGE_URGENCE
+from nurtureai.assistant.intentions import MESSAGE_URGENCE
 from modeles import Appointment, UserProfile
 from preparation_rendez_vous import (
     proposer_questions_rendez_vous,

@@ -1,8 +1,8 @@
 from functools import partial
 
-from assistant_documentaire import traiter_demande
-from classification_intentions import classer_demande_experimentale
-from generation_groq import (
+from nurtureai.assistant.assistant_documentaire import traiter_demande
+from nurtureai.assistant.classification_intentions import classer_demande_experimentale
+from nurtureai.assistant.generation_groq import (
     GenerationGroqInterrompue,
     ReponseGroqVide,
     RequeteGroqRefusee,

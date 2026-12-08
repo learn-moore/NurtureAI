@@ -3,13 +3,13 @@ from pathlib import Path
 
 import streamlit as st
 
-from assistant_documentaire import (
+from nurtureai.assistant.assistant_documentaire import (
     GenerationIndisponible,
     preparer_reponse,
 )
 from nurtureai.assistant.corpus_documentaire import charger_corpus
-from generation_groq import generer_reponse_groq
-from messages_assistant import preparer_messages
+from nurtureai.assistant.generation_groq import generer_reponse_groq
+from nurtureai.assistant.messages_assistant import preparer_messages
 from nurtureai.assistant.recherche_documentaire import rechercher_corpus
 
 

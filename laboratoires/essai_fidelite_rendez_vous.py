@@ -3,12 +3,12 @@ from pathlib import Path
 
 import streamlit as st
 
-from assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 from fidelite_rendez_vous import (
     evaluer_controleur_fidelite,
     preparer_messages_fidelite,
 )
-from generation_groq import creer_appel_groq_rendez_vous
+from nurtureai.assistant.generation_groq import creer_appel_groq_rendez_vous
 
 
 MODELE = "openai/gpt-oss-20b"

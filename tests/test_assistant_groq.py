@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-import assistant_groq
+from nurtureai.assistant import assistant_groq
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 
 
@@ -158,8 +158,8 @@ def test_erreur_fournisseur_interrompt_la_chaine(
 @pytest.mark.parametrize("mode", ["laboratoire", "medical"])
 def test_branchement_transmet_mode_generation(monkeypatch, mode):
     """Vérifie que le mode sélectionne les consignes et le format du second appel."""
-    from classification_intentions import CONSIGNES_CLASSIFICATION
-    from messages_assistant import (
+    from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION
+    from nurtureai.assistant.messages_assistant import (
         CONSIGNES_LABORATOIRE,
         CONSIGNES_MEDICALES,
     )

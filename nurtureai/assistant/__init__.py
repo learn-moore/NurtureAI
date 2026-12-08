@@ -1,1 +1,1 @@
-"""Recherche, contexte et références de la chaîne documentaire."""
+"""Recherche, classification et génération de l’assistant documentaire."""

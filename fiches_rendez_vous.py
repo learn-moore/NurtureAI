@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 
 from modeles import Appointment
-from intentions import MESSAGE_URGENCE, reperer_declaration_urgence
+from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 
 
 LIBELLES_TYPES = {
