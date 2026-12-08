@@ -4,7 +4,7 @@ from datetime import date, datetime, timezone
 from dataclasses import asdict, replace
 
 from modeles import UserProfile, ConceptionJourney, PregnancyJourney, Journey, Appointment
-from persistance import exporter_profil, importer_profil, lire_export, lire_date, lire_reperes_conception, lire_reperes_grossesse, lire_parcours, convertir_date, lire_rendez_vous
+from nurtureai.stockage.persistance import exporter_profil, importer_profil, lire_export, lire_date, lire_reperes_conception, lire_reperes_grossesse, lire_parcours, convertir_date, lire_rendez_vous
 
 
 def test_export_contient_parcours_et_reperes():

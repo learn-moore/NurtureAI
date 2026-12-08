@@ -18,8 +18,8 @@ from etat_session import (
 from modeles import (
     ConceptionJourney,
 )
-from persistance import exporter_profil, importer_profil, lire_export, sauvegarde_automatique_necessaire, etat_ecriture_transition
-from stockage_navigateur import afficher_stockage_navigateur, lire_sauvegarde_initiale
+from nurtureai.stockage.persistance import exporter_profil, importer_profil, lire_export, sauvegarde_automatique_necessaire, etat_ecriture_transition
+from nurtureai.stockage.stockage_navigateur import afficher_stockage_navigateur, lire_sauvegarde_initiale
 from intentions import MESSAGE_URGENCE
 from ecrans import LIBELLES_PARCOURS
 

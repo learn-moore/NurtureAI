@@ -4,7 +4,7 @@ from datetime import date, timedelta, datetime, timezone
 from streamlit.testing.v1 import AppTest
 
 from modeles import UserProfile, PregnancyJourney, Appointment, ConceptionJourney
-from persistance import exporter_profil, importer_profil
+from nurtureai.stockage.persistance import exporter_profil, importer_profil
 
 def app_mon_suivi():
     """Construit un test Streamlit qui ouvre la page Mon suivi de l’application."""
@@ -34,7 +34,7 @@ def test_accueil_demarre_le_suivi_choisi(type_parcours, ecran):
 
 def test_accueil_reprend_le_profil_restaure(monkeypatch):
     """Vérifie que l’accueil retrouve le profil local et reprend son suivi avec la DPA sauvegardée."""
-    import stockage_navigateur
+    from nurtureai.stockage import stockage_navigateur
 
     profil = UserProfile().demarrer_parcours("pregnancy", date(2026, 1, 1))
     profil = profil.renseigner_reperes_actifs(
@@ -63,7 +63,7 @@ def test_accueil_reprend_le_profil_restaure(monkeypatch):
 @pytest.fixture(autouse=True)
 def simuler_stockage_navigateur(monkeypatch):
     """Remplace le stockage navigateur par une réponse modifiable et une lecture initiale vide."""
-    import stockage_navigateur
+    from nurtureai.stockage import stockage_navigateur
 
     reponse = {
         "lecture": "ok",
@@ -1090,7 +1090,7 @@ def test_demarrage_attend_puis_restaure_sans_ecraser_la_session(
     monkeypatch,
 ):
     """Vérifie que l’application attend la lecture initiale et restaure le profil avant toute écriture."""
-    import stockage_navigateur
+    from nurtureai.stockage import stockage_navigateur
 
     # Le navigateur n'a pas encore répondu.
     reponse_initiale = {"resultat": None}
@@ -1152,7 +1152,7 @@ def test_sauvegarde_auto_attend_confirmation_et_sarrete_sur_erreur(
     simuler_stockage_navigateur,
 ):
     """Vérifie les demandes de sauvegarde après modification, confirmation et erreur du navigateur."""
-    import stockage_navigateur
+    from nurtureai.stockage import stockage_navigateur
 
     demandes = []
     reponse = simuler_stockage_navigateur
@@ -2216,7 +2216,7 @@ def test_restauration_meme_profil_efface_brouillons_rdv(
 
 def test_navigation_calendrier_conserve_le_profil_et_le_suivi(monkeypatch):
     """Vérifie que consulter le calendrier conserve le profil et l’écran de suivi sélectionné."""
-    import stockage_navigateur
+    from nurtureai.stockage import stockage_navigateur
 
     profil = UserProfile().demarrer_parcours("pregnancy", date(2026, 1, 1))
     profil = profil.renseigner_reperes_actifs(
@@ -3229,7 +3229,7 @@ def test_affichage_fiche_reelle_9_sa(methode, duree_reference):
 
 def test_aide_urgence_accessible_pendant_lecture_profil(monkeypatch):
     """Vérifie que l’aide d’urgence reste accessible pendant la lecture initiale du profil."""
-    import stockage_navigateur
+    from nurtureai.stockage import stockage_navigateur
     from intentions import MESSAGE_URGENCE
 
     monkeypatch.setattr(

@@ -4,8 +4,8 @@ from datetime import date
 
 from etat_session import finaliser_effacement_global
 from modeles import UserProfile
-from persistance import exporter_profil, importer_profil
-from stockage_navigateur import afficher_stockage_navigateur
+from nurtureai.stockage.persistance import exporter_profil, importer_profil
+from nurtureai.stockage.stockage_navigateur import afficher_stockage_navigateur
 
 st.title("Essai de sauvegarde locale")
 st.caption("Utilise uniquement un texte fictif pour cet exercice.")
