@@ -67,6 +67,24 @@ def test_laboratoire_refuse_question_vide():
     assert len(app.subheader) == 0
     assert len(app.get("download_button")) == 0
 
+
+def test_comparaison_recherche_affiche_les_deux_classements_du_corpus_medical():
+    """Affiche côte à côte le classement existant et la variante qui favorise le titre."""
+    app = AppTest.from_file(str(CHEMIN_APP)).run()
+    app.selectbox(key="corpus_recherche").set_value("Conception et suivi de grossesse")
+    app.checkbox(key="comparer_recherche").check()
+    app.text_input(key="question_recherche").set_value(
+        "Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?"
+    )
+    app.button[0].click().run()
+
+    assert not app.exception
+    comparaison, = app.table
+    premier = comparaison.value.iloc[0]
+    assert premier["Actuel"] == "grossesse_definitions_sa_sg"
+    assert premier["Pondéré"] == "grossesse_premiere_consultation_objectif"
+    assert all(bloc.label != "Réponse simulée" for bloc in app.expander)
+
 @pytest.mark.parametrize(
     "theme, reponse, statut",
     [

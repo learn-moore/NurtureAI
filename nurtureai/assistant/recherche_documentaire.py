@@ -1,5 +1,7 @@
 import re
 import unicodedata
+from collections import Counter
+from math import log1p
 
 from nurtureai.assistant.corpus_documentaire import THEMES_CORPUS, valider_corpus
 
@@ -107,4 +109,22 @@ def rechercher_corpus(
         passages_autorises,
         limite=limite,
     )
+
+
+def ponderer_resultats_lexicaux(resultats: tuple[dict, ...]) -> tuple[dict, ...]:
+    """Reclasse tous les passages candidats par rareté des mots et présence dans le titre."""
+    frequences = Counter(mot for resultat in resultats for mot in resultat["mots_communs"])
+    poids = {
+        mot: log1p((len(resultats) - frequence + 0.5) / (frequence + 0.5))
+        for mot, frequence in frequences.items()
+    }
+    reclassement = []
+    for resultat in resultats:
+        titre = extraire_mots_recherche(resultat["passage"].get("title", ""))
+        score = sum(
+            poids[mot] * (2 if mot in titre else 1)
+            for mot in resultat["mots_communs"]
+        )
+        reclassement.append({**resultat, "score": score})
+    return tuple(sorted(reclassement, key=lambda resultat: resultat["score"], reverse=True))
 

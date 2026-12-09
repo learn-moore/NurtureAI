@@ -48,6 +48,17 @@ Deux essais manuels du porteur du projet ont retourné `information_insuffisante
 
 Le classement actuel compte les mots distincts communs entre la question et les titres ou le texte des passages. Sur « Combien coûte une consultation avant une grossesse ? », il place le passage sur l’objectif de la consultation en tête. Ce passage traite le même sujet et ne donne aucun tarif. L’essai simulé vérifie que les deux colonnes affichent une abstention quand les deux générations retournent `information_insuffisante`. Le comparatif du classement mesurera séparément la position des passages utiles et les résultats sur des questions voisines sans réponse dans le corpus.
 
+Le [laboratoire de recherche](../laboratoires/laboratoire_recherche.py) compare le classement actuel à une variante qui valorise les mots les moins fréquents parmi les passages retrouvés et double leur poids lorsqu’ils figurent dans le titre. L’essai local sur le corpus éditorial donne les résultats suivants.
+
+| Cas | Observation |
+| --- | --- |
+| Trois formulations générales COR-03 | Le passage SA/SG reste premier dans les deux classements. Certains passages de nutrition restent dans les trois premiers résultats. |
+| Reformulation sur le but d’une consultation avant grossesse | Le passage sur l’objectif reste deuxième, derrière celui sur la préparation. |
+| Question sur le prix d’une consultation | Les trois premiers passages restent identiques. Aucun ne donne de tarif. |
+| Question mixte SA/SG et date d’adoption | Le passage SA/SG passe de la première à la deuxième place. Le texte sur la première consultation de grossesse en France prend la tête dans la variante. |
+
+La variante reste au laboratoire. Le cas mixte montre que des termes distinctifs d’un volet non couvert peuvent favoriser un passage simplement voisin. La prochaine comparaison doit vérifier l’effet de cette pondération sur des questions à plusieurs volets et sur les mots de liaison qui font remonter des passages hors sujet.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
