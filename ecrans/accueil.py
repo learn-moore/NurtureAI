@@ -59,7 +59,6 @@ if parcours_actif is None:
 
     conception, grossesse = st.columns(2)
     with conception, st.container(border=True):
-        st.markdown("**Projet de conception**")
         st.write("Retrouvez vos repères de cycle et préparez vos rendez-vous.")
         if st.button(
             "Démarrer le suivi conception",
@@ -70,7 +69,6 @@ if parcours_actif is None:
             st.switch_page("ecrans/mon_suivi.py")
 
     with grossesse, st.container(border=True):
-        st.markdown("**Suivi de grossesse**")
         st.write("Consultez les étapes de la grossesse et préparez vos rendez-vous.")
         if st.button(
             "Démarrer le suivi grossesse",
@@ -86,6 +84,7 @@ if parcours_actif is None:
             label="Retrouver mes parcours dans Mon suivi",
             icon=":material/history:",
         )
+
 else:
     aujourd_hui = date.today()
     with st.container(border=True):
