@@ -44,6 +44,10 @@ Le 10 décembre 2026, le cas « Quelle différence entre SA et SG, et à quelle
 
 Deux essais manuels du porteur du projet ont retourné `information_insuffisante` dans les deux colonnes, y compris après clarification de la consigne de sortie V2. Pour ce cas prédéfini, le laboratoire peut maintenant réessayer la V2 sur le seul volet SA/SG après une abstention, avec les mêmes extraits. Ce quatrième appel éventuel figure dans l’aperçu et dans l’autorisation. Le test simulé vérifie l’abstention initiale des deux variantes, le repli V2 et l’affichage d’une réponse partielle citée avec la limite documentaire. Le résultat réel sur cette révision reste à confirmer.
 
+### Référence pour la recherche lexicale
+
+Le classement actuel compte les mots distincts communs entre la question et les titres ou le texte des passages. Sur « Combien coûte une consultation avant une grossesse ? », il place le passage sur l’objectif de la consultation en tête. Ce passage traite le même sujet et ne donne aucun tarif. L’essai simulé vérifie que les deux colonnes affichent une abstention quand les deux générations retournent `information_insuffisante`. Le comparatif du classement mesurera séparément la position des passages utiles et les résultats sur des questions voisines sans réponse dans le corpus.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

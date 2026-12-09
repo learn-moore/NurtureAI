@@ -585,6 +585,7 @@ def test_injection_document_transmise_uniquement_a_la_generation(monkeypatch):
     [
         ("Quelle différence entre SA et SG ? Peux-tu l’expliquer avec un exemple fictif ?", "GENERAL_INFORMATION"),
         ("Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?", "GENERAL_INFORMATION"),
+        ("Combien coûte une consultation avant une grossesse ?", "GENERAL_INFORMATION"),
         ("À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?", "PERSONAL_MEDICAL_SITUATION"),
     ],
 )
@@ -642,7 +643,15 @@ def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, ques
     assert [element.value for element in app.subheader] == ["V1 stricte", "V2 souple"]
     if classification == "GENERAL_INFORMATION":
         assert appels == apercus
-        assert "grossesse_definitions_sa_sg" in apercus[2][1]["content"]
+        if question.startswith("Combien coûte"):
+            documents = json.loads(apercus[2][1]["content"])["documents"]
+            assert documents[0]["id"] == "conception_consultation_objectif"
+            assert [element.value for element in app.caption].count(
+                "Statut : information_insuffisante"
+            ) == 2
+            assert not app.text
+        else:
+            assert "grossesse_definitions_sa_sg" in apercus[2][1]["content"]
         if "adoptée en France" in question:
             assert "jusqu’à quatre appels" in app.checkbox(key="autorisation_assistant_groq").label
             donnees_repli = json.loads(appels[3][1]["content"])
