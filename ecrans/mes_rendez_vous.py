@@ -37,6 +37,8 @@ if parcours_rdv is None:
     st.info("Démarrez un parcours pour créer une fiche de rendez-vous.")
     st.page_link("ecrans/accueil.py", label="Démarrer un suivi depuis Accueil")
 else:
+    fiche_demandee = st.session_state.get("fiche_rdv_demandee")
+    fiche_mise_en_avant = st.container()
     st.caption(f"Nouvelle fiche pour le parcours actif : {LIBELLES_PARCOURS[parcours_rdv.type]}.")
 
     if st.session_state.pop(f"vider_rdv_{parcours_rdv.id}", False):
@@ -133,9 +135,12 @@ else:
             else "Date à définir"
         )
 
-        with st.expander(
+        demandee = fiche.id == fiche_demandee
+        emplacement = fiche_mise_en_avant if demandee else st.container()
+        with emplacement, st.expander(
             f"Fiche {numero} : "
-            f"{types_rdv[fiche.appointment_type]} ({date_affichee})"
+            f"{types_rdv[fiche.appointment_type]} ({date_affichee})",
+            expanded=demandee,
         ):
             st.write(f"Type : {types_rdv[fiche.appointment_type]}")
             st.write(f"Date : {date_affichee}")

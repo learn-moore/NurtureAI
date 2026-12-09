@@ -208,6 +208,7 @@ def effacer_saisies_rendez_vous():
         "preparation_rdv_",
     )
     messages = {
+        "fiche_rdv_demandee",
         "message_modification_rdv",
         "message_suppression_rdv",
     }

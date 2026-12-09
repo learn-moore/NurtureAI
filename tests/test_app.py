@@ -2367,9 +2367,11 @@ def test_calendrier_consulte_archive_sans_changer_actif():
 
     assert not app.exception
 
-    textes = [element.value for element in app.markdown]
-    assert "12/10/2026 : Consultation de suivi" in textes
-    assert "16/10/2026 : Échographie" not in textes
+    fiches = {element.label: element for element in app.expander}
+    archive = fiches["12/10/2026 : Consultation de suivi"]
+    assert any("lecture seule" in element.value for element in archive.caption)
+    assert not archive.button
+    assert "16/10/2026 : Échographie" not in fiches
     assert app.session_state["profil"] == profil
 
 
@@ -2389,6 +2391,37 @@ def test_calendrier_date_absente_ou_mois_vide(mois):
         else "Aucun rendez-vous daté pour ce mois et ce parcours."
     )
     assert attendu in [element.value for element in app.info]
+
+
+def test_calendrier_ouvre_la_bonne_fiche_quand_les_libelles_coincident():
+    """Distingue deux fiches du même type et du même jour jusqu’à la page d’édition."""
+    jour = date.today()
+    profil = UserProfile().demarrer_parcours("conception", jour)
+    fiches = [
+        Appointment(journey_id=profil.active_journey_id, date=jour, notes=note)
+        for note in ("Première fiche fictive", "Deuxième fiche fictive")
+    ]
+    for fiche in fiches:
+        profil = profil.ajouter_rendez_vous(fiche)
+    app = app_mon_suivi().run()
+    app.session_state["profil"] = profil
+    app.switch_page("ecrans/page_calendrier.py").run()
+
+    panneaux = [bloc for bloc in app.expander if any(
+        (bouton.key or "").startswith("calendrier_ouvrir_") for bouton in bloc.button
+    )]
+    assert panneaux[-2].label.endswith("(1/2)")
+    assert panneaux[-1].label.endswith("(2/2)")
+    assert any(fiches[1].notes in element.value for element in panneaux[-1].text)
+
+    app.button(key=f"calendrier_ouvrir_{fiches[1].id}").click().run()
+
+    assert not app.exception
+    fiche_ouverte = next(bloc for bloc in app.expander if bloc.label.startswith("Fiche "))
+    assert fiche_ouverte.label.startswith("Fiche 2")
+    assert fiche_ouverte.proto.expanded
+    assert fiches[1].notes in [element.value for element in fiche_ouverte.text]
+    assert app.session_state["profil"] == profil
 
 @pytest.mark.parametrize(
     "depart, bouton, attendu",
@@ -2418,7 +2451,7 @@ def test_navigation_mois_change_annee(depart, bouton, attendu):
     assert not app.exception
     assert app.date_input(key="calendrier_mois").value == attendu
     assert f"{attendu:%d/%m/%Y} : Consultation de suivi" in [
-        element.value for element in app.markdown
+        element.label for element in app.expander
     ]
     assert app.session_state["profil"] == profil
 

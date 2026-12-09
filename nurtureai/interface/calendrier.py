@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import date
 
 import plotly.graph_objects as go
@@ -12,7 +13,10 @@ from nurtureai.suivi.calendrier import (
     rendez_vous_du_mois,
 )
 from nurtureai.interface.etat_session import changer_mois_calendrier
-from nurtureai.rendez_vous.fiches_rendez_vous import LIBELLES_TYPES as types_rdv
+from nurtureai.rendez_vous.fiches_rendez_vous import (
+    LIBELLES_TYPES as types_rdv,
+    exporter_fiche_texte,
+)
 from nurtureai.modeles import ConceptionJourney, PregnancyJourney, UserProfile
 
 
@@ -292,8 +296,25 @@ def afficher_calendrier(
             if not fiches_mois:
                 st.info("Aucun rendez-vous daté pour ce mois et ce parcours.")
 
-            for fiche_mois in fiches_mois:
-                st.write(
+            libelles = [
+                (
                     f"{fiche_mois.date:%d/%m/%Y} : "
                     f"{types_rdv[fiche_mois.appointment_type]}"
                 )
+                for fiche_mois in fiches_mois
+            ]
+            frequences = Counter(libelles)
+            occurrences: Counter[str] = Counter()
+            for fiche_mois, libelle in zip(fiches_mois, libelles):
+                occurrences[libelle] += 1
+                titre = libelle
+                if frequences[libelle] > 1:
+                    titre = f"{libelle} ({occurrences[libelle]}/{frequences[libelle]})"
+                with st.expander(titre):
+                    if parcours_consulte.status == "completed":
+                        st.caption("Fiche archivée en lecture seule.")
+                    st.text(exporter_fiche_texte(fiche_mois))
+                    if parcours_consulte.id == profil_calendrier.active_journey_id:
+                        if st.button("Ouvrir dans Mes rendez-vous", key=f"calendrier_ouvrir_{fiche_mois.id}"):
+                            st.session_state["fiche_rdv_demandee"] = fiche_mois.id
+                            st.switch_page("ecrans/mes_rendez_vous.py")
