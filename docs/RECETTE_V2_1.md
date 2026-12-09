@@ -1,12 +1,23 @@
-# Recette du candidat NurtureAI V2.1
+# Recette de NurtureAI V2.1
+
+V2.1 réunit quatre lots pour une seule publication sur `main`. Ce document recueille les résultats par lot, puis ceux de la recette intégrée.
+
+| Lot | État de la validation |
+| --- | --- |
+| Parcours et rendez-vous | Recette locale terminée sur `35319cc`. |
+| Assistant documentaire | À réaliser et à valider. |
+| Grossesse semaine par semaine | À réaliser et à valider. |
+| Bibliothèque documentaire privée | À réaliser et à valider. |
+
+## Lot Parcours et rendez-vous
 
 Recette locale effectuée le 9 décembre 2026 sur `35319cc`, branche `v2-1-accueil`, avec des profils et des rendez-vous fictifs. La [recette V2.0.0](RECETTE_V2.md) documente la version de référence.
 
-## Vérifications automatisées
+### Vérifications automatisées
 
 La suite `python -m pytest -q` a donné **1 240 tests réussis**. Elle couvre notamment l’import et la sauvegarde, le filtrage du calendrier par parcours, le choix exact d’une fiche, l’accès en lecture seule aux fiches archivées et l’indépendance des outils de simulation vis-à-vis du profil.
 
-## Vérifications en navigateur
+### Vérifications en navigateur
 
 Les scénarios suivants ont été rejoués dans Chrome local sur une fenêtre de 390 × 844 px. Chaque scénario a utilisé un profil Chrome temporaire.
 
@@ -19,8 +30,8 @@ Les scénarios suivants ont été rejoués dans Chrome local sur une fenêtre de
 | Consulter l’origine d’un suivi repris · CA-11 | « Repris depuis le parcours 1 » ouvre l’archive et la note du rendez-vous en lecture seule. La sauvegarde du profil fictif reste identique après consultation. |
 | Accéder aux outils de simulation · RM-04 | Mon suivi ouvre le parcours actif. L’entrée du menu latéral ouvre les outils et le simulateur d’ovulation affiche le diagramme avec le marqueur en étoile. |
 
-## Décision de publication
+## Recette intégrée et publication
 
-La recette locale du candidat est terminée. Les appels réels à Groq et les contrôles de l’instance publique restent à effectuer si le porteur du projet décide de publier.
+Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
 
 Après mise en ligne, relever le commit déployé. Avec un profil fictif vierge, vérifier l’accueil, le choix de parcours et la restauration après rechargement. Ouvrir une fiche depuis le calendrier et vérifier une réponse documentaire citée avec une configuration Groq valide. Consigner les résultats et le commit effectivement vérifié.
