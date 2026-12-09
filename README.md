@@ -48,7 +48,7 @@ Captures réalisées dans Chrome sur la V2 locale avec des données fictives.
 
 ![Réponse de l’assistant sur les SA et les SG avec sa source](docs/captures-v2/02-assistant.png)
 
-La [recette V1](docs/RECETTE_V1.md) et les [captures historiques](docs/captures-v1/) documentent la première démo publique.
+La [recette V2.0.0](docs/RECETTE_V2.md) rassemble les preuves de la démo V2. La [recette V1](docs/RECETTE_V1.md) et les [captures historiques](docs/captures-v1/) documentent la première démo publique.
 
 ## Ce que couvre le prototype
 
@@ -344,6 +344,7 @@ NurtureAI/
 │   └── fixtures/                # Documents fictifs pour les tests d’extraction
 ├── docs/
 │   ├── RECETTE_V1.md            # Scénarios et résultats de vérification V1
+│   ├── RECETTE_V2.md            # Scénarios et résultats de vérification V2.0.0
 │   ├── captures-v1/             # Captures historiques de la V1
 │   └── captures-v2/             # Captures de la V2 en local
 ├── .github/workflows/           # Exécution des tests dans GitHub Actions
@@ -353,7 +354,7 @@ NurtureAI/
 - **Retrouver un écran.** Les pages sont dans [ecrans/](ecrans/) et leurs composants dans [nurtureai/interface/](nurtureai/interface/).
 - **Suivre une sauvegarde.** L’état de session passe par [etat_session.py](nurtureai/interface/etat_session.py), puis par les modules de [stockage/](nurtureai/stockage/).
 - **Suivre une réponse.** [assistant_documentaire.py](nurtureai/assistant/assistant_documentaire.py) orchestre le traitement documentaire. [generation_groq.py](nurtureai/assistant/generation_groq.py) gère les appels au fournisseur.
-- **Relire les sources et les résultats.** Consulter la [revue des sources](donnees/revues/REVUE_SOURCES.md), la [couverture du corpus](donnees/revues/COUVERTURE_CORPUS.md) et la [recette V1](docs/RECETTE_V1.md).
+- **Relire les sources et les résultats.** Consulter la [revue des sources](donnees/revues/REVUE_SOURCES.md), la [couverture du corpus](donnees/revues/COUVERTURE_CORPUS.md) et la [recette V2.0.0](docs/RECETTE_V2.md).
 
 ## Limites
 
