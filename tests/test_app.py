@@ -2139,6 +2139,7 @@ def test_fiche_archivee_consultable_sans_modification(nouveau_parcours):
         boutons_attendus.insert(0, f"reprendre_archive_{fiche.journey_id}")
     assert [bouton.key for bouton in archive.button] == boutons_attendus
     assert len(archive.checkbox) == 0
+    assert not any((bouton.key or "").startswith("voir_origine_") for bouton in app.button)
 
     archive.button(key=f"consulter_calendrier_archive_{fiche.journey_id}").click().run()
 
@@ -3854,9 +3855,16 @@ def test_reprise_archive_attend_la_sauvegarde(
         assert reprise.details is None
         assert reprise.resumed_from_id == archive.id
         assert "La reprise a été enregistrée." in [message.value for message in app.success]
-        assert "Reprise du parcours 1." in [message.value for message in app.caption]
         assert "Suivi fictif repris" in [element.value for element in app.text]
         assert not any(bouton.key == f"reprendre_archive_{archive.id}" for bouton in app.button)
+        lien_origine = app.button(key=f"voir_origine_{reprise.id}")
+        assert lien_origine.label == "Repris depuis le parcours 1"
+        lien_origine.click().run()
+
+        assert not app.exception
+        assert "Archive en lecture seule." in [element.value for element in app.caption]
+        assert "**Parcours 1 · Projet de conception**" in [element.value for element in app.markdown]
+        assert app.session_state["profil"] == candidat
     else:
         simuler_stockage_navigateur["erreur_operation"] = "Écriture refusée pour le test."
         app.run()

@@ -15,13 +15,84 @@ from nurtureai.suivi.calculs import (
     calculer_age_depuis_dpa, convertir_sa_en_sg, determiner_trimestre, calculer_progression_grossesse, estimer_dpa,
     preparer_reperes_diagramme_cycle,
 )
-from nurtureai.modeles import ConceptionJourney, PregnancyJourney
+from nurtureai.modeles import Appointment, ConceptionJourney, Journey, PregnancyJourney, UserProfile
 from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte
 from nurtureai.suivi.timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calculer_jours_sa_timeline
 from nurtureai.suivi.fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
 from ecrans import LIBELLES_PARCOURS, ecran_du_parcours
 from nurtureai.interface.cycle import afficher_diagramme_cycle
 from nurtureai.interface.timeline import LIBELLES_POSITIONS, afficher_graphique_timeline
+
+
+def afficher_reperes_historique(journey: Journey) -> None:
+    """Affiche les dates, le statut et les repères enregistrés d’un parcours."""
+    st.write(
+        "Début du suivi :",
+        journey.start_date.strftime("%d/%m/%Y"),
+    )
+
+    if journey.status == "active":
+        st.write("Statut : en cours")
+    else:
+        st.write("Statut : terminé")
+        st.write(
+            "Fin du suivi :",
+            journey.end_date.strftime("%d/%m/%Y"),
+        )
+
+    if isinstance(journey.details, ConceptionJourney):
+        if journey.details.last_period_date is not None:
+            st.write(
+                "Dernières règles renseignées :",
+                journey.details.last_period_date.strftime("%d/%m/%Y"),
+            )
+
+        st.write(
+            "Durée moyenne du cycle :",
+            journey.details.average_cycle_length,
+            "jours",
+        )
+    elif isinstance(journey.details, PregnancyJourney):
+        if journey.details.dating_method == "last_period":
+            st.write(
+                "Dernières règles renseignées :",
+                journey.details.last_period_date.strftime("%d/%m/%Y"), # type: ignore
+            )
+        else:
+            st.write(
+                "DPA renseignée :",
+                journey.details.estimated_due_date.strftime("%d/%m/%Y"), # type: ignore
+            )
+
+
+def lister_fiches_archivees(profil: UserProfile, archive: Journey) -> list[Appointment]:
+    """Renvoie les fiches du parcours dans l’ordre des dates, puis les fiches sans date."""
+    return sorted(
+        (
+            fiche for fiche in profil.appointments
+            if fiche.journey_id == archive.id
+        ),
+        key=lambda fiche: (
+            fiche.date is None,
+            fiche.date or date.max,
+        ),
+    )
+
+
+@st.dialog("Archive d’origine")
+def ouvrir_archive_origine(profil: UserProfile, archive: Journey, numero: int) -> None:
+    """Consulte l’archive d’origine en lecture seule depuis le parcours repris."""
+    st.markdown(f"**Parcours {numero} · {LIBELLES_PARCOURS[archive.type]}**")
+    st.caption("Archive en lecture seule.")
+    afficher_reperes_historique(archive)
+    if archive.resume_note:
+        st.text(archive.resume_note)
+
+    fiches = lister_fiches_archivees(profil, archive)
+    if not fiches:
+        st.caption("Aucune fiche de rendez-vous pour ce parcours.")
+    for fiche in fiches:
+        st.text(exporter_fiche_texte(fiche))
 
 
 encart_parcours = st.container()
@@ -888,52 +959,24 @@ else:
     numeros_parcours = {
         parcours.id: numero for numero, parcours in enumerate(profil.journeys, start=1)
     }
+    archives = {journey.id: journey for journey in profil.journeys if journey.status == "completed"}
     for numero, journey in enumerate(profil.journeys, start=1):
         with st.expander(
             f"Parcours {numero} : {LIBELLES_PARCOURS[journey.type]}"
         ):
-            st.write(
-                "Début du suivi :",
-                journey.start_date.strftime("%d/%m/%Y"),
-            )
-
-            if journey.status == "active":
-                st.write("Statut : en cours")
-            else:
-                st.write("Statut : terminé")
-                st.write(
-                    "Fin du suivi :",
-                    journey.end_date.strftime("%d/%m/%Y"),
-                )
+            afficher_reperes_historique(journey)
 
             if journey.resumed_from_id is not None:
-                st.caption(f"Reprise du parcours {numeros_parcours[journey.resumed_from_id]}.")
+                origine = archives[journey.resumed_from_id]
+                numero_origine = numeros_parcours[origine.id]
+                if st.button(
+                    f"Repris depuis le parcours {numero_origine}",
+                    key=f"voir_origine_{journey.id}",
+                    icon=":material/history:",
+                ):
+                    ouvrir_archive_origine(profil, origine, numero_origine)
                 if journey.resume_note:
                     st.text(journey.resume_note)
-
-            if isinstance(journey.details, ConceptionJourney):
-                if journey.details.last_period_date is not None:
-                    st.write(
-                        "Dernières règles renseignées :",
-                        journey.details.last_period_date.strftime("%d/%m/%Y"),
-                    )
-
-                st.write(
-                    "Durée moyenne du cycle :",
-                    journey.details.average_cycle_length,
-                    "jours",
-                )
-            elif isinstance(journey.details, PregnancyJourney):
-                if journey.details.dating_method == "last_period":
-                    st.write(
-                        "Dernières règles renseignées :",
-                        journey.details.last_period_date.strftime("%d/%m/%Y"), # type: ignore
-                    )
-                else:
-                    st.write(
-                        "DPA renseignée :",
-                        journey.details.estimated_due_date.strftime("%d/%m/%Y"), # type: ignore
-                    )
 
             if journey.status == "completed":
                 if profil.active_journey_id is None:
@@ -966,16 +1009,7 @@ else:
                     st.session_state["calendrier_archive_demandee"] = journey.id
                     st.switch_page("ecrans/page_calendrier.py")
 
-                fiches_archivees = sorted(
-                    (
-                        fiche for fiche in profil.appointments
-                        if fiche.journey_id == journey.id
-                    ),
-                    key=lambda fiche: (
-                        fiche.date is None,
-                        fiche.date or date.max,
-                    ),
-                )
+                fiches_archivees = lister_fiches_archivees(profil, journey)
 
                 if not fiches_archivees:
                     st.caption(
