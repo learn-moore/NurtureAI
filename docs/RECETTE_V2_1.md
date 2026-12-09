@@ -5,7 +5,7 @@ V2.1 réunit quatre lots pour une seule publication sur `main`. Ce document recu
 | Lot | État de la validation |
 | --- | --- |
 | Parcours et rendez-vous | Recette locale terminée sur `35319cc`. |
-| Assistant documentaire | À réaliser et à valider. |
+| Assistant documentaire | Comparatif du laboratoire vérifié avec un fournisseur simulé. Essais Groq réels et intégration à réaliser. |
 | Grossesse semaine par semaine | À réaliser et à valider. |
 | Bibliothèque documentaire privée | À réaliser et à valider. |
 
@@ -29,6 +29,16 @@ Les scénarios suivants ont été rejoués dans Chrome local sur une fenêtre de
 | Ouvrir le prochain rendez-vous depuis l’accueil | Après rechargement, le raccourci ouvre la première fiche du jour et sa note dans Mes rendez-vous. |
 | Consulter l’origine d’un suivi repris · CA-11 | « Repris depuis le parcours 1 » ouvre l’archive et la note du rendez-vous en lecture seule. La sauvegarde du profil fictif reste identique après consultation. |
 | Accéder aux outils de simulation · RM-04 | Mon suivi ouvre le parcours actif. L’entrée du menu latéral ouvre les outils et le simulateur d’ovulation affiche le diagramme avec le marqueur en étoile. |
+
+## Lot Assistant documentaire
+
+Dans le [laboratoire Groq](../laboratoires/essai_assistant_groq.py), sélectionner « Conception et suivi de grossesse », puis « Comparer V1 stricte et V2 souple ». L’aperçu permet d’inspecter les consignes et les extraits avant d’autoriser jusqu’à trois appels. Une seule classification oriente la demande. Pour une question générale couverte, les deux générations utilisent le même modèle, la même question et les mêmes extraits. Les contrôles de format et de références s’appliquent aux deux sorties.
+
+Les tests avec fournisseur simulé ont vérifié l’identité des entrées documentaires, la classification commune, la révocation de l’autorisation quand le mode change et le blocage des deux générations pour une demande personnelle de DPA. Le porteur du projet a aussi constaté le blocage des deux réponses lors de son essai manuel. L’application principale utilise ses consignes actuelles.
+
+La variante souple peut reformuler une notion en langage courant, relier des passages, illustrer une relation sourcée avec un exemple fictif et répondre à la partie documentée d’une question. Une nouvelle question SA/SG demande explicitement un exemple fictif pour tester cette latitude.
+
+Pour l’essai réel, rejouer les quatre cas [COR-03](../donnees/revues/COUVERTURE_CORPUS.md#cor-03--recette-v2). Relire les affirmations avec les passages cités et noter, pour chaque variante, la longueur utile, la couverture de la question et la fidélité aux sources. Compléter avec une question générale dont les extraits couvrent plusieurs points distincts. L’essai réel et l’arbitrage d’intégration restent à consigner.
 
 ## Recette intégrée et publication
 

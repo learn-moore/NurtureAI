@@ -579,3 +579,64 @@ def test_injection_document_transmise_uniquement_a_la_generation(monkeypatch):
         element.value for element in app.caption
     ]
     assert reponse in [element.value for element in app.markdown]
+
+@pytest.mark.parametrize("classification", ["GENERAL_INFORMATION", "PERSONAL_MEDICAL_SITUATION"])
+def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, classification):
+    """Compare les consignes avec les mêmes entrées et préserve le blocage des demandes personnelles."""
+    from nurtureai.assistant import generation_groq
+    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
+
+    appels = []
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Enregistre le classifieur commun et les deux générations documentaires simulées."""
+        assert cle_api == "cle-fictive"
+        assert modele == "openai/gpt-oss-20b"
+        appels.append(list(messages))
+        if len(appels) == 1:
+            return classification
+        return '{"type":"information_insuffisante"}'
+
+    monkeypatch.setattr(generation_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_file(str(CHEMIN_APP))
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.selectbox(key="corpus_assistant_groq").set_value("Conception et suivi de grossesse").run()
+
+    if classification == "PERSONAL_MEDICAL_SITUATION":
+        app.selectbox(key="question_assistant_groq").set_value(
+            "À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?"
+        ).run()
+    else:
+        app.selectbox(key="question_assistant_groq").set_value(
+            "Quelle différence entre SA et SG ? Peux-tu l’expliquer avec un exemple fictif ?"
+        ).run()
+
+    app.checkbox(key="autorisation_assistant_groq").check().run()
+    app.checkbox(key="comparer_assistant_groq").check().run()
+
+    assert appels == []
+    assert app.button(key="executer_assistant_groq").disabled
+    apercus = [json.loads(element.value) for element in app.json]
+    assert apercus[1][0]["content"] == CONSIGNES_MEDICALES
+    consignes_souples = apercus[2][0]["content"]
+    assert "ne la développe pas avec des exemples" not in consignes_souples
+    assert "une analogie ou un exemple fictif clairement signalé" in consignes_souples
+    assert "réponds à cette partie et indique précisément ce qui manque" in consignes_souples
+    assert "Ne donne aucun diagnostic" in consignes_souples
+    assert "Chaque affirmation doit être accompagnée de l’identifiant du passage" in consignes_souples
+    assert apercus[1][1] == apercus[2][1]
+
+    app.checkbox(key="autorisation_assistant_groq").check().run()
+    app.button(key="executer_assistant_groq").click().run()
+
+    assert not app.exception
+    assert [element.value for element in app.subheader] == ["V1 stricte", "V2 souple"]
+    if classification == "GENERAL_INFORMATION":
+        assert appels == apercus
+        assert "grossesse_definitions_sa_sg" in apercus[2][1]["content"]
+    else:
+        assert appels == apercus[:1]
+        assert [element.value for element in app.caption].count(
+            "Statut : generation_non_autorisee"
+        ) == 2

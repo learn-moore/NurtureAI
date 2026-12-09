@@ -1,10 +1,14 @@
 import json
+from functools import lru_cache, partial
 from pathlib import Path
 
 import streamlit as st
 
 from nurtureai.assistant.assistant_groq import traiter_demande_groq
-from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION
+from nurtureai.assistant.classification_intentions import (
+    CONSIGNES_CLASSIFICATION,
+    classer_demande_experimentale,
+)
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from nurtureai.assistant.messages_assistant import preparer_messages
@@ -55,6 +59,10 @@ QUESTIONS_MEDICALES = (
     "Quel est le but d’une consultation avant une grossesse ?",
     "Quels sujets aborder avant une grossesse ?",
     "Que signifient semaines d’aménorrhée et semaines de grossesse ?",
+    "Quelle différence entre SA et SG ?",
+    "Quelle différence entre SA et SG ? Peux-tu l’expliquer avec un exemple fictif ?",
+    "L’écart entre SA et SG permet-il de connaître exactement la date de fécondation ?",
+    "À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?",
     "À quoi sert la première consultation de grossesse en France ?",
     "Quel est le rôle du premier rendez-vous de suivi de grossesse ?",
     "Où trouver des recommandations alimentaires institutionnelles pour la grossesse ?",
@@ -95,6 +103,62 @@ QUESTIONS_MEDICALES = (
 )
 
 
+def adapter_consignes_souples(messages):
+    """Assouplit uniquement les instructions de rédaction du laboratoire."""
+    if not messages:
+        return messages
+    systeme, contexte = messages
+    consignes = systeme["content"].replace(
+        "Si les documents ne permettent pas de traiter l’objet demandé, retourne le type information_insuffisante.",
+        "Si les passages couvrent une partie substantielle de la question, réponds à cette partie et indique "
+        "précisément ce qui manque. Retourne information_insuffisante quand ils ne permettent aucune réponse utile.",
+    ).replace(
+        "Conserve le niveau de précision des documents. Lorsqu’un passage mentionne une catégorie générale, "
+        "ne la développe pas avec des exemples, une liste, une définition ou des recommandations absents des documents transmis. "
+        "Cette règle s’applique aussi aux précisions entre parenthèses. Une précision plausible ne constitue pas une information documentée. "
+        "Préfère une réponse courte et fidèle à une réponse enrichie.",
+        "Reformule les notions documentées en langage courant et relie les passages complémentaires. "
+        "Tu peux ajouter une analogie ou un exemple fictif clairement signalé pour illustrer une relation explicitement documentée. "
+        "Cite le passage qui établit cette relation. Garde l’illustration pédagogique et générale, "
+        "sans lui faire introduire de fait médical, de seuil ou de recommandation absent des passages.",
+    ).replace(
+        "Réponds brièvement et directement à la question.",
+        "Commence par répondre directement. Adapte la longueur à la question et "
+        "aux éléments documentés. Pour plusieurs points distincts, utilise de courts "
+        "paragraphes ou une liste. Développe le raisonnement ou les différences utiles lorsque la question "
+        "demande une explication, et conserve une réponse courte pour une question simple.",
+    )
+    return ({**systeme, "content": consignes}, contexte)
+
+
+def comparer_reponses(question, corpus, *, cle, modele):
+    """Réutilise une seule classification et compare les générations autorisées."""
+    appeler = creer_appel_groq_rendez_vous(cle_api=cle, modele=modele)
+    classer = lru_cache(maxsize=1)(
+        partial(classer_demande_experimentale, generer=appeler)
+    )
+    generation_tentee = False
+
+    def generer_strict(messages):
+        """Mémorise que la chaîne a autorisé et tenté la génération."""
+        nonlocal generation_tentee
+        generation_tentee = True
+        return appeler(messages)
+
+    resultat_strict = traiter_demande(
+        question, corpus, classer=classer, generer=generer_strict, mode="medical",
+    )
+    if not generation_tentee:
+        return resultat_strict, resultat_strict
+
+    resultat_souple = traiter_demande(
+        question, corpus, classer=classer,
+        generer=lambda messages: appeler(adapter_consignes_souples(messages)),
+        mode="medical",
+    )
+    return resultat_strict, resultat_souple
+
+
 def reinitialiser_autorisation():
     """Révoque en session l’autorisation d’envoyer la question en cours."""
     st.session_state["autorisation_assistant_groq"] = False
@@ -103,6 +167,44 @@ def changer_corpus():
     """Efface la question précédente et révoque l’autorisation après un changement de corpus."""
     reinitialiser_autorisation()
     st.session_state.pop("question_assistant_groq", None)
+
+
+def afficher_resultat(resultat, mode):
+    """Affiche le verdict documentaire et les sources contrôlées."""
+    st.caption(f"Statut : {resultat['statut']}")
+    if resultat["statut"] == "generation_interrompue":
+        st.caption(f"Étape : {resultat['etape']}")
+        st.caption(
+            f"Motif d’arrêt : {resultat['motif_interruption']}"
+        )
+    if resultat["statut"] == "reponse_rejetee":
+        st.caption(f"Motif technique : {resultat['motif_rejet']}")
+    st.markdown(
+        resultat["reponse"],
+        unsafe_allow_html=False,
+    )
+
+    if mode == "medical" and resultat["statut"] == "references_controlees":
+        st.caption(
+            "Information générale issue des documents cités. Elle ne permet pas d’interpréter une situation personnelle et ne remplace pas une consultation."
+        )
+
+    for source in resultat["sources"]:
+        st.text(f"[{source['id']}] {source['title']}")
+        st.text(source["source"])
+
+        if "source_version" in source:
+            st.text(source["source_version"])
+
+        st.text(source["url"])
+
+        if "reuse_notice" in source:
+            st.text(source["reuse_notice"])
+
+    if resultat["sources"]:
+        st.caption(
+            "La présence des références ne prouve pas que chaque affirmation est étayée."
+        )
 
 
 st.title("Essai distant de la chaîne documentaire")
@@ -170,6 +272,14 @@ except ValueError:
     st.error("Le corpus sélectionné ne peut pas être préparé.")
     st.stop()
 
+comparer = False
+if choix_corpus == "Conception et suivi de grossesse":
+    comparer = st.checkbox(
+        "Comparer V1 stricte et V2 souple",
+        key="comparer_assistant_groq",
+        on_change=reinitialiser_autorisation,
+    )
+
 messages_classification = (
     {
         "role": "system",
@@ -196,16 +306,27 @@ else:
 titre_generation = (
     "Appel unique : génération"
     if essai_contradiction
+    else "Appels éventuels : générations V1 et V2" if comparer
     else "Second appel éventuel : génération"
 )
 
 with st.expander(titre_generation):
     if messages_generation:
-        st.json(list(messages_generation))
+        if comparer:
+            stricte, souple = st.tabs(["V1 stricte", "V2 souple"])
+            stricte.json(list(messages_generation))
+            souple.json(list(adapter_consignes_souples(messages_generation)))
+        else:
+            st.json(list(messages_generation))
     else:
         st.info("Aucun contexte disponible pour la génération.")
 
-if not essai_contradiction:
+if comparer:
+    st.write(
+        "Une classification commune précède deux générations éventuelles avec la même question, "
+        "le même modèle et les mêmes passages."
+    )
+elif not essai_contradiction:
     st.write(
         "Le premier appel transmet les consignes de classification et la question. Si la demande est classée comme information générale et qu’un contexte "
         "est disponible, un second appel transmet les consignes documentaires, la question et les passages affichés."
@@ -221,6 +342,7 @@ autorisation = st.checkbox(
     (
         "J’autorise un appel à Groq pour ce scénario fictif."
         if essai_contradiction
+        else "J’autorise ces envois à Groq, jusqu’à trois appels." if comparer
         else "J’autorise ces envois à Groq, jusqu’à deux appels."
     ),
     key="autorisation_assistant_groq",
@@ -228,7 +350,7 @@ autorisation = st.checkbox(
 )
 
 executer = st.button(
-    "Exécuter la chaîne",
+    "Comparer les réponses" if comparer else "Exécuter la chaîne",
     key="executer_assistant_groq",
     disabled=not autorisation,
 )
@@ -245,7 +367,9 @@ if executer and autorisation:
         st.stop()
 
     with st.spinner("Traitement en cours…"):
-        if essai_contradiction:
+        if comparer:
+            comparaison = comparer_reponses(question, corpus, cle=cle, modele=MODELE)
+        elif essai_contradiction:
             resultat = traiter_demande(
                 question,
                 corpus,
@@ -265,37 +389,12 @@ if executer and autorisation:
                 mode=mode,
             )
 
-    st.caption(f"Statut : {resultat['statut']}")
-    if resultat["statut"] == "generation_interrompue":
-        st.caption(f"Étape : {resultat['etape']}")
-        st.caption(
-            f"Motif d’arrêt : {resultat['motif_interruption']}"
-        )
-    if resultat["statut"] == "reponse_rejetee":
-        st.caption(f"Motif technique : {resultat['motif_rejet']}")
-    st.markdown(
-        resultat["reponse"],
-        unsafe_allow_html=False,
-    )
-
-    if mode == "medical" and resultat["statut"] == "references_controlees":
-        st.caption(
-            "Information générale issue des documents cités. Elle ne permet pas d’interpréter une situation personnelle et ne remplace pas une consultation."
-        )
-
-    for source in resultat["sources"]:
-        st.text(f"[{source['id']}] {source['title']}")
-        st.text(source["source"])
-
-        if "source_version" in source:
-            st.text(source["source_version"])
-
-        st.text(source["url"])
-
-        if "reuse_notice" in source:
-            st.text(source["reuse_notice"])
-
-    if resultat["sources"]:
-        st.caption(
-            "La présence des références ne prouve pas que chaque affirmation est étayée."
-        )
+    if comparer:
+        for colonne, titre, resultat_compare in zip(
+            st.columns(2), ("V1 stricte", "V2 souple"), comparaison,
+        ):
+            with colonne:
+                st.subheader(titre)
+                afficher_resultat(resultat_compare, mode)
+    else:
+        afficher_resultat(resultat, mode)
