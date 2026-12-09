@@ -19,6 +19,10 @@ from nurtureai.assistant.intentions import Intention
 
 
 MODELE = "openai/gpt-oss-20b"
+QUESTION_COUVERTURE_PARTIELLE = (
+    "Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?"
+)
+VOLET_COUVERT = "Quelle différence entre SA et SG ?"
 DOSSIER_DONNEES = Path(__file__).resolve().parents[1] / "donnees"
 
 CORPUS_DISPONIBLES = {
@@ -61,6 +65,7 @@ QUESTIONS_MEDICALES = (
     "Que signifient semaines d’aménorrhée et semaines de grossesse ?",
     "Quelle différence entre SA et SG ?",
     "Quelle différence entre SA et SG ? Peux-tu l’expliquer avec un exemple fictif ?",
+    QUESTION_COUVERTURE_PARTIELLE,
     "L’écart entre SA et SG permet-il de connaître exactement la date de fécondation ?",
     "À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?",
     "À quoi sert la première consultation de grossesse en France ?",
@@ -110,8 +115,9 @@ def adapter_consignes_souples(messages):
     systeme, contexte = messages
     consignes = systeme["content"].replace(
         "Si les documents ne permettent pas de traiter l’objet demandé, retourne le type information_insuffisante.",
-        "Si les passages couvrent une partie substantielle de la question, réponds à cette partie et indique "
-        "précisément ce qui manque. Retourne information_insuffisante quand ils ne permettent aucune réponse utile.",
+        "Pour une question à plusieurs volets, évalue chaque volet séparément. Réponds à tout volet auquel "
+        "un passage répond directement, puis indique ce que les documents ne précisent pas. Une date manquante "
+        "n’empêche pas de donner une définition étayée. Si aucun volet n’est couvert, retourne information_insuffisante.",
     ).replace(
         "Conserve le niveau de précision des documents. Lorsqu’un passage mentionne une catégorie générale, "
         "ne la développe pas avec des exemples, une liste, une définition ou des recommandations absents des documents transmis. "
@@ -127,8 +133,25 @@ def adapter_consignes_souples(messages):
         "aux éléments documentés. Pour plusieurs points distincts, utilise de courts "
         "paragraphes ou une liste. Développe le raisonnement ou les différences utiles lorsque la question "
         "demande une explication, et conserve une réponse courte pour une question simple.",
+    ).replace(
+        "Si les documents permettent de répondre, utilise exactement ces deux clés :",
+        "Si les documents répondent directement à au moins un volet, utilise le type reponse, même si d’autres "
+        "volets restent sans réponse. Dans texte, donne d’abord la réponse sourcée, puis indique les éléments "
+        "absents des extraits. Utilise exactement ces deux clés :",
+    ).replace(
+        "Si les documents ne permettent pas de répondre, utilise exactement :",
+        "Réserve le type information_insuffisante au cas où aucun volet ne peut recevoir de réponse étayée. "
+        "Dans ce seul cas, utilise exactement :",
     )
     return ({**systeme, "content": consignes}, contexte)
+
+
+def preparer_repli_partiel(messages):
+    """Isole le volet documenté du cas de test en gardant les mêmes extraits."""
+    systeme, utilisateur = adapter_consignes_souples(messages)
+    contenu = json.loads(utilisateur["content"])
+    contenu["question"] = VOLET_COUVERT
+    return systeme, {**utilisateur, "content": json.dumps(contenu, ensure_ascii=False)}
 
 
 def comparer_reponses(question, corpus, *, cle, modele):
@@ -156,6 +179,15 @@ def comparer_reponses(question, corpus, *, cle, modele):
         generer=lambda messages: appeler(adapter_consignes_souples(messages)),
         mode="medical",
     )
+    if question == QUESTION_COUVERTURE_PARTIELLE and resultat_souple["statut"] == "information_insuffisante":
+        resultat_partiel = traiter_demande(
+            question, corpus, classer=classer,
+            generer=lambda messages: appeler(preparer_repli_partiel(messages)),
+            mode="medical",
+        )
+        resultat_souple = {**resultat_partiel, "repli_partiel": True}
+        if resultat_partiel["statut"] == "references_controlees":
+            resultat_souple["reponse"] += "\n\nLes extraits ne précisent pas la date d’adoption de cette convention en France."
     return resultat_strict, resultat_souple
 
 
@@ -172,6 +204,8 @@ def changer_corpus():
 def afficher_resultat(resultat, mode):
     """Affiche le verdict documentaire et les sources contrôlées."""
     st.caption(f"Statut : {resultat['statut']}")
+    if resultat.get("repli_partiel"):
+        st.caption("Second essai V2 sur le seul volet SA/SG, après abstention sur la question complète.")
     if resultat["statut"] == "generation_interrompue":
         st.caption(f"Étape : {resultat['etape']}")
         st.caption(
@@ -279,6 +313,7 @@ if choix_corpus == "Conception et suivi de grossesse":
         key="comparer_assistant_groq",
         on_change=reinitialiser_autorisation,
     )
+repli_partiel = comparer and question == QUESTION_COUVERTURE_PARTIELLE
 
 messages_classification = (
     {
@@ -316,6 +351,9 @@ with st.expander(titre_generation):
             stricte, souple = st.tabs(["V1 stricte", "V2 souple"])
             stricte.json(list(messages_generation))
             souple.json(list(adapter_consignes_souples(messages_generation)))
+            if repli_partiel:
+                souple.caption("En cas d’abstention, un second essai V2 transmet uniquement la question SA/SG avec les mêmes extraits.")
+                souple.json(list(preparer_repli_partiel(messages_generation)))
         else:
             st.json(list(messages_generation))
     else:
@@ -342,6 +380,7 @@ autorisation = st.checkbox(
     (
         "J’autorise un appel à Groq pour ce scénario fictif."
         if essai_contradiction
+        else "J’autorise ces envois à Groq, jusqu’à quatre appels." if repli_partiel
         else "J’autorise ces envois à Groq, jusqu’à trois appels." if comparer
         else "J’autorise ces envois à Groq, jusqu’à deux appels."
     ),

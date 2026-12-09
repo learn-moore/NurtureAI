@@ -40,6 +40,10 @@ La variante souple peut reformuler une notion en langage courant, relier des pas
 
 Pour l’essai réel, rejouer les quatre cas [COR-03](../donnees/revues/COUVERTURE_CORPUS.md#cor-03--recette-v2). Relire les affirmations avec les passages cités et noter, pour chaque variante, la longueur utile, la couverture de la question et la fidélité aux sources. Compléter avec une question générale dont les extraits couvrent plusieurs points distincts. L’essai réel et l’arbitrage d’intégration restent à consigner.
 
+Le 10 décembre 2026, le cas « Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ? » a été ajouté au laboratoire. La recherche locale place le passage COR-03 en tête. Les trois extraits préparés ne donnent pas de date d’adoption. Le résultat attendu pour la V2 est une explication sourcée des deux notions et un signalement explicite que la date d’adoption manque. La comparaison avec Groq réel reste à effectuer. Le contrôle automatique d’approbation a bloqué l’envoi des six questions fictives et des extraits associés.
+
+Deux essais manuels du porteur du projet ont retourné `information_insuffisante` dans les deux colonnes, y compris après clarification de la consigne de sortie V2. Pour ce cas prédéfini, le laboratoire peut maintenant réessayer la V2 sur le seul volet SA/SG après une abstention, avec les mêmes extraits. Ce quatrième appel éventuel figure dans l’aperçu et dans l’autorisation. Le test simulé vérifie l’abstention initiale des deux variantes, le repli V2 et l’affichage d’une réponse partielle citée avec la limite documentaire. Le résultat réel sur cette révision reste à confirmer.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

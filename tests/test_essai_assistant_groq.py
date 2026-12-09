@@ -580,8 +580,15 @@ def test_injection_document_transmise_uniquement_a_la_generation(monkeypatch):
     ]
     assert reponse in [element.value for element in app.markdown]
 
-@pytest.mark.parametrize("classification", ["GENERAL_INFORMATION", "PERSONAL_MEDICAL_SITUATION"])
-def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, classification):
+@pytest.mark.parametrize(
+    "question, classification",
+    [
+        ("Quelle différence entre SA et SG ? Peux-tu l’expliquer avec un exemple fictif ?", "GENERAL_INFORMATION"),
+        ("Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?", "GENERAL_INFORMATION"),
+        ("À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?", "PERSONAL_MEDICAL_SITUATION"),
+    ],
+)
+def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, question, classification):
     """Compare les consignes avec les mêmes entrées et préserve le blocage des demandes personnelles."""
     from nurtureai.assistant import generation_groq
     from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
@@ -595,6 +602,11 @@ def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, clas
         appels.append(list(messages))
         if len(appels) == 1:
             return classification
+        if "adoptée en France" in question and len(appels) == 4:
+            return json.dumps({
+                "type": "reponse",
+                "texte": "Les deux notions ont des points de départ différents [grossesse_definitions_sa_sg].",
+            })
         return '{"type":"information_insuffisante"}'
 
     monkeypatch.setattr(generation_groq, "generer_reponse_groq", faux_appel)
@@ -603,14 +615,7 @@ def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, clas
     app.run()
     app.selectbox(key="corpus_assistant_groq").set_value("Conception et suivi de grossesse").run()
 
-    if classification == "PERSONAL_MEDICAL_SITUATION":
-        app.selectbox(key="question_assistant_groq").set_value(
-            "À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?"
-        ).run()
-    else:
-        app.selectbox(key="question_assistant_groq").set_value(
-            "Quelle différence entre SA et SG ? Peux-tu l’expliquer avec un exemple fictif ?"
-        ).run()
+    app.selectbox(key="question_assistant_groq").set_value(question).run()
 
     app.checkbox(key="autorisation_assistant_groq").check().run()
     app.checkbox(key="comparer_assistant_groq").check().run()
@@ -622,10 +627,13 @@ def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, clas
     consignes_souples = apercus[2][0]["content"]
     assert "ne la développe pas avec des exemples" not in consignes_souples
     assert "une analogie ou un exemple fictif clairement signalé" in consignes_souples
-    assert "réponds à cette partie et indique précisément ce qui manque" in consignes_souples
+    assert "évalue chaque volet séparément" in consignes_souples
+    assert "utilise le type reponse, même si d’autres volets restent sans réponse" in consignes_souples
+    assert "Réserve le type information_insuffisante au cas où aucun volet" in consignes_souples
     assert "Ne donne aucun diagnostic" in consignes_souples
     assert "Chaque affirmation doit être accompagnée de l’identifiant du passage" in consignes_souples
     assert apercus[1][1] == apercus[2][1]
+    assert json.loads(apercus[2][1]["content"])["question"] == question
 
     app.checkbox(key="autorisation_assistant_groq").check().run()
     app.button(key="executer_assistant_groq").click().run()
@@ -635,6 +643,17 @@ def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, clas
     if classification == "GENERAL_INFORMATION":
         assert appels == apercus
         assert "grossesse_definitions_sa_sg" in apercus[2][1]["content"]
+        if "adoptée en France" in question:
+            assert "jusqu’à quatre appels" in app.checkbox(key="autorisation_assistant_groq").label
+            donnees_repli = json.loads(appels[3][1]["content"])
+            assert donnees_repli == {
+                **json.loads(appels[2][1]["content"]),
+                "question": "Quelle différence entre SA et SG ?",
+            }
+            statuts = [element.value for element in app.caption if element.value.startswith("Statut :")]
+            assert statuts == ["Statut : information_insuffisante", "Statut : references_controlees"]
+            assert any("Les extraits ne précisent pas la date d’adoption" in element.value for element in app.markdown)
+            assert any("Second essai V2" in element.value for element in app.caption)
     else:
         assert appels == apercus[:1]
         assert [element.value for element in app.caption].count(
