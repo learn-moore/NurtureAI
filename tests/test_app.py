@@ -120,6 +120,40 @@ def test_accueil_presente_la_fiche_de_la_semaine(monkeypatch):
     assert any(element.value.startswith("À lire dans Mon suivi :") for element in app.caption)
 
 
+@pytest.mark.parametrize("avec_rendez_vous_a_venir", [False, True])
+def test_accueil_ouvre_le_prochain_rendez_vous_du_parcours_actif(avec_rendez_vous_a_venir):
+    """Ignore les fiches passées, sans date ou archivées et ouvre la première fiche à venir."""
+    jour = date.today()
+    profil = UserProfile().demarrer_parcours("conception", jour - timedelta(days=3))
+    profil = profil.ajouter_rendez_vous(Appointment(journey_id=profil.active_journey_id, date=jour))
+    profil = profil.changer_parcours("pregnancy", jour - timedelta(days=2))
+    for date_rdv in (None, jour - timedelta(days=1)):
+        profil = profil.ajouter_rendez_vous(Appointment(journey_id=profil.active_journey_id, date=date_rdv))
+
+    if avec_rendez_vous_a_venir:
+        for date_rdv in (jour + timedelta(days=5), jour):
+            fiche = Appointment(journey_id=profil.active_journey_id, date=date_rdv, appointment_type="ultrasound")
+            profil = profil.ajouter_rendez_vous(fiche)
+
+    app = AppTest.from_file("../app.py").run()
+    app.session_state["profil"] = profil
+    app.run()
+
+    assert not app.exception
+    if avec_rendez_vous_a_venir:
+        assert f"{jour:%d/%m/%Y} · Échographie" in [element.value for element in app.markdown]
+        app.button(key="accueil_prochain_rdv").click().run()
+        assert not app.exception
+        assert app.session_state["fiche_rdv_demandee"] == fiche.id
+        fiche_ouverte = next(bloc for bloc in app.expander if bloc.label.startswith("Fiche "))
+        assert fiche_ouverte.proto.expanded
+        assert f"Échographie ({jour:%d/%m/%Y})" in fiche_ouverte.label
+    else:
+        assert all(bouton.key != "accueil_prochain_rdv" for bouton in app.button)
+
+    assert app.session_state["profil"] == profil
+
+
 @pytest.fixture(autouse=True)
 def simuler_stockage_navigateur(monkeypatch):
     """Remplace le stockage navigateur par une réponse modifiable et une lecture initiale vide."""

@@ -5,6 +5,7 @@ import streamlit as st
 from ecrans import LIBELLES_PARCOURS
 from nurtureai.interface.etat_session import demarrer_nouveau_parcours
 from nurtureai.modeles import ConceptionJourney, Journey, PregnancyJourney
+from nurtureai.rendez_vous.fiches_rendez_vous import LIBELLES_TYPES as types_rdv
 from nurtureai.suivi.fiches_hebdomadaires import (
     charger_fiches_hebdomadaires,
     selectionner_fiche_semaine,
@@ -86,10 +87,11 @@ if parcours_actif is None:
             icon=":material/history:",
         )
 else:
+    aujourd_hui = date.today()
     with st.container(border=True):
         st.caption("Mon parcours actif")
         st.subheader(LIBELLES_PARCOURS[parcours_actif.type])
-        afficher_resume_parcours(parcours_actif, date.today())
+        afficher_resume_parcours(parcours_actif, aujourd_hui)
         if st.button(
             "Reprendre mon suivi",
             key="accueil_reprendre_suivi",
@@ -97,3 +99,25 @@ else:
             icon=":material/arrow_forward:",
         ):
             st.switch_page("ecrans/mon_suivi.py")
+
+    prochain_rdv = min(
+        (
+            fiche for fiche in profil.appointments
+            if fiche.journey_id == parcours_actif.id
+            and fiche.date is not None
+            and fiche.date >= aujourd_hui
+        ),
+        key=lambda fiche: fiche.date,
+        default=None,
+    )
+    if prochain_rdv is not None:
+        with st.container(border=True):
+            st.subheader("Prochain rendez-vous")
+            st.write(f"{prochain_rdv.date:%d/%m/%Y} · {types_rdv[prochain_rdv.appointment_type]}")
+            if st.button(
+                "Ouvrir la fiche du prochain rendez-vous",
+                key="accueil_prochain_rdv",
+                icon=":material/calendar_month:",
+            ):
+                st.session_state["fiche_rdv_demandee"] = prochain_rdv.id
+                st.switch_page("ecrans/mes_rendez_vous.py")
