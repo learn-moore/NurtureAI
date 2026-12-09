@@ -2563,10 +2563,11 @@ def test_calendrier_affiche_un_rendez_vous_cree_depuis_un_suivi_conception():
 
     assert not app.exception
     graphique, = app.get("plotly_chart")
-    trace, = json.loads(graphique.proto.spec)["data"]
+    trace, jours_selectionnables = json.loads(graphique.proto.spec)["data"]
     assert f"{date_rdv:%d/%m/%Y}<br>Début des règles déclaré<br>1 rendez-vous" in [
         info for semaine in trace["customdata"] for info in semaine
     ]
+    assert jours_selectionnables["customdata"] == [date_rdv.isoformat()]
 
 
 @pytest.mark.parametrize("archive", [False, True])
@@ -2619,7 +2620,7 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
     assert grille.iloc[4]["Mar"] == "29 ; Jour de règles estimé"
 
     graphique, = app.get("plotly_chart")
-    trace, = json.loads(graphique.proto.spec)["data"]
+    trace = json.loads(graphique.proto.spec)["data"][0]
     assert trace["z"][4][0] == 1
     assert trace["z"][4][1] == 2
     assert trace["z"][4][6] is None
@@ -2640,7 +2641,7 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
     assert grille.iloc[0]["Sam"] == "3"
 
     graphique, = app.get("plotly_chart")
-    trace, = json.loads(graphique.proto.spec)["data"]
+    trace = json.loads(graphique.proto.spec)["data"][0]
     assert trace["z"][0][3:6] == [2, 2, 0]
     assert trace["customdata"][0][3] == "01/10/2026<br>Jour de règles estimé"
     assert app.session_state["profil"] == profil
