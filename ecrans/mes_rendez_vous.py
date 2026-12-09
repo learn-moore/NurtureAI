@@ -39,7 +39,6 @@ if parcours_rdv is None:
 else:
     fiche_demandee = st.session_state.get("fiche_rdv_demandee")
     fiche_mise_en_avant = st.container()
-    st.caption(f"Nouvelle fiche pour le parcours actif : {LIBELLES_PARCOURS[parcours_rdv.type]}.")
 
     if st.session_state.pop(f"vider_rdv_{parcours_rdv.id}", False):
         st.session_state[f"type_rdv_{parcours_rdv.id}"] = "other"
@@ -49,7 +48,11 @@ else:
         st.session_state[f"questions_rdv_{parcours_rdv.id}"] = ""
         st.success("Fiche ajoutée au profil.")
 
-    with st.form(f"nouveau_rdv_{parcours_rdv.id}"):
+    with st.container(border=True):
+        st.caption(f"Parcours actif · {LIBELLES_PARCOURS[parcours_rdv.type]}")
+        creation_rdv = st.popover("Nouveau rendez-vous", icon=":material/add:")
+
+    with creation_rdv, st.form(f"nouveau_rdv_{parcours_rdv.id}"):
         type_rdv = st.selectbox(
             "Type de rendez-vous",
             options=list(types_rdv),
@@ -106,7 +109,7 @@ else:
             )
             profil = profil.ajouter_rendez_vous(fiche)
         except ValueError as erreur:
-            st.error(str(erreur))
+            creation_rdv.error(str(erreur))
         else:
             st.session_state["profil"] = profil
             st.session_state[f"vider_rdv_{parcours_rdv.id}"] = True
