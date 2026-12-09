@@ -12,14 +12,6 @@ from nurtureai.suivi.fiches_hebdomadaires import (
 from nurtureai.suivi.timeline import calculer_jours_sa_timeline
 
 
-def ouvrir_mon_suivi(type_parcours: str) -> None:
-    """Ouvre l’écran de suivi correspondant au type de parcours."""
-    ecran = "Grossesse en cours" if type_parcours == "pregnancy" else "Projet de conception"
-    st.session_state["ecran_consulte"] = ecran
-    st.session_state["dernier_ecran_suivi"] = ecran
-    st.switch_page("ecrans/mon_suivi.py")
-
-
 def afficher_resume_parcours(parcours: Journey, aujourd_hui: date) -> None:
     """Présente les repères enregistrés qui aident à reprendre le parcours actif."""
     details = parcours.details
@@ -74,7 +66,7 @@ if parcours_actif is None:
             icon=":material/calendar_month:",
         ):
             demarrer_nouveau_parcours("conception")
-            ouvrir_mon_suivi("conception")
+            st.switch_page("ecrans/mon_suivi.py")
 
     with grossesse, st.container(border=True):
         st.markdown("**Suivi de grossesse**")
@@ -85,7 +77,7 @@ if parcours_actif is None:
             icon=":material/timeline:",
         ):
             demarrer_nouveau_parcours("pregnancy")
-            ouvrir_mon_suivi("pregnancy")
+            st.switch_page("ecrans/mon_suivi.py")
 
     if profil.journeys:
         st.page_link(
@@ -104,4 +96,4 @@ else:
             type="primary",
             icon=":material/arrow_forward:",
         ):
-            ouvrir_mon_suivi(parcours_actif.type)
+            st.switch_page("ecrans/mon_suivi.py")

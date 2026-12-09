@@ -50,6 +50,7 @@ page = st.navigation(
         ),
         st.Page("ecrans/page_assistant.py", title="Assistant", url_path="assistant"),
         st.Page("ecrans/mes_rendez_vous.py", title="Mes rendez-vous"),
+        st.Page("ecrans/outils_simulation.py", title="Outils de simulation", icon=":material/calculate:"),
     ],
 )
 

@@ -13,35 +13,35 @@ from nurtureai.interface.etat_session import (
 from nurtureai.suivi.calculs import (
     estimer_prochaines_regles, calculer_jour_cycle, valider_durees_cycle, calculer_age_depuis_dernieres_regles, estimer_semaines_grossesse,
     calculer_age_depuis_dpa, convertir_sa_en_sg, determiner_trimestre, calculer_progression_grossesse, estimer_dpa,
-    preparer_reperes_diagramme_cycle, simuler_fenetre_fertile,
+    preparer_reperes_diagramme_cycle,
 )
 from nurtureai.modeles import ConceptionJourney, PregnancyJourney
 from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte
 from nurtureai.suivi.timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calculer_jours_sa_timeline
 from nurtureai.suivi.fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
-from ecrans import LIBELLES_PARCOURS
+from ecrans import LIBELLES_PARCOURS, ecran_du_parcours
 from nurtureai.interface.cycle import afficher_diagramme_cycle
 from nurtureai.interface.timeline import LIBELLES_POSITIONS, afficher_graphique_timeline
 
 
-ecrans_suivi = ["Projet de conception", "Grossesse en cours"]
-if "ecran_consulte" not in st.session_state:
-    st.session_state["ecran_consulte"] = st.session_state.get(
-        "dernier_ecran_suivi", ecrans_suivi[0]
-    )
-
-parcours = st.radio(
-    "Quel écran souhaitez-vous consulter ?",
-    ecrans_suivi,
-    key="ecran_consulte",
+encart_parcours = st.container()
+profil_initial = st.session_state["profil"]
+parcours_initial = next(
+    (journey for journey in profil_initial.journeys if journey.id == profil_initial.active_journey_id),
+    None,
 )
-st.session_state["dernier_ecran_suivi"] = parcours
+parcours = ecran_du_parcours(parcours_initial)
 
 if parcours == "Projet de conception":
     suivi = st.session_state["suivi_conception"]
     choix_regularite = ["Je ne sais pas", "Régulier", "Irrégulier"]
+    if "conception_duree_cycle" not in st.session_state:
+        st.session_state["conception_duree_cycle"] = (
+            suivi["duree_cycle"] if suivi is not None else 28
+        )
 
-    with st.form("formulaire_conception"):
+    modification_cycle = st.popover("Modifier les repères du cycle")
+    with modification_cycle, st.form("formulaire_conception"):
         dernieres_regles = st.date_input(
             "Premier jour de vos dernières règles",
             value = suivi["dernieres_regles"] if suivi is not None else None,
@@ -52,7 +52,6 @@ if parcours == "Projet de conception":
         duree_cycle = st.number_input(
             "Durée moyenne de votre cycle, en jours",
             min_value = 1,
-            value = suivi["duree_cycle"] if suivi is not None else 28,
             step = 1,
             help = "28 jours est une valeur proposée. Adaptez-la à votre cycle.",
             key="conception_duree_cycle",
@@ -171,94 +170,13 @@ if parcours == "Projet de conception":
         parcours_actif is not None
         and isinstance(parcours_actif.details, ConceptionJourney)
     ):
-        st.button(
+        modification_cycle.button(
             "Reprendre les repères enregistrés",
             key="reprendre_reperes_conception",
             on_click=reprendre_reperes_conception,
         )
 
-        st.caption("Cette action remplace les champs du formulaire par les repères du parcours actif.")
-
-    with st.expander("Simulateur d’ovulation et de fenêtre fertile"):
-        st.warning(
-            "Simulation à visée pédagogique. Un calendrier ne permet pas de "
-            "prédire de façon fiable votre ovulation, même si vos cycles sont réguliers. "
-            "N’utilisez pas ce simulateur pour guider vos rapports sexuels ou comme "
-            "méthode contraceptive."
-        )
-        st.write(
-            "L’ovulation correspond à la libération d’un ovule par un ovaire. "
-            "Les spermatozoïdes peuvent survivre plusieurs jours, ce qui rend "
-            "une fécondation possible après un rapport précédant l’ovulation. "
-            "L’ovule reste fécondable environ 24 heures après sa libération. "
-            "Les dates affichées ne permettent pas d’identifier des jours sans risque de grossesse."
-        )
-        mode = st.radio(
-            "Mode du simulateur",
-            ("Exemple fictif", "Saisie libre"),
-            key="simulateur_mode",
-        )
-        if mode == "Exemple fictif":
-            debut_simule = date(2026, 9, 12)
-            duree_simulee = st.selectbox(
-                "Durée du cycle fictif",
-                (28, 30, 32),
-                format_func=lambda duree: f"{duree} jours",
-                key="simulateur_duree_cycle_fictif",
-            )
-        else:
-            debut_simule = st.date_input(
-                "Premier jour des dernières règles à simuler",
-                value=None,
-                min_value=date(1900, 1, 1),
-                max_value=date.today(),
-                format="DD/MM/YYYY",
-                key="simulateur_date_regles",
-            )
-            duree_simulee = st.number_input(
-                "Durée du cycle à simuler (jours)",
-                min_value=1,
-                value=28,
-                step=1,
-                key="simulateur_duree_cycle",
-            )
-        if debut_simule is None:
-            st.info("Saisissez une date pour afficher la simulation.")
-        else:
-            try:
-                fenetre = simuler_fenetre_fertile(debut_simule, duree_simulee)
-            except OverflowError:
-                st.info("La durée saisie dépasse la plage de dates du simulateur.")
-            else:
-                if fenetre is None:
-                    st.info(
-                        "La convention ne peut pas placer ses six jours dans ce cycle. "
-                        "Aucune date n’est affichée pour cette durée."
-                    )
-                else:
-                    st.write(f"Premier jour du cycle simulé : {debut_simule:%d/%m/%Y}")
-                    st.write(
-                        f"Ovulation simulée : {fenetre.ovulation:%d/%m/%Y} "
-                        f"(jour {fenetre.jour_ovulation})"
-                    )
-                    st.write(
-                        f"Fenêtre fertile simulée : du {fenetre.debut:%d/%m/%Y} "
-                        f"au {fenetre.ovulation:%d/%m/%Y} inclus."
-                    )
-        st.caption(
-            "Le premier jour des règles compte comme jour 1. La simulation place "
-            "l’ovulation au jour égal à la durée du cycle moins 14 et affiche les "
-            "cinq jours précédents ainsi que ce jour. Ces six dates sont une convention "
-            "de calcul. Les saisies restent dans le simulateur."
-        )
-        st.markdown(
-            "[HAS, limites des méthodes de prédiction (R28)]"
-            "(https://www.has-sante.fr/jcms/p_3632767/fr/sante-sexuelle-et-reproductive-volet-1-fertilite-et-sante-globale-volet-2-infertilite-exploration-en-1ere-intention)"
-            " · [Assurance Maladie, ovulation et fécondité]"
-            "(https://www.ameli.fr/assure/sante/themes/contraception-urgence/comprendre-contraception-urgence)"
-            " · [ASRM, convention illustrée et fenêtre de six jours]"
-            "(https://doi.org/10.1016/j.fertnstert.2021.10.007)"
-        )
+        modification_cycle.caption("Cette action remplace les champs du formulaire par les repères du parcours actif.")
 
     with st.expander("Réinitialiser la saisie conception"):
         confirmation_effacement = st.checkbox(
@@ -272,7 +190,7 @@ if parcours == "Projet de conception":
             key="effacer_reperes_conception",
             on_click=effacer_reperes_conception,
         )
-else:
+elif parcours == "Grossesse en cours":
     onglet_resume, onglet_timeline = st.tabs(["Résumé", "Timeline"])
 
     with onglet_resume:
@@ -295,54 +213,56 @@ else:
             st.session_state[cle_date] = suivi_grossesse["date_reference"]
 
 
-        methode_datation = st.radio(
-            "Quel repère souhaitez-vous utiliser ?",
-            options = list(libelles_datation),
-            format_func = lambda identifiant: libelles_datation[identifiant],
-            key = "methode_datation_grossesse",
-        )
-
-        for cle in ["date_regles_grossesse", "date_accouchement_grossesse"]:
-            if cle not in st.session_state:
-                st.session_state[cle] = None
-
-        if "terme_reference_grossesse" not in st.session_state:
-            st.session_state["terme_reference_grossesse"] = (
-                suivi_grossesse.get("term_reference_days")
-                if suivi_grossesse is not None
-                else None
+        modification_datation = st.popover("Modifier les repères de datation")
+        with modification_datation:
+            methode_datation = st.radio(
+                "Quel repère souhaitez-vous utiliser ?",
+                options = list(libelles_datation),
+                format_func = lambda identifiant: libelles_datation[identifiant],
+                key = "methode_datation_grossesse",
             )
 
-        with st.form("formulaire_grossesse"):
-            if methode_datation == "dernieres_regles":
-                date_reference = st.date_input(
-                    "Premier jour de vos dernières règles",
-                    max_value=date.today(),
-                    format="DD/MM/YYYY",
-                    key="date_regles_grossesse",
-                )
-            else:
-                date_reference = st.date_input(
-                    "Date prévue d'accouchement",
-                    format="DD/MM/YYYY",
-                    key="date_accouchement_grossesse",
+            for cle in ["date_regles_grossesse", "date_accouchement_grossesse"]:
+                if cle not in st.session_state:
+                    st.session_state[cle] = None
+
+            if "terme_reference_grossesse" not in st.session_state:
+                st.session_state["terme_reference_grossesse"] = (
+                    suivi_grossesse.get("term_reference_days")
+                    if suivi_grossesse is not None
+                    else None
                 )
 
-            duree_reference = st.selectbox(
-                "Convention de calcul du terme (40 ou 41 SA)",
-                options=[None, 280, 287],
-                format_func=lambda valeur: {
-                    None: "Je ne sais pas",
-                    280: "40 SA",
-                    287: "41 SA",
-                }[valeur],
-                key="terme_reference_grossesse",
-                help=(
-                    "Choix explicite pour simuler les repères. Si la convention de votre suivi est inconnue, gardez « Je ne sais pas ». Une DPA saisie est conservée telle quelle."
-                ),
-            )
+            with st.form("formulaire_grossesse"):
+                if methode_datation == "dernieres_regles":
+                    date_reference = st.date_input(
+                        "Premier jour de vos dernières règles",
+                        max_value=date.today(),
+                        format="DD/MM/YYYY",
+                        key="date_regles_grossesse",
+                    )
+                else:
+                    date_reference = st.date_input(
+                        "Date prévue d'accouchement",
+                        format="DD/MM/YYYY",
+                        key="date_accouchement_grossesse",
+                    )
 
-            grossesse_envoyee = st.form_submit_button("Valider mes repères")
+                duree_reference = st.selectbox(
+                    "Convention de calcul du terme (40 ou 41 SA)",
+                    options=[None, 280, 287],
+                    format_func=lambda valeur: {
+                        None: "Je ne sais pas",
+                        280: "40 SA",
+                        287: "41 SA",
+                    }[valeur],
+                    key="terme_reference_grossesse",
+                    help=(
+                        "Choix explicite pour simuler les repères. Si la convention de votre suivi est inconnue, gardez « Je ne sais pas ». Une DPA saisie est conservée telle quelle."
+                    ),
+                )
+
+                grossesse_envoyee = st.form_submit_button("Valider mes repères")
 
         if grossesse_envoyee:
             if date_reference is None:
@@ -571,13 +491,13 @@ else:
             parcours_actif is not None
             and isinstance(parcours_actif.details, PregnancyJourney)
         ):
-            st.button(
-                "Reprendre les repères grossesse enregistrés",
+            modification_datation.button(
+                "Reprendre les repères enregistrés",
                 key="reprendre_reperes_grossesse",
                 on_click=reprendre_reperes_grossesse,
             )
 
-            st.caption("Cette action remplace la méthode et les champs du formulaire par les repères du parcours actif.")
+            modification_datation.caption("Cette action remplace la méthode et les champs du formulaire par les repères du parcours actif.")
 
     profil_timeline = st.session_state["profil"]
     grossesse_active = next(
@@ -799,150 +719,157 @@ else:
                                 )
 
 
-st.subheader("Mon parcours actif")
+commandes_parcours = st.container()
 
-profil = st.session_state["profil"]
+with encart_parcours:
+    st.subheader("Mon parcours actif")
 
-types_parcours = {
-    "Projet de conception": "conception",
-    "Grossesse en cours": "pregnancy",
-}
+    profil = st.session_state["profil"]
 
-if profil.active_journey_id is None:
-    st.write("Aucun parcours actif.")
+    types_parcours = {
+        "Projet de conception": "conception",
+        "Grossesse en cours": "pregnancy",
+    }
 
-    st.caption(
-        "Le démarrage réinitialise les saisies temporaires des formulaires. Les parcours déjà enregistrés restent dans l’historique."
-    )
+    if profil.active_journey_id is None:
+        st.write("Aucun parcours actif.")
 
-    st.button(
-        f"Démarrer le parcours : {parcours}",
-        key="demarrer_parcours",
-        on_click=demarrer_nouveau_parcours,
-        args=(types_parcours[parcours],),
-    )
-else:
-    for journey in profil.journeys:
-        if journey.id == profil.active_journey_id:
-            libelle = (
-                "Projet de conception"
-                if journey.type == "conception"
-                else "Grossesse en cours"
+        st.caption(
+            "Le démarrage réinitialise les saisies temporaires des formulaires. Les parcours déjà enregistrés restent dans l’historique."
+        )
+
+        if parcours is None:
+            st.page_link("ecrans/accueil.py", label="Démarrer un suivi depuis Accueil")
+            st.page_link("ecrans/outils_simulation.py", label="Ouvrir les outils de simulation")
+        else:
+            commandes_parcours.button(
+                f"Démarrer le parcours : {parcours}",
+                key="demarrer_parcours",
+                on_click=demarrer_nouveau_parcours,
+                args=(types_parcours[parcours],),
             )
-
-            st.write("Parcours actif :", libelle)
-            st.write(
-                "Suivi commencé le :",
-                journey.start_date.strftime("%d/%m/%Y"),
-            )
-            st.page_link("ecrans/mes_rendez_vous.py", label="Ouvrir Mes rendez-vous")
-
-            reperes_actifs = journey.details
-            aujourd_hui = date.today()
-
-            if isinstance(reperes_actifs, ConceptionJourney):
-                reperes_cycle = preparer_reperes_diagramme_cycle(
-                    reperes_actifs.last_period_date,
-                    aujourd_hui,
-                    duree_cycle=reperes_actifs.average_cycle_length,
-                    duree_regles=reperes_actifs.period_length,
+    else:
+        for journey in profil.journeys:
+            if journey.id == profil.active_journey_id:
+                libelle = (
+                    "Projet de conception"
+                    if journey.type == "conception"
+                    else "Grossesse en cours"
                 )
-                if reperes_cycle is None:
-                    st.info("Renseignez le début des dernières règles pour afficher les repères du cycle.")
-                else:
-                    st.metric("Jour du cycle (suivi actif)", reperes_cycle.jour_cycle)
-                    prochaines_regles = reperes_cycle.prochaines_regles_estimees
-                    if prochaines_regles is None:
-                        st.caption("La date estimée dépasse la plage de dates disponible.")
-                    else:
-                        st.metric(
-                            "Prochaines règles estimées (suivi actif)",
-                            prochaines_regles.strftime("%d/%m/%Y"),
-                        )
-                    if reperes_cycle.jour_dans_cycle_de_reference is None:
-                        st.caption("Actualisez les repères si de nouvelles règles ont commencé.")
-                    afficher_diagramme_cycle(reperes_cycle)
 
-            elif isinstance(reperes_actifs, PregnancyJourney):
-                dpa = reperes_actifs.estimated_due_date
-                if (
-                    reperes_actifs.dating_method == "last_period"
-                    and reperes_actifs.last_period_date is not None
-                    and reperes_actifs.term_reference_days is not None
-                ):
-                    dpa = estimer_dpa(
+                st.write("Parcours actif :", libelle)
+                st.write(
+                    "Suivi commencé le :",
+                    journey.start_date.strftime("%d/%m/%Y"),
+                )
+                st.page_link("ecrans/mes_rendez_vous.py", label="Ouvrir Mes rendez-vous")
+
+                reperes_actifs = journey.details
+                aujourd_hui = date.today()
+
+                if isinstance(reperes_actifs, ConceptionJourney):
+                    reperes_cycle = preparer_reperes_diagramme_cycle(
                         reperes_actifs.last_period_date,
-                        terme_reference_jours=reperes_actifs.term_reference_days,
+                        aujourd_hui,
+                        duree_cycle=reperes_actifs.average_cycle_length,
+                        duree_regles=reperes_actifs.period_length,
                     )
-                if dpa is not None:
-                    st.metric("DPA (suivi actif)", dpa.strftime("%d/%m/%Y"))
-
-                try:
-                    jours_sa = calculer_jours_sa_timeline(reperes_actifs, aujourd_hui)
-                except ValueError as erreur:
-                    st.warning(str(erreur))
-                else:
-                    if jours_sa is not None:
-                        semaines, jours = divmod(jours_sa, 7)
-                        st.metric("Âge estimé (suivi actif)", f"{semaines} SA + {jours} jours")
-                        age_sg = convertir_sa_en_sg(semaines, jours)
-                        if age_sg is not None:
-                            st.metric(
-                                "Semaines de grossesse estimées (suivi actif)",
-                                f"{age_sg[0]} SG + {age_sg[1]} jours",
-                            )
-                        trimestre = determiner_trimestre(
-                            jours_sa, debut_deuxieme=14 * 7, debut_troisieme=28 * 7
-                        )
-                        st.metric("Trimestre estimé (suivi actif)", trimestre)
-                        st.caption("Convention pédagogique : début des deuxième et troisième trimestres à 14 et 28 SA, selon l’ACOG.")
-                        terme = reperes_actifs.term_reference_days
-                        if terme is not None:
-                            progression = calculer_progression_grossesse(
-                                jours_sa, terme_reference_jours=terme
-                            )
-                            st.progress(
-                                progression,
-                                text=f"Progression chronologique du suivi actif : {progression:.0%}",
-                            )
-                            st.caption("Repère indicatif fondé sur la durée de référence. Il ne mesure pas l’état de santé.")
+                    if reperes_cycle is None:
+                        st.info("Renseignez le début des dernières règles pour afficher les repères du cycle.")
                     else:
-                        st.caption("Les SA nécessitent une durée de référence enregistrée.")
+                        st.metric("Jour du cycle (suivi actif)", reperes_cycle.jour_cycle)
+                        prochaines_regles = reperes_cycle.prochaines_regles_estimees
+                        if prochaines_regles is None:
+                            st.caption("La date estimée dépasse la plage de dates disponible.")
+                        else:
+                            st.metric(
+                                "Prochaines règles estimées (suivi actif)",
+                                prochaines_regles.strftime("%d/%m/%Y"),
+                            )
+                        if reperes_cycle.jour_dans_cycle_de_reference is None:
+                            st.caption("Actualisez les repères si de nouvelles règles ont commencé.")
+                        afficher_diagramme_cycle(reperes_cycle)
 
-            with st.expander("Terminer ce parcours"):
-                confirmation_fin = st.checkbox(
-                    "Je confirme vouloir terminer ce parcours. Il restera dans mon historique.",
-                    key="confirmer_fin_parcours",
+                elif isinstance(reperes_actifs, PregnancyJourney):
+                    dpa = reperes_actifs.estimated_due_date
+                    if (
+                        reperes_actifs.dating_method == "last_period"
+                        and reperes_actifs.last_period_date is not None
+                        and reperes_actifs.term_reference_days is not None
+                    ):
+                        dpa = estimer_dpa(
+                            reperes_actifs.last_period_date,
+                            terme_reference_jours=reperes_actifs.term_reference_days,
+                        )
+                    if dpa is not None:
+                        st.metric("DPA (suivi actif)", dpa.strftime("%d/%m/%Y"))
+
+                    try:
+                        jours_sa = calculer_jours_sa_timeline(reperes_actifs, aujourd_hui)
+                    except ValueError as erreur:
+                        st.warning(str(erreur))
+                    else:
+                        if jours_sa is not None:
+                            semaines, jours = divmod(jours_sa, 7)
+                            st.metric("Âge estimé (suivi actif)", f"{semaines} SA + {jours} jours")
+                            age_sg = convertir_sa_en_sg(semaines, jours)
+                            if age_sg is not None:
+                                st.metric(
+                                    "Semaines de grossesse estimées (suivi actif)",
+                                    f"{age_sg[0]} SG + {age_sg[1]} jours",
+                                )
+                            trimestre = determiner_trimestre(
+                                jours_sa, debut_deuxieme=14 * 7, debut_troisieme=28 * 7
+                            )
+                            st.metric("Trimestre estimé (suivi actif)", trimestre)
+                            st.caption("Convention pédagogique : début des deuxième et troisième trimestres à 14 et 28 SA, selon l’ACOG.")
+                            terme = reperes_actifs.term_reference_days
+                            if terme is not None:
+                                progression = calculer_progression_grossesse(
+                                    jours_sa, terme_reference_jours=terme
+                                )
+                                st.progress(
+                                    progression,
+                                    text=f"Progression chronologique du suivi actif : {progression:.0%}",
+                                )
+                                st.caption("Repère indicatif fondé sur la durée de référence. Il ne mesure pas l’état de santé.")
+                        else:
+                            st.caption("Les SA nécessitent une durée de référence enregistrée.")
+
+                with commandes_parcours, st.expander("Terminer ce parcours"):
+                    confirmation_fin = st.checkbox(
+                        "Je confirme vouloir terminer ce parcours. Il restera dans mon historique.",
+                        key="confirmer_fin_parcours",
+                    )
+
+                    st.button(
+                        "Terminer mon parcours",
+                        disabled=not confirmation_fin,
+                        key="terminer_parcours_actif",
+                        on_click=terminer_parcours_actif,
+                    )
+
+                destination = (
+                    "grossesse"
+                    if journey.type == "conception"
+                    else "conception"
                 )
 
-                st.button(
-                    "Terminer mon parcours",
-                    disabled=not confirmation_fin,
-                    key="terminer_parcours_actif",
-                    on_click=terminer_parcours_actif,
-                )
+                with commandes_parcours, st.expander("Changer de parcours"):
+                    st.caption(
+                        "Les saisies temporaires seront réinitialisées. Enregistrez les repères à conserver dans le parcours actuel avant de confirmer."
+                    )
+                    confirmation_changement = st.checkbox(
+                        f"Je confirme vouloir terminer le parcours actuel et démarrer un parcours {destination}. L’ancien parcours restera dans mon historique.",
+                        key="confirmer_changement_parcours",
+                    )
 
-            destination = (
-                "grossesse"
-                if journey.type == "conception"
-                else "conception"
-            )
-
-            with st.expander("Changer de parcours"):
-                st.caption(
-                    "Les saisies temporaires seront réinitialisées. Enregistrez les repères à conserver dans le parcours actuel avant de confirmer."
-                )
-                confirmation_changement = st.checkbox(
-                    f"Je confirme vouloir terminer le parcours actuel et démarrer un parcours {destination}. L’ancien parcours restera dans mon historique.",
-                    key="confirmer_changement_parcours",
-                )
-
-                st.button(
-                    f"Passer au parcours {destination}",
-                    disabled=not confirmation_changement,
-                    key="changer_parcours_actif",
-                    on_click=changer_parcours_actif,
-                )
+                    st.button(
+                        f"Passer au parcours {destination}",
+                        disabled=not confirmation_changement,
+                        key="changer_parcours_actif",
+                        on_click=changer_parcours_actif,
+                    )
 
 st.subheader("Historique des parcours")
 

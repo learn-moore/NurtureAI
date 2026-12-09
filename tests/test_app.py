@@ -11,6 +11,36 @@ def app_mon_suivi():
     return AppTest.from_file("../app.py").switch_page("ecrans/mon_suivi.py")
 
 
+def ecran_affiche(app):
+    """Identifie le formulaire rendu par Mon suivi."""
+    if any(element.key == "methode_datation_grossesse" for element in app.radio):
+        return "Grossesse en cours"
+    if any(element.key == "conception_regularite" for element in app.radio):
+        return "Projet de conception"
+    return None
+
+
+def choisir_ecran_de_test(app, ecran):
+    """Sélectionne le contexte des anciens tests unitaires des formulaires."""
+    app.session_state["ecran_de_test"] = ecran
+    return app.run()
+
+
+@pytest.fixture(autouse=True)
+def isoler_anciens_tests_de_formulaire(monkeypatch):
+    """Permet aux tests historiques de cibler les formulaires indépendamment de la navigation."""
+    import streamlit as st
+    import ecrans
+
+    ecran_reel = ecrans.ecran_du_parcours
+
+    def ecran_simule(parcours):
+        """Utilise un écran forcé uniquement quand le scénario de test le demande."""
+        return st.session_state.get("ecran_de_test", ecran_reel(parcours) or "Projet de conception")
+
+    monkeypatch.setattr(ecrans, "ecran_du_parcours", ecran_simule)
+
+
 @pytest.mark.parametrize(
     "type_parcours, ecran",
     [("conception", "Projet de conception"), ("pregnancy", "Grossesse en cours")],
@@ -32,7 +62,8 @@ def test_accueil_demarre_le_suivi_choisi(type_parcours, ecran):
     parcours, = profil.journeys
     assert parcours.id == profil.active_journey_id
     assert parcours.type == type_parcours
-    assert app.radio(key="ecran_consulte").value == ecran
+    assert ecran_affiche(app) == ecran
+    assert not any(element.key == "ecran_consulte" for element in app.radio)
 
 
 def test_accueil_reprend_le_profil_restaure(monkeypatch):
@@ -63,7 +94,7 @@ def test_accueil_reprend_le_profil_restaure(monkeypatch):
 
     assert not app.exception
     assert app.session_state["profil"] == profil
-    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert ecran_affiche(app) == "Grossesse en cours"
     assert "DPA renseignée : 20/10/2026" in [element.value for element in app.markdown]
 
 
@@ -138,7 +169,7 @@ def test_reperes_grossesse_conserves_apres_changement_parcours():
     assert not app.exception
 
     # Ouvrir le parcours grossesse.
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     # Saisir une date située 65 jours avant aujourd'hui.
     dernieres_regles = date.today() - timedelta(days=65)
@@ -155,8 +186,8 @@ def test_reperes_grossesse_conserves_apres_changement_parcours():
     assert app.metric[1].value == "7 SG + 2 jours"
 
     # Aller au parcours conception, puis revenir.
-    app.radio[0].set_value("Projet de conception").run()
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Projet de conception")
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
     assert len(app.metric) == 2
@@ -169,7 +200,7 @@ def test_dpa_conservee_apres_changement_parcours():
     """Vérifie qu’une DPA saisie reste disponible lors du retour à l’écran grossesse."""
     app = app_mon_suivi().run()
 
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     app.radio(key="methode_datation_grossesse").set_value("dpa").run()
 
@@ -180,8 +211,8 @@ def test_dpa_conservee_apres_changement_parcours():
     assert not app.exception
     assert len(app.metric) == 0
 
-    app.radio[0].set_value("Projet de conception").run()
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Projet de conception")
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
     assert app.radio(key="methode_datation_grossesse").value == "dpa"
@@ -191,7 +222,7 @@ def test_dpa_conservee_apres_changement_parcours():
 def test_date_vide_ne_remplace_pas_les_reperes_valides():
     """Vérifie qu’une date vidée dans le formulaire ne remplace pas les repères déjà enregistrés."""
     app = app_mon_suivi().run()
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     # Enregistrer une première saisie valide.
     dernieres_regles = date.today() - timedelta(days=65)
@@ -221,7 +252,7 @@ def test_date_vide_ne_remplace_pas_les_reperes_valides():
 def test_changement_methode_sans_validation_conserve_les_reperes():
     """Vérifie qu’un changement de méthode non validé ne modifie pas les repères enregistrés."""
     app = app_mon_suivi().run()
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     # Valider des repères fondés sur les dernières règles.
     dernieres_regles = date.today() - timedelta(days=65)
@@ -256,7 +287,7 @@ def test_changement_methode_sans_validation_conserve_les_reperes():
 def test_effacement_reperes_grossesse(methode, cle_date, decalage):
     """Vérifie l’effacement des repères grossesse pour les deux méthodes de datation."""
     app = app_mon_suivi().run()
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     app.radio(key="methode_datation_grossesse").set_value(methode).run()
 
@@ -284,8 +315,8 @@ def test_effacement_reperes_grossesse(methode, cle_date, decalage):
     assert len(app.metric) == 0
 
     # Vérifier qu'un changement de parcours ne restaure rien.
-    app.radio[0].set_value("Projet de conception").run()
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Projet de conception")
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
     assert app.session_state["suivi_grossesse"] is None
@@ -296,7 +327,7 @@ def test_effacement_conception_preserve_grossesse():
     app = app_mon_suivi().run()
 
     # Enregistrer des repères grossesse.
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     date_grossesse = date.today() - timedelta(days=65)
     app.date_input(key="date_regles_grossesse").set_value(date_grossesse)
@@ -306,7 +337,7 @@ def test_effacement_conception_preserve_grossesse():
     assert app.metric[0].value == "9 SA + 2 jours"
 
     # Enregistrer des repères conception.
-    app.radio[0].set_value("Projet de conception").run()
+    choisir_ecran_de_test(app, "Projet de conception")
 
     app.date_input(key="conception_dernieres_regles").set_value(
         date.today() - timedelta(days=10)
@@ -337,14 +368,14 @@ def test_effacement_conception_preserve_grossesse():
     assert len(app.metric) == 0
 
     # Le suivi grossesse doit rester disponible.
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
     assert app.session_state["suivi_grossesse"]["date_reference"] == date_grossesse
     assert app.metric[0].value == "9 SA + 2 jours"
 
     # Le suivi conception effacé ne doit pas réapparaître.
-    app.radio[0].set_value("Projet de conception").run()
+    choisir_ecran_de_test(app, "Projet de conception")
 
     assert not app.exception
     assert app.session_state["suivi_conception"] is None
@@ -371,7 +402,7 @@ def test_consulter_autre_ecran_ne_change_pas_parcours_actif():
     assert identifiant_actif == profil.journeys[0].id
 
     # Consulter l'écran grossesse.
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
 
@@ -433,7 +464,7 @@ def test_transition_depuis_parcours_actif(ecran_depart, ecran_consulte, ancien_t
     app = app_mon_suivi().run()
 
     # Démarrer le parcours choisi.
-    app.radio[0].set_value(ecran_depart).run()
+    choisir_ecran_de_test(app, ecran_depart)
     app.button(key="demarrer_parcours").click().run()
 
     assert not app.exception
@@ -441,7 +472,7 @@ def test_transition_depuis_parcours_actif(ecran_depart, ecran_consulte, ancien_t
     ancien_identifiant = app.session_state["profil"].active_journey_id
 
     # Consulter l'autre écran ne doit pas déterminer la transition.
-    app.radio[0].set_value(ecran_consulte).run()
+    choisir_ecran_de_test(app, ecran_consulte)
 
     assert app.button(key="changer_parcours_actif").disabled
 
@@ -481,7 +512,7 @@ def test_transition_ouvre_ecran_du_nouveau_parcours(simuler_stockage_navigateur,
     # Démarrer en conception et rester sur cet écran.
     app.button(key="demarrer_parcours").click().run()
 
-    assert app.radio(key="ecran_consulte").value == "Projet de conception"
+    assert ecran_affiche(app) == "Projet de conception"
 
     # Passer à la grossesse.
     app.checkbox(key="confirmer_changement_parcours").check().run()
@@ -489,7 +520,7 @@ def test_transition_ouvre_ecran_du_nouveau_parcours(simuler_stockage_navigateur,
     confirmer_ecriture_transition(app, simuler_stockage_navigateur)
 
     assert not app.exception
-    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert ecran_affiche(app) == "Grossesse en cours"
     assert app.date_input(key="date_regles_grossesse").value is None
     assert app.session_state["suivi_grossesse"] is None
 
@@ -499,7 +530,7 @@ def test_transition_ouvre_ecran_du_nouveau_parcours(simuler_stockage_navigateur,
     confirmer_ecriture_transition(app, simuler_stockage_navigateur)
 
     assert not app.exception
-    assert app.radio(key="ecran_consulte").value == "Projet de conception"
+    assert ecran_affiche(app) == "Projet de conception"
 
 def test_reperes_conception_conserves_apres_transition(simuler_stockage_navigateur,):
     """Vérifie que les repères conception restent attachés au parcours clôturé après la transition."""
@@ -595,7 +626,7 @@ def test_enregistrer_reperes_grossesse(
     app = app_mon_suivi().run()
 
     # Démarrer un parcours grossesse.
-    app.radio(key="ecran_consulte").set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
     app.button(key="demarrer_parcours").click().run()
 
     # Saisir et valider les repères.
@@ -650,7 +681,7 @@ def test_reprendre_reperes_grossesse(methode, cle_date, decalage):
     app = app_mon_suivi().run()
 
     # Créer le parcours et enregistrer ses repères.
-    app.radio(key="ecran_consulte").set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
     app.button(key="demarrer_parcours").click().run()
 
     app.radio(key="methode_datation_grossesse").set_value(methode).run()
@@ -755,7 +786,7 @@ def test_import_remplace_profil_apres_confirmation():
 
     assert app.session_state["suivi_conception"] is None
     assert app.session_state["suivi_grossesse"] is None
-    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert ecran_affiche(app) == "Grossesse en cours"
     assert app.date_input(key="date_regles_grossesse").value is None
 
     assert not app.checkbox(key="confirmer_import").value
@@ -1009,7 +1040,7 @@ def test_restauration_locale_remplace_profil_apres_confirmation(simuler_stockage
 
     assert app.session_state["suivi_conception"] is None
     assert app.session_state["suivi_grossesse"] is None
-    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert ecran_affiche(app) == "Grossesse en cours"
     assert app.date_input(key="date_regles_grossesse").value is None
 
     assert not app.checkbox(key="confirmer_restauration_locale").value
@@ -1157,7 +1188,7 @@ def test_demarrage_attend_puis_restaure_sans_ecraser_la_session(
     assert not app.exception
     assert not app.error
     assert app.session_state["profil"] == profil_attendu
-    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert ecran_affiche(app) == "Grossesse en cours"
 
     # Modifier le profil restauré en terminant son parcours.
     app.checkbox(key="confirmer_fin_parcours").check().run()
@@ -1267,9 +1298,7 @@ def test_convention_dpa_conservee_apres_reinitialisation(
     """Vérifie que la convention de terme associée à la DPA est conservée après réinitialisation."""
     app = app_mon_suivi().run()
 
-    app.radio(key="ecran_consulte").set_value(
-        "Grossesse en cours"
-    ).run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
     app.button(key="demarrer_parcours").click().run()
     app.radio(key="methode_datation_grossesse").set_value("dpa").run()
 
@@ -1281,8 +1310,9 @@ def test_convention_dpa_conservee_apres_reinitialisation(
     app.button[0].click().run()
 
     assert not app.exception
-    assert app.metric[0].value == attendu
-    assert app.metric[1].value == attendu_sg
+    mesures = {mesure.label: mesure.value for mesure in app.metric}
+    assert mesures["Âge estimé à partir de la DPA"] == attendu
+    assert mesures["Semaines de grossesse estimées"] == attendu_sg
 
     # Enregistrer les repères dans le parcours.
     app.button(key="enregistrer_reperes_grossesse").click().run()
@@ -1316,8 +1346,9 @@ def test_convention_dpa_conservee_apres_reinitialisation(
     app.button[0].click().run()
 
     assert not app.exception
-    assert app.metric[0].value == attendu
-    assert app.metric[1].value == attendu_sg
+    mesures = {mesure.label: mesure.value for mesure in app.metric}
+    assert mesures["Âge estimé à partir de la DPA"] == attendu
+    assert mesures["Semaines de grossesse estimées"] == attendu_sg
 
 @pytest.mark.parametrize("methode, duree, attendu", [
     ("dernieres_regles", None, "Trimestre estimé : 2"),
@@ -1338,7 +1369,7 @@ def test_affichage_trimestre_selon_reperes(methode, duree, attendu):
         "term_reference_days": duree,
     }
 
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
 
@@ -1371,7 +1402,7 @@ def test_barre_progression_grossesse(methode, terme, decalage, attendu):
         "term_reference_days": terme,
     }
 
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
 
@@ -1392,7 +1423,7 @@ def test_barre_progression_grossesse(methode, terme, decalage, attendu):
 def test_progression_ddr_et_convention_enregistree(terme, attendu):
     """Vérifie que la progression depuis les dernières règles utilise la convention enregistrée."""
     app = app_mon_suivi().run()
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
     app.button(key="demarrer_parcours").click().run()
 
     app.date_input(key="date_regles_grossesse").set_value(
@@ -1461,7 +1492,7 @@ def test_affichage_dpa_estimee_sans_modifier_reperes(methode, terme):
     app.session_state["suivi_grossesse"] = suivi.copy()
     profil_avant = app.session_state["profil"]
 
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
 
@@ -1510,7 +1541,7 @@ def test_dpa_depassee_sans_cloture(
         "term_reference_days": terme,
     }
 
-    app.radio[0].set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
 
@@ -2261,7 +2292,7 @@ def test_navigation_calendrier_conserve_le_profil_et_le_suivi(monkeypatch):
     )
     app = app_mon_suivi().run()
     assert not app.exception
-    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert ecran_affiche(app) == "Grossesse en cours"
 
     app.switch_page("ecrans/page_calendrier.py").run()
 
@@ -2273,7 +2304,7 @@ def test_navigation_calendrier_conserve_le_profil_et_le_suivi(monkeypatch):
     app.switch_page("ecrans/mon_suivi.py").run()
 
     assert not app.exception
-    assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
+    assert ecran_affiche(app) == "Grossesse en cours"
     assert app.session_state["profil"] == profil
     assert "DPA renseignée : 20/10/2026" in [element.value for element in app.markdown]
 
@@ -2821,9 +2852,7 @@ def test_affichage_timeline_grossesse(monkeypatch, cas):
     app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
-    app.radio(
-        key="ecran_consulte"
-    ).set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
     assert appels == [reperes]
@@ -2899,9 +2928,7 @@ def test_timeline_reelle_affiche_sources_et_position(
     app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
-    app.radio(
-        key="ecran_consulte"
-    ).set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
 
@@ -2989,9 +3016,7 @@ def test_timeline_repere_mis_en_avant(
     app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
-    app.radio(
-        key="ecran_consulte"
-    ).set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
 
@@ -3081,9 +3106,7 @@ def test_affichage_fiche_hebdomadaire(monkeypatch, cas):
     app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
-    app.radio(
-        key="ecran_consulte"
-    ).set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
     assert app.session_state["profil"] == profil
@@ -3216,9 +3239,7 @@ def test_affichage_fiche_reelle_9_sa(methode, duree_reference):
     app = app_mon_suivi().run()
     app.session_state["profil"] = profil
 
-    app.radio(
-        key="ecran_consulte"
-    ).set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
 
@@ -3502,7 +3523,7 @@ def test_quota_rendez_vous_preserve_edition_manuelle(
 def test_transition_refusee_preserve_profil_actif(simuler_stockage_navigateur):
     """Vérifie qu’un refus d’écriture conserve le profil et le parcours actif précédents."""
     app = app_mon_suivi().run()
-    app.radio(key="ecran_consulte").set_value("Projet de conception").run()
+    choisir_ecran_de_test(app, "Projet de conception")
     app.button(key="demarrer_parcours").click().run()
 
     profil_avant = app.session_state["profil"]
@@ -3520,13 +3541,21 @@ def test_transition_refusee_preserve_profil_actif(simuler_stockage_navigateur):
 
 def test_simulateur_cycle_fictif_independant_du_profil():
     """Vérifie que l’exemple fictif du simulateur ne modifie pas le profil."""
-    app = app_mon_suivi().run()
+    import json
+
+    app = AppTest.from_file("../app.py").switch_page("ecrans/outils_simulation.py").run()
+    app.radio(key="outil_simulation").set_value("Ovulation et fenêtre fertile").run()
     profil_initial = app.session_state["profil"]
-    simulateur = next(bloc for bloc in app.expander if bloc.label == "Simulateur d’ovulation et de fenêtre fertile")
+    simulateur = app.main
 
     assert any("du 20/09/2026 au 25/09/2026 inclus" in m.value for m in simulateur.markdown)
     assert any("méthode contraceptive" in w.value for w in simulateur.warning)
     assert any("has-sante.fr" in m.value and "doi.org" in m.value for m in simulateur.markdown)
+    graphique, = app.get("plotly_chart")
+    traces = json.loads(graphique.proto.spec)["data"]
+    assert traces[-2]["name"] == "Fenêtre fertile simulée"
+    assert traces[-1]["marker"]["symbol"] == "star"
+    assert all("Jour actuel" not in trace["name"] for trace in traces)
 
     app.selectbox(key="simulateur_duree_cycle_fictif").set_value(30).run()
     assert not app.exception
@@ -3534,9 +3563,26 @@ def test_simulateur_cycle_fictif_independant_du_profil():
     assert app.session_state["profil"] == profil_initial
 
 
+def test_outils_de_reperes_independants_du_profil():
+    """Calcule des repères ponctuels sans inscrire de données dans le parcours."""
+    app = AppTest.from_file("../app.py").switch_page("ecrans/outils_simulation.py").run()
+    profil = UserProfile().demarrer_parcours("conception", date.today())
+    app.session_state["profil"] = profil
+    app.date_input(key="outil_cycle_date").set_value(date.today() - timedelta(days=9)).run()
+    assert app.metric[0].value == "10"
+
+    app.radio(key="outil_simulation").set_value("Repères de grossesse").run()
+    app.date_input(key="outil_grossesse_regles").set_value(date.today() - timedelta(days=70)).run()
+
+    assert not app.exception
+    assert app.metric[0].value == "10 SA + 0 jours"
+    assert app.session_state["profil"] == profil
+
+
 def test_simulateur_saisie_libre_et_cycle_trop_court():
     """Vérifie le calcul en saisie libre et le repli pour un cycle trop court."""
-    app = app_mon_suivi().run()
+    app = AppTest.from_file("../app.py").switch_page("ecrans/outils_simulation.py").run()
+    app.radio(key="outil_simulation").set_value("Ovulation et fenêtre fertile").run()
     profil_initial = app.session_state["profil"]
     app.radio(key="simulateur_mode").set_value("Saisie libre").run()
     assert not any("Ovulation simulée" in m.value for m in app.markdown)
@@ -3576,7 +3622,7 @@ def test_metriques_actives_visibles_depuis_autre_ecran(type_actif):
     app = app_mon_suivi().run()
     profil = UserProfile().demarrer_parcours(type_actif, date.today())
     app.session_state["profil"] = profil.renseigner_reperes_actifs(reperes)
-    app.radio(key="ecran_consulte").set_value(ecran).run()
+    choisir_ecran_de_test(app, ecran)
 
     assert not app.exception
     mesures = {mesure.label: mesure.value for mesure in app.metric}
@@ -3685,7 +3731,7 @@ def test_graphique_timeline_reutilise_les_fenetres_editoriales(datation_disponib
     )
     app = app_mon_suivi().run()
     app.session_state["profil"] = profil.renseigner_reperes_actifs(reperes)
-    app.radio(key="ecran_consulte").set_value("Grossesse en cours").run()
+    choisir_ecran_de_test(app, "Grossesse en cours")
 
     assert not app.exception
     _, onglet_timeline = app.tabs
