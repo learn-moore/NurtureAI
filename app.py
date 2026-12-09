@@ -24,6 +24,21 @@ from nurtureai.assistant.intentions import MESSAGE_URGENCE
 from ecrans import LIBELLES_PARCOURS
 
 
+def afficher_pied_de_page() -> None:
+    """Affiche les limites du prototype et l’accès à l’aide urgente."""
+    st.divider()
+    st.caption(
+        "NurtureAI fournit des informations générales et des estimations. Il ne remplace pas un professionnel de santé."
+    )
+
+    with st.expander("Besoin d’aide en urgence ?"):
+        st.warning(MESSAGE_URGENCE)
+        st.markdown(
+            "[Consulter les numéros d’urgence sur Service Public]"
+            "(https://www.service-public.gouv.fr/particuliers/vosdroits/F33954)"
+        )
+
+
 page = st.navigation(
     [
         st.Page("ecrans/accueil.py", title="Accueil", default=True),
@@ -55,23 +70,12 @@ with st.expander("À propos de NurtureAI"):
     )
     st.markdown(
         "**Confidentialité.** Le profil est sauvegardé dans ce navigateur lorsque l’enregistrement réussit. En cas d’utilisation de l’IA, "
-        "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. « Mes données » permet d’exporter le profil "
-        "ou de l’effacer."
+        "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. Dans le menu latéral, « Mes données » "
+        "permet d’exporter le profil ou de l’effacer."
     )
     st.markdown(
         "**Limites.** Les repères affichés sont indicatifs. Pour une décision concernant votre situation personnelle, "
         "adressez-vous à un professionnel de santé."
-    )
-
-st.info(
-    "NurtureAI fournit des informations générales et des estimations. Il ne remplace pas un professionnel de santé."
-)
-
-with st.expander("Besoin d’aide en urgence ?"):
-    st.warning(MESSAGE_URGENCE)
-    st.markdown(
-        "[Consulter les numéros d’urgence sur Service Public]"
-        "(https://www.service-public.gouv.fr/particuliers/vosdroits/F33954)"
     )
 
 if "profil" not in st.session_state:
@@ -79,6 +83,7 @@ if "profil" not in st.session_state:
 
     if lecture_initiale is None:
         st.info("Lecture de votre sauvegarde locale…")
+        afficher_pied_de_page()
         st.stop()
 
     st.session_state["lecture_initiale_stockage"] = (
@@ -112,6 +117,7 @@ if "profil" not in st.session_state:
             "Continuer sans restauration",
             key="continuer_sans_restauration",
         ):
+            afficher_pied_de_page()
             st.stop()
 
         st.session_state["mode_temporaire"] = True
@@ -135,6 +141,7 @@ if transition is not None:
 
     # Interrompre le rendu de cette exécution pour attendre le retour du navigateur.
     if etat == "en_attente":
+        afficher_pied_de_page()
         st.stop()
 
     st.session_state.pop("transition_en_attente", None)
@@ -186,9 +193,9 @@ if message_effacement:
 
 page.run()
 
-st.subheader("Mes données")
+st.sidebar.subheader("Mes données")
 
-with st.expander("Sauvegarde dans ce navigateur"):
+with st.sidebar.expander("Sauvegarde dans ce navigateur"):
     message_restauration = st.session_state.pop(
         "message_restauration_locale",
         None,
@@ -310,7 +317,7 @@ with st.expander("Sauvegarde dans ce navigateur"):
         "L’effacement confirmé supprime la sauvegarde locale et toutes les données de session. Les fichiers JSON téléchargés restent sur votre appareil."
     )
 
-with st.expander("Exporter mes données"):
+with st.sidebar.expander("Exporter mes données"):
     # Textes explicatifs et bouton de téléchargement existants.
     st.write(
         "L’export contient vos parcours, leurs repères et toutes vos fiches de rendez-vous, y compris celles des parcours archivés."
@@ -331,7 +338,7 @@ with st.expander("Exporter mes données"):
         on_click="ignore",
     )
 
-with st.expander("Importer mes données"):
+with st.sidebar.expander("Importer mes données"):
     # Sélection du fichier, aperçu et confirmation existants.
     message_import = st.session_state.pop("message_import", None)
 
@@ -420,7 +427,7 @@ with st.expander("Importer mes données"):
                     args=(profil_importe,),
                 )
 
-with st.expander("Effacer toutes mes données de session"):
+with st.sidebar.expander("Effacer toutes mes données de session"):
     # Avertissement, confirmation et bouton existants.
     st.warning(
         "Cette action supprime le profil actuel, tous ses parcours, leurs repères et les saisies temporaires. " \
@@ -444,3 +451,4 @@ with st.expander("Effacer toutes mes données de session"):
         on_click=effacer_profil_complet,
     )
 
+afficher_pied_de_page()

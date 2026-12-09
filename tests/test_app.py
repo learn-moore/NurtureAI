@@ -20,9 +20,12 @@ def test_accueil_demarre_le_suivi_choisi(type_parcours, ecran):
     app = AppTest.from_file("../app.py").run()
     assert not app.exception
     assert "Accueil" in [element.value for element in app.header]
+    assert "Mes données" in [element.value for element in app.sidebar.subheader]
+    assert "Mes données" not in [element.value for element in app.main.subheader]
+    aide = next(element for element in app.main.expander if element.label == "Besoin d’aide en urgence ?")
+    assert list(app.main).index(app.button(key=f"accueil_demarrer_{type_parcours}")) < list(app.main).index(aide)
 
-    app.radio(key="accueil_type_parcours").set_value(type_parcours)
-    app.button(key="accueil_demarrer_suivi").click().run()
+    app.button(key=f"accueil_demarrer_{type_parcours}").click().run()
 
     assert not app.exception
     profil = app.session_state["profil"]
@@ -51,13 +54,39 @@ def test_accueil_reprend_le_profil_restaure(monkeypatch):
 
     app = AppTest.from_file("../app.py").run()
     assert not app.exception
-    assert "Parcours actif : Grossesse" in [element.value for element in app.markdown]
+    assert "Grossesse" in [element.value for element in app.subheader]
+    assert "Date prévue d’accouchement renseignée : 20/10/2026." in [
+        element.value for element in app.markdown
+    ]
+    assert not any(bouton.key.startswith("accueil_demarrer_") for bouton in app.button if bouton.key)
     app.button(key="accueil_reprendre_suivi").click().run()
 
     assert not app.exception
     assert app.session_state["profil"] == profil
     assert app.radio(key="ecran_consulte").value == "Grossesse en cours"
     assert "DPA renseignée : 20/10/2026" in [element.value for element in app.markdown]
+
+
+def test_accueil_presente_la_fiche_de_la_semaine(monkeypatch):
+    """Affiche une fiche disponible à partir des repères restaurés dès l’accueil."""
+    from nurtureai.stockage import stockage_navigateur
+
+    date_origine = date.today() - timedelta(weeks=20)
+    profil = UserProfile().demarrer_parcours("pregnancy", date_origine)
+    profil = profil.renseigner_reperes_actifs(
+        PregnancyJourney(dating_method="last_period", last_period_date=date_origine)
+    )
+    monkeypatch.setattr(
+        stockage_navigateur,
+        "lire_sauvegarde_initiale",
+        lambda: {"lecture": "ok", "texte": exporter_profil(profil)},
+    )
+
+    app = AppTest.from_file("../app.py").run()
+
+    assert not app.exception
+    assert "Datation estimée : 20 SA révolues." in [element.value for element in app.markdown]
+    assert any(element.value.startswith("À lire dans Mon suivi :") for element in app.caption)
 
 
 @pytest.fixture(autouse=True)
@@ -2437,7 +2466,7 @@ def test_calendrier_affiche_un_rendez_vous_cree_depuis_un_suivi_conception():
 
     date_rdv = date.today() - timedelta(days=9)
     app = AppTest.from_file("../app.py").run()
-    app.button(key="accueil_demarrer_suivi").click().run()
+    app.button(key="accueil_demarrer_conception").click().run()
     app.switch_page("ecrans/mon_suivi.py").run()
 
     assert not app.exception
@@ -3308,8 +3337,9 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
 
     elements_page = list(app.main)
     saisie = app.chat_input(key="assistant_saisie_chat")
-    mes_donnees = next(element for element in app.subheader if element.value == "Mes données")
-    assert elements_page.index(saisie) < elements_page.index(mes_donnees)
+    aide = next(element for element in app.main.expander if element.label == "Besoin d’aide en urgence ?")
+    assert elements_page.index(saisie) < elements_page.index(aide)
+    assert "Mes données" in [element.value for element in app.sidebar.subheader]
 
     modele = "qwen/qwen3.8-27b"
     app.selectbox(key="assistant_modele").set_value(modele).run()
