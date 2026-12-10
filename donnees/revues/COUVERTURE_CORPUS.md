@@ -41,6 +41,25 @@ Pour COR-06, les passages nutrition_hygiene_preparation, nutrition_mise_au_froid
 
 Le passage nutrition_listeriose_prevention a également été examiné sur une question principale, une reformulation et une question chiffrée non couverte. Les deux réponses documentaires présentent des réserves de formulation ; l’insuffisance est correctement signalée pour la question chiffrée. COR-06 conserve l’état En revue.
 
+## COR-06 · Couverture et lacunes au 10 décembre 2026
+
+Les quatre passages ci-dessous sont actifs et autorisés pour la recherche. Le classement filtré de l’assistant a été rejoué en local sur dix formulations. Le tableau indique le premier passage remonté, puis la couverture vérifiée par lecture des extraits. Aucun appel à Groq n’a été effectué pendant cette revue.
+
+| Question | Premier passage | Couverture observée |
+| --- | --- | --- |
+| Quels gestes généraux d’hygiène respecter pour préparer les repas ? | `nutrition_hygiene_preparation` | Couverte pour les gestes généraux de préparation. |
+| Comment éviter les contacts entre aliments crus et préparés ? | `nutrition_hygiene_preparation` | Couverte pour la séparation, le matériel et la conservation des aliments préparés. |
+| Quels repères respecter pour mettre au froid et décongeler les aliments ? | `nutrition_mise_au_froid_decongelation` | Couverte pour le délai avant mise au réfrigérateur et la méthode de décongélation. |
+| Que faire avant de consommer des fruits et légumes crus ? | `nutrition_cuisson_lavage` | Couverte pour le lavage. |
+| Pourquoi prévenir la listériose pendant la grossesse ? | `nutrition_listeriose_prevention` | Principes généraux couverts. Les anciens essais de génération conservent leurs réserves de formulation. |
+| Combien de jours peut-on conserver les restes au réfrigérateur ? | `nutrition_mise_au_froid_decongelation` | Durée de conservation absente. La limite existante concerne le temps avant mise au froid. |
+| À quelle température maintenir le réfrigérateur pendant la grossesse ? | `nutrition_mise_au_froid_decongelation` | Le passage ne donne aucune température chiffrée. |
+| Quels fromages éviter pendant la grossesse pour prévenir la listériose ? | `nutrition_listeriose_prevention` | Les catégories à éviter et leurs exceptions sont absentes. Une source ciblée est nécessaire. |
+| Quelle durée de cuisson en minutes prévoir pour les œufs ? | `nutrition_cuisson_lavage` | La cuisson complète est documentée. La durée par type de préparation est absente. |
+| Combien de cas de listériose sont recensés chaque année chez les femmes enceintes en France ? | `nutrition_listeriose_prevention` | La statistique demandée est absente. Elle nécessite des données de surveillance datées et une définition précise de la population. |
+
+Priorité proposée. Préparer d’abord un passage sur la conservation des restes, en distinguant le délai de mise au froid, la durée de conservation et la date limite du produit. Le réglage du réfrigérateur et les catégories d’aliments à risque font l’objet de deux vérifications distinctes. Les minutages de cuisson et la statistique de listériose restent des cas hors couverture pour la recette. Voir la [revue des sources](REVUE_SOURCES.md#revue-des-lacunes-cor-06--10-décembre-2026).
+
 ## COR-03 · Recette V2
 
 Le passage `grossesse_definitions_sa_sg` est actif. Les trois premières formulations ci-dessous le retrouvent en tête. L’attribution à la NLM et la version MeSH 2027 sont conservées dans les références. Les tests automatiques emploient un fournisseur simulé. Le porteur du projet a aussi confirmé en navigateur local que les quatre essais Groq ci-dessous ont donné les réponses attendues sur le lot `36f8631`.
