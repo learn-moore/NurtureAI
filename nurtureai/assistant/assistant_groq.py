@@ -2,7 +2,7 @@ from collections.abc import Callable
 from functools import partial
 
 from nurtureai.assistant.assistant_documentaire import traiter_demande
-from nurtureai.assistant.classification_intentions import classer_demande_experimentale
+from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION, classer_demande_experimentale
 from nurtureai.assistant.generation_groq import (
     GenerationGroqInterrompue,
     ReponseGroqVide,
@@ -20,6 +20,7 @@ def traiter_demande_groq(
     modele_classification: str | None = None,
     urgence_signalee: bool = False,
     mode: str = "laboratoire",
+    consignes_classification: str = CONSIGNES_CLASSIFICATION,
     rechercher: Callable[[str, tuple[dict, ...]], tuple[dict, ...]] | None = None,
 ) -> dict:
     """Relie la chaîne documentaire aux adaptateurs distants."""
@@ -39,6 +40,7 @@ def traiter_demande_groq(
 
     classer = partial(
         classer_demande_experimentale,
+        consignes=consignes_classification,
         generer=partial(
             generer_reponse_groq,
             cle_api=cle_api,

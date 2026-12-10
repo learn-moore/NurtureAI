@@ -75,7 +75,7 @@ def preparer_reponse(
 
     donnees = json.loads(messages[1]["content"])
 
-    if mode == "medical":
+    if mode in {"medical", "medical_souple"}:
         sortie = lire_sortie_documentaire(reponse)
 
         if sortie["type"] == "information_insuffisante":

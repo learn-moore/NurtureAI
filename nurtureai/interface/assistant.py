@@ -9,7 +9,7 @@ from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from nurtureai.assistant.messages_assistant import preparer_messages
 from nurtureai.assistant.recherche_documentaire import rechercher_classement_filtre
-from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION
+from nurtureai.assistant.classification_intentions import CONSIGNES_ORIENTATION_MIXTE
 from nurtureai.assistant.assistant_groq import traiter_demande_groq
 from nurtureai.rendez_vous.fiches_rendez_vous import PreparationRendezVousUrgente
 from nurtureai.assistant.messages_assistant import preparer_messages_rendez_vous
@@ -54,12 +54,12 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
     messages_attendus = preparer_messages(
         apercu["question"],
         resultats,
-        mode="medical",
+        mode="medical_souple",
     )
 
     if (
         messages_attendus != apercu["messages"]
-        or apercu["consignes_classification"] != CONSIGNES_CLASSIFICATION
+        or apercu["consignes_classification"] != CONSIGNES_ORIENTATION_MIXTE
         or apercu.get("modele_classification") != MODELE
         or modele_selectionne not in MODELES_GENERATION_GROQ
         or apercu.get("modele") != modele_selectionne
@@ -74,8 +74,9 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
         cle_api=cle_api,
         modele=modele_selectionne,
         modele_classification=MODELE,
-        mode="medical",
+        mode="medical_souple",
         rechercher=lambda _question, _corpus: resultats,
+        consignes_classification=CONSIGNES_ORIENTATION_MIXTE,
     )
 
 
@@ -158,7 +159,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             messages = preparer_messages(
                 question,
                 resultats,
-                mode="medical",
+                mode="medical_souple",
             )
         except ValueError:
             st.error("L’aperçu documentaire ne peut pas être préparé.")
@@ -174,7 +175,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             "question": question.strip(),
             "messages": messages,
             "corpus": corpus,
-            "consignes_classification": CONSIGNES_CLASSIFICATION,
+            "consignes_classification": CONSIGNES_ORIENTATION_MIXTE,
             "modele": modele,
             "modele_classification": MODELE,
             "id_envoi": uuid4().hex,

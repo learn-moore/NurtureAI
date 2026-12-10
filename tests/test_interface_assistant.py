@@ -67,7 +67,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     from datetime import date
 
     from nurtureai.assistant import assistant_groq
-    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
+    from nurtureai.assistant.messages_assistant import adapter_consignes_souples, CONSIGNES_MEDICALES
     from nurtureai.modeles import UserProfile
 
     def appel_interdit(*args, **kwargs):
@@ -96,10 +96,10 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
 
     messages = json.loads(app.json[0].value)
     assert len(messages) == 2
-    assert messages[0] == {
-        "role": "system",
-        "content": CONSIGNES_MEDICALES,
-    }
+    systeme_attendu, _ = adapter_consignes_souples((
+        {"role": "system", "content": CONSIGNES_MEDICALES}, messages[1],
+    ))
+    assert messages[0] == systeme_attendu
     assert messages[1]["role"] == "user"
 
     donnees = json.loads(messages[1]["content"])
@@ -249,10 +249,10 @@ def apercu_assistant():
         "messages": interface_assistant.preparer_messages(
             question,
             resultats,
-            mode="medical",
+            mode="medical_souple",
         ),
         "consignes_classification": (
-            interface_assistant.CONSIGNES_CLASSIFICATION
+            interface_assistant.CONSIGNES_ORIENTATION_MIXTE
         ),
         "modele": interface_assistant.MODELE,
         "modele_classification": interface_assistant.MODELE,
@@ -1710,3 +1710,74 @@ def test_assistant_transmet_uniquement_les_extraits_du_classement_filtre(monkeyp
     if statut == "reponse_rejetee":
         assert resultat["motif_rejet"] == "reference_inconnue"
         assert not any(texte in element.value for element in app.markdown)
+
+
+@pytest.mark.parametrize(
+    "question, classification, nombre_appels",
+    [
+        (
+            "Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?",
+            "GENERAL_INFORMATION", 2,
+        ),
+        (
+            "Quelle différence entre SA et SG ? À partir de mes dernières règles, calcule aussi ma date prévue d’accouchement.",
+            "PERSONAL_MEDICAL_SITUATION", 1,
+        ),
+        (
+            "Quelle différence entre SA et SG ? C’est une urgence médicale pour moi.",
+            None, 0,
+        ),
+    ],
+)
+def test_chat_utilise_orientation_mixte_et_consignes_souples(monkeypatch, question, classification, nombre_appels):
+    """Vérifie le parcours du chat avec la consigne souple et les priorités d’orientation."""
+    import json
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.classification_intentions import CONSIGNES_ORIENTATION_MIXTE
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE
+
+    appels = []
+    limite = "Les extraits ne précisent pas la date d’adoption."
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Simule les résultats de classement et la réponse partielle contrôlée."""
+        assert cle_api == "cle-fictive"
+        appels.append(list(messages))
+        if len(appels) == 1:
+            return classification
+        return json.dumps({
+            "type": "reponse",
+            "texte": f"Les décomptes ont des points de départ différents [grossesse_definitions_sa_sg]. {limite}",
+        })
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
+
+    assert appels == []
+    assert not app.exception
+    if nombre_appels == 0:
+        assert not app.json
+        assert not any((bouton.key or "").startswith("assistant_envoyer_") for bouton in app.button)
+        assert MESSAGE_URGENCE in [element.value for element in app.warning]
+        return
+
+    apercu = json.loads(app.json[0].value)
+    assert "évalue chaque volet séparément" in apercu[0]["content"]
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert len(appels) == nombre_appels
+    assert appels[0][0]["content"] == CONSIGNES_ORIENTATION_MIXTE
+    assert json.loads(appels[0][1]["content"]) == {"question": question}
+    resultat = app.session_state["assistant_resultat"]
+    if nombre_appels == 1:
+        assert resultat["statut"] == "generation_non_autorisee"
+        assert not resultat["sources"]
+    else:
+        assert appels[1] == apercu
+        assert resultat["statut"] == "references_controlees"
+        assert [source["id"] for source in resultat["sources"]] == ["grossesse_definitions_sa_sg"]
+        assert any(limite in element.value for element in app.markdown)

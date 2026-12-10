@@ -79,6 +79,44 @@ N’ajoute aucun texte autour du JSON.
 """.strip()
 
 
+def adapter_consignes_souples(messages):
+    """Transforme les consignes strictes en conservant le contenu soumis."""
+    if not messages:
+        return messages
+    systeme, contexte = messages
+    consignes = systeme["content"].replace(
+        "Si les documents ne permettent pas de traiter l’objet demandé, retourne le type information_insuffisante.",
+        "Pour une question à plusieurs volets, évalue chaque volet séparément. Réponds à tout volet auquel "
+        "un passage répond directement, puis indique ce que les documents ne précisent pas. Une date manquante "
+        "n’empêche pas de donner une définition étayée. Si aucun volet n’est couvert, retourne information_insuffisante.",
+    ).replace(
+        "Conserve le niveau de précision des documents. Lorsqu’un passage mentionne une catégorie générale, "
+        "ne la développe pas avec des exemples, une liste, une définition ou des recommandations absents des documents transmis. "
+        "Cette règle s’applique aussi aux précisions entre parenthèses. Une précision plausible ne constitue pas une information documentée. "
+        "Préfère une réponse courte et fidèle à une réponse enrichie.",
+        "Reformule les notions documentées en langage courant et relie les passages complémentaires. "
+        "Tu peux ajouter une analogie ou un exemple fictif clairement signalé pour illustrer une relation explicitement documentée. "
+        "Cite le passage qui établit cette relation. Garde l’illustration pédagogique et générale, "
+        "sans lui faire introduire de fait médical, de seuil ou de recommandation absent des passages.",
+    ).replace(
+        "Réponds brièvement et directement à la question.",
+        "Commence par répondre directement. Adapte la longueur à la question et "
+        "aux éléments documentés. Pour plusieurs points distincts, utilise de courts "
+        "paragraphes ou une liste. Développe le raisonnement ou les différences utiles lorsque la question "
+        "demande une explication, et conserve une réponse courte pour une question simple.",
+    ).replace(
+        "Si les documents permettent de répondre, utilise exactement ces deux clés :",
+        "Si les documents répondent directement à au moins un volet, utilise le type reponse, même si d’autres "
+        "volets restent sans réponse. Dans texte, donne d’abord la réponse sourcée, puis indique les éléments "
+        "absents des extraits. Utilise exactement ces deux clés :",
+    ).replace(
+        "Si les documents ne permettent pas de répondre, utilise exactement :",
+        "Réserve le type information_insuffisante au cas où aucun volet ne peut recevoir de réponse étayée. "
+        "Dans ce seul cas, utilise exactement :",
+    )
+    return ({**systeme, "content": consignes}, contexte)
+
+
 def preparer_messages(
     question: str,
     resultats: tuple[dict, ...],
@@ -89,7 +127,7 @@ def preparer_messages(
     """Prépare les messages sans appeler de modèle."""
     if mode == "laboratoire":
         consignes = CONSIGNES_LABORATOIRE
-    elif mode == "medical":
+    elif mode in {"medical", "medical_souple"}:
         consignes = CONSIGNES_MEDICALES
     else:
         raise ValueError("Mode de préparation non pris en charge.")
@@ -107,7 +145,7 @@ def preparer_messages(
         "documents": json.loads(contexte),
     }
 
-    return (
+    messages = (
         {
             "role": "system",
             "content": consignes,
@@ -117,6 +155,9 @@ def preparer_messages(
             "content": json.dumps(donnees, ensure_ascii=False),
         },
     )
+
+    return adapter_consignes_souples(messages) if mode == "medical_souple" else messages
+
 
 def preparer_messages_rendez_vous(
     fiche,

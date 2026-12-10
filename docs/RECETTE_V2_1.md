@@ -34,7 +34,7 @@ Les scénarios suivants ont été rejoués dans Chrome local sur une fenêtre de
 
 Dans le [laboratoire Groq](../laboratoires/essai_assistant_groq.py), sélectionner « Conception et suivi de grossesse », activer le comparatif et choisir « Consigne de génération ». L’aperçu permet d’inspecter les consignes et les extraits avant d’autoriser jusqu’à trois appels. Une seule classification oriente la demande. Pour une question générale couverte, les deux générations utilisent le même modèle, la même question et les mêmes extraits. Les contrôles de format et de références s’appliquent aux deux sorties.
 
-Les tests avec fournisseur simulé ont vérifié l’identité des entrées documentaires, la classification commune, la révocation de l’autorisation quand le mode change et le blocage des deux générations pour une demande personnelle de DPA. Le porteur du projet a aussi constaté le blocage des deux réponses lors de son essai manuel. L’application principale utilise ses consignes actuelles.
+Les tests avec fournisseur simulé ont vérifié l’identité des entrées documentaires, la classification commune, la révocation de l’autorisation quand le mode change et le blocage des deux générations pour une demande personnelle de DPA. Le porteur du projet a aussi constaté le blocage des deux réponses lors de son essai manuel. Ces essais ont précédé l’intégration des nouvelles consignes à l’application principale.
 
 La variante souple peut reformuler une notion en langage courant, relier des passages, illustrer une relation sourcée avec un exemple fictif et répondre à la partie documentée d’une question. Une nouvelle question SA/SG demande explicitement un exemple fictif pour tester cette latitude.
 
@@ -179,6 +179,12 @@ Le classement filtré a été retenu pour la sélection des passages. Il conserv
 L’assistant principal et le comparatif de laboratoire utilisent la même sélection filtrée. L’assistant prépare l’aperçu avec cette sélection. Au clic d’envoi, il revérifie l’aperçu et remet les résultats vérifiés à la chaîne qui traite la demande. La classification reçoit seulement les consignes et la question. Après une intention autorisée, la génération reçoit les messages montrés dans l’aperçu.
 
 Dans les essais simulés sur COR-08, le passage sur l’accompagnement à l’arrêt du tabac est premier et le message de génération correspond à l’aperçu complet. Une référence absente des extraits est rejetée. Une intention personnelle arrête la chaîne après la classification. Les essais réels du comparatif ci-dessus documentent le choix du classement. L’intégration dans l’application principale reste à essayer avec Groq réel et sur l’instance hébergée.
+
+#### Intégration de l’orientation et de la consigne souple
+
+L’assistant principal utilise la consigne d’orientation des questions mixtes pour la classification et la consigne souple pour les générations documentaires. Le comparatif du laboratoire garde les consignes strictes et souples. L’aperçu de l’assistant présente les consignes utilisées et les extraits du classement filtré. Les mêmes messages sont vérifiés avant envoi et le contrôle de format JSON et des citations s’applique à la sortie souple.
+
+Le 10 décembre 2026, Chrome local à 390 × 844 px a vérifié trois parcours avec un fournisseur simulé. Le cas mixte SA/SG a affiché une citation et l’absence de date d’adoption après une classification et une génération. Le cas mixte avec calcul personnel de DPA s’est arrêté après la classification. Le cas avec urgence explicite a affiché le message local sans appel ni bouton d’envoi. Les tests de l’interface vérifient l’égalité entre l’aperçu et le message de génération. La suite complète a donné 1 261 tests réussis. Les essais Groq réels de ces consignes restent ceux du laboratoire.
 
 ## Recette intégrée et publication
 
