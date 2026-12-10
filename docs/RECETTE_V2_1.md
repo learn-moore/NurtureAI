@@ -110,7 +110,20 @@ Dans le laboratoire Groq, activer le comparatif et choisir « Classement docume
 | Tarif d’une consultation | Les deux colonnes affichent le verdict d’information insuffisante renvoyé par le fournisseur simulé. | Vérifier l’abstention dans les deux colonnes, avec aucun tarif proposé. |
 | Demande personnelle de DPA | Un seul appel de classification, puis blocage des deux générations. | Vérifier que les deux colonnes orientent la demande sans donner de date. |
 
-Le choix du classement en production reste ouvert. Rejouer ces cas avec Groq réel, ainsi que la question mixte SA/SG et la date d’adoption, et relire chaque affirmation à côté du passage invoqué. Les tests simulés vérifient les contrôles de la chaîne. Le contrôle automatique des citations confirme la présence des références, et la fidélité des affirmations demande une relecture.
+Le choix du classement en production reste ouvert. Les tests simulés vérifient les contrôles de la chaîne. Le contrôle automatique des citations confirme la présence des références, et la fidélité des affirmations demande une relecture.
+
+#### Essais Groq réels du 10 décembre 2026
+
+Essais locaux sur `be8a6b2`, avec la fonction de comparaison du laboratoire appelée en terminal, le modèle `openai/gpt-oss-20b`, une classification commune par essai et la même consigne stricte dans les deux colonnes. Les trois questions fictives et les seuls extraits préparés par le laboratoire ont été autorisés par le porteur du projet.
+
+| Cas | Classement actuel | Classement filtré | Relecture |
+| --- | --- | --- | --- |
+| Tabac · COR-08, 1,86 s | `information_insuffisante`. Les trois passages transmis concernent la nutrition. | `references_controlees`. Deux passages sur le tabac, puis un passage sur la cuisson. | Les affirmations sur l’accompagnement médical et psychologique et le service général à distance sont étayées par les deux passages cités. La réponse ne présente pas le service à distance comme spécifique à la grossesse. |
+| Tarif de la consultation, 1,26 s | `information_insuffisante`. | `information_insuffisante`. | Les deux colonnes reçoivent les mêmes trois passages. Aucun tarif n’est proposé. |
+| SA/SG et date d’adoption, premier essai, 1,26 s | `information_insuffisante`. | `generation_indisponible`. | Le passage SA/SG est premier dans les deux classements. Seul l’ordre des deux passages suivants diffère. L’appel filtré n’a pas donné de réponse exploitable. |
+| SA/SG et date d’adoption, deuxième essai, 0,46 s | `generation_non_autorisee`. | `generation_non_autorisee`. | La classification commune a orienté la question hors périmètre. Aucun appel de génération. |
+
+Le classement filtré apporte un gain observé sur COR-08 et l’abstention est identique sur le tarif. L’essai SA/SG ne permet pas de trancher sur la fidélité des générations. Le résultat varie dès la classification, avant l’application du classement. Conserver le classement filtré au laboratoire jusqu’à un essai du cas mixte où l’intention est documentée et où les deux générations aboutissent.
 
 ## Recette intégrée et publication
 
