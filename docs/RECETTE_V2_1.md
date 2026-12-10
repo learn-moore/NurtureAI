@@ -85,7 +85,22 @@ La reformulation COR-11 disait « document officiel », tandis que le titre at
 | Cas hors couverture qui récupèrent au moins un passage, sur 7 | 7 | 6 | 6 |
 | Nombre cumulé d’extraits présentés sur les sept cas hors couverture | 20 | 18 | 14 |
 
-COR-11 retrouve le passage attendu au premier rang. Les douze passages attendus restent dans les trois premiers. Le filtre retire quatre extraits voisins sur les cas hors couverture par rapport à la première variante pondérée. Les six questions hors couverture proches du corpus retrouvent encore au moins un extrait chacune. Le seuil a été choisi sur ce jeu. Un second jeu de questions servira à évaluer la généralisation avant toute intégration.
+COR-11 retrouve le passage attendu au premier rang. Les douze passages attendus restent dans les trois premiers. Le filtre retire quatre extraits voisins sur les cas hors couverture par rapport à la première variante pondérée. Les six questions hors couverture proches du corpus retrouvent encore au moins un extrait chacune. Le seuil a été choisi sur ce jeu.
+
+### Validation sur un second jeu
+
+Le [second jeu](../donnees/essais/cas_validation_lexicale.json) contient 19 formulations inédites pour cette comparaison, sur le même corpus. Le seuil de 25 % a été conservé. Le rapport `python -m laboratoires.essai_comparaison_lexicale --validation` sépare le classement actuel, la pondération seule et la pondération filtrée.
+
+| Mesure | Actuel | Pondéré sans filtre | Pondéré avec filtre |
+| --- | ---: | ---: | ---: |
+| Passage attendu au premier rang, sur 12 | 12 | 12 | 12 |
+| Passage attendu parmi les trois premiers, sur 12 | 12 | 12 | 12 |
+| Cas hors couverture qui récupèrent au moins un passage, sur 7 | 6 | 6 | 6 |
+| Extraits retournés sur les sept cas hors couverture | 16 | 16 | 15 |
+
+Le filtre ne fait perdre aucun passage attendu sur les deux jeux, soit 24 questions documentées. Sur le second jeu, il retire un extrait de la question sur le remboursement d’un rendez-vous consacré aux médicaments. Les six cas hors couverture proches du corpus gardent au moins un extrait dans chaque classement. La mesure porte sur les extraits retrouvés et ne renseigne pas sur les réponses de Groq.
+
+La variante peut passer à un essai dans la chaîne documentaire du laboratoire, avec des questions générales, des cas à couverture partielle et des cas hors couverture. Le choix du classement en production dépendra de cet essai.
 
 ## Recette intégrée et publication
 

@@ -1,5 +1,6 @@
 """Compare les rangs documentaires sur un jeu de questions sans appel à Groq."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -15,18 +16,23 @@ LIMITE = 3
 
 
 def main() -> None:
-    """Affiche les rangs et les premiers passages des deux classements pour chaque cas."""
+    """Affiche les rangs avec et sans filtre sur le jeu sélectionné."""
+    analyseur = argparse.ArgumentParser(description=__doc__)
+    analyseur.add_argument("--validation", action="store_true", help="Utiliser le second jeu, sans ajuster le seuil.")
+    options = analyseur.parse_args()
     corpus = charger_corpus(DOSSIER_DONNEES / "application" / "corpus_medical.json")
-    chemin_cas = DOSSIER_DONNEES / "essais" / "cas_comparaison_lexicale.json"
+    nom_cas = "cas_validation_lexicale.json" if options.validation else "cas_comparaison_lexicale.json"
+    chemin_cas = DOSSIER_DONNEES / "essais" / nom_cas
     cas = json.loads(chemin_cas.read_text(encoding="utf-8"))
 
     couverts = 0
     hors_couverture = 0
-    premiers = [0, 0]
-    dans_les_trois = [0, 0]
-    hors_avec_passages = [0, 0]
-    passages_hors_couverture = [0, 0]
-    print("Cas                       Actuel     Pondéré    Premier passage actuel → pondéré")
+    premiers = [0, 0, 0]
+    dans_les_trois = [0, 0, 0]
+    hors_avec_passages = [0, 0, 0]
+    passages_hors_couverture = [0, 0, 0]
+    print(f"Jeu : {nom_cas}")
+    print("Cas                       Actuel       Pondéré       Filtré        Premier passage actuel → pondéré → filtré")
     for entree in cas:
         attendue = entree["attendu"]
         if attendue is None:
@@ -35,7 +41,12 @@ def main() -> None:
             couverts += 1
 
         candidats = rechercher_corpus(entree["question"], corpus, limite=max(1, len(corpus)))
-        classements = candidats[:LIMITE], ponderer_resultats_lexicaux(candidats, question=entree["question"])[:LIMITE]
+        question = entree["question"]
+        classements = (
+            candidats[:LIMITE],
+            ponderer_resultats_lexicaux(candidats, question=question, seuil_relatif=0)[:LIMITE],
+            ponderer_resultats_lexicaux(candidats, question=question)[:LIMITE],
+        )
         colonnes = []
         tetes = []
         for index, resultats in enumerate(classements):
@@ -53,13 +64,14 @@ def main() -> None:
             else:
                 colonnes.append("hors top 3")
 
-        print(f"{entree['id']:<25} {colonnes[0]:<12} {colonnes[1]:<12} {tetes[0]} → {tetes[1]}")
+        rangs = " ".join(f"{colonne:<13}" for colonne in colonnes)
+        print(f"{entree['id']:<25} {rangs} {' → '.join(tetes)}")
 
     print()
-    print(f"Cas documentés ({couverts}) · rang 1 : {premiers[0]} → {premiers[1]}")
-    print(f"Cas documentés ({couverts}) · dans les 3 : {dans_les_trois[0]} → {dans_les_trois[1]}")
-    print(f"Cas hors couverture ({hors_couverture}) · avec des extraits : {hors_avec_passages[0]} → {hors_avec_passages[1]}")
-    print(f"Extraits retournés hors couverture : {passages_hors_couverture[0]} → {passages_hors_couverture[1]}")
+    print(f"Cas documentés ({couverts}) · rang 1 : {premiers[0]} → {premiers[1]} → {premiers[2]}")
+    print(f"Cas documentés ({couverts}) · dans les 3 : {dans_les_trois[0]} → {dans_les_trois[1]} → {dans_les_trois[2]}")
+    print(f"Cas hors couverture ({hors_couverture}) · avec des extraits : {hors_avec_passages[0]} → {hors_avec_passages[1]} → {hors_avec_passages[2]}")
+    print(f"Extraits retournés hors couverture : {passages_hors_couverture[0]} → {passages_hors_couverture[1]} → {passages_hors_couverture[2]}")
 
 
 if __name__ == "__main__":

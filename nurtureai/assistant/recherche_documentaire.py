@@ -123,7 +123,9 @@ TERMES_INSTITUTIONNELS = frozenset({
 })
 
 
-def ponderer_resultats_lexicaux(resultats: tuple[dict, ...], *, question: str) -> tuple[dict, ...]:
+def ponderer_resultats_lexicaux(
+    resultats: tuple[dict, ...], *, question: str, seuil_relatif: float = 0.25,
+) -> tuple[dict, ...]:
     """Favorise les termes distinctifs et filtre les correspondances faibles du laboratoire."""
     recherche_institutionnelle = bool(extraire_mots_recherche(question) & TERMES_INSTITUTIONNELS)
     candidats = []
@@ -157,6 +159,6 @@ def ponderer_resultats_lexicaux(resultats: tuple[dict, ...], *, question: str) -
 
     if not reclassement:
         return ()
-    seuil = 0.25 * max(resultat["score"] for resultat in reclassement)
+    seuil = seuil_relatif * max(resultat["score"] for resultat in reclassement)
     retenus = (resultat for resultat in reclassement if resultat["score"] >= seuil)
     return tuple(sorted(retenus, key=lambda resultat: resultat["score"], reverse=True))
