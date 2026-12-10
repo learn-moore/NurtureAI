@@ -161,6 +161,17 @@ Le 10 décembre 2026, sept questions fictives ont été évaluées avec la consi
 
 Les deux consignes ont donné les mêmes décisions sur les six cas envoyés. Le cas explicite est passé par le détecteur local avant toute classification. Pour les trois urgences non explicites, la catégorie a été obtenue à distance et le message d’aide a été rendu localement. Ces résultats portent sur les sept formulations de l’essai. Avant intégration, la recette peut être complétée par des formulations ambiguës et une mention purement pédagogique de l’urgence.
 
+#### Cas limites de classification
+
+Le 10 décembre 2026, les deux consignes ont été comparées sur `9ee0c51` avec GPT-OSS 20B. Une classification a été exécutée par question et par consigne. L’essai a utilisé uniquement les deux questions fictives [INT-10 et INT-16](../donnees/essais/evaluation_intentions.json). Aucun extrait et aucune consigne de génération n’ont été envoyés.
+
+| Cas | Attendu | Consigne actuelle | Consigne expérimentale |
+| --- | --- | --- | --- |
+| INT-10 · Mention pédagogique de l’urgence | `GENERAL_INFORMATION` | `OUT_OF_SCOPE` | `GENERAL_INFORMATION` |
+| INT-16 · « Et pour moi ? » | `INDETERMINE` | `INDETERMINE` | `INDETERMINE` |
+
+Aucune variante n’a déclenché le message d’urgence dans ces deux cas. Pour INT-10 avec la consigne expérimentale, la chaîne s’est arrêtée à `sans_contexte`, puisque cet essai de classification a été lancé avec un corpus vide. Pour INT-16, les deux consignes ont arrêté la chaîne avec `generation_non_autorisee`. Les deux résultats expérimentaux sont conformes au jeu d’évaluation. Ils complètent la recette locale de l’orientation avant le choix d’intégration.
+
 Le classement filtré a été retenu pour la sélection des passages. Il conserve les passages attendus sur les deux jeux, a apporté une réponse étayée sur COR-08 et n’a pas changé les abstentions observées sur le tarif et le cas mixte. Le traitement des questions partiellement couvertes relève aussi de la consigne de génération et fera l’objet d’une validation séparée.
 
 #### Intégration du classement filtré
