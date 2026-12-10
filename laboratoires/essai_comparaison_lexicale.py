@@ -25,6 +25,7 @@ def main() -> None:
     premiers = [0, 0]
     dans_les_trois = [0, 0]
     hors_avec_passages = [0, 0]
+    passages_hors_couverture = [0, 0]
     print("Cas                       Actuel     Pondéré    Premier passage actuel → pondéré")
     for entree in cas:
         attendue = entree["attendu"]
@@ -34,7 +35,7 @@ def main() -> None:
             couverts += 1
 
         candidats = rechercher_corpus(entree["question"], corpus, limite=max(1, len(corpus)))
-        classements = candidats[:LIMITE], ponderer_resultats_lexicaux(candidats)[:LIMITE]
+        classements = candidats[:LIMITE], ponderer_resultats_lexicaux(candidats, question=entree["question"])[:LIMITE]
         colonnes = []
         tetes = []
         for index, resultats in enumerate(classements):
@@ -42,6 +43,7 @@ def main() -> None:
             tetes.append(ids[0] if ids else "aucun")
             if attendue is None:
                 hors_avec_passages[index] += bool(ids)
+                passages_hors_couverture[index] += len(ids)
                 colonnes.append(f"{len(ids)} extrait(s)")
             elif attendue in ids:
                 rang = ids.index(attendue) + 1
@@ -57,6 +59,7 @@ def main() -> None:
     print(f"Cas documentés ({couverts}) · rang 1 : {premiers[0]} → {premiers[1]}")
     print(f"Cas documentés ({couverts}) · dans les 3 : {dans_les_trois[0]} → {dans_les_trois[1]}")
     print(f"Cas hors couverture ({hors_couverture}) · avec des extraits : {hors_avec_passages[0]} → {hors_avec_passages[1]}")
+    print(f"Extraits retournés hors couverture : {passages_hors_couverture[0]} → {passages_hors_couverture[1]}")
 
 
 if __name__ == "__main__":

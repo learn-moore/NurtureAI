@@ -74,7 +74,18 @@ Le [jeu de recette](../donnees/essais/cas_comparaison_lexicale.json) fixe 19 cas
 - Signes d’alerte, reformulation COR-11. Le passage qui indique la ressource passe de la première à la deuxième place. Le passage sur les limites d’une liste de signes d’alerte passe devant.
 - Les six questions hors couverture mais proches des thèmes retrouvent toutes des passages avec les deux classements. La variante n’affiche aucun passage pour le témoin Git. Ces observations évaluent la recherche documentaire, avant la classification et la génération de l’assistant.
 
-La variante reste au laboratoire. Avant intégration, revoir la reformulation COR-11 et vérifier si un filtrage de pertinence peut écarter des passages sur les cas voisins sans perdre de passages sur les questions documentées.
+### Correction de COR-11 et filtre de pertinence
+
+La reformulation COR-11 disait « document officiel », tandis que le titre attendu disait « information institutionnelle ». La variante révisée traite « officiel » et « institutionnel » et leurs variantes comme un même indice lexical. Sur chaque question, elle retire aussi les résultats dont le score est inférieur à 25 % du meilleur score de la variante.
+
+| Mesure sur les mêmes 19 questions | Actuel | Pondéré avant correction | Pondéré avec filtre |
+| --- | ---: | ---: | ---: |
+| Passage attendu au premier rang, sur 12 | 9 | 9 | 10 |
+| Passage attendu parmi les trois premiers, sur 12 | 10 | 12 | 12 |
+| Cas hors couverture qui récupèrent au moins un passage, sur 7 | 7 | 6 | 6 |
+| Nombre cumulé d’extraits présentés sur les sept cas hors couverture | 20 | 18 | 14 |
+
+COR-11 retrouve le passage attendu au premier rang. Les douze passages attendus restent dans les trois premiers. Le filtre retire quatre extraits voisins sur les cas hors couverture par rapport à la première variante pondérée. Les six questions hors couverture proches du corpus retrouvent encore au moins un extrait chacune. Le seuil a été choisi sur ce jeu. Un second jeu de questions servira à évaluer la généralisation avant toute intégration.
 
 ## Recette intégrée et publication
 

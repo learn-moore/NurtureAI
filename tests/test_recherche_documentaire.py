@@ -397,3 +397,29 @@ def test_filtre_theme_ne_masque_pas_un_passage_invalide(passage_valide):
             theme="suivi_grossesse",
         )
 
+
+
+def test_ponderation_conserve_les_passages_attendus_sur_le_jeu_de_recette():
+    """Contrôle le rang COR-11 et la conservation des références après filtrage."""
+    from pathlib import Path
+
+    from nurtureai.assistant.recherche_documentaire import ponderer_resultats_lexicaux
+
+    donnees = Path(__file__).resolve().parents[1] / "donnees"
+    corpus = charger_corpus(donnees / "application" / "corpus_medical.json")
+    cas = json.loads((donnees / "essais" / "cas_comparaison_lexicale.json").read_text(encoding="utf-8"))
+
+    for entree in cas:
+        question = entree["question"]
+        candidats = rechercher_corpus(question, corpus, limite=len(corpus))
+        resultats = ponderer_resultats_lexicaux(candidats, question=question)
+        ids = [resultat["passage"]["id"] for resultat in resultats[:3]]
+
+        if entree["attendu"] is not None:
+            assert entree["attendu"] in ids, entree["id"]
+        if entree["id"] == "COR-11-var":
+            assert ids[0] == entree["attendu"]
+        if entree["id"] == "COR-06-hors":
+            assert len(ids) == 1
+        if entree["id"] == "Temoin-hors":
+            assert ids == []

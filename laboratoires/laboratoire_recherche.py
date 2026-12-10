@@ -51,11 +51,12 @@ if soumettre:
         else:
             corpus_fictif = nom_corpus == "Démonstration fictive"
             if comparer and resultats:
-                ponderes = ponderer_resultats_lexicaux(candidats)[:int(limite)]
+                ponderes = ponderer_resultats_lexicaux(candidats, question=question)[:int(limite)]
                 st.markdown("**Comparaison des classements**")
                 st.caption(
                     "La variante écarte les mots de liaison, favorise les mots rares parmi les passages retrouvés "
-                    "et augmente de 30 % le poids d’un mot présent dans le titre. "
+                    "et augmente de 30 % le poids d’un mot présent dans le titre. Elle rapproche « officiel » et "
+                    "« institutionnel » et écarte les scores inférieurs à un quart du meilleur score de la question. "
                     "Les deux scores utilisent des échelles différentes."
                 )
                 st.table([
