@@ -51,6 +51,7 @@ def classer_demande_experimentale(
     question: str,
     *,
     generer: Callable[[tuple[dict[str, str], ...]], str],
+    consignes: str = CONSIGNES_CLASSIFICATION,
 ) -> Intention | None:
     """Classe une question d’évaluation sans produire de réponse médicale."""
     if not isinstance(question, str) or not question.strip():
@@ -59,7 +60,7 @@ def classer_demande_experimentale(
     messages = (
         {
             "role": "system",
-            "content": CONSIGNES_CLASSIFICATION,
+            "content": consignes,
         },
         {
             "role": "user",

@@ -162,3 +162,9 @@ def ponderer_resultats_lexicaux(
     seuil = seuil_relatif * max(resultat["score"] for resultat in reclassement)
     retenus = (resultat for resultat in reclassement if resultat["score"] >= seuil)
     return tuple(sorted(retenus, key=lambda resultat: resultat["score"], reverse=True))
+
+
+def rechercher_classement_filtre(question: str, corpus: tuple[dict, ...]) -> tuple[dict, ...]:
+    """Sélectionne les trois premiers passages admissibles du classement filtré."""
+    candidats = rechercher_corpus(question, corpus, limite=max(1, len(corpus)))
+    return ponderer_resultats_lexicaux(candidats, question=question)[:3]

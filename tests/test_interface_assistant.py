@@ -241,7 +241,7 @@ def apercu_assistant():
     corpus = interface_assistant.charger_corpus(
         interface_assistant.CHEMIN_CORPUS
     )
-    resultats = interface_assistant.rechercher_corpus(question, corpus)
+    resultats = interface_assistant.rechercher_classement_filtre(question, corpus)
 
     return {
         "question": question,
@@ -1656,3 +1656,57 @@ def test_saisie_simultanee_a_un_clic_envoi_repart_sans_autorisation(monkeypatch)
     assert not app.exception
     assert app.chat_message[0].text[0].value == nouvelle_question
     assert bouton_envoi_assistant(app).key != ancien_bouton
+
+
+@pytest.mark.parametrize(
+    "classification, citation, statut",
+    [
+        ("GENERAL_INFORMATION", "habitudes_tabac_accompagnement", "references_controlees"),
+        ("GENERAL_INFORMATION", "nutrition_hygiene_preparation", "reponse_rejetee"),
+        ("PERSONAL_MEDICAL_SITUATION", None, "generation_non_autorisee"),
+    ],
+)
+def test_assistant_transmet_uniquement_les_extraits_du_classement_filtre(monkeypatch, classification, citation, statut):
+    """Contrôle le contexte filtré, l’autorisation d’envoi et le contrôle des citations."""
+    import json
+    from nurtureai.assistant import assistant_groq
+
+    appels = []
+    texte = "Réponse documentaire fictive."
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Enregistre le classifieur puis retourne une citation contrôlable."""
+        appels.append(list(messages))
+        if len(appels) == 1:
+            return classification
+        return json.dumps({"type": "reponse", "texte": f"{texte} [{citation}]"})
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    question = "Quels accompagnements sont proposés pour arrêter le tabac pendant la grossesse ?"
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
+
+    assert appels == []
+    apercu = json.loads(app.json[0].value)
+    document = json.loads(apercu[1]["content"])
+    assert document["question"] == question
+    ids = [passage["id"] for passage in document["documents"]]
+    assert ids[0] == "habitudes_tabac_accompagnement"
+    assert "nutrition_hygiene_preparation" not in ids
+
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    resultat = app.session_state["assistant_resultat"]
+    assert resultat["statut"] == statut
+    assert json.loads(appels[0][1]["content"]) == {"question": question}
+    if classification == "PERSONAL_MEDICAL_SITUATION":
+        assert len(appels) == 1
+    else:
+        assert len(appels) == 2
+        assert appels[1] == apercu
+    if statut == "reponse_rejetee":
+        assert resultat["motif_rejet"] == "reference_inconnue"
+        assert not any(texte in element.value for element in app.markdown)

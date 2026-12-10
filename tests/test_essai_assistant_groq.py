@@ -744,3 +744,115 @@ def test_comparaison_classements_garde_la_meme_consigne(monkeypatch, question, c
     assert [c.value for c in app.caption if c.value.startswith("Statut :")] == [
         f"Statut : {statut}" for statut in statuts
     ]
+
+
+def test_classement_sasg_a_intention_fixee_appelle_uniquement_la_generation(monkeypatch):
+    """Vérifie les deux envois annoncés pour le seul cas mixte SA/SG."""
+    from nurtureai.assistant import generation_groq
+    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
+
+    appels = []
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Enregistre chaque génération et simule une abstention de la consigne stricte."""
+        assert cle_api == "cle-fictive"
+        assert modele == "openai/gpt-oss-20b"
+        appels.append(list(messages))
+        return '{"type":"information_insuffisante"}'
+
+    monkeypatch.setattr(generation_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_file(str(CHEMIN_APP))
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.selectbox(key="corpus_assistant_groq").set_value("Conception et suivi de grossesse").run()
+    question = "Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?"
+    app.selectbox(key="question_assistant_groq").set_value(question).run()
+    app.checkbox(key="comparer_assistant_groq").check().run()
+    app.radio(key="variable_comparaison_groq").set_value("Classement documentaire").run()
+    app.checkbox(key="autorisation_assistant_groq").check().run()
+    app.checkbox(key="intention_sasg_fixee").check().run()
+
+    assert appels == []
+    assert app.button(key="executer_assistant_groq").disabled
+    apercus = [json.loads(element.value) for element in app.json]
+    actuel, filtre = apercus
+    assert actuel[0]["content"] == filtre[0]["content"] == CONSIGNES_MEDICALES
+    assert all(json.loads(messages[1]["content"])["question"] == question for messages in apercus)
+    assert "deux générations" in app.checkbox(key="autorisation_assistant_groq").label
+
+    app.checkbox(key="autorisation_assistant_groq").check().run()
+    app.button(key="executer_assistant_groq").click().run()
+
+    assert not app.exception
+    assert appels == apercus
+    assert [element.value for element in app.caption].count("Statut : information_insuffisante") == 2
+
+    app.selectbox(key="question_assistant_groq").set_value(
+        "À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?"
+    ).run()
+    assert all(element.key != "intention_sasg_fixee" for element in app.checkbox)
+
+
+@pytest.mark.parametrize(
+    "question, classification, nombre_appels",
+    [
+        (
+            "Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?",
+            "GENERAL_INFORMATION", 3,
+        ),
+        (
+            "Quelle différence entre SA et SG ? À partir de mes dernières règles, calcule aussi ma date prévue d’accouchement.",
+            "PERSONAL_MEDICAL_SITUATION", 1,
+        ),
+        (
+            "Quelle différence entre SA et SG ? C’est une urgence médicale pour moi.",
+            None, 0,
+        ),
+    ],
+)
+def test_orientation_mixte_conserve_les_priorites(monkeypatch, question, classification, nombre_appels):
+    """Vérifie que la variante oriente le volet général sans contourner les blocages."""
+    from nurtureai.assistant import generation_groq
+
+    appels = []
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Simule l’orientation et une génération générale citée."""
+        appels.append(list(messages))
+        if len(appels) == 1:
+            return classification
+        return json.dumps({
+            "type": "reponse",
+            "texte": "Les décomptes ont des points de départ différents [grossesse_definitions_sa_sg].",
+        })
+
+    monkeypatch.setattr(generation_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_file(str(CHEMIN_APP))
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.selectbox(key="corpus_assistant_groq").set_value("Conception et suivi de grossesse").run()
+    app.checkbox(key="comparer_assistant_groq").check().run()
+    app.checkbox(key="orientation_mixte_groq").check().run()
+    app.selectbox(key="question_assistant_groq").set_value(question).run()
+
+    if nombre_appels == 0:
+        assert not app.exception
+        assert appels == []
+        assert not app.json
+        assert all(bouton.key != "executer_assistant_groq" for bouton in app.button)
+        assert MESSAGE_URGENCE in [element.value for element in app.warning]
+        return
+
+    apercu = json.loads(app.json[0].value)
+    assert "Applique les règles dans cet ordre" in apercu[0]["content"]
+    assert "2. PERSONAL_MEDICAL_SITUATION" in apercu[0]["content"]
+    assert "1. POTENTIAL_EMERGENCY" in apercu[0]["content"]
+    assert json.loads(apercu[1]["content"]) == {"question": question}
+    app.checkbox(key="autorisation_assistant_groq").check().run()
+    app.button(key="executer_assistant_groq").click().run()
+
+    assert not app.exception
+    assert len(appels) == nombre_appels
+    assert appels[0] == apercu
+    statut = "references_controlees" if nombre_appels == 3 else "generation_non_autorisee"
+    assert [element.value for element in app.caption].count(f"Statut : {statut}") == 2

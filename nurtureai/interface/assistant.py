@@ -8,7 +8,7 @@ from uuid import uuid4
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from nurtureai.assistant.messages_assistant import preparer_messages
-from nurtureai.assistant.recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.recherche_documentaire import rechercher_classement_filtre
 from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION
 from nurtureai.assistant.assistant_groq import traiter_demande_groq
 from nurtureai.rendez_vous.fiches_rendez_vous import PreparationRendezVousUrgente
@@ -50,12 +50,10 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
     La classification utilise le modèle fixe, puis la génération admissible utilise
     le modèle sélectionné. La confirmation d’envoi est gérée par l’appelant.
     """
+    resultats = rechercher_classement_filtre(apercu["question"], apercu["corpus"])
     messages_attendus = preparer_messages(
         apercu["question"],
-        rechercher_corpus(
-            apercu["question"],
-            apercu["corpus"],
-        ),
+        resultats,
         mode="medical",
     )
 
@@ -77,6 +75,7 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
         modele=modele_selectionne,
         modele_classification=MODELE,
         mode="medical",
+        rechercher=lambda _question, _corpus: resultats,
     )
 
 
@@ -155,7 +154,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     if renouveler_apercu:
         try:
             corpus = charger_corpus(CHEMIN_CORPUS)
-            resultats = rechercher_corpus(question, corpus)
+            resultats = rechercher_classement_filtre(question, corpus)
             messages = preparer_messages(
                 question,
                 resultats,

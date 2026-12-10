@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from functools import partial
 
 from nurtureai.assistant.assistant_documentaire import traiter_demande
@@ -19,6 +20,7 @@ def traiter_demande_groq(
     modele_classification: str | None = None,
     urgence_signalee: bool = False,
     mode: str = "laboratoire",
+    rechercher: Callable[[str, tuple[dict, ...]], tuple[dict, ...]] | None = None,
 ) -> dict:
     """Relie la chaîne documentaire aux adaptateurs distants."""
     appel_distant = partial(
@@ -52,6 +54,7 @@ def traiter_demande_groq(
             generer=generer,
             urgence_signalee=urgence_signalee,
             mode=mode,
+            rechercher=rechercher,
         )
     except RequeteGroqRefusee:
         return {
