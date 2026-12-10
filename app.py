@@ -6,7 +6,7 @@ from datetime import (
     datetime,
     timezone,
 )
-from nurtureai.interface.cle_groq import afficher_reglage_groq
+from nurtureai.interface.cle_groq import afficher_reglage_groq, synchroniser_cle_groq
 from nurtureai.interface.etat_session import (
     initialiser_session,
     annuler_confirmation_import,
@@ -192,6 +192,9 @@ message_effacement = st.session_state.pop("message_effacement", None)
 
 if message_effacement:
     st.success(message_effacement)
+
+with st.sidebar:
+    synchroniser_cle_groq()
 
 page.run()
 

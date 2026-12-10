@@ -1,6 +1,7 @@
 import streamlit as st
 
 from collections.abc import Callable
+from nurtureai.stockage.stockage_cle_groq import CLE_STOCKAGE_GROQ
 
 _composant_stockage = st.components.v2.component( # type: ignore
     "nurtureai_essai_stockage",
@@ -134,6 +135,7 @@ _composant_stockage = st.components.v2.component( # type: ignore
 
                 try {
                     await modifierSousVerrou(() => {
+                        localStorage.removeItem(data.cle_stockage_groq);
                         localStorage.removeItem(cle);
                         texteReference = "";
 
@@ -203,6 +205,7 @@ def afficher_stockage_navigateur(
             "texte_reference": etat_composant.get("texte"),
             "json_exemple": json_propose,
             "cle_stockage": cle_stockage,
+            "cle_stockage_groq": CLE_STOCKAGE_GROQ,
             "sauvegarde_auto": sauvegarde_auto,
         },
         on_texte_change=lambda: None,

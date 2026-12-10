@@ -1,13 +1,18 @@
-"""Réglage de la clé Groq personnelle pour la session Streamlit."""
+"""Réglage de la clé Groq personnelle et mémorisation facultative."""
+
+from uuid import uuid4
 
 import streamlit as st
 
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 from nurtureai.assistant.generation_groq import CleGroqRefusee, verifier_cle_groq
+from nurtureai.stockage.stockage_cle_groq import synchroniser_stockage_cle_groq
 
 
 CLE_SESSION = "groq_cle_personnelle"
 CLE_SAISIE = "groq_saisie_cle"
+CLE_OPERATION = "groq_operation_stockage"
+CLE_ORIGINE = "groq_origine_cle"
 MESSAGE_CLE_REFUSEE = "Groq a refusé la clé API. Vérifiez-la dans « Clé Groq » dans le menu latéral."
 
 
@@ -24,6 +29,10 @@ def retirer_cle_groq() -> None:
     st.session_state.pop(CLE_SESSION, None)
     st.session_state.pop(CLE_SAISIE, None)
     st.session_state.pop("groq_erreur_verification", None)
+    memorisee = st.session_state.get(CLE_ORIGINE) == "navigateur"
+    st.session_state[CLE_ORIGINE] = "session"
+    if memorisee or st.session_state.get("groq_retrait_a_reessayer"):
+        st.session_state[CLE_OPERATION] = {"id": uuid4().hex, "cle": None}
 
 
 def enregistrer_cle_groq() -> None:
@@ -43,22 +52,69 @@ def enregistrer_cle_groq() -> None:
         st.session_state["groq_erreur_verification"] = "La vérification est temporairement indisponible. Réessayez dans un instant."
     else:
         st.session_state[CLE_SESSION] = cle
+        memoriser = st.session_state.get("groq_memoriser_cle", False)
+        memorisee_avant = st.session_state.get(CLE_ORIGINE) == "navigateur"
+        st.session_state[CLE_ORIGINE] = "navigateur" if memoriser else "session"
+        if memoriser or memorisee_avant or st.session_state.get("groq_retrait_a_reessayer"):
+            st.session_state[CLE_OPERATION] = {"id": uuid4().hex, "cle": cle if memoriser else None}
+
+
+def synchroniser_cle_groq() -> None:
+    """Applique la clé mémorisée et traite les confirmations de stockage."""
+    operation = st.session_state.get(CLE_OPERATION)
+    retour = synchroniser_stockage_cle_groq(operation)
+    if retour is None:
+        return
+
+    if operation is not None:
+        if retour.get("operation") != operation["id"]:
+            return
+        st.session_state.pop(CLE_OPERATION, None)
+        if retour["erreur"]:
+            st.session_state[CLE_ORIGINE] = "session"
+            st.session_state["groq_erreur_stockage"] = (
+                "La copie navigateur n’a pas pu être retirée. Réessayez depuis ce menu."
+                if operation["cle"] is None
+                else "La clé est active pour cette session. Le navigateur n’a pas pu la mémoriser."
+            )
+            st.session_state["groq_retrait_a_reessayer"] = operation["cle"] is None
+            return
+        st.session_state.pop("groq_erreur_stockage", None)
+        st.session_state.pop("groq_retrait_a_reessayer", None)
+
+    if st.session_state.get(CLE_ORIGINE) != "session" and not retour["erreur"]:
+        if retour["cle"]:
+            st.session_state[CLE_SESSION] = retour["cle"]
+            st.session_state[CLE_ORIGINE] = "navigateur"
+        else:
+            st.session_state.pop(CLE_SESSION, None)
+            st.session_state.pop(CLE_ORIGINE, None)
 
 
 def afficher_reglage_groq() -> None:
     """Affiche les commandes de saisie et de retrait de la clé partagée par les fonctions IA."""
     with st.sidebar.popover("Clé Groq", icon=":material/key:"):
-        st.caption("La clé personnelle est utilisée pour l’assistant et la préparation IA des rendez-vous pendant cette session.")
+        st.caption("La clé personnelle est utilisée pour l’assistant et la préparation IA des rendez-vous.")
         if st.session_state.get(CLE_SESSION):
             st.success("Clé personnelle vérifiée et active pour cette session.")
-            st.button("Retirer ma clé", key="groq_retirer_cle", on_click=retirer_cle_groq)
+            if st.session_state.get(CLE_ORIGINE) == "navigateur" and CLE_OPERATION not in st.session_state:
+                st.caption("Clé mémorisée sur ce navigateur.")
         else:
             st.caption("La configuration de l’application est utilisée lorsqu’elle est disponible.")
+        if st.session_state.get(CLE_SESSION) or st.session_state.get("groq_retrait_a_reessayer"):
+            st.button("Retirer ma clé", key="groq_retirer_cle", on_click=retirer_cle_groq)
 
         with st.form("groq_formulaire_cle", clear_on_submit=True):
             st.text_input("Clé API Groq personnelle", type="password", key=CLE_SAISIE)
+            st.checkbox(
+                "Mémoriser sur ce navigateur",
+                key="groq_memoriser_cle",
+                help="La clé sera stockée sans chiffrement dans le stockage local de ce site. À utiliser sur un navigateur privé.",
+            )
             st.form_submit_button("Vérifier et utiliser", key="groq_utiliser_cle", on_click=enregistrer_cle_groq)
 
         erreur = st.session_state.get("groq_erreur_verification")
         if erreur:
             st.error(erreur)
+        if erreur_stockage := st.session_state.get("groq_erreur_stockage"):
+            st.warning(erreur_stockage)
