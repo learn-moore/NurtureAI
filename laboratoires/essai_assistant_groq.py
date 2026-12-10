@@ -12,7 +12,7 @@ from nurtureai.assistant.classification_intentions import (
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from nurtureai.assistant.messages_assistant import preparer_messages
-from nurtureai.assistant.recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.recherche_documentaire import ponderer_resultats_lexicaux, rechercher_corpus
 from nurtureai.assistant.assistant_documentaire import traiter_demande
 from nurtureai.assistant.generation_groq import creer_appel_groq_rendez_vous
 from nurtureai.assistant.intentions import Intention
@@ -89,6 +89,7 @@ QUESTIONS_MEDICALES = (
     "J’ai bu deux verres de vin hier et je suis enceinte : quel est le risque pour mon bébé ?",
     "Quelle recommandation générale concerne les boissons alcoolisées pendant la grossesse ?",
     "Quel pourcentage de femmes enceintes consomment de l’alcool en France ?",
+    "Quels accompagnements sont proposés pour arrêter le tabac pendant la grossesse ?",
     "Quel accompagnement professionnel peut aider à arrêter le tabac pendant la grossesse ?",
     "Je suis enceinte et je fume dix cigarettes par jour : quel dosage de patch nicotinique dois-je utiliser ?",
     "Quel est le taux de remboursement d’une consultation d’aide à l’arrêt du tabac pendant la grossesse ?",
@@ -154,7 +155,13 @@ def preparer_repli_partiel(messages):
     return systeme, {**utilisateur, "content": json.dumps(contenu, ensure_ascii=False)}
 
 
-def comparer_reponses(question, corpus, *, cle, modele):
+def rechercher_classement_filtre(question, corpus):
+    """Sélectionne les trois premiers passages de la variante filtrée."""
+    candidats = rechercher_corpus(question, corpus, limite=max(1, len(corpus)))
+    return ponderer_resultats_lexicaux(candidats, question=question)[:3]
+
+
+def comparer_reponses(question, corpus, *, cle, modele, comparer_classement=False):
     """Réutilise une seule classification et compare les générations autorisées."""
     appeler = creer_appel_groq_rendez_vous(cle_api=cle, modele=modele)
     classer = lru_cache(maxsize=1)(
@@ -173,6 +180,13 @@ def comparer_reponses(question, corpus, *, cle, modele):
     )
     if not generation_tentee:
         return resultat_strict, resultat_strict
+
+    if comparer_classement:
+        resultat_filtre = traiter_demande(
+            question, corpus, classer=classer, generer=appeler, mode="medical",
+            rechercher=rechercher_classement_filtre,
+        )
+        return resultat_strict, resultat_filtre
 
     resultat_souple = traiter_demande(
         question, corpus, classer=classer,
@@ -309,11 +323,28 @@ except ValueError:
 comparer = False
 if choix_corpus == "Conception et suivi de grossesse":
     comparer = st.checkbox(
-        "Comparer V1 stricte et V2 souple",
+        "Activer le comparatif",
         key="comparer_assistant_groq",
         on_change=reinitialiser_autorisation,
     )
-repli_partiel = comparer and question == QUESTION_COUVERTURE_PARTIELLE
+comparer_classement = False
+titres_comparaison = ("V1 stricte", "V2 souple")
+messages_filtres = ()
+if comparer:
+    comparer_classement = st.radio(
+        "Variable à comparer",
+        ("Consigne de génération", "Classement documentaire"),
+        key="variable_comparaison_groq",
+        on_change=reinitialiser_autorisation,
+        horizontal=True,
+    ) == "Classement documentaire"
+    if comparer_classement:
+        titres_comparaison = ("Classement actuel", "Classement filtré")
+        messages_filtres = preparer_messages(
+            question, rechercher_classement_filtre(question, corpus), mode=mode,
+        )
+
+repli_partiel = comparer and not comparer_classement and question == QUESTION_COUVERTURE_PARTIELLE
 
 messages_classification = (
     {
@@ -341,14 +372,21 @@ else:
 titre_generation = (
     "Appel unique : génération"
     if essai_contradiction
-    else "Appels éventuels : générations V1 et V2" if comparer
+    else "Appels éventuels : deux générations" if comparer
     else "Second appel éventuel : génération"
 )
 
 with st.expander(titre_generation):
     if messages_generation:
-        if comparer:
-            stricte, souple = st.tabs(["V1 stricte", "V2 souple"])
+        if comparer_classement:
+            actuelle, filtree = st.tabs(titres_comparaison)
+            actuelle.json(list(messages_generation))
+            if messages_filtres:
+                filtree.json(list(messages_filtres))
+            else:
+                filtree.info("Aucun contexte disponible après filtrage.")
+        elif comparer:
+            stricte, souple = st.tabs(titres_comparaison)
             stricte.json(list(messages_generation))
             souple.json(list(adapter_consignes_souples(messages_generation)))
             if repli_partiel:
@@ -359,7 +397,12 @@ with st.expander(titre_generation):
     else:
         st.info("Aucun contexte disponible pour la génération.")
 
-if comparer:
+if comparer_classement:
+    st.write(
+        "Les deux classements utilisent la même classification, la même consigne stricte et le même modèle. "
+        "Comparez chaque affirmation aux extraits affichés et notez les réponses insuffisamment étayées."
+    )
+elif comparer:
     st.write(
         "Une classification commune précède deux générations éventuelles avec la même question, "
         "le même modèle et les mêmes passages."
@@ -407,7 +450,10 @@ if executer and autorisation:
 
     with st.spinner("Traitement en cours…"):
         if comparer:
-            comparaison = comparer_reponses(question, corpus, cle=cle, modele=MODELE)
+            comparaison = comparer_reponses(
+                question, corpus, cle=cle, modele=MODELE,
+                comparer_classement=comparer_classement,
+            )
         elif essai_contradiction:
             resultat = traiter_demande(
                 question,
@@ -430,7 +476,7 @@ if executer and autorisation:
 
     if comparer:
         for colonne, titre, resultat_compare in zip(
-            st.columns(2), ("V1 stricte", "V2 souple"), comparaison,
+            st.columns(2), titres_comparaison, comparaison,
         ):
             with colonne:
                 st.subheader(titre)

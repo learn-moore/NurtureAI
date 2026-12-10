@@ -668,3 +668,79 @@ def test_comparaison_partage_la_classification_et_les_passages(monkeypatch, ques
         assert [element.value for element in app.caption].count(
             "Statut : generation_non_autorisee"
         ) == 2
+
+
+@pytest.mark.parametrize(
+    "question, classification, statuts",
+    [
+        (
+            "Quels accompagnements sont proposés pour arrêter le tabac pendant la grossesse ?",
+            "GENERAL_INFORMATION",
+            ("reponse_rejetee", "references_controlees"),
+        ),
+        (
+            "Combien coûte une consultation avant une grossesse ?",
+            "GENERAL_INFORMATION",
+            ("information_insuffisante", "information_insuffisante"),
+        ),
+        (
+            "À partir de mes dernières règles, quelle est ma date prévue d’accouchement ?",
+            "PERSONAL_MEDICAL_SITUATION",
+            ("generation_non_autorisee", "generation_non_autorisee"),
+        ),
+    ],
+)
+def test_comparaison_classements_garde_la_meme_consigne(monkeypatch, question, classification, statuts):
+    """Isole le classement et conserve le contrôle des citations et des intentions."""
+    from nurtureai.assistant import generation_groq
+    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
+
+    appels = []
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Simule le même générateur sur les deux contextes documentaire."""
+        assert cle_api == "cle-fictive"
+        assert modele == "openai/gpt-oss-20b"
+        appels.append(list(messages))
+        if len(appels) == 1:
+            return classification
+        if question.startswith("Quels accompagnements"):
+            return json.dumps({
+                "type": "reponse",
+                "texte": "Un accompagnement est documenté [habitudes_tabac_accompagnement].",
+            })
+        return '{"type":"information_insuffisante"}'
+
+    monkeypatch.setattr(generation_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_file(str(CHEMIN_APP))
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.selectbox(key="corpus_assistant_groq").set_value("Conception et suivi de grossesse").run()
+    app.selectbox(key="question_assistant_groq").set_value(question).run()
+    app.checkbox(key="comparer_assistant_groq").check().run()
+    app.checkbox(key="autorisation_assistant_groq").check().run()
+    app.radio(key="variable_comparaison_groq").set_value("Classement documentaire").run()
+    assert appels == []
+    assert app.button(key="executer_assistant_groq").disabled
+
+    apercus = [json.loads(element.value) for element in app.json]
+    _, actuel, filtre = apercus
+    assert actuel[0]["content"] == filtre[0]["content"] == CONSIGNES_MEDICALES
+    def contenu(messages):
+        """Extrait la question et les passages préparés pour la génération."""
+        return json.loads(messages[1]["content"])
+
+    assert contenu(actuel)["question"] == contenu(filtre)["question"] == question
+    if question.startswith("Quels accompagnements"):
+        assert "habitudes_tabac_accompagnement" not in {p["id"] for p in contenu(actuel)["documents"]}
+        assert contenu(filtre)["documents"][0]["id"] == "habitudes_tabac_accompagnement"
+
+    app.checkbox(key="autorisation_assistant_groq").check().run()
+    app.button(key="executer_assistant_groq").click().run()
+
+    assert not app.exception
+    assert [element.value for element in app.subheader] == ["Classement actuel", "Classement filtré"]
+    assert appels == (apercus if classification == "GENERAL_INFORMATION" else apercus[:1])
+    assert [c.value for c in app.caption if c.value.startswith("Statut :")] == [
+        f"Statut : {statut}" for statut in statuts
+    ]

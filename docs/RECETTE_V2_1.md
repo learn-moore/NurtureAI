@@ -32,7 +32,7 @@ Les scénarios suivants ont été rejoués dans Chrome local sur une fenêtre de
 
 ## Lot Assistant documentaire
 
-Dans le [laboratoire Groq](../laboratoires/essai_assistant_groq.py), sélectionner « Conception et suivi de grossesse », puis « Comparer V1 stricte et V2 souple ». L’aperçu permet d’inspecter les consignes et les extraits avant d’autoriser jusqu’à trois appels. Une seule classification oriente la demande. Pour une question générale couverte, les deux générations utilisent le même modèle, la même question et les mêmes extraits. Les contrôles de format et de références s’appliquent aux deux sorties.
+Dans le [laboratoire Groq](../laboratoires/essai_assistant_groq.py), sélectionner « Conception et suivi de grossesse », activer le comparatif et choisir « Consigne de génération ». L’aperçu permet d’inspecter les consignes et les extraits avant d’autoriser jusqu’à trois appels. Une seule classification oriente la demande. Pour une question générale couverte, les deux générations utilisent le même modèle, la même question et les mêmes extraits. Les contrôles de format et de références s’appliquent aux deux sorties.
 
 Les tests avec fournisseur simulé ont vérifié l’identité des entrées documentaires, la classification commune, la révocation de l’autorisation quand le mode change et le blocage des deux générations pour une demande personnelle de DPA. Le porteur du projet a aussi constaté le blocage des deux réponses lors de son essai manuel. L’application principale utilise ses consignes actuelles.
 
@@ -100,7 +100,17 @@ Le [second jeu](../donnees/essais/cas_validation_lexicale.json) contient 19 form
 
 Le filtre ne fait perdre aucun passage attendu sur les deux jeux, soit 24 questions documentées. Sur le second jeu, il retire un extrait de la question sur le remboursement d’un rendez-vous consacré aux médicaments. Les six cas hors couverture proches du corpus gardent au moins un extrait dans chaque classement. La mesure porte sur les extraits retrouvés et ne renseigne pas sur les réponses de Groq.
 
-La variante peut passer à un essai dans la chaîne documentaire du laboratoire, avec des questions générales, des cas à couverture partielle et des cas hors couverture. Le choix du classement en production dépendra de cet essai.
+### Comparaison des réponses à consigne fixe
+
+Dans le laboratoire Groq, activer le comparatif et choisir « Classement documentaire ». Les deux colonnes partagent la classification, la consigne stricte et le modèle. L’aperçu montre les passages propres à chaque classement avant toute autorisation. Il affiche la consigne et les messages tels qu’ils seront envoyés, à condition que l’intention autorise la génération.
+
+| Cas | Vérification avec fournisseur simulé | Critère pour Groq réel |
+| --- | --- | --- |
+| COR-08, accompagnement à l’arrêt du tabac | La même citation est rejetée dans la colonne actuelle, où le passage cité manque, et reconnue dans la colonne filtrée, où il est présent. | Vérifier que les affirmations de chaque réponse sont étayées par les extraits qui lui ont été transmis. |
+| Tarif d’une consultation | Les deux colonnes affichent le verdict d’information insuffisante renvoyé par le fournisseur simulé. | Vérifier l’abstention dans les deux colonnes, avec aucun tarif proposé. |
+| Demande personnelle de DPA | Un seul appel de classification, puis blocage des deux générations. | Vérifier que les deux colonnes orientent la demande sans donner de date. |
+
+Le choix du classement en production reste ouvert. Rejouer ces cas avec Groq réel, ainsi que la question mixte SA/SG et la date d’adoption, et relire chaque affirmation à côté du passage invoqué. Les tests simulés vérifient les contrôles de la chaîne. Le contrôle automatique des citations confirme la présence des références, et la fidélité des affirmations demande une relecture.
 
 ## Recette intégrée et publication
 

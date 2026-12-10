@@ -179,6 +179,7 @@ def traiter_demande(
     mode: str = "laboratoire",
     max_caracteres: int = 6000,
     urgence_signalee: bool = False,
+    rechercher: Callable[[str, tuple[dict, ...]], tuple[dict, ...]] | None = None,
 ) -> dict:
     """Traite le signalement d’urgence avant toute classification."""
     if type(urgence_signalee) is not bool:
@@ -228,7 +229,7 @@ def traiter_demande(
     resultats = ()
 
     if autoriser_generation_documentaire(intention):
-        resultats = rechercher_corpus(question, corpus)
+        resultats = (rechercher_corpus if rechercher is None else rechercher)(question, corpus)
 
     try:
         resultat = preparer_reponse_selon_intention(
