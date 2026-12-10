@@ -6,6 +6,7 @@ from datetime import (
     datetime,
     timezone,
 )
+from nurtureai.interface.cle_groq import afficher_reglage_groq
 from nurtureai.interface.etat_session import (
     initialiser_session,
     annuler_confirmation_import,
@@ -193,6 +194,8 @@ if message_effacement:
     st.success(message_effacement)
 
 page.run()
+
+afficher_reglage_groq()
 
 st.sidebar.subheader("Mes données")
 

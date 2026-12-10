@@ -185,7 +185,7 @@ def test_generation_groq_refuse_reponse_inexploitable(
         ),
         (
             401,
-            generation_groq.RequeteGroqRefusee,
+            generation_groq.CleGroqRefusee,
             "La requête Groq a été refusée. Vérifier la configuration de la clé et du modèle.",
         ),
         (
@@ -358,3 +358,39 @@ def test_appel_rendez_vous_masque_erreur_fournisseur(monkeypatch, type_erreur):
         appeler(({"role": "user", "content": "Notes fictives."},))
 
     assert "DETAIL_TECHNIQUE_NON_PUBLIC" not in str(erreur.value)
+
+
+@pytest.mark.parametrize(
+    "statut, exception_attendue",
+    [(200, None), (401, generation_groq.CleGroqRefusee), (403, generation_groq.CleGroqRefusee),
+     (429, GenerationIndisponible), (503, GenerationIndisponible), (None, GenerationIndisponible)],
+)
+def test_verification_cle_lit_les_modeles_sans_generation(monkeypatch, statut, exception_attendue):
+    """La vérification ne transmet que la clé, et distingue refus et indisponibilité."""
+    from contextlib import nullcontext
+
+    appels = []
+    requete = httpx.Request("GET", "https://example.org/models")
+
+    def lister():
+        """Simule la lecture du catalogue des modèles ou une erreur du fournisseur."""
+        appels.append("models.list")
+        if statut is None:
+            raise generation_groq.APIConnectionError(request=requete)
+        if statut != 200:
+            raise generation_groq.APIStatusError(
+                "Détail fictif", response=httpx.Response(statut, request=requete), body=None,
+            )
+
+    def creer_client(**options):
+        """Expose uniquement le catalogue des modèles au vérificateur."""
+        assert options == {"api_key": "cle-fictive", "timeout": 5.0, "max_retries": 0}
+        return nullcontext(SimpleNamespace(models=SimpleNamespace(list=lister)))
+
+    monkeypatch.setattr(generation_groq, "Groq", creer_client)
+    if exception_attendue is None:
+        generation_groq.verifier_cle_groq("cle-fictive")
+    else:
+        with pytest.raises(exception_attendue):
+            generation_groq.verifier_cle_groq("cle-fictive")
+    assert appels == ["models.list"]

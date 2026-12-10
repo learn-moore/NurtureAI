@@ -186,6 +186,12 @@ L’assistant principal utilise la consigne d’orientation des questions mixtes
 
 Le 10 décembre 2026, Chrome local à 390 × 844 px a vérifié trois parcours avec un fournisseur simulé. Le cas mixte SA/SG a affiché une citation et l’absence de date d’adoption après une classification et une génération. Le cas mixte avec calcul personnel de DPA s’est arrêté après la classification. Le cas avec urgence explicite a affiché le message local sans appel ni bouton d’envoi. Les tests de l’interface vérifient l’égalité entre l’aperçu et le message de génération. La suite complète a donné 1 261 tests réussis. Les essais Groq réels de ces consignes restent ceux du laboratoire.
 
+#### Clé Groq personnelle
+
+Le menu latéral « Clé Groq » permet de saisir une clé masquée et de la retirer. « Vérifier et utiliser » demande immédiatement à Groq l’accès au catalogue des modèles, sans transmettre de question ni d’extrait. La clé est activée en session uniquement après un contrôle réussi. Une erreur d’accès ou une indisponibilité de la vérification s’affiche dans le réglage et conserve la clé précédente, si elle existe. La configuration de l’application sert de repli quand elle existe. Le choix du repli pour la publication reste à arbitrer. Les aperçus et les fiches manuelles restent utilisables sans clé.
+
+Les tests automatisés contrôlent la lecture du catalogue seule, les refus d’accès, les indisponibilités, la conservation de la clé précédemment vérifiée, le repli après retrait et l’absence d’envoi documentaire sans clé. Dans Chrome local à 390 px avec un fournisseur simulé, le champ se vide après un essai accepté ou refusé. La clé acceptée reste active après le refus d’une nouvelle clé et peut être retirée. La valeur fictive est absente du stockage navigateur. Aucun appel Groq réel n’a été réalisé lors de cette recette de clé.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

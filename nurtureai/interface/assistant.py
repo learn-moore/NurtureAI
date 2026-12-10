@@ -5,6 +5,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from nurtureai.interface.cle_groq import MESSAGE_CLE_REFUSEE, lire_cle_groq
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from nurtureai.assistant.messages_assistant import preparer_messages
@@ -15,7 +16,7 @@ from nurtureai.rendez_vous.fiches_rendez_vous import PreparationRendezVousUrgent
 from nurtureai.assistant.messages_assistant import preparer_messages_rendez_vous
 from nurtureai.rendez_vous.preparation_rendez_vous import enregistrer_questions_relues, controler_et_proposer_questions
 from nurtureai.rendez_vous.securite_rendez_vous import preparer_controle_rendez_vous
-from nurtureai.assistant.generation_groq import creer_appel_groq_rendez_vous
+from nurtureai.assistant.generation_groq import CleGroqRefusee, creer_appel_groq_rendez_vous
 from nurtureai.rendez_vous.fidelite_rendez_vous import CONSIGNES_FIDELITE_RENDEZ_VOUS
 from nurtureai.rendez_vous.preparation_rendez_vous import controler_proposer_et_verifier_questions
 
@@ -239,9 +240,9 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         st.session_state.pop("assistant_resultat", None)
 
         try:
-            cle = st.secrets["GROQ_API_KEY"]
+            cle = lire_cle_groq()
         except (FileNotFoundError, KeyError):
-            st.error("Le service IA n’est pas configuré.")
+            st.error("Le service IA n’est pas configuré. Ajoutez une clé dans « Clé Groq » dans le menu latéral.")
             return
 
         if not isinstance(cle, str) or not cle.strip():
@@ -283,6 +284,8 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
     """Affiche la réponse ou son statut, puis les sources numérotées dans un bloc séparé."""
     sources = resultat["sources"]
     reponse = resultat["reponse"]
+    if resultat["statut"] == "cle_groq_refusee":
+        reponse = MESSAGE_CLE_REFUSEE
     for numero, source in enumerate(sources, start=1):
         reponse = reponse.replace(f"[{source['id']}]", f"［{numero}］")
 
@@ -512,9 +515,9 @@ def afficher_preparation_rendez_vous(
 
         if activer_groq:
             try:
-                cle = st.secrets["GROQ_API_KEY"]
+                cle = lire_cle_groq()
             except (FileNotFoundError, KeyError):
-                st.error("Le service de préparation IA n’est pas configuré.")
+                st.error("Le service de préparation IA n’est pas configuré. Ajoutez une clé dans « Clé Groq » dans le menu latéral.")
                 return None
 
             if not isinstance(cle, str) or not cle.strip():
@@ -524,6 +527,7 @@ def afficher_preparation_rendez_vous(
             appel = creer_appel_groq_rendez_vous(
                 cle_api=cle,
                 modele=apercu["modele"],
+                signaler_refus_cle=True,
             )
             controler = appel
             generer = appel
@@ -561,6 +565,9 @@ def afficher_preparation_rendez_vous(
                     apercu["fiche"],
                     **options,
                 )
+        except CleGroqRefusee:
+            st.error(MESSAGE_CLE_REFUSEE)
+            return None
         except ValueError:
             st.error("Préparez un nouvel aperçu avant de réessayer.")
             return None

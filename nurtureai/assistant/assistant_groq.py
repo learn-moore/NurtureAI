@@ -4,6 +4,7 @@ from functools import partial
 from nurtureai.assistant.assistant_documentaire import traiter_demande
 from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION, classer_demande_experimentale
 from nurtureai.assistant.generation_groq import (
+    CleGroqRefusee,
     GenerationGroqInterrompue,
     ReponseGroqVide,
     RequeteGroqRefusee,
@@ -58,6 +59,12 @@ def traiter_demande_groq(
             mode=mode,
             rechercher=rechercher,
         )
+    except CleGroqRefusee:
+        return {
+            "statut": "cle_groq_refusee",
+            "reponse": "Groq a refusé la clé API.",
+            "sources": (),
+        }
     except RequeteGroqRefusee:
         return {
             "statut": "requete_refusee",

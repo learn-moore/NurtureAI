@@ -7,6 +7,10 @@ class RequeteGroqRefusee(ValueError):
     """Signale un refus de la requête par le fournisseur."""
 
 
+class CleGroqRefusee(RequeteGroqRefusee):
+    """Signale une erreur d’authentification retournée par Groq."""
+
+
 class GenerationGroqInterrompue(ValueError):
     """Signale une génération qui ne s’est pas terminée normalement."""
 
@@ -22,6 +26,23 @@ class GenerationGroqInterrompue(ValueError):
 
 class ReponseGroqVide(ValueError):
     """Signale une absence de réponse textuelle exploitable."""
+
+
+def verifier_cle_groq(cle_api: str) -> None:
+    """Vérifie que Groq autorise la lecture des modèles, sans lancer de génération."""
+    if not isinstance(cle_api, str) or not cle_api.strip():
+        raise ValueError("La clé API Groq est absente.")
+
+    try:
+        with Groq(api_key=cle_api, timeout=5.0, max_retries=0) as client:
+            client.models.list()
+    except APIStatusError as erreur:
+        if erreur.status_code in (401, 403):
+            raise CleGroqRefusee("Groq a refusé la clé ou ses droits d’accès.") from None
+        raise GenerationIndisponible("La vérification de la clé Groq est indisponible.") from None
+    except APIConnectionError:
+        raise GenerationIndisponible("La vérification de la clé Groq est indisponible.") from None
+
 
 def generer_reponse_groq(
     messages: tuple[dict[str, str], ...],
@@ -61,7 +82,8 @@ def generer_reponse_groq(
                 "Service Groq temporairement indisponible."
             ) from None
 
-        raise RequeteGroqRefusee(
+        type_refus = CleGroqRefusee if erreur.status_code == 401 else RequeteGroqRefusee
+        raise type_refus(
             "La requête Groq a été refusée. Vérifier la configuration de la clé et du modèle."
         ) from None
 
@@ -84,7 +106,7 @@ def generer_reponse_groq(
 
     return texte
 
-def creer_appel_groq_rendez_vous(*, cle_api: str, modele: str):
+def creer_appel_groq_rendez_vous(*, cle_api: str, modele: str, signaler_refus_cle: bool = False):
     """Prépare un appel Groq sans contacter le fournisseur."""
     def appeler(messages: tuple[dict[str, str], ...]) -> str:
         """Envoie les messages à Groq et traite les réponses refusées ou inexploitables comme une indisponibilité."""
@@ -94,6 +116,10 @@ def creer_appel_groq_rendez_vous(*, cle_api: str, modele: str):
                 cle_api=cle_api,
                 modele=modele,
             )
+        except CleGroqRefusee:
+            if signaler_refus_cle:
+                raise
+            raise GenerationIndisponible("Groq n’a pas fourni de réponse exploitable.") from None
         except (
             RequeteGroqRefusee,
             GenerationGroqInterrompue,
