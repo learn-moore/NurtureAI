@@ -48,7 +48,7 @@ Deux essais manuels du porteur du projet ont retourné `information_insuffisante
 
 Le classement actuel compte les mots distincts communs entre la question et les titres ou le texte des passages. Sur « Combien coûte une consultation avant une grossesse ? », il place le passage sur l’objectif de la consultation en tête. Ce passage traite le même sujet et ne donne aucun tarif. L’essai simulé vérifie que les deux colonnes affichent une abstention quand les deux générations retournent `information_insuffisante`. Le comparatif du classement mesurera séparément la position des passages utiles et les résultats sur des questions voisines sans réponse dans le corpus.
 
-Le [laboratoire de recherche](../laboratoires/laboratoire_recherche.py) compare le classement actuel à une variante qui valorise les mots les moins fréquents parmi les passages retrouvés et double leur poids lorsqu’ils figurent dans le titre. L’essai local sur le corpus éditorial donne les résultats suivants.
+Le [laboratoire de recherche](../laboratoires/laboratoire_recherche.py) compare le classement actuel à une variante pondérée. La première variante valorisait les mots les moins fréquents parmi les passages retrouvés et doublait leur poids lorsqu’ils figuraient dans le titre. Son essai local sur le corpus éditorial a donné les résultats suivants.
 
 | Cas | Observation |
 | --- | --- |
@@ -57,7 +57,7 @@ Le [laboratoire de recherche](../laboratoires/laboratoire_recherche.py) compare 
 | Question sur le prix d’une consultation | Les trois premiers passages restent identiques. Aucun ne donne de tarif. |
 | Question mixte SA/SG et date d’adoption | Le passage SA/SG passe de la première à la deuxième place. Le texte sur la première consultation de grossesse en France prend la tête dans la variante. |
 
-La variante reste au laboratoire. Le cas mixte montre que des termes distinctifs d’un volet non couvert peuvent favoriser un passage simplement voisin. La prochaine comparaison doit vérifier l’effet de cette pondération sur des questions à plusieurs volets et sur les mots de liaison qui font remonter des passages hors sujet.
+Le 10 décembre 2026, le détail des scores a montré que « elle » et « en » contribuaient au rang du passage voisin sur la question mixte, en plus de « France ». La variante révisée ignore ces mots de liaison et applique un bonus de titre de 30 %. Elle remet le passage SA/SG au premier rang sur la question mixte et le conserve sur les trois formulations générales de COR-03. Les trois premiers passages de la question tarifaire restent dépourvus de tarif. Le passage sur l’objectif d’une consultation reste deuxième sur sa reformulation. La variante reste au laboratoire.
 
 ## Recette intégrée et publication
 

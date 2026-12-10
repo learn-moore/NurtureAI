@@ -1,3 +1,4 @@
+from itertools import zip_longest
 from pathlib import Path
 
 import streamlit as st
@@ -53,19 +54,19 @@ if soumettre:
                 ponderes = ponderer_resultats_lexicaux(candidats)[:int(limite)]
                 st.markdown("**Comparaison des classements**")
                 st.caption(
-                    "La variante favorise les mots rares parmi les passages retrouvés et double le poids "
-                    "d’un mot présent dans le titre. Les rangs se comparent directement. "
+                    "La variante écarte les mots de liaison, favorise les mots rares parmi les passages retrouvés "
+                    "et augmente de 30 % le poids d’un mot présent dans le titre. "
                     "Les deux scores utilisent des échelles différentes."
                 )
                 st.table([
                     {
                         "Rang": rang,
-                        "Actuel": actuel["passage"]["id"],
-                        "Score actuel": actuel["score"],
-                        "Pondéré": pondere["passage"]["id"],
-                        "Score pondéré": round(pondere["score"], 3),
+                        "Actuel": actuel["passage"]["id"] if actuel else "",
+                        "Score actuel": actuel["score"] if actuel else None,
+                        "Pondéré": pondere["passage"]["id"] if pondere else "",
+                        "Score pondéré": round(pondere["score"], 3) if pondere else None,
                     }
-                    for rang, (actuel, pondere) in enumerate(zip(resultats, ponderes), start=1)
+                    for rang, (actuel, pondere) in enumerate(zip_longest(resultats, ponderes), start=1)
                 ])
                 st.caption("Le détail et les aperçus ci-dessous suivent le classement actuel.")
             if not resultats:

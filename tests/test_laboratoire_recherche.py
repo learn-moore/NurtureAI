@@ -82,8 +82,21 @@ def test_comparaison_recherche_affiche_les_deux_classements_du_corpus_medical():
     comparaison, = app.table
     premier = comparaison.value.iloc[0]
     assert premier["Actuel"] == "grossesse_definitions_sa_sg"
-    assert premier["Pondéré"] == "grossesse_premiere_consultation_objectif"
+    assert premier["Pondéré"] == "grossesse_definitions_sa_sg"
     assert all(bloc.label != "Réponse simulée" for bloc in app.expander)
+
+
+def test_comparaison_ecarte_les_passages_retrouves_uniquement_par_un_mot_de_liaison():
+    """Laisse visible le rang de référence lorsque la variante écarte le passage."""
+    app = AppTest.from_file(str(CHEMIN_APP)).run()
+    app.checkbox(key="comparer_recherche").check()
+    app.text_input(key="question_recherche").set_value("dans")
+    app.button[0].click().run()
+
+    assert not app.exception
+    comparaison, = app.table
+    assert comparaison.value["Actuel"].tolist() == ["sauvegarde"]
+    assert comparaison.value["Pondéré"].tolist() == [""]
 
 @pytest.mark.parametrize(
     "theme, reponse, statut",

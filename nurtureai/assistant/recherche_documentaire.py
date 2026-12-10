@@ -13,6 +13,12 @@ MOTS_IGNORES = frozenset({
     "et",
 })
 
+MOTS_LIAISON_PONDERATION = frozenset({
+    "avant", "avec", "cette", "ce", "ces", "dans", "depuis", "elle", "elles",
+    "en", "entre", "est", "ete", "il", "ils", "mes", "mon", "par", "pour",
+    "que", "quel", "quelle", "quelles", "quels", "qui", "se", "sur", "t", "tu",
+})
+
 def extraire_mots(texte: str) -> set[str]:
     """Extrait les mots alphanumériques distincts après normalisation de la casse et des accents."""
     if not isinstance(texte, str):
@@ -113,18 +119,24 @@ def rechercher_corpus(
 
 def ponderer_resultats_lexicaux(resultats: tuple[dict, ...]) -> tuple[dict, ...]:
     """Reclasse tous les passages candidats par rareté des mots et présence dans le titre."""
-    frequences = Counter(mot for resultat in resultats for mot in resultat["mots_communs"])
+    candidats = [
+        (resultat, tuple(mot for mot in resultat["mots_communs"] if mot not in MOTS_LIAISON_PONDERATION))
+        for resultat in resultats
+    ]
+    frequences = Counter(mot for _, mots in candidats for mot in mots)
     poids = {
         mot: log1p((len(resultats) - frequence + 0.5) / (frequence + 0.5))
         for mot, frequence in frequences.items()
     }
     reclassement = []
-    for resultat in resultats:
+    for resultat, mots in candidats:
+        if not mots:
+            continue
         titre = extraire_mots_recherche(resultat["passage"].get("title", ""))
         score = sum(
-            poids[mot] * (2 if mot in titre else 1)
-            for mot in resultat["mots_communs"]
+            poids[mot] * (1.3 if mot in titre else 1)
+            for mot in mots
         )
-        reclassement.append({**resultat, "score": score})
+        reclassement.append({**resultat, "score": score, "mots_communs": mots})
     return tuple(sorted(reclassement, key=lambda resultat: resultat["score"], reverse=True))
 
