@@ -59,6 +59,23 @@ Le [laboratoire de recherche](../laboratoires/laboratoire_recherche.py) compare 
 
 Le 10 décembre 2026, le détail des scores a montré que « elle » et « en » contribuaient au rang du passage voisin sur la question mixte, en plus de « France ». La variante révisée ignore ces mots de liaison et applique un bonus de titre de 30 %. Elle remet le passage SA/SG au premier rang sur la question mixte et le conserve sur les trois formulations générales de COR-03. Les trois premiers passages de la question tarifaire restent dépourvus de tarif. Le passage sur l’objectif d’une consultation reste deuxième sur sa reformulation. La variante reste au laboratoire.
 
+### Comparaison sur six thèmes
+
+Le [jeu de recette](../donnees/essais/cas_comparaison_lexicale.json) fixe 19 cas avant classement. Il comprend 12 questions documentées, dont six reformulations, six questions voisines que le corpus ne couvre pas et une question témoin sans rapport avec le sujet. Lancer `python -m laboratoires.essai_comparaison_lexicale` pour rejouer la mesure locale sur le corpus éditorial. L’essai utilise les trois premiers résultats de chaque classement et n’appelle aucun fournisseur.
+
+| Mesure | Classement actuel | Variante pondérée |
+| --- | --- | --- |
+| Passage attendu au premier rang, sur 12 | 9 | 9 |
+| Passage attendu parmi les trois premiers, sur 12 | 10 | 12 |
+| Cas hors couverture qui récupèrent au moins un passage, sur 7 | 7 | 6 |
+
+- Première consultation de grossesse, reformulation COR-04. Le passage attendu entre au deuxième rang. Le passage SA/SG reste en tête.
+- Accompagnement à l’arrêt du tabac, référence COR-08. Le passage attendu passe de hors des trois premiers à la première place.
+- Signes d’alerte, reformulation COR-11. Le passage qui indique la ressource passe de la première à la deuxième place. Le passage sur les limites d’une liste de signes d’alerte passe devant.
+- Les six questions hors couverture mais proches des thèmes retrouvent toutes des passages avec les deux classements. La variante n’affiche aucun passage pour le témoin Git. Ces observations évaluent la recherche documentaire, avant la classification et la génération de l’assistant.
+
+La variante reste au laboratoire. Avant intégration, revoir la reformulation COR-11 et vérifier si un filtrage de pertinence peut écarter des passages sur les cas voisins sans perdre de passages sur les questions documentées.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
