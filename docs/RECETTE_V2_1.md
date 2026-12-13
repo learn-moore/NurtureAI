@@ -203,6 +203,8 @@ Lancer `.venv/bin/python -m laboratoires.essai_enrichissement_corpus` depuis la 
 
 Essai local du 13 décembre 2026 sur COR-06. Les huit questions ciblées donnent 1, 7 puis 8 cas complets. Avec les titres adaptés, un cas conserve un extrait indésirable. Les deux jeux historiques conservent les 24 cas couverts et la simulation ajoute une cible atteinte. Ces résultats portent sur la recherche seule.
 
+Le jeu facultatif `validation` sépare les reformulations des cas de réglage. La liste `indesirables_validation` complète les exclusions de chaque question du jeu. Lancer `.venv/bin/python -m laboratoires.essai_enrichissement_corpus --cas REF-08` pour identifier les mots normalisés communs à chaque résultat. Avec les titres adaptés, vérifier les 11 cas complets sur 12, les quatre questions avec intrus et les deux cas hors couverture qui remontent des extraits. Examiner aussi REF-01 pour le passage absent. Voir la [revue COR-06](../donnees/revues/REVUE_SOURCES.md#cor-06--reformulations-du-13-décembre-2026).
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

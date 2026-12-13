@@ -1072,6 +1072,29 @@ Pour la relecture, rattacher les deux heures à l’attente avant réfrigératio
 
 Sur les 38 questions des deux jeux lexicaux, les 24 passages attendus sur les questions déjà couvertes restent présents. La simulation fait passer `COR-06-hors` dans les questions avec passage attendu, au premier rang pour les deux variantes. Sur les 13 autres questions hors couverture, 11 remontent encore des extraits. Leur présence ne démontre pas une réponse possible. Voir la [recette du laboratoire](../../docs/RECETTE_V2_1.md#v2x-06--laboratoire-denrichissement).
 
+#### COR-06 · Reformulations du 13 décembre 2026
+
+Le jeu REF est distinct des huit questions de réglage. Titres, contenu et filtre restent fixes. Pour ces questions alimentaires, les passages des autres thèmes sont déclarés indésirables. Un résultat nutritionnel peut aussi être inutile sans entrer dans ce décompte.
+
+| Mesure | Actif | Brouillon | Titres adaptés |
+| --- | --- | --- | --- |
+| Tous les passages attendus dans les trois premiers | 2/12 | 10/12 | 11/12 |
+| Au moins un attendu au premier rang | 5/12 | 10/12 | 9/12 |
+| Questions avec intrus parmi les 14 | 4 | 4 | 4 |
+| Questions hors couverture avec extraits | 2/2 | 2/2 | 2/2 |
+
+Avec les titres adaptés, les trois questions mixtes retrouvent les deux passages. REF-06 gagne le passage sur les restes. Pour REF-05 et REF-08, la mise au froid passe devant le candidat, pourtant attendu. Le meilleur rappel ne garantit donc pas un meilleur premier résultat.
+
+| Cas avec titres adaptés | Explication du classement |
+| --- | --- |
+| REF-01 | « Réfrigérer » ne correspond pas à « réfrigérés ». Les trois résultats portent respectivement sur « repas », « cuisson » et « après ». Aucun ne documente le délai demandé. |
+| REF-02 et REF-06 | Le passage SA/SG arrive troisième sur le seul mot « temps ». |
+| REF-08 | Le même passage arrive troisième sur « date », « permet » et « sa ». La normalisation confond le possessif avec le sigle SA. |
+| REF-12 | Le seul mot « deux » fait remonter SA/SG au troisième rang. |
+| REF-13 et REF-14 | Les extraits ne justifient aucune durée de congélation ni température de réglage du réfrigérateur. Vérifier l’abstention lors des essais de génération. |
+
+Avant intégration, comparer en laboratoire le traitement des formes de « réfrigérer » et des correspondances faibles. Préserver les vraies requêtes SA/SG et les questions courtes. Rejouer les jeux existants puis réserver de nouvelles formulations pour contrôler les ajustements. Aucune génération effectuée.
+
 ## COR-07 : alcool et grossesse
 
 État : en revue.

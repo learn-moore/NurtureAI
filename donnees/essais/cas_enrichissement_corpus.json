@@ -115,6 +115,100 @@
           "habitudes_tabac_aide_distance"
         ]
       }
+    ],
+    "indesirables_validation": [
+      "conception_consultation_objectif",
+      "conception_consultation_preparation",
+      "grossesse_definitions_sa_sg",
+      "grossesse_premiere_consultation_objectif",
+      "habitudes_alcool_prevention",
+      "habitudes_tabac_accompagnement",
+      "habitudes_tabac_aide_distance",
+      "medicaments_projet_grossesse",
+      "medicaments_preparer_discussion",
+      "alerte_carnet_maternite_ressource",
+      "alerte_limites_liste"
+    ],
+    "validation": [
+      {
+        "id": "REF-01",
+        "question": "Après cuisson, quel délai pour réfrigérer un repas ?",
+        "attendu": "nutrition_mise_au_froid_decongelation"
+      },
+      {
+        "id": "REF-02",
+        "question": "Combien de temps un plat cuisiné peut-il rester sur la table ?",
+        "attendu": "nutrition_mise_au_froid_decongelation"
+      },
+      {
+        "id": "REF-03",
+        "question": "Les aliments périssables doivent-ils être mis au froid rapidement ?",
+        "attendu": "nutrition_mise_au_froid_decongelation"
+      },
+      {
+        "id": "REF-04",
+        "question": "Pendant combien de jours les restes se gardent-ils au frais ?",
+        "attendu": "nutrition_conservation_restes"
+      },
+      {
+        "id": "REF-05",
+        "question": "Quelle est la durée de conservation des plats déjà cuisinés au réfrigérateur ?",
+        "attendu": "nutrition_conservation_restes"
+      },
+      {
+        "id": "REF-06",
+        "question": "Combien de temps garder ce qui reste du repas au frigo ?",
+        "attendu": "nutrition_conservation_restes"
+      },
+      {
+        "id": "REF-07",
+        "question": "La DLC indiquée sur le produit de départ vaut-elle aussi pour les restes ?",
+        "attendu": "nutrition_conservation_restes"
+      },
+      {
+        "id": "REF-08",
+        "question": "Conserver un plat au froid permet-il de dépasser sa date limite de consommation ?",
+        "attendu": "nutrition_conservation_restes"
+      },
+      {
+        "id": "REF-09",
+        "question": "Pour les restes, quelle limite retenir si la date sur l’emballage arrive avant la fin du délai ?",
+        "attendu": "nutrition_conservation_restes"
+      },
+      {
+        "id": "REF-10",
+        "question": "Après le repas, quand réfrigérer les restes et combien de jours les garder ensuite ?",
+        "attendu": [
+          "nutrition_mise_au_froid_decongelation",
+          "nutrition_conservation_restes"
+        ]
+      },
+      {
+        "id": "REF-11",
+        "question": "Quel délai à température ambiante et quelle durée une fois au réfrigérateur ?",
+        "attendu": [
+          "nutrition_mise_au_froid_decongelation",
+          "nutrition_conservation_restes"
+        ]
+      },
+      {
+        "id": "REF-12",
+        "question": "La règle des deux heures concerne-t-elle aussi la conservation des restes au frigo ?",
+        "attendu": [
+          "nutrition_mise_au_froid_decongelation",
+          "nutrition_conservation_restes"
+        ]
+      },
+      {
+        "id": "REF-13",
+        "question": "Combien de mois les restes se gardent-ils au congélateur ?",
+        "attendu": null
+      },
+      {
+        "id": "REF-14",
+        "question": "Quelle température régler dans le frigo pour conserver les plats cuisinés ?",
+        "attendu": null
+      }
     ]
   }
 }

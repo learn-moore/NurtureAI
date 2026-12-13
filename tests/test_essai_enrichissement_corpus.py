@@ -38,7 +38,7 @@ def test_cor06_et_regression(monkeypatch, capsys):
     labo.main()
     rapport = capsys.readouterr().out
     lignes = [l.split()[-3:] for l in rapport.splitlines() if l.startswith("Tous les passages")]
-    assert lignes == [["1/8", "7/8", "8/8"], ["24/24", "25/25", "25/25"]]
+    assert lignes == [["1/8", "7/8", "8/8"], ["2/12", "10/12", "11/12"], ["24/24", "25/25", "25/25"]]
     assert "COR-06-hors" in rapport
     assert "À RELIRE" in rapport
     assert "nutrition_" not in rapport
@@ -60,3 +60,12 @@ def test_details_etroits(monkeypatch, capsys):
     texte = capsys.readouterr().out
     assert "RES-8" in texte and "VAL-H07" in texte
     assert max(map(len, texte.splitlines())) <= 48
+
+
+def test_reformulation_et_origine_intrus(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["essai", "--cas", "REF-08"])
+    labo.main()
+    texte = capsys.readouterr().out.split("Titres adaptés ·")[-1]
+    assert "3. [intrus]" in texte
+    assert "Mots communs · date, permet, sa" in texte
+    assert "RES-1" not in texte

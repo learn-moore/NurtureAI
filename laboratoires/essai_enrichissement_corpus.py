@@ -122,10 +122,13 @@ def detail(c, resultats, bases):
         etat = "hors couverture" if not r["attendus"] else (
             "incomplet" if r["absents"] else "complet")
         texte(f"{nom} · {etat}", "  ")
+        mots = {item["passage"]["id"]: item["mots_communs"]
+                for item in rechercher_classement_filtre(c["question"], bases[nom])}
         for rang, ident in enumerate(r["ids"], 1):
             statut = "attendu" if ident in r["attendus"] else (
                 "intrus" if ident in r["intrus"] else "autre")
             texte(f"{rang}. [{statut}] {titres[ident]}", "    ")
+            texte("Mots communs · " + ", ".join(mots[ident]), "       ")
         if not r["ids"]:
             texte("Aucun extrait", "    ")
         for ident in sorted(r["absents"]):
@@ -150,7 +153,13 @@ def main():
         lot = lots[nom]
         bases = configurations(actif, {p["id"]: p for p in candidats}, lot)
         transitions = lot.get("transitions", {})
-        groupes = [("Questions ciblées", lot["cas"], {}), ("Non-régression", regression, transitions)]
+        groupes = [("Questions ciblées", lot["cas"], {})]
+        if lot.get("validation"):
+            communs = lot.get("indesirables_validation", [])
+            validation = [dict(c, indesirables=communs + c.get("indesirables", []))
+                          for c in lot["validation"]]
+            groupes.append(("Reformulations inédites", validation, {}))
+        groupes.append(("Non-régression", regression, transitions))
         if options.cas:
             groupes = [(titre, [c for c in cas if c["id"] == options.cas], changements)
                        for titre, cas, changements in groupes]
