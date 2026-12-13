@@ -205,6 +205,25 @@ Essai local du 13 décembre 2026 sur COR-06. Les huit questions ciblées donnent
 
 Le jeu facultatif `validation` sépare les reformulations des cas de réglage. La liste `indesirables_validation` complète les exclusions de chaque question du jeu. Lancer `.venv/bin/python -m laboratoires.essai_enrichissement_corpus --cas REF-08` pour identifier les mots normalisés communs à chaque résultat. Avec les titres adaptés, vérifier les 11 cas complets sur 12, les quatre questions avec intrus et les deux cas hors couverture qui remontent des extraits. Examiner aussi REF-01 pour le passage absent. Voir la [revue COR-06](../donnees/revues/REVUE_SOURCES.md#cor-06--reformulations-du-13-décembre-2026).
 
+### V2X-13 · Variantes lexicales en laboratoire
+
+Le 13 décembre 2026, lancer `.venv/bin/python -m laboratoires.essai_variantes_lexicales` pour comparer les règles à corpus constant. Les 8 questions initiales, 14 reformulations et 38 questions historiques utilisent le brouillon et les titres adaptés en mémoire. La transition de COR-06-hors donne 45 questions avec cible et 15 hors couverture. Le classement actuel désigne ici l’algorithme de production appliqué à cette même simulation.
+
+| Variante | Tous les attendus sur 45 | Attendu en tête sur 45 | Cas avec intrus déclarés | Hors couverture avec extraits sur 15 | Cas avec perte |
+| --- | --- | --- | --- | --- | --- |
+| Actuel | 44 | 40 | 5 | 13 | 0 |
+| Formes | 45 | 40 | 5 | 13 | 0 |
+| Sigles | 44 | 40 | 5 | 13 | 0 |
+| Poids | 44 | 40 | 1 | 13 | 0 |
+| Ensemble | 45 | 40 | 1 | 13 | 0 |
+
+- Avec `--cas REF-01`, vérifier le retour du passage de mise au froid au troisième rang. Le rapprochement des participes en « é » et des infinitifs en « er » exige une forme en « er » attestée. Cette approximation ne couvre pas toute la grammaire française.
+- Avec `--cas REF-08`, vérifier la disparition du possessif « sa » des mots communs. SA/SG reste troisième sur « date » et « permet ». Les tests distincts sur les sigles isolés, en minuscules et accolés aux nombres complètent les 60 questions.
+- Avec `--cas REF-12`, vérifier que « deux » seul ne suffit plus. Les correspondances uniquement faibles sont exclues. Dans les autres cas, la contribution des termes faibles est réduite de 85 %. Une première pénalisation du passage entier faisait reculer VAL-01 et a été écartée.
+- Avec `--variante Simulation`, répéter sans adaptation des titres. Les cas complets passent de 42 à 43 sur 45 et les intrus déclarés de 7 à 1.
+
+Les intrus sont mesurés uniquement là où des exclusions sont renseignées. Les 60 cas ont servi à ajuster les règles. Prévoir un jeu indépendant avant intégration et vérifier séparément les abstentions en génération. Aucun changement de l’assistant principal.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
