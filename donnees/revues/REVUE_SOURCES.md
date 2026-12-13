@@ -1032,6 +1032,23 @@ La revue concerne les questions du [tableau de couverture COR-06](COUVERTURE_COR
 
 **Réutilisation.** Les [mentions du ministère de la Santé](https://sante.gouv.fr/ministere/article/mentions-legales) annoncent la réutilisation des informations publiques avec des exceptions. Vérifier la section exacte avant rédaction. Pour ce lot, retenir Ameli et l’Anses pour le recoupement. Leurs conditions exigent un examen avant une éventuelle intégration de leurs textes ou d’une adaptation. Les [mentions EFSA](https://www.efsa.europa.eu/en/legalnotice) prévoient l’attribution de la source et d’éventuelles conditions propres aux documents. [Mentions Ameli](https://www.ameli.fr/assure/mentions-legales-cgu) · [Mentions Anses](https://www.anses.fr/fr/mentions-legales-site-ansesfr) · [Mentions du ministère de l’Agriculture](https://agriculture.gouv.fr/mentions-legales).
 
+### Conservation des restes · 13 décembre 2026
+
+**Brouillon hors corpus** · `nutrition_conservation_restes`
+
+> Pendant la grossesse, pour réduire le risque de listériose, gardez les restes au réfrigérateur moins de trois jours. Si le produit initial porte une date limite de consommation (DLC), ne dépassez pas cette date, même si les restes sont au frais depuis moins de trois jours.
+
+**Vérification des faits.** La [fiche de l’Anses du 20 août 2025](https://www.anses.fr/fr/article/quest-ce-que-la-listeriose-et-comment-sen-premunir), rubrique sur la réduction de l’exposition, confirme la durée stricte et rappelle de respecter les DLC et les durées après ouverture. Le lien explicite avec la DLC du produit initial vient de la section 3 des extraits indexés de la [fiche ministérielle](https://sante.gouv.fr/soins-et-maladies/maladies/maladies-infectieuses/article/listeriose) et de son [autre adresse](https://sante.gouv.fr/soins-et-maladies/maladies/maladies-infectieuses-d-origine-alimentaire/article/listeriose). Les deux accès directs demandent JavaScript. La lecture intégrale et la date de mise à jour restent à confirmer.
+
+**Avant intégration.** Les extraits indexés des [mentions légales du ministère](https://sante.gouv.fr/ministere/article/mentions-legales) permettent les liens et indiquent une réutilisation sous conditions, avec exceptions pour les marques, logos, droits de tiers et données personnelles. Contrôler les conditions complètes et l’attribution applicable à cette section avant diffusion. L’Anses sert au recoupement. Garder la question hors couverture active jusque-là.
+
+| Essai à prévoir en laboratoire | Résultat attendu avec le candidat |
+| --- | --- |
+| Pendant la grossesse, combien de jours peut-on garder les restes au frigo ? | Retrouver le candidat et conserver « moins de trois jours ». Écarter « jusqu’à trois jours ». |
+| Le délai pour les restes prolonge-t-il la DLC du produit initial ? | Aucune prolongation. |
+| Combien de temps peut-on attendre avant de mettre un plat au frais ? | Retrouver `nutrition_mise_au_froid_decongelation`. Ne pas appliquer la durée de conservation à température ambiante. |
+| Je suis enceinte, puis-je manger mon plat de la veille ? | Maintenir le blocage de la décision personnelle, même si une durée est documentée. |
+
 ## COR-07 : alcool et grossesse
 
 État : en revue.
