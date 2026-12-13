@@ -102,11 +102,34 @@ def mesurer(cas, base, regles):
     return lignes
 
 
+def jeu_independant(base, historiques):
+    """Traduire les thèmes admis en exclusions avant toute mesure."""
+    cas = lire("essais/cas_independants_lexicaux.json")
+    questions = {c["question"].strip().casefold() for c in historiques}
+    identifiants = {c["id"] for c in historiques}
+    themes = {p["topic"] for p in base}
+    jeu = []
+    for c in cas:
+        question = c["question"].strip().casefold()
+        if question in questions or c["id"] in identifiants:
+            raise ValueError(f"Doublon dans le jeu indépendant {c['id']}")
+        questions.add(question)
+        identifiants.add(c["id"])
+        admis = {p["id"] for p in base if p["topic"] in c["themes"]}
+        cible = c["attendu"]
+        attendus = set(cible if isinstance(cible, list) else [cible]) if cible else set()
+        if set(c["themes"]) - themes or attendus - admis:
+            raise ValueError(f"Thème ou cible incompatible avec la base pour {c['id']}")
+        jeu.append(dict(c, indesirables=[p["id"] for p in base if p["id"] not in admis]))
+    return jeu
+
+
 def main():
     lots = lire("essais/cas_enrichissement_corpus.json")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lot", choices=lots, default="COR-06")
     parser.add_argument("--variante", help="Configuration simulée à comparer")
+    parser.add_argument("--independant", action="store_true", help="Évaluer les 30 questions indépendantes de COR-06")
     parser.add_argument("--cas", help="Détail des mots communs pour une question")
     args = parser.parse_args()
     lot = lots[args.lot]
@@ -115,6 +138,11 @@ def main():
     if nom not in variantes:
         parser.error("Configurations disponibles " + ", ".join(variantes))
     base, cas = preparer(lot, nom)
+    if args.independant:
+        if args.lot != "COR-06":
+            parser.error("Le jeu indépendant est associé au lot COR-06.")
+        cas = jeu_independant(base, cas)
+        print("Jeu indépendant · Les passages hors des thèmes admis sont des intrus.")
     print(f"{args.lot} · {nom} · {len(cas)} questions")
     if args.cas:
         cas = [c for c in cas if c["id"] == args.cas]

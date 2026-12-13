@@ -46,3 +46,29 @@ def test_formes_et_mots_faibles(jeu):
     base, _ = jeu
     assert labo.normaliser("réfrigérées aménorrhée", {"formes"}, {"réfrigérer"}) == "réfrigérer aménorrhée"
     assert not labo.classer("combien de temps", base, {"poids"})
+
+
+def test_jeu_independant_sans_recouvrement(jeu):
+    base, historiques = jeu
+    cas = labo.jeu_independant(base, historiques)
+    assert len(cas) == 30
+    assert sum(c["attendu"] is None for c in cas) == 6
+    assert sum(isinstance(c["attendu"], list) for c in cas) == 2
+    with pytest.raises(ValueError, match="Doublon"):
+        labo.jeu_independant(base, [dict(cas[0], id="autre")])
+
+
+def test_mesure_independante_regles_figees(jeu):
+    base, historiques = jeu
+    cas = labo.jeu_independant(base, historiques)
+    mesures = {nom: labo.mesurer(cas, base, regles) for nom, regles in labo.REGLES.items()}
+    for nom, valeurs in (("Actuel", (22, 18, 11, 6)), ("Formes", (22, 17, 11, 6)),
+                         ("Sigles", (22, 19, 10, 6)), ("Poids", (22, 18, 11, 6)),
+                         ("Ensemble", (23, 19, 10, 5))):
+        assert tuple(sum(r[k] for r in mesures[nom].values())
+                     for k in ("complet", "premier", "intrus", "hors")) == valeurs
+    pertes = {k for k, r in mesures["Actuel"].items()
+              if r["trouves"] - mesures["Ensemble"][k]["trouves"]}
+    assert pertes == {"IND-06"}
+    assert not mesures["Poids"]["IND-17"]["complet"]
+    assert mesures["Ensemble"]["IND-17"]["complet"]

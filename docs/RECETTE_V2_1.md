@@ -224,6 +224,24 @@ Le 13 décembre 2026, lancer `.venv/bin/python -m laboratoires.essai_variantes_l
 
 Les intrus sont mesurés uniquement là où des exclusions sont renseignées. Les 60 cas ont servi à ajuster les règles. Prévoir un jeu indépendant avant intégration et vérifier séparément les abstentions en génération. Aucun changement de l’assistant principal.
 
+### V2X-13 · Validation indépendante des règles de 00dc156
+
+Le 13 décembre 2026, 30 questions distinctes des 60 précédentes ont été définies avant mesure, avec leurs cibles et thèmes admis. Le [jeu indépendant](../donnees/essais/cas_independants_lexicaux.json) comprend 22 questions à cible unique, deux à double cible et six hors couverture. Les intrus sont ici les passages extérieurs aux thèmes admis. Cette mesure plus large ne se compare pas directement au décompte des 60 questions. Un passage du même thème peut rester hors sujet.
+
+Lancer `.venv/bin/python -m laboratoires.essai_variantes_lexicales --independant`. Les cinq classements utilisent le même corpus simulé avec titres adaptés, sans ajustement des règles. Ajouter `--variante Simulation` pour retrouver les mêmes totaux sans les titres adaptés.
+
+| Classement | Complets sur 24 | Attendu en tête sur 24 | Cas avec intrus sur 30 | Hors couverture avec extraits sur 6 | Cas avec perte |
+| --- | --- | --- | --- | --- | --- |
+| Actuel | 22 | 18 | 11 | 6 | 0 |
+| Formes | 22 | 17 | 11 | 6 | 0 |
+| Sigles | 22 | 19 | 10 | 6 | 1 |
+| Poids | 22 | 18 | 11 | 6 | 1 |
+| Ensemble | 23 | 19 | 10 | 5 | 1 |
+
+**Décision proposée.** Garder les règles en laboratoire. Le gain net masque une perte. Ajouter `--cas IND-06` pour voir le passage SA/SG passer du troisième rang à l’absence. La règle interprète « en sa » comme un possessif sans indice explicite de datation. IND-05 gagne la première position grâce à « 16sa ». IND-02 retrouve le passage attendu au troisième rang. Sur IND-17, la pondération seule perd le passage tabac, la combinaison le retrouve au deuxième rang derrière l’alcool. Les deux questions mixtes restent complètes.
+
+IND-29 ne remonte plus d’extrait. IND-28, sur une société anonyme, remonte encore SA/SG. La présence d’extraits ne préjuge pas de la réponse générée. Aucun appel à Groq. Conserver ces résultats comme référence pour la prochaine expérimentation et prévoir d’autres questions inédites après tout ajustement.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
