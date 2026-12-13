@@ -192,6 +192,17 @@ Le menu latéral « Clé Groq » permet de saisir une clé masquée et de la r
 
 Les tests automatisés contrôlent la lecture du catalogue seule, les refus d’accès, les indisponibilités, la conservation de la clé précédemment vérifiée, le repli après retrait et l’absence d’envoi documentaire sans clé. Dans Chrome local à 390 px avec un fournisseur simulé, le champ se vide après un essai accepté ou refusé. La clé acceptée reste active après le refus d’une nouvelle clé. La recette de mémorisation vérifie l’absence de stockage local par défaut, la restauration après actualisation si l’option est activée, puis l’absence de clé personnelle après retrait et nouvelle actualisation. Aucun appel Groq réel n’a été réalisé lors de cette recette de clé.
 
+### V2X-06 · Laboratoire d’enrichissement
+
+Lancer `.venv/bin/python -m laboratoires.essai_enrichissement_corpus` depuis la racine. Chaque lot est comparé séparément au même corpus actif. Pour restreindre le rapport, utiliser `--lot COR-06`. L’option peut être répétée. Aucun appel réseau ni écriture du corpus.
+
+1. Décrire les brouillons dans [passages_candidats.json](../donnees/candidats/passages_candidats.json) avec les statuts `draft`, `to_review` et l’usage `rag`.
+2. Dans [cas_enrichissement_corpus.json](../donnees/essais/cas_enrichissement_corpus.json), sélectionner leurs identifiants dans `candidats`. Chaque variante surcharge uniquement `title` ou `content` des passages désignés. Une sélection vide permet de comparer des modifications du corpus existant.
+3. Définir les questions et leurs identifiants. Le champ `attendu` accepte un identifiant, une liste de passages tous requis ou `null` hors couverture. Lister les extraits indésirables dans `indesirables`. Utiliser `transitions` pour associer un cas historique hors couverture à sa nouvelle cible simulée.
+4. Lire les tableaux de synthèse et les questions à relire. Ajouter `--cas RES-1` pour voir les titres et les rangs par configuration sur une question ou `--details` pour parcourir tous les classements. Un intrus est un passage déclaré indésirable. La mention « autre » désigne un résultat sans consigne explicite. Examiner les pertes même partielles et les intrus signalés. Vérifier séparément le soutien réel des extraits et les abstentions.
+
+Essai local du 13 décembre 2026 sur COR-06. Les huit questions ciblées donnent 1, 7 puis 8 cas complets. Avec les titres adaptés, un cas conserve un extrait indésirable. Les deux jeux historiques conservent les 24 cas couverts et la simulation ajoute une cible atteinte. Ces résultats portent sur la recherche seule.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

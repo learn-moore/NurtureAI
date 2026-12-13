@@ -1,0 +1,62 @@
+from copy import deepcopy
+
+import pytest
+
+from laboratoires import essai_enrichissement_corpus as labo
+
+
+def test_plusieurs_brouillons_et_variantes_isoles():
+    actif = labo.charger_corpus(labo.DONNEES / "application/corpus_medical.json")
+    candidat = labo.lire("candidats/passages_candidats.json")[0]
+    candidats = {cle: dict(candidat, id=cle) for cle in ("a", "b", "c")}
+    avant = deepcopy((actif, candidats))
+    lot = {"candidats": ["a", "b"], "variantes": {"Essai": {"a": {"content": "Autre texte"}}}}
+    bases = labo.configurations(actif, candidats, lot)
+    assert [p["id"] for p in bases["Simulation"][-2:]] == ["a", "b"]
+    assert bases["Essai"][-2]["content"] == "Autre texte"
+    assert bases["Simulation"][-2]["content"] == candidat["content"]
+    assert (actif, candidats) == avant
+    with pytest.raises(ValueError):
+        labo.configurations(actif, {"a": dict(candidat, editorial_status="rejected")}, lot)
+    lot["variantes"]["Essai"]["a"] = {"usage": "cross_check"}
+    with pytest.raises(ValueError):
+        labo.configurations(actif, candidats, lot)
+
+
+def test_perte_partielle_et_intrus(monkeypatch):
+    bases = {"Actif": [{"id": "a"}], "Simulation": [{"id": k} for k in "abc"]}
+    monkeypatch.setattr(labo, "classer", lambda q, b: ["a"] if len(b) == 1 else ["b", "c"])
+    lignes = labo.comparer([dict(id="mixte", question="?", attendu=["a", "b"], indesirables=["c"])], bases, {})
+    simulation = lignes[0][1]["Simulation"]
+    assert simulation["pertes"] == {"a"}
+    assert simulation["intrus"] == {"c"}
+
+
+def test_cor06_et_regression(monkeypatch, capsys):
+    monkeypatch.setenv("COLUMNS", "80")
+    monkeypatch.setattr("sys.argv", ["essai", "--lot", "COR-06"])
+    labo.main()
+    rapport = capsys.readouterr().out
+    lignes = [l.split()[-3:] for l in rapport.splitlines() if l.startswith("Tous les passages")]
+    assert lignes == [["1/8", "7/8", "8/8"], ["24/24", "25/25", "25/25"]]
+    assert "COR-06-hors" in rapport
+    assert "À RELIRE" in rapport
+    assert "nutrition_" not in rapport
+    assert max(map(len, rapport.splitlines())) <= 80
+
+
+def test_cas_unique(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["essai", "--cas", "RES-1"])
+    labo.main()
+    texte = capsys.readouterr().out
+    assert "RES-1" in texte and "RES-2" not in texte
+    assert "[intrus]" in texte and "[attendu]" in texte and "Absent" in texte
+
+
+def test_details_etroits(monkeypatch, capsys):
+    monkeypatch.setenv("COLUMNS", "48")
+    monkeypatch.setattr("sys.argv", ["essai", "--details"])
+    labo.main()
+    texte = capsys.readouterr().out
+    assert "RES-8" in texte and "VAL-H07" in texte
+    assert max(map(len, texte.splitlines())) <= 48

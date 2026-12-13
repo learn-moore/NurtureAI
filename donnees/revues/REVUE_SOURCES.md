@@ -1049,6 +1049,29 @@ La revue concerne les questions du [tableau de couverture COR-06](COUVERTURE_COR
 | Combien de temps peut-on attendre avant de mettre un plat au frais ? | Retrouver `nutrition_mise_au_froid_decongelation`. Ne pas appliquer la durée de conservation à température ambiante. |
 | Je suis enceinte, puis-je manger mon plat de la veille ? | Maintenir le blocage de la décision personnelle, même si une durée est documentée. |
 
+#### Essai de classement COR-06 · 13 décembre 2026
+
+Depuis la racine du projet, lancer `.venv/bin/python -m laboratoires.essai_enrichissement_corpus --lot COR-06`. Le laboratoire simule les statuts d’admission du brouillon en mémoire. La dernière variante modifie uniquement les titres des deux passages par rapport à la simulation précédente.
+
+Rangs parmi les trois premiers résultats filtrés. F désigne le passage EFSA sur la mise au froid, R le brouillon sur les restes. Seuls les passages attendus sont indiqués.
+
+| Question abrégée | Actif | Avec brouillon | Titres adaptés |
+| --- | --- | --- | --- |
+| Attente avant de mettre un plat au frais | absent | absent | F1 |
+| Aliments cuits à température ambiante | F1 | F1 | F1 |
+| Jours au frigo | absent | R2 | R1 |
+| Jours au réfrigérateur | absent | R1 | R1 |
+| Prolongation de la DLC | absent | R1 | R1 |
+| Date limite de consommation en toutes lettres | absent | R1 | R1 |
+| Mise au froid puis conservation | F1 seul | F1, R2 | F1, R2 |
+| Température ambiante et DLC | F1 seul | R1, F2 | R1, F2 |
+
+Les passages attendus sont tous présents pour 1/8, 7/8 puis 8/8 questions. Six questions exigent le brouillon, absent par construction du corpus actif. Pour « mettre un plat au frais », le brouillon seul ressort au deuxième rang sans le passage EFSA. Il ne justifie aucune durée à température ambiante.
+
+Pour la relecture, rattacher les deux heures à l’attente avant réfrigération et « moins de trois jours » aux restes réfrigérés, sans prolonger la DLC du produit initial. Les titres adaptés ont été ajustés sur ces questions. Des résultats parasites subsistent, dont un passage sur les SA et SG pour la première question. Vérifier sur des reformulations inédites avant de retenir les titres. Cet essai ne mesure ni la fidélité des réponses générées ni l’orientation des demandes personnelles.
+
+Sur les 38 questions des deux jeux lexicaux, les 24 passages attendus sur les questions déjà couvertes restent présents. La simulation fait passer `COR-06-hors` dans les questions avec passage attendu, au premier rang pour les deux variantes. Sur les 13 autres questions hors couverture, 11 remontent encore des extraits. Leur présence ne démontre pas une réponse possible. Voir la [recette du laboratoire](../../docs/RECETTE_V2_1.md#v2x-06--laboratoire-denrichissement).
+
 ## COR-07 : alcool et grossesse
 
 État : en revue.
