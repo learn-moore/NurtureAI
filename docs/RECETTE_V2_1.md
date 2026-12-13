@@ -242,6 +242,24 @@ Lancer `.venv/bin/python -m laboratoires.essai_variantes_lexicales --independant
 
 IND-29 ne remonte plus d’extrait. IND-28, sur une société anonyme, remonte encore SA/SG. La présence d’extraits ne préjuge pas de la réponse générée. Aucun appel à Groq. Conserver ces résultats comme référence pour la prochaine expérimentation et prévoir d’autres questions inédites après tout ajustement.
 
+### V2X-13 · Contexte des sigles et pertinence thématique
+
+Exécution locale du 13 décembre 2026 avec `.venv/bin/python -m laboratoires.essai_variantes_lexicales --contexte`. Les 60 cas de réglage et les 30 cas de validation précédents servent maintenant au développement. Les classements partagent les mêmes passages simulés et les titres adaptés. Le score utilise le texte de la question et les passages, sans accéder aux réponses attendues ni aux thèmes admis par le jeu.
+
+| Règles | Complets sur 69 | Attendu en tête sur 69 | Cas avec intrus déclarés sur 90 | Hors couverture avec extraits sur 21 | Pertes face à l’actuel |
+| --- | --- | --- | --- | --- | --- |
+| Actuel | 66 | 58 | 16 | 19 | 0 |
+| Précédent (trois règles) | 68 | 59 | 11 | 18 | 1 |
+| Précédent avec contexte | 69 | 60 | 11 | 18 | 0 |
+| Précédent avec thèmes | 68 | 62 | 6 | 18 | 1 |
+| Combiné | 69 | 63 | 4 | 17 | 0 |
+
+Le contexte distingue certaines formes de SA et SG, les possessifs et la mention explicite de société anonyme. La variante thématique rapproche les termes du tabagisme et du tabac. Elle applique un facteur de 0,20 aux passages sans famille lexicale commune lorsqu’un thème est reconnu. Une correspondance générique sur la date de création d’une société anonyme est écartée. Ces règles restent heuristiques.
+
+Ajouter `--cas IND-06`, `--cas IND-17` ou `--cas IND-28` séparément. Vérifier respectivement la datation au premier rang, le tabac devant l’alcool et l’absence de passage pour la société anonyme. Aucun passage attendu ni premier rang correct perdu face aux deux références, y compris sur les questions mixtes. Avec `--variante Simulation` sans titres adaptés, le combiné obtient 67 cas complets sur 69 contre 64 pour l’actuel.
+
+Les intrus déclarés dépendent des exclusions propres à chaque jeu. REF-08, IND-02, IND-25 et IND-27 restent à relire. Évaluer les règles figées sur de nouvelles questions avant intégration. Les 17 cas hors couverture avec extraits nécessitent une vérification distincte des abstentions. Aucun appel à Groq ni changement du corpus actif.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

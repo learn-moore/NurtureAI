@@ -21,6 +21,61 @@ REGLES = {
 FAIBLES = set("temps combien quel quelle comment quand pendant peut peuvent permet deux son ses il elle".split())
 
 
+CONTEXTES = {
+    "Précédent": REGLES["Ensemble"],
+    "Contexte": REGLES["Ensemble"] | {"contexte"},
+    "Thèmes": REGLES["Ensemble"] | {"themes"},
+    "Combiné": REGLES["Ensemble"] | {"contexte", "themes"},
+}
+
+# Repères lexicaux communs aux questions et aux passages, sans consulter les cibles.
+FAMILLES = (
+    "tabac tabagique tabagisme fumer cigarette cigarettes",
+    "alcool alcoolique alcoolisation",
+    "medicament medicaments traitement traitements automedication",
+    "alerte alertes symptome symptomes carnet cerfa",
+    "sa sg amenorrhee fecondation",
+    "aliment aliments alimentaire alimentaires cuisson repas hygiene laver legumes",
+    "refrigerateur refrigerer refrigeration frigo dlc restes congelateur decongeler",
+    "preconceptionnel preconceptionnelle antecedents concevoir",
+)
+
+
+def contextualiser(question):
+    # Ne retirer que le sens explicité localement, pour préserver les questions mixtes.
+    question = re.sub(r"\bsoci[eé]t[eé]\s+anonyme\s*\(\s*sa\s*\)", "société anonyme",
+                      question, flags=re.I)
+    question = re.sub(r"\b(en|vers|aux|des)\s+(sa|sg)\b",
+                      lambda m: m[1] + " " + m[2].upper(), question, flags=re.I)
+    question = re.sub(r"(\d+\s*)sa\b", r"\1SA", question, flags=re.I)
+    question = re.sub(r"\bsa(?=\s+(?:ou|et|en|vers)\s+sg\b)", "SA", question, flags=re.I)
+    # Garder le possessif distinct même si SG apparaît ailleurs.
+    return re.sub(r"\b(?:sa|Sa)\s+(?=(?:date|grossesse|sage|consultation|carte|durée|santé)\b)", "", question)
+
+
+def familles(texte):
+    mots = extraire_mots_recherche(texte)
+    return {i for i, groupe in enumerate(FAMILLES) if mots.intersection(groupe.split())}
+
+
+def ponderer_themes(question, resultats):
+    reperes = familles(question)
+    entreprise = re.search(r"\bsoci[eé]t[eé]\s+anonyme\b", question, re.I)
+    for r in resultats:
+        p = r["passage"]
+        if entreprise and set(r["mots_communs"]) <= FAIBLES | {"date", "creation"}:
+            r["score"] = 0
+            continue
+        if not reperes:
+            continue
+        accords = familles(p["title"] + " " + p["content"])
+        if p["topic"] == "conception":
+            accords.update(familles("concevoir"))
+        if not reperes.intersection(accords):
+            r["score"] *= 0.20
+    return sorted(resultats, key=lambda r: r["score"], reverse=True)
+
+
 def normaliser(texte, regles, vocabulaire):
     if "sigles" in regles:
         # Conserver le sigle isolé, en majuscules ou accompagné d’un indice de datation.
@@ -41,6 +96,10 @@ def normaliser(texte, regles, vocabulaire):
 def classer(question, base, regles):
     if not regles:
         return rechercher_classement_filtre(question, base)
+    if "contexte" in regles:
+        question = contextualiser(question)
+    if "themes" in regles:
+        question = re.sub(r"\b(?:tabagiques?|tabagisme)\b", "tabac", question, flags=re.I)
     vocabulaire = set()
     if "formes" in regles:
         # Exiger un infinitif attesté et limiter le vocabulaire aux passages admissibles.
@@ -67,6 +126,8 @@ def classer(question, base, regles):
                 poids = log1p((len(bruts) - freq + 0.5) / (freq + 0.5))
                 r["score"] -= 0.85 * poids * (1.3 if mot in titre else 1)
         resultats = sorted(resultats, key=lambda r: r["score"], reverse=True)
+    if "themes" in regles:
+        resultats = ponderer_themes(q, resultats)
     seuil = 0.25 * resultats[0]["score"] if resultats else 0
     originaux = {p["id"]: p for p in base}
     return tuple(dict(r, passage=originaux[r["passage"]["id"]]) for r in resultats
@@ -129,7 +190,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lot", choices=lots, default="COR-06")
     parser.add_argument("--variante", help="Configuration simulée à comparer")
-    parser.add_argument("--independant", action="store_true", help="Évaluer les 30 questions indépendantes de COR-06")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--contexte", action="store_true", help="Comparer les variantes contextuelles sur 90 questions")
+    mode.add_argument("--independant", action="store_true", help="Évaluer les 30 questions indépendantes de COR-06")
     parser.add_argument("--cas", help="Détail des mots communs pour une question")
     args = parser.parse_args()
     lot = lots[args.lot]
@@ -138,18 +201,28 @@ def main():
     if nom not in variantes:
         parser.error("Configurations disponibles " + ", ".join(variantes))
     base, cas = preparer(lot, nom)
+    variantes_test = REGLES
+    finale = "Ensemble"
+    if args.contexte:
+        if args.lot != "COR-06":
+            parser.error("Le comparatif contextuel utilise le lot COR-06.")
+        cas = cas + jeu_independant(base, cas)
+        variantes_test = {"Actuel": set(), **CONTEXTES}
+        finale = "Combiné"
     if args.independant:
         if args.lot != "COR-06":
             parser.error("Le jeu indépendant est associé au lot COR-06.")
         cas = jeu_independant(base, cas)
         print("Jeu indépendant · Les passages hors des thèmes admis sont des intrus.")
     print(f"{args.lot} · {nom} · {len(cas)} questions")
+    if args.contexte:
+        texte("Précédent = trois règles lexicales. Contexte et Thèmes ajoutent chacun une amélioration à cette référence. Combiné applique les deux.")
     if args.cas:
         cas = [c for c in cas if c["id"] == args.cas]
         if not cas:
             parser.error("Question inconnue")
         texte(cas[0]["question"])
-        for label, regles in REGLES.items():
+        for label, regles in variantes_test.items():
             print(label)
             resultats = classer(cas[0]["question"], base, regles)
             if not resultats:
@@ -158,7 +231,7 @@ def main():
                 texte(f"{i}. {r['passage']['title']}", "  ")
                 texte(", ".join(r["mots_communs"]), "     ")
         return
-    rapports = {k: mesurer(cas, base, v) for k, v in REGLES.items()}
+    rapports = {k: mesurer(cas, base, v) for k, v in variantes_test.items()}
     reference = rapports["Actuel"]
     n = sum(bool(c["attendu"]) for c in cas)
     print(f"{n} questions avec cible · {len(cas)-n} hors couverture")
@@ -169,16 +242,20 @@ def main():
         print(f"{label:<12}{totaux[0]:>7}{totaux[1]:>9}{totaux[2]:>9}{totaux[3]:>19}{len(pertes):>9}")
         if pertes:
             texte("Passage attendu perdu · " + ", ".join(pertes), "  ")
+    if args.contexte:
+        perdus = [k for k, r in rapports["Précédent"].items()
+                  if r["trouves"] - rapports[finale][k]["trouves"]]
+        texte("Pertes du combiné face au précédent · " + (", ".join(perdus) or "aucune"))
     texte("* Questions hors couverture qui remontent au moins un extrait.")
     texte("Intrus · Questions avec au moins un passage explicitement indésirable.")
-    print("\nEnsemble comparé au classement actuel")
-    restants = [k for k, r in rapports["Ensemble"].items() if r["intrus"]]
+    print(f"\n{finale} comparé au classement actuel")
+    restants = [k for k, r in rapports[finale].items() if r["intrus"]]
     if restants:
         texte("Intrus restants · " + ", ".join(restants))
     for critere, label in (("complet", "Tous les attendus"), ("premier", "Attendu en tête"),
                            ("intrus", "Intrus"), ("hors", "Extraits hors couverture")):
         for valeur, sens in ((True, "apparition"), (False, "disparition")):
-            ids = [k for k, r in rapports["Ensemble"].items()
+            ids = [k for k, r in rapports[finale].items()
                    if r[critere] == valeur and reference[k][critere] != valeur]
             if ids:
                 texte(f"{label} · {sens} · " + ", ".join(ids))

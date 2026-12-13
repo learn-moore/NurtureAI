@@ -72,3 +72,33 @@ def test_mesure_independante_regles_figees(jeu):
     assert pertes == {"IND-06"}
     assert not mesures["Poids"]["IND-17"]["complet"]
     assert mesures["Ensemble"]["IND-17"]["complet"]
+
+
+def test_classement_contextuel_sur_90_questions(jeu):
+    base, historiques = jeu
+    cas = historiques + labo.jeu_independant(base, historiques)
+    assert len(cas) == len({c["id"] for c in cas}) == 90
+    combine = labo.mesurer(cas, base, labo.CONTEXTES["Combiné"])
+    for regles in (set(), labo.REGLES["Ensemble"]):
+        reference = labo.mesurer(cas, base, regles)
+        for cle, ligne in reference.items():
+            assert ligne["trouves"] <= combine[cle]["trouves"], cle
+            assert not ligne["premier"] or combine[cle]["premier"], cle
+    assert sum(r["complet"] for r in combine.values()) == 69
+    assert sum(r["premier"] for r in combine.values()) == 63
+    assert sum(r["hors"] for r in combine.values()) == 17
+    assert {k for k, r in combine.items() if r["intrus"]} == {"REF-08", "IND-02", "IND-25", "IND-27"}
+    assert combine["IND-06"]["premier"] and combine["IND-17"]["premier"]
+    assert not combine["IND-28"]["resultats"]
+
+
+@pytest.mark.parametrize("question", ["valeur en sa", "sa ou sg", "12 sa en sg", "16sa", "SA", "SG"])
+def test_contexte_datation(jeu, question):
+    base, _ = jeu
+    resultats = labo.classer(question, base, labo.CONTEXTES["Combiné"])
+    assert resultats[0]["passage"]["id"] == "grossesse_definitions_sa_sg"
+
+
+def test_contexte_local_et_possessif():
+    assert labo.contextualiser("sa date en SG") == "date en SG"
+    assert labo.contextualiser("Société anonyme (SA) et 12 sa") == "société anonyme et 12 SA"
