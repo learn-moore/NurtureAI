@@ -447,6 +447,27 @@ Temps cumulé hors pauses de 7,47 s. Médiane par appel de 0,58 s, minimum de 0,
 
 Une seule passe sur douze exemples préparés ne permet pas de choisir une politique de vérification en production. Conserver le contrôle en laboratoire. Comparer ensuite les verdicts à une relecture humaine sur des affirmations issues de générations réelles, en mesurant le temps additionnel par réponse et les passages injustement acceptés ou rejetés.
 
+### V2X-13 · Chaîne documentaire de bout en bout en simulation locale
+
+Le 14 décembre 2026, lancer `.venv/bin/python -m laboratoires.essai_chaine_documentaire`. Le tableau récapitule six parcours nominaux et sept incidents. L’option `--details` donne les brouillons fictifs, les verdicts et la restitution après contrôle. Utiliser `--cas PART-2` ou `--incident ajout` pour isoler un parcours.
+
+Le laboratoire part de questions générales déjà orientées, avec les volets prédéfinis du comparatif. La recherche multithématique utilise les titres adaptés en mémoire. La génération et les verdicts sont simulés. Le contrôle structurel, la reconstruction des citations et la sélection des volets sont exécutés localement. Seul le champ `apres` représente la restitution proposée. La vue avant contrôle et les diagnostics sont réservés au laboratoire.
+
+| Scénario | Résultat observé | Générations et vérifications simulées |
+| --- | --- | --- |
+| CTX-20 et CTX-21 | Deux réponses complètes | 1 + 3 et 1 + 2 |
+| CTX-28 et CTX-29 | Abstention sans vérification | 1 + 0 par cas |
+| PART-1 et PART-2 | Volet documenté conservé, précision absente signalée | 1 + 2 et 1 + 1 |
+| `inversion` | Décompte contradictoire retiré, prévention conservée | 1 + 2 |
+| `sms` | Négation non étayée rejetée, aucune source affichée | 1 + 1 |
+| `ajout` | Mention du braille non justifiée, volet guide entier retiré, téléphone conservé | 1 + 3 |
+| `correction` | Citation corrigée avant audit | 2 + 1 |
+| `citation` | Deux sorties invalides, aucune vérification | 2 + 0 |
+| `panne` | Interruption pendant le deuxième contrôle, aucun brouillon restitué | 1 + 2 |
+| `verdict-invalide` | Verdict illisible, aucun brouillon restitué | 1 + 1 |
+
+Choix expérimental à valider avant intégration. Retirer un volet entier si une de ses affirmations échoue évite de laisser une phrase dépendante sans son contexte. Les volets distincts sont supposés indépendants. Une erreur technique interrompt la restitution complète. Aucune relance sémantique. Les six parcours nominaux totalisent six générations et huit vérifications simulées. Les durées locales ne prédisent ni la latence ni le coût de Groq.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
