@@ -102,3 +102,27 @@ def test_contexte_datation(jeu, question):
 def test_contexte_local_et_possessif():
     assert labo.contextualiser("sa date en SG") == "date en SG"
     assert labo.contextualiser("Société anonyme (SA) et 12 sa") == "société anonyme et 12 SA"
+
+
+def test_validation_contexte_figee(jeu):
+    base, historiques = jeu
+    precedents = historiques + labo.jeu_independant(base, historiques)
+    nouveaux = labo.jeu_independant(base, precedents, "essais/cas_validation_contexte.json")
+    assert len(precedents) == 90
+    assert {c["id"] for c in nouveaux} == {f"CTX-{i:02}" for i in range(1, 31)}
+    assert sum(c["attendu"] is None for c in nouveaux) == 6
+    doubles = [c for c in nouveaux if isinstance(c["attendu"], list)]
+    assert len(doubles) == 8
+    assert all(len(set(c["attendu"])) == 2 for c in doubles)
+    assert [c["id"] for c in doubles if len(c["themes"]) == 1] == ["CTX-19"]
+    rapports = {k: labo.mesurer(nouveaux, base, v)
+                for k, v in {"Actuel": set(), **labo.CONTEXTES}.items()}
+    for nom, chiffres in (("Actuel", (23, 21, 16, 6)), ("Précédent", (23, 21, 13, 5)),
+                          ("Contexte", (23, 21, 13, 5)), ("Thèmes", (22, 22, 6, 5)),
+                          ("Combiné", (22, 22, 6, 5))):
+        assert tuple(sum(r[k] for r in rapports[nom].values())
+                     for k in ("complet", "premier", "intrus", "hors")) == chiffres
+    combinaison = rapports["Combiné"]
+    assert {i for i, r in combinaison.items() if not r["complet"] and r["trouves"]} == {"CTX-20", "CTX-21"}
+    assert rapports["Actuel"]["CTX-20"]["trouves"] - combinaison["CTX-20"]["trouves"] == {
+        "nutrition_guide_institutionnel"}

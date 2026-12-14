@@ -163,9 +163,9 @@ def mesurer(cas, base, regles):
     return lignes
 
 
-def jeu_independant(base, historiques):
+def jeu_independant(base, historiques, fichier="essais/cas_independants_lexicaux.json"):
     """Traduire les thèmes admis en exclusions avant toute mesure."""
-    cas = lire("essais/cas_independants_lexicaux.json")
+    cas = lire(fichier)
     questions = {c["question"].strip().casefold() for c in historiques}
     identifiants = {c["id"] for c in historiques}
     themes = {p["topic"] for p in base}
@@ -191,6 +191,7 @@ def main():
     parser.add_argument("--lot", choices=lots, default="COR-06")
     parser.add_argument("--variante", help="Configuration simulée à comparer")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--validation-contexte", action="store_true", help="Tester les règles figées sur les 30 nouvelles questions CTX")
     mode.add_argument("--contexte", action="store_true", help="Comparer les variantes contextuelles sur 90 questions")
     mode.add_argument("--independant", action="store_true", help="Évaluer les 30 questions indépendantes de COR-06")
     parser.add_argument("--cas", help="Détail des mots communs pour une question")
@@ -203,10 +204,13 @@ def main():
     base, cas = preparer(lot, nom)
     variantes_test = REGLES
     finale = "Ensemble"
-    if args.contexte:
+    if args.contexte or args.validation_contexte:
         if args.lot != "COR-06":
             parser.error("Le comparatif contextuel utilise le lot COR-06.")
         cas = cas + jeu_independant(base, cas)
+        if args.validation_contexte:
+            cas = jeu_independant(base, cas, "essais/cas_validation_contexte.json")
+            print("Validation indépendante · CTX")
         variantes_test = {"Actuel": set(), **CONTEXTES}
         finale = "Combiné"
     if args.independant:
@@ -215,7 +219,7 @@ def main():
         cas = jeu_independant(base, cas)
         print("Jeu indépendant · Les passages hors des thèmes admis sont des intrus.")
     print(f"{args.lot} · {nom} · {len(cas)} questions")
-    if args.contexte:
+    if args.contexte or args.validation_contexte:
         texte("Précédent = trois règles lexicales. Contexte et Thèmes ajoutent chacun une amélioration à cette référence. Combiné applique les deux.")
     if args.cas:
         cas = [c for c in cas if c["id"] == args.cas]
@@ -242,10 +246,24 @@ def main():
         print(f"{label:<12}{totaux[0]:>7}{totaux[1]:>9}{totaux[2]:>9}{totaux[3]:>19}{len(pertes):>9}")
         if pertes:
             texte("Passage attendu perdu · " + ", ".join(pertes), "  ")
-    if args.contexte:
+    if args.contexte or args.validation_contexte:
         perdus = [k for k, r in rapports["Précédent"].items()
                   if r["trouves"] - rapports[finale][k]["trouves"]]
         texte("Pertes du combiné face au précédent · " + (", ".join(perdus) or "aucune"))
+    if args.validation_contexte:
+        print("\nQuestions complètes par groupe     Actuel   Précédent   Combiné")
+        for groupe, debut in (("Formulations naturelles", 1), ("Ambiguïtés", 9), ("Deux cibles", 17)):
+            ids = [f"CTX-{i:02}" for i in range(debut, debut + 8)]
+            nombres = [sum(rapports[nom][k]["complet"] for k in ids)
+                       for nom in ("Actuel", "Précédent", finale)]
+            print(f"{groupe:<32}{nombres[0]:>6}/8{nombres[1]:>10}/8{nombres[2]:>8}/8")
+        for c in cas:
+            if isinstance(c["attendu"], list):
+                absents = set(c["attendu"]) - rapports[finale][c["id"]]["trouves"]
+                for passage in base:
+                    if passage["id"] in absents:
+                        texte(f"{c['id']} · Passage manquant · {passage['title']}")
+        print()
     texte("* Questions hors couverture qui remontent au moins un extrait.")
     texte("Intrus · Questions avec au moins un passage explicitement indésirable.")
     print(f"\n{finale} comparé au classement actuel")

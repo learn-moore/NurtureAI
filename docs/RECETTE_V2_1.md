@@ -260,6 +260,26 @@ Ajouter `--cas IND-06`, `--cas IND-17` ou `--cas IND-28` séparément. Vérifier
 
 Les intrus déclarés dépendent des exclusions propres à chaque jeu. REF-08, IND-02, IND-25 et IND-27 restent à relire. Évaluer les règles figées sur de nouvelles questions avant intégration. Les 17 cas hors couverture avec extraits nécessitent une vérification distincte des abstentions. Aucun appel à Groq ni changement du corpus actif.
 
+### V2X-13 · Validation indépendante du 14 décembre 2026
+
+Lancer `.venv/bin/python -m laboratoires.essai_variantes_lexicales --validation-contexte`. Le [jeu CTX](../donnees/essais/cas_validation_contexte.json) est distinct des 90 questions précédentes. Les cibles et thèmes admis ont été fixés avant mesure. Les règles de `8d41d84` restent inchangées. Les résultats utilisent les titres adaptés en mémoire.
+
+| Classement | Complets sur 24 | Attendu en tête sur 24 | Cas avec intrus sur 30 | Hors couverture avec extraits sur 6 | Pertes face à l’actuel |
+| --- | --- | --- | --- | --- | --- |
+| Actuel | 23 | 21 | 16 | 6 | 0 |
+| Précédent | 23 | 21 | 13 | 5 | 0 |
+| Contexte | 23 | 21 | 13 | 5 | 0 |
+| Thèmes | 22 | 22 | 6 | 5 | 1 |
+| Combiné | 22 | 22 | 6 | 5 | 1 |
+
+Les 8 questions naturelles et les 8 ambiguïtés couvertes retrouvent leur cible parmi les trois premiers passages. Le combiné retrouve les deux cibles dans 6 cas sur 8, dont 5 sur 7 croisant deux thèmes. CTX-19 porte sur deux passages du suivi de grossesse. Un attendu en tête ne garantit pas la présence du second. Les intrus sont définis par les thèmes admis, ce qui ne détecte pas les confusions internes à un thème.
+
+- Ajouter `--cas CTX-20`. Le guide alimentaire, deuxième avec les trois premières configurations, disparaît avec la pondération thématique. La famille alimentaire ne contient pas « alimentation », tandis que « tabac » est reconnu. Le classement combiné ne conserve que deux passages sur le tabac.
+- Pour CTX-21, le volet sur la prévention avant conception manque déjà dans le classement actuel. Le combiné retrouve seulement la datation.
+- CTX-13 recule au deuxième rang. CTX-09 et CTX-15 gagnent le premier rang. Les usages de SA et SG hors domaine (CTX-25 et CTX-26) remontent encore la datation. Seul CTX-27 ne remonte aucun extrait parmi les six questions hors couverture.
+
+La perte CTX-20 persiste avec `--variante Simulation`. Maintenir le classement en laboratoire. Examiner la couverture de chaque volet d’une question mixte avant une nouvelle comparaison. Aucun essai de génération.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
