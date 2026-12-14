@@ -635,6 +635,39 @@ Le premier élément de chaque ligne est la question. Les suivants sont les frag
 
 Différer l’intégration à la chaîne expérimentale. Tester séparément la reconnaissance des attributs régis par une action commune et celle des demandes coordonnées. Rejouer les 192 cas puis valider sur un nouveau jeu inédit. Aucun appel Groq.
 
+### Découpage en laboratoire, trois options supplémentaires sur 192 cas
+
+Les trois options sont désactivées par défaut. Le comparatif du 14 décembre 2026 active chaque combinaison sur la variante précédente. Le témoin initial figure aussi dans le rapport. Les deux anciens protocoles restent reproductibles. Aucun appel Groq ni changement dans la chaîne documentaire.
+
+```bash
+.venv/bin/python -m laboratoires.comparaison_volets_192 --details
+.venv/bin/python -m laboratoires.comparaison_volets_192 --cas PIE-06
+.venv/bin/python -m laboratoires.comparaison_volets_192 --cas ELL-01
+.venv/bin/python -m laboratoires.comparaison_volets_192 --cas PIE-08
+.venv/bin/python -m pytest -q tests/test_comparaison_volets_192.py
+```
+
+Les 122 questions initiales doivent conserver le nombre attendu et les fragments du témoin. Les 30 puis 40 questions annotées exigent les fragments exacts dans l’ordre. Le total agrège donc une mesure de stabilité et une mesure de conformité aux annotations.
+
+| Options | Sur 122 | Sur 30 | Sur 40 | Total sur 192 | Gains face à la précédente | Pertes |
+|---|---:|---:|---:|---:|---:|---:|
+| Témoin initial | 122 | 18 | 20 | 160 | 3 | 23 |
+| Variante précédente | 122 | 30 | 28 | 180 | 0 | 0 |
+| Action commune | 122 | 30 | 31 | 183 | 3 | 0 |
+| Groupes nominaux | 122 | 30 | 34 | 186 | 6 | 0 |
+| Conversation | 122 | 30 | 31 | 183 | 3 | 0 |
+| Action et groupes nominaux | 122 | 30 | 37 | 189 | 9 | 0 |
+| Action et conversation | 122 | 30 | 34 | 186 | 6 | 0 |
+| Groupes nominaux et conversation | 122 | 30 | 37 | 189 | 9 | 0 |
+| Ensemble | 122 | 30 | 40 | 192 | 12 | 0 |
+
+- L’option `action` évite de séparer plusieurs attributs d’une même action sur PIE-02, PIE-06 et PIE-09. Elle supprime les trois régressions.
+- L’option `nominal` étend le vocabulaire des compléments et les liaisons reconnues. Elle corrige ELL-02, ELL-03, ELL-05, ELL-08, MUL-06 et MUL-10.
+- L’option `oral` reconnaît les interrogations en milieu de proposition sur CON-03 et CON-07. Après un premier passage à 191/192, la protection du constat suivi d’une interrogation indirecte corrige PIE-08. Vérifier qu’un point-virgule entre deux questions conserve deux volets.
+- Les onze gains du dernier jeu sont conservés, notamment ELL-01 qui doit toujours dissocier adresse et tarifs. Les gains des trois options sont disjoints sur cet échantillon.
+
+Les 40 dernières questions ont désormais servi au réglage. Le score ne prédit pas la généralisation sur des phrases inédites. Figer les options et tester de nouvelles paires de formulations proches, avec et sans action commune, avant de décider de l’intégration.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

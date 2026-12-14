@@ -31,31 +31,61 @@ EMPLACEMENT_COMMUN = re.compile(
 ORAL = re.compile(r"\b(?:quand|où|combien|comment|quoi|pourquoi)$", re.I)
 
 
-def implicites(texte, prudence):
+ACTION_COMMUNE = re.compile(
+    r"\b(?:comporte(?:nt)?|contien(?:t|nent)|mentionne(?:nt)?|regroupe(?:nt)?|"
+    r"vérifier que|confirmer que|s’assurer que|s'assurer que)\b", re.I,
+)
+ENSEMBLE = re.compile(r"\b(?:ensemble|conjointement|simultanément|au même endroit)\b", re.I)
+COMPLEMENT = re.compile(
+    rf"\b(?:d[’']|de )?{ARTICLE}(?:calendriers?|plannings?|modèles?|marches? à suivre|"
+    r"procédures?|formulaires?|pièces?|recours|contacts?|brochures?|exemples?|listes?)\b", re.I,
+)
+LIAISON = re.compile(r",\s+avec\s+|" + JONCTION.pattern, re.I)
+TRANSITION = re.compile(
+    r";(?=\s*(?:il (?:me |nous )?reste (?:juste |encore )?à savoir|"
+    r"je (?:voudrais|souhaite|veux) (?:juste )?savoir|je me demande)\b)", re.I,
+)
+QUESTION_ORALE = re.compile(
+    r"^(?:ça|cela|je|tu|on|nous|vous|il|elle|ils|elles)\s+.+?\b"
+    r"(?:quoi|qui|quand|comment|où|pourquoi|combien)\b", re.I,
+)
+
+
+def implicites(texte, prudence, *, action=False, nominal=False, oral=False):
     """Repérer les compléments nominaux et les interrogations orales coordonnées."""
     debut = 0
-    for lien in JONCTION.finditer(texte):
+    for lien in (LIAISON if nominal else JONCTION).finditer(texte):
         gauche = texte[debut:lien.start()].strip()
         droite = texte[lien.end():]
         if not gauche or not droite:
             continue
         if prudence and EMPLACEMENT_COMMUN.search(gauche) and re.match(ARTICLE, droite, re.I):
             continue
-        if ORAL.search(gauche) and ORAL.search(droite):
+        demande_orale = ORAL.search(gauche) and (
+            ORAL.search(droite) or (oral and QUESTION_ORALE.match(droite))
+        )
+        if demande_orale:
             separer = True
-        elif lien.group().strip() == ",":
-            separer = INFORMATION.search(gauche) and INFORMATION.match(droite)
+        elif action and (ACTION_COMMUNE.search(gauche) or ENSEMBLE.search(droite)):
+            continue
         else:
-            separer = re.match(ARTICLE, droite, re.I)
-            if prudence:
-                separer = separer and INFORMATION.match(droite) and not RELATION.search(gauche)
+            info_droite = INFORMATION.match(droite) or (nominal and COMPLEMENT.match(droite))
+            if lien.group().strip() == ",":
+                separer = info_droite and (
+                    INFORMATION.search(gauche) or (nominal and COMPLEMENT.search(gauche))
+                )
+            elif prudence:
+                separer = info_droite and not RELATION.search(gauche)
+            else:
+                separer = re.match(ARTICLE, droite, re.I)
         if separer:
             yield gauche
             debut = lien.end()
     yield texte[debut:].strip()
 
 
-def variante(question, *, contexte=False, implicite=False, enumeration=False):
+def variante(question, *, contexte=False, implicite=False, enumeration=False,
+             action=False, nominal=False, oral=False):
     """Masquer temporairement les segments protégés puis restaurer leurs caractères."""
     if not any((contexte, implicite, enumeration)):
         return decouper(question)
@@ -74,6 +104,13 @@ def variante(question, *, contexte=False, implicite=False, enumeration=False):
         texte = CITATION.sub(masquer, texte)
         texte = INTRO.sub(masquer, texte)
         texte = LISTE.sub(r"\1 ", texte)
+    if oral:
+        # Un constat suivi d’une question indirecte partage le même volet.
+        transition = TRANSITION.search(texte)
+        if transition:
+            debut = texte[:transition.start()]
+            if not re.search(r"[?;]", debut) and not re.search(INTERROGATION, debut, re.I):
+                texte = TRANSITION.sub(masquer, texte, count=1)
     if enumeration:
         def proteger(m):
             gauche = texte[:m.start()]
@@ -85,7 +122,9 @@ def variante(question, *, contexte=False, implicite=False, enumeration=False):
         texte = COORDINATION.sub(proteger, texte)
     morceaux = list(decouper(texte).values())
     if implicite:
-        morceaux = [part for t in morceaux for part in implicites(t, enumeration)]
+        morceaux = [part for t in morceaux for part in implicites(
+            t, enumeration, action=action, nominal=nominal, oral=oral
+        )]
     for cle, valeur in reversed(reserves.items()):
         morceaux = [t.replace(cle, valeur) for t in morceaux]
     return {f"V{i}": t.replace("[", "［").replace("]", "］") for i, t in enumerate(morceaux, 1)}
