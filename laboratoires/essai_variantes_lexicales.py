@@ -53,13 +53,57 @@ def contextualiser(question):
     return re.sub(r"\b(?:sa|Sa)\s+(?=(?:date|grossesse|sage|consultation|carte|durée|santé)\b)", "", question)
 
 
-def familles(texte):
+MULTI = CONTEXTES["Combiné"] | {"extensions", "volets"}
+EXTENSIONS = (
+    "fumeur fumeurs fumeuse fumeuses tabagiques",
+    "alcools alcooliques",
+    "medicamenteux medicamenteuse medicamenteuses",
+    "inquietude inquietudes",
+    "semaines datation",
+    "alimentation nutrition nutritionnel nutritionnelle",
+    "refrigeres refrigere refrigerer decongelation",
+    "preconceptionnels preconceptionnelles",
+)
+
+
+def volets(question):
+    """Séparer uniquement les propositions qui portent des indices thématiques distincts."""
+    morceaux = re.split(r"\s+(?:et(?: aussi)?|puis)\s+|[;?]\s*", contextualiser(question), flags=re.I)
+    retenus = []
+    vus = set()
+    for morceau in morceaux:
+        indices = familles(normaliser(morceau, {"sigles"}, set()), True)
+        if indices - vus:
+            retenus.append(morceau)
+            vus.update(indices)
+    return retenus if len(retenus) > 1 else []
+
+
+def diversifier(question, base, regles):
+    """Conserver la tête globale, puis les meilleurs résultats locaux distincts."""
+    simples = regles - {"volets"}
+    globaux = classer(question, base, simples)
+    choix = {r["passage"]["id"]: r for r in globaux[:1]}
+    for volet in volets(question):
+        if len(choix) == 3:
+            break
+        locaux = classer(volet, base, simples)
+        if locaux:
+            premier = locaux[0]
+            choix.setdefault(premier["passage"]["id"], dict(premier, volet=volet))
+    for r in globaux:
+        choix.setdefault(r["passage"]["id"], r)
+    return tuple(choix.values())[:3]
+
+
+def familles(texte, enrichies=False):
     mots = extraire_mots_recherche(texte)
-    return {i for i, groupe in enumerate(FAMILLES) if mots.intersection(groupe.split())}
+    groupes = [a + " " + b for a, b in zip(FAMILLES, EXTENSIONS, strict=True)] if enrichies else FAMILLES
+    return {i for i, groupe in enumerate(groupes) if mots.intersection(groupe.split())}
 
 
-def ponderer_themes(question, resultats):
-    reperes = familles(question)
+def ponderer_themes(question, resultats, enrichies=False):
+    reperes = familles(question, enrichies)
     entreprise = re.search(r"\bsoci[eé]t[eé]\s+anonyme\b", question, re.I)
     for r in resultats:
         p = r["passage"]
@@ -68,7 +112,7 @@ def ponderer_themes(question, resultats):
             continue
         if not reperes:
             continue
-        accords = familles(p["title"] + " " + p["content"])
+        accords = familles(p["title"] + " " + p["content"], enrichies)
         if p["topic"] == "conception":
             accords.update(familles("concevoir"))
         if not reperes.intersection(accords):
@@ -94,6 +138,8 @@ def normaliser(texte, regles, vocabulaire):
 
 
 def classer(question, base, regles):
+    if "volets" in regles:
+        return diversifier(question, base, regles)
     if not regles:
         return rechercher_classement_filtre(question, base)
     if "contexte" in regles:
@@ -127,7 +173,7 @@ def classer(question, base, regles):
                 r["score"] -= 0.85 * poids * (1.3 if mot in titre else 1)
         resultats = sorted(resultats, key=lambda r: r["score"], reverse=True)
     if "themes" in regles:
-        resultats = ponderer_themes(q, resultats)
+        resultats = ponderer_themes(q, resultats, "extensions" in regles)
     seuil = 0.25 * resultats[0]["score"] if resultats else 0
     originaux = {p["id"]: p for p in base}
     return tuple(dict(r, passage=originaux[r["passage"]["id"]]) for r in resultats
@@ -192,6 +238,7 @@ def main():
     parser.add_argument("--variante", help="Configuration simulée à comparer")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--validation-contexte", action="store_true", help="Tester les règles figées sur les 30 nouvelles questions CTX")
+    mode.add_argument("--multi", action="store_true", help="Comparer la recherche par volet sur 120 questions")
     mode.add_argument("--contexte", action="store_true", help="Comparer les variantes contextuelles sur 90 questions")
     mode.add_argument("--independant", action="store_true", help="Évaluer les 30 questions indépendantes de COR-06")
     parser.add_argument("--cas", help="Détail des mots communs pour une question")
@@ -204,7 +251,7 @@ def main():
     base, cas = preparer(lot, nom)
     variantes_test = REGLES
     finale = "Ensemble"
-    if args.contexte or args.validation_contexte:
+    if args.multi or args.contexte or args.validation_contexte:
         if args.lot != "COR-06":
             parser.error("Le comparatif contextuel utilise le lot COR-06.")
         cas = cas + jeu_independant(base, cas)
@@ -213,6 +260,13 @@ def main():
             print("Validation indépendante · CTX")
         variantes_test = {"Actuel": set(), **CONTEXTES}
         finale = "Combiné"
+        if args.multi:
+            cas += jeu_independant(base, cas, "essais/cas_validation_contexte.json")
+            combine = CONTEXTES["Combiné"]
+            finale = "Volets"
+            variantes_test = {"Actuel": set(), "Combiné": combine, "Familles": combine | {"extensions"},
+                              finale: MULTI}
+            texte("Combiné = référence du laboratoire. Familles élargit le vocabulaire. Volets diversifie la sélection.")
     if args.independant:
         if args.lot != "COR-06":
             parser.error("Le jeu indépendant est associé au lot COR-06.")
@@ -234,6 +288,8 @@ def main():
             for i, r in enumerate(resultats, 1):
                 texte(f"{i}. {r['passage']['title']}", "  ")
                 texte(", ".join(r["mots_communs"]), "     ")
+                if "volet" in r:
+                    texte("Volet · " + r["volet"], "     ")
         return
     rapports = {k: mesurer(cas, base, v) for k, v in variantes_test.items()}
     reference = rapports["Actuel"]
@@ -250,6 +306,13 @@ def main():
         perdus = [k for k, r in rapports["Précédent"].items()
                   if r["trouves"] - rapports[finale][k]["trouves"]]
         texte("Pertes du combiné face au précédent · " + (", ".join(perdus) or "aucune"))
+    if args.multi:
+        doubles = [c["id"] for c in cas if isinstance(c["attendu"], list) and len(c["attendu"]) > 1]
+        for nom, lignes in rapports.items():
+            total = sum(lignes[k]["complet"] for k in doubles)
+            texte(f"{nom} · Questions à plusieurs cibles complètes {total}/{len(doubles)}")
+        pertes = [k for k, r in rapports["Combiné"].items() if r["trouves"] - rapports[finale][k]["trouves"]]
+        texte("Pertes face au combiné · " + (", ".join(pertes) or "aucune"))
     if args.validation_contexte:
         print("\nQuestions complètes par groupe     Actuel   Précédent   Combiné")
         for groupe, debut in (("Formulations naturelles", 1), ("Ambiguïtés", 9), ("Deux cibles", 17)):

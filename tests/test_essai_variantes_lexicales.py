@@ -126,3 +126,42 @@ def test_validation_contexte_figee(jeu):
     assert {i for i, r in combinaison.items() if not r["complet"] and r["trouves"]} == {"CTX-20", "CTX-21"}
     assert rapports["Actuel"]["CTX-20"]["trouves"] - combinaison["CTX-20"]["trouves"] == {
         "nutrition_guide_institutionnel"}
+
+
+def test_recherche_multithematique_sur_120_questions(jeu):
+    base, historiques = jeu
+    cas = historiques + labo.jeu_independant(base, historiques)
+    cas += labo.jeu_independant(base, cas, "essais/cas_validation_contexte.json")
+    assert len(cas) == 120
+    multi = labo.mesurer(cas, base, labo.MULTI)
+    for regles in (set(), labo.CONTEXTES["Combiné"]):
+        reference = labo.mesurer(cas, base, regles)
+        for cle, ligne in reference.items():
+            assert ligne["trouves"] <= multi[cle]["trouves"], cle
+    for c in cas:
+        ligne = multi[c["id"]]
+        ids = [r["passage"]["id"] for r in ligne["resultats"]]
+        assert len(set(ids)) == len(ids) <= 3
+        if c["attendu"]:
+            assert ligne["complet"], c["id"]
+    assert sum(r["complet"] for r in multi.values()) == 93
+    assert sum(r["premier"] for r in multi.values()) == 85
+    assert sum(r["intrus"] for r in multi.values()) == 10
+    assert sum(r["hors"] for r in multi.values()) == 22
+
+
+@pytest.mark.parametrize("question, attendus", [
+    ("Comment compter les semaines en SG et parle-t-on de prévention avant de concevoir ?",
+     {"grossesse_definitions_sa_sg", "conception_consultation_objectif"}),
+    ("Quel numéro appeler pour le tabac et quel guide parle d’alimentation pendant la grossesse ?",
+     {"habitudes_tabac_aide_distance", "nutrition_guide_institutionnel"}),
+])
+def test_volets_inverses(jeu, question, attendus):
+    base, _ = jeu
+    resultats = labo.classer(question, base, labo.MULTI)
+    assert {r["passage"]["id"] for r in resultats[:2]} == attendus
+
+
+def test_pas_de_decoupage_sur_un_seul_theme():
+    assert not labo.volets("Quelle différence entre SA et SG ?")
+    assert not labo.volets("Fumer et arrêter le tabac ?")

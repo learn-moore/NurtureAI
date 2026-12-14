@@ -280,6 +280,25 @@ Les 8 questions naturelles et les 8 ambiguïtés couvertes retrouvent leur cible
 
 La perte CTX-20 persiste avec `--variante Simulation`. Maintenir le classement en laboratoire. Examiner la couverture de chaque volet d’une question mixte avant une nouvelle comparaison. Aucun essai de génération.
 
+### V2X-13 · Recherche multithématique du 14 décembre 2026
+
+Lancer `.venv/bin/python -m laboratoires.essai_variantes_lexicales --multi`. Les 120 questions constituent désormais un jeu de régression. Le brouillon et les titres adaptés restent simulés. Les exclusions varient selon les jeux. Un intrus désigne un passage explicitement exclu, sans garantie que les autres passages soient utiles.
+
+| Variante | Complets sur 93 | Plusieurs cibles sur 15 | Attendu en tête sur 93 | Cas avec intrus sur 120 | Hors couverture avec extraits sur 27 |
+| --- | --- | --- | --- | --- | --- |
+| Actuel | 89 | 14 | 79 | 32 | 25 |
+| Combiné | 91 | 13 | 85 | 10 | 22 |
+| Familles élargies | 92 | 14 | 85 | 10 | 22 |
+| Recherche par volet | 93 | 15 | 85 | 10 | 22 |
+
+Le laboratoire classe la question entière, puis recherche séparément les propositions portant des indices thématiques distincts. Il conserve le premier résultat global, privilégie le premier résultat de chaque volet et complète avec les résultats globaux sans doublon, dans la limite de trois. Il ne consulte pas les cibles pour sélectionner les passages.
+
+- Ajouter `--cas CTX-20`. Le terme « alimentation » rattache le guide au bon thème. Le numéro pour le tabac et le guide occupent les deux premiers rangs.
+- Ajouter `--cas CTX-21`. La recherche locale sur la prévention avant conception complète le passage sur les SG. Les deux questions ont aussi été testées en inversant leurs volets.
+- Ajouter `--variante Simulation`. Sans les titres adaptés, les 15 questions à plusieurs cibles restent complètes et le total atteint 91 sur 93.
+
+Aucun passage attendu perdu face à l’actuel ou au combiné. Le recul déjà observé au premier rang pour CTX-13 face à l’actuel persiste. Les 22 cas hors couverture avec extraits restent à tester en génération. Une question à plusieurs volets peut dépasser la limite de trois résultats. Les scores locaux ne sont pas directement comparables aux scores globaux. Aucun changement de l’assistant principal.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
