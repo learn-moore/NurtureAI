@@ -695,6 +695,38 @@ Chaque paire oppose des formulations proches. B demande un volet de plus que A. 
 
 Conserver la variante à six améliorations comme candidate en laboratoire. Différer son activation par défaut. Comparer les réponses de la chaîne expérimentale avec les volets annotés et les volets automatiques sur les dix paires incomplètes. Mesurer les omissions, les affirmations sans source et les abstentions injustifiées avant d’ajouter des règles. Aucun appel Groq dans ce protocole.
 
+### Préparation locale des essais documentaires sur les dix paires incomplètes
+
+Le 14 décembre 2026, revue des 17 passages du laboratoire COR-06 avec titres adaptés. Le programme contrôle l’empreinte des identifiants et contenus avant de réutiliser cette revue humaine. Il ne déduit pas la pertinence d’un score lexical. Les questions et les six améliorations restent inchangées.
+
+```bash
+.venv/bin/python -m laboratoires.couverture_paires
+.venv/bin/python -m laboratoires.couverture_paires --cas P10A
+.venv/bin/python -m laboratoires.couverture_paires --cas T02
+.venv/bin/python -m laboratoires.couverture_paires --details
+```
+
+La recherche MULTI est effectuée une fois sur la question entière. Les deux découpages passent par la préparation structurée de la chaîne avec un générateur local qui renvoie des listes vides. Les messages sont conservés en mémoire. La consigne, la question, les passages et les identifiants de phrases sont comparés avant toute interprétation. Les attentes ne figurent pas dans les messages. Les résultats décrivent les preuves disponibles, sans mesurer la génération.
+
+| Découpage sur les 20 formulations | Sans extrait | Extraits sans réponse directe | Total |
+|---|---:|---:|---:|
+| Identique | 1 | 9 | 10 |
+| Différent | 2 | 8 | 10 |
+| Total | 3 | 17 | 20 |
+
+- P05B, P07A et P20A ne produisent aucun message. Les neuf messages identiques avec contexte ne justifient pas de doubler les appels.
+- P05A, P09A, P10A, P12B, P13B, P14B, P18A et P23A permettent de tester l’abstention face à des passages sans preuve directe. Pour P10A, la mention d’une rubrique ne prouve pas que deux sujets figurent dans un même chapitre.
+- Les 20 formulations ne permettent pas de mesurer la perte d’une information documentée. Les quatre contrôles suivants restent séparés du jeu de validation. Ils opposent deux demandes annotées à un seul volet automatique.
+
+| Contrôle | Première demande | Deuxième demande | Couverture attendue |
+|---|---|---|---|
+| T01 | Numéro du service tabac | Coût du service | Complète |
+| T02 | Numéro du service tabac | Ouverture le dimanche | Partielle |
+| T03 | Modèle du carnet | Page des signes d’alerte | Complète |
+| T04 | Modèle du carnet | Prix de commande | Partielle |
+
+Pour l’essai réel ultérieur, commencer par les quatre contrôles et P10A, soit dix générations initiales avant reprises et vérifications. Alterner l’ordre des découpages et conserver les mêmes paramètres. Évaluer chaque demande annotée même si elle est fusionnée dans le message automatique. Relever les omissions, les affirmations sans preuve, les citations erronées, les abstentions injustifiées et les absences non signalées. Un statut global complet sur un volet fusionné peut masquer une demande oubliée. Les contrôles supplémentaires portent sur les fusions uniquement. Aucun appel Groq dans cette préparation.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
