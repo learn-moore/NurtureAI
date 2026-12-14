@@ -577,6 +577,35 @@ Les 18 questions ayant le bon nombre de volets ont également les bons fragments
 - IMP-07 et AMB-07 isolent à tort une introduction. AMB-05 coupe dans un titre cité. AMB-06 et AMB-08 divisent une demande unique contenant une coordination.
 - Conserver le mode expérimental. Comparer ensuite une variante protégeant les citations et le contexte, puis une variante reconnaissant les demandes implicites. Surveiller en particulier AMB-01 et AMB-02 pour éviter de scinder toute énumération. Après ajustement, prévoir un autre jeu inédit.
 
+### Découpage en laboratoire, comparaison des trois améliorations
+
+Le 14 décembre 2026, les huit combinaisons ont été rejouées sur les mêmes questions. Le témoin reste le découpage de référence. La règle de contexte protège les citations et certaines introductions. La détection des demandes implicites repère les groupes nominaux coordonnés et les interrogations orales. Le contrôle des énumérations limite les séparations aux informations reconnues et protège certaines relations, interrogations indirectes et saisies dans un emplacement commun.
+
+```bash
+.venv/bin/python -m laboratoires.comparaison_volets
+.venv/bin/python -m laboratoires.comparaison_volets --cas VAL-05
+.venv/bin/python -m laboratoires.comparaison_volets --cas IMP-01
+.venv/bin/python -m pytest -q tests/test_variantes_volets.py
+```
+
+| Variante | Nombre conforme /122 | Fragments exacts /30 | Total /152 | Gains face au témoin | Pertes face au témoin |
+|---|---:|---:|---:|---:|---:|
+| Témoin | 122 | 18 | 140 | 0 | 0 |
+| Contexte | 122 | 21 | 143 | 3 | 0 |
+| Implicites | 119 | 23 | 142 | 7 | 5 |
+| Énumérations | 122 | 20 | 142 | 2 | 0 |
+| Contexte + implicites | 119 | 26 | 145 | 10 | 5 |
+| Contexte + énumérations | 122 | 23 | 145 | 5 | 0 |
+| Implicites + énumérations | 122 | 27 | 149 | 9 | 0 |
+| Ensemble | 122 | 30 | 152 | 12 | 0 |
+
+1. Le contexte corrige AMB-05, AMB-07 et IMP-07.
+2. Les implicites corrigent NAT-08, IMP-01, IMP-02, IMP-03, IMP-06, TRI-04 et TRI-05. Utilisés seuls ou avec le contexte, ils créent cinq scissions injustifiées sur AMB-01, AMB-02, IND-13, VAL-05 et VAL-08.
+3. En dernière étape, le contrôle des énumérations récupère ces cinq cas et résout AMB-06 et AMB-08. Vérifier que VAL-05 reste une seule demande et que le numéro et les horaires de IMP-01 sont séparés.
+4. La combinaison finale conserve également tous les fragments du témoin sur les 122 anciens cas. Hors série, « Dans quelle case noter la date et le lieu de naissance ? » a conduit à protéger les champs partageant un emplacement. Ce cas fait partie des tests unitaires.
+
+Le total agrège deux critères différents. Les 30 annotations ont servi à développer les variantes et ne constituent plus une validation indépendante. Les listes de termes et les indices syntaxiques sont limités. Figer la combinaison et la comparer au témoin sur de nouvelles formulations avant toute intégration. Aucun appel Groq ni changement du classement documentaire.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
