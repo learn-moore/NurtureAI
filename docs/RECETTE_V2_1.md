@@ -384,6 +384,27 @@ Diagnostic distinct de CTX-20 avec le même contexte et un plafond temporaire de
 
 Garder en laboratoire. Tester la sélection d’identifiants de phrases préparées localement pour éviter la recopie. La validation d’un identifiant ou d’une chaîne exacte ne contrôle ni les inversions de sens ni les affirmations supplémentaires. Évaluer ce risque séparément avant intégration.
 
+### V2X-13 · Justificatifs par identifiants de phrases le 14 décembre 2026
+
+Lancer `.venv/bin/python -m laboratoires.essai_volets --comparer --justificatifs` pour la simulation locale. Utiliser `--phrases` seul à la place de `--comparer` pour isoler le nouveau format. L’option `--envoyer` déclenche les appels Groq. L’ancien format reste le choix par défaut.
+
+Le laboratoire numérote les phrases des passages retenus après application du budget documentaire. Les identifiants P1, P2, etc. sont locaux à la question et stables pendant la correction. Le modèle renvoie une liste non vide de références distinctes par affirmation. L’application reconstruit les extraits et les sources, puis cite chaque passage une seule fois par affirmation. Les références inconnues ou répétées déclenchent au plus une correction. Le découpage repose sur la ponctuation et la casse, avec des limites pour les abréviations et les listes. Le budget porte sur les documents avant ajout des identifiants.
+
+Une paire réelle par question, ordre alterné, mêmes passages et volets prédéfinis, modèle `openai/gpt-oss-20b`. Durées client en secondes hors pauses, correction comprise.
+
+| Cas | Recopie exacte | Identifiants de phrases |
+| --- | --- | --- |
+| CTX-20 | Deux rejets pour extrait inexact, 2,89 s | Guide et numéro étayés, 1,02 s |
+| CTX-21 | Interruption par limite de longueur, 1,61 s | Prévention et définitions étayées, 1,42 s |
+| CTX-28 | Abstention, 0,79 s | Abstention, 0,67 s |
+| CTX-29 | Abstention, 1,29 s | Négation non étayée concernant les SMS, 0,84 s |
+| PART-1 | Définitions et date absente, 1,06 s | Définitions, écart et date absente, 0,66 s |
+| PART-2 | Numéro fourni et horaires signalés comme absents, 1,09 s | Numéro fourni et horaires signalés comme absents, 0,47 s |
+
+Sur cette série, la recopie donne quatre sorties exploitables sur six en sept appels, contre six sorties structurellement valides en six appels avec les identifiants. Après relecture, quatre cas conformes contre cinq. Durées cumulées arrondies de 8,73 s et 5,08 s. Aucun décompte de jetons ni coût mesuré. Une paire par cas ne démontre pas la stabilité.
+
+Sur CTX-29, les phrases P1 et P3 décrivent le téléphone et le rappel. Elles ne permettent pas de conclure à l’absence de SMS. Garder la variante en laboratoire et utiliser ce cas comme contre-exemple pour un contrôle de fidélité sémantique. Les comparaisons SA/SG regroupent encore plusieurs faits dans une même phrase.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

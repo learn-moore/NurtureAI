@@ -21,11 +21,12 @@ def produire(fait=FAIT):
     ("CTX-28", "information_insuffisante"), ("CTX-29", "information_insuffisante"),
     ("PART-1", "partielle"), ("PART-2", "partielle"),
 ])
-def test_six_cas(ident, statut):
+@pytest.mark.parametrize("phrases", [False, True])
+def test_six_cas(ident, statut, phrases):
     base, _ = essai.preparer(essai.lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")
     question = essai.questions()[ident]
     rangs = essai.classer(question, base, essai.MULTI)
-    r = traiter(question, essai.VOLETS[ident], rangs, essai.simuler)
+    r = traiter(question, essai.VOLETS[ident], rangs, essai.simuler, phrases=phrases)
     assert r["statut"] == statut
     assert r["appels"] == 1
     assert len(r["sources"]) == {"complete": 2, "partielle": 1, "information_insuffisante": 0}[statut]
@@ -33,7 +34,10 @@ def test_six_cas(ident, statut):
         assert "Précision absente" in r["reponse"]
     for faits in r["volets"].values():
         for fait in faits:
-            assert f"{fait['texte']} [{fait['source']}]" in r["reponse"]
+            preuve = fait["preuves"][0] if phrases else fait
+            assert f"{fait['texte']} [{preuve['source']}]" in r["reponse"]
+            assert preuve["extrait"] in next(item["passage"]["content"] for item in rangs
+                                             if item["passage"]["id"] == preuve["source"])
 
 
 @pytest.mark.parametrize("invalide", [
@@ -118,3 +122,47 @@ def test_interruption_isolee_et_mesure_hors_pause(tmp_path, monkeypatch, capsys)
     assert "2.00 s + 3.00 s" in sortie
     assert "numero 1 · habitudes_tabac_aide_distance" in sortie
     assert pauses == [16, 16]
+
+
+def test_reconstruction_multi_sources():
+    premier = dict(RANGS[0]["passage"], content="Un guide. Une édition à 2.50 euros !")
+    rangs = ({"passage": premier}, RANGS[1])
+
+    def generer(messages):
+        docs = json.loads(messages[1]["content"])["documents"]
+        assert docs[0]["phrases"] == {"P1": "Un guide.", "P2": "Une édition à 2.50 euros !"}
+        assert "content" not in docs[0]
+        return produire({"texte": "Test.", "phrases": ["P2", "P1", "P3"]})
+
+    r = traiter("Question", VOLETS, rangs, generer, phrases=True)
+    assert r["statut"] == "partielle"
+    assert "Test. [guide] [autre]" in r["reponse"]
+    assert [s["id"] for s in r["sources"]] == ["guide", "autre"]
+    assert [p["id"] for p in r["volets"]["a"][0]["preuves"]] == ["P2", "P1", "P3"]
+
+
+@pytest.mark.parametrize("ids", [[], "P1", ["P1", "P1"], ["P2"], [1], [None], [["P1"]]])
+def test_identifiant_invalide_ou_hors_budget(ids):
+    def generer(messages):
+        docs = json.loads(messages[1]["content"])["documents"]
+        assert len(docs) == 1
+        return produire({"texte": "Test.", "phrases": ids})
+
+    r = traiter("Question", VOLETS, RANGS, generer, max_caracteres=150, phrases=True)
+    assert r["statut"] == "sortie_invalide" and r["appels"] == 2
+    assert not r["sources"] and not r["volets"]
+
+
+def test_correction_sans_changement_des_identifiants():
+    appels = []
+
+    def generer(messages):
+        appels.append(messages)
+        if len(appels) == 1:
+            return produire(FAIT)
+        return produire({"texte": "Un guide.", "phrases": ["P1"]})
+
+    r = traiter("Question", VOLETS, RANGS, generer, phrases=True)
+    assert r["statut"] == "partielle"
+    assert appels[0][1] == appels[1][1]
+    assert len(r["erreurs"]) == 1
