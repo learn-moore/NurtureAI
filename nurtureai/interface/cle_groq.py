@@ -1,10 +1,12 @@
 """Réglage de la clé Groq personnelle et mémorisation facultative."""
 
+from datetime import datetime, timezone
 from uuid import uuid4
 
 import streamlit as st
 
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
+from nurtureai.assistant.quota_groq import attente
 from nurtureai.assistant.generation_groq import CleGroqRefusee, verifier_cle_groq
 from nurtureai.stockage.stockage_cle_groq import synchroniser_stockage_cle_groq
 
@@ -26,6 +28,7 @@ def lire_cle_groq():
 
 def retirer_cle_groq() -> None:
     """Retire la clé personnelle et la saisie masquée de la session."""
+    st.session_state.pop("groq_quotas", None)
     st.session_state.pop(CLE_SESSION, None)
     st.session_state.pop(CLE_SAISIE, None)
     st.session_state.pop("groq_erreur_verification", None)
@@ -51,6 +54,8 @@ def enregistrer_cle_groq() -> None:
     except GenerationIndisponible:
         st.session_state["groq_erreur_verification"] = "La vérification est temporairement indisponible. Réessayez dans un instant."
     else:
+        if cle != st.session_state.get(CLE_SESSION):
+            st.session_state.pop("groq_quotas", None)
         st.session_state[CLE_SESSION] = cle
         memoriser = st.session_state.get("groq_memoriser_cle", False)
         memorisee_avant = st.session_state.get(CLE_ORIGINE) == "navigateur"
@@ -83,6 +88,8 @@ def synchroniser_cle_groq() -> None:
         st.session_state.pop("groq_retrait_a_reessayer", None)
 
     if st.session_state.get(CLE_ORIGINE) != "session" and not retour["erreur"]:
+        if (retour["cle"] or None) != st.session_state.get(CLE_SESSION):
+            st.session_state.pop("groq_quotas", None)
         if retour["cle"]:
             st.session_state[CLE_SESSION] = retour["cle"]
             st.session_state[CLE_ORIGINE] = "navigateur"
@@ -104,6 +111,7 @@ def afficher_reglage_groq() -> None:
         if st.session_state.get(CLE_SESSION) or st.session_state.get("groq_retrait_a_reessayer"):
             st.button("Retirer ma clé", key="groq_retirer_cle", on_click=retirer_cle_groq)
 
+        afficher_quotas()
         with st.form("groq_formulaire_cle", clear_on_submit=True):
             st.text_input("Clé API Groq personnelle", type="password", key=CLE_SAISIE)
             st.checkbox(
@@ -118,3 +126,32 @@ def afficher_reglage_groq() -> None:
             st.error(erreur)
         if erreur_stockage := st.session_state.get("groq_erreur_stockage"):
             st.warning(erreur_stockage)
+
+
+def quotas_session():
+    return st.session_state.setdefault("groq_quotas", {})
+
+
+def afficher_attente(*modeles):
+    secondes = attente(quotas_session(), *modeles)
+    if not secondes:
+        return False
+    minutes, reste = divmod(secondes, 60)
+    delai = f"{minutes} min {reste:02d} s" if minutes else f"{reste} s"
+    st.warning(f"Limite Groq atteinte. Attente minimale au dernier contrôle · {delai}. "
+               "Un nouveau clic vérifiera le délai avant l’envoi. Aucun renvoi automatique.")
+    return True
+
+
+def afficher_quotas():
+    for modele, releve in quotas_session().items():
+        date = datetime.fromtimestamp(releve["date"], timezone.utc).strftime("%d/%m à %H:%M:%S UTC")
+        st.caption(f"{modele} · Dernier relevé le {date}")
+        for unite, libelle in (("requests", "Requêtes par jour"), ("tokens", "Jetons par minute")):
+            solde = releve.get(f"remaining_{unite}")
+            plafond = releve.get(f"limit_{unite}")
+            if solde is not None:
+                suffixe = f" sur {plafond}" if plafond is not None else ""
+                st.write(f"{libelle} · {solde}{suffixe} disponibles au dernier relevé")
+        if afficher_attente(modele) and releve.get("estimation"):
+            st.caption("Groq n’a pas précisé de délai. Pause locale de 60 secondes.")

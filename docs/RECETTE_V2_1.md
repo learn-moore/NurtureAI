@@ -523,6 +523,18 @@ Pour lancer une série, utiliser un répertoire privé hors dépôt, par exemple
 
 Les tests locaux simulent une interruption après la génération et vérifient que le second passage reprend le brouillon, que chaque vérificateur reçoit les mêmes affirmations et preuves et qu’un changement de modèle ou de consigne invalide la réutilisation. Pour mesurer l’intérêt du regroupement, inclure à terme des réponses comportant plusieurs affirmations distinctes.
 
+### V2X-08 · Quotas Groq dans l’application · ENF-07 et CA-21
+
+Le 14 décembre 2026, essais Streamlit avec données fictives et transport HTTP simulé. Le menu « Clé Groq » présente les derniers compteurs reçus par modèle avec horodatage UTC. Les en-têtes de [limitation Groq](https://console.groq.com/docs/rate-limits) indiquent les requêtes par jour et les jetons par minute. Les relevés sont des instantanés, sans requête de consultation supplémentaire. Un solde nul ne permet pas de déduire une heure de renouvellement.
+
+1. Simuler une réponse 429 avec 0 requête restante sur 100 et un délai de 864 secondes. Vérifier la mention de 14 min 24 s et le dernier relevé dans le menu. Un clic anticipé réévalue le délai localement sans appel réseau. Si le délai manque ou est invalide, une pause locale de 60 secondes est proposée.
+2. Préparer une fiche de rendez-vous utilisant le même modèle. L’aperçu local reste accessible et les notes sont conservées. Aucune transmission pendant la pause. La classification de l’assistant utilise un modèle fixe, dont le délai s’applique même si le modèle de génération change.
+3. Après expiration, vérifier qu’aucun envoi automatique ne se produit. Un nouveau clic autorisé peut mettre à jour le relevé. Le délai indiqué par Groq ne garantit pas la disponibilité du service.
+4. Un aperçu de l’assistant ayant déjà produit une réponse avec références contrôlées ne peut plus être envoyé deux fois. Une nouvelle saisie crée une nouvelle demande. Les réponses et les textes des requêtes ne figurent pas dans les relevés.
+5. Le retrait ou le remplacement de la clé personnelle efface les relevés. Ils restent limités à la session Streamlit, sans synchronisation entre utilisateurs ou onglets. La vérification de la clé à la saisie est conservée.
+
+Rejouer les tests sans appel réel avec `.venv/bin/python -m pytest -q tests/test_quota_groq.py`. Les essais PART-1 et PART-2 du laboratoire sont distincts.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

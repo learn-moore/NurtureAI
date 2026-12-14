@@ -5,7 +5,8 @@ from pathlib import Path
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from nurtureai.interface.cle_groq import MESSAGE_CLE_REFUSEE, lire_cle_groq
+from nurtureai.interface.cle_groq import MESSAGE_CLE_REFUSEE, lire_cle_groq, afficher_attente, quotas_session
+from nurtureai.assistant.quota_groq import suivre_quota
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from nurtureai.assistant.messages_assistant import preparer_messages
@@ -36,6 +37,7 @@ MODELES_GENERATION_GROQ = {
 
 def effacer_apercu_assistant():
     """Invalide l’aperçu et son autorisation en conservant dans l’historique l’échange déjà traité."""
+    st.session_state.pop("assistant_envoi_termine", None)
     st.session_state.pop("assistant_apercu", None)
     resultat = st.session_state.pop("assistant_resultat", None)
     question = st.session_state.get("assistant_question_soumise")
@@ -229,14 +231,18 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         "Ce bouton autorise l’envoi à Groq de cette question et, si elle est admissible, "
         "des extraits du corpus affichés dans l’aperçu."
     )
+    deja_traite = st.session_state.get("assistant_envoi_termine") == apercu["id_envoi"]
     envoyer = st.button(
         "Autoriser et envoyer à Groq",
         key=f"assistant_envoyer_{apercu['id_envoi']}",
+        disabled=deja_traite,
         type="primary",
     )
 
     # Le clic est lié à l’aperçu déjà affiché, identifié par sa clé de bouton.
-    if envoyer and not renouveler_apercu:
+    if afficher_attente(MODELE, modele):
+        envoyer = False
+    if envoyer and not deja_traite and not renouveler_apercu:
         st.session_state.pop("assistant_resultat", None)
 
         try:
@@ -250,7 +256,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             return
 
         try:
-            with st.spinner("Traitement en cours…"):
+            with suivre_quota(quotas_session()), st.spinner("Traitement en cours…"):
                 resultat = executer_apercu_assistant(
                     apercu,
                     cle_api=cle,
@@ -265,7 +271,11 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         # Rattacher la réponse seulement à l’aperçu qui a déclenché l’envoi.
         if st.session_state.get("assistant_apercu") is not apercu:
             return
+        if afficher_attente(MODELE, modele):
+            return
         st.session_state["assistant_resultat"] = resultat
+        if resultat["statut"] == "references_controlees":
+            st.session_state["assistant_envoi_termine"] = apercu["id_envoi"]
 
     resultat = st.session_state.get("assistant_resultat")
     if resultat is None:
@@ -505,6 +515,8 @@ def afficher_preparation_rendez_vous(
 
     cle_resultat = f"preparation_rdv_resultat_{fiche.id}"
 
+    if activer_groq and afficher_attente(apercu["modele"]):
+        proposer = False
     if proposer and autorisation:
         st.session_state.pop(cle_resultat, None)
 
@@ -554,17 +566,18 @@ def afficher_preparation_rendez_vous(
                 "inclure_questions": apercu["inclure_questions"],
             }
 
-            if verifier_proposition:
-                resultat = controler_proposer_et_verifier_questions(
-                    apercu["fiche"],
-                    verifier_fidelite=verifier_fidelite, # type: ignore
-                    **options,
-                )
-            else:
-                resultat = controler_et_proposer_questions(
-                    apercu["fiche"],
-                    **options,
-                )
+            with suivre_quota(quotas_session() if activer_groq else None):
+                if verifier_proposition:
+                    resultat = controler_proposer_et_verifier_questions(
+                        apercu["fiche"],
+                        verifier_fidelite=verifier_fidelite, # type: ignore
+                        **options,
+                    )
+                else:
+                    resultat = controler_et_proposer_questions(
+                        apercu["fiche"],
+                        **options,
+                    )
         except CleGroqRefusee:
             st.error(MESSAGE_CLE_REFUSEE)
             return None
@@ -574,6 +587,8 @@ def afficher_preparation_rendez_vous(
 
         if st.session_state.get(cle_apercu) is not apercu:
             return None
+        if activer_groq:
+            afficher_attente(apercu["modele"])
         st.session_state[cle_resultat] = resultat
 
     resultat = st.session_state.get(cle_resultat)

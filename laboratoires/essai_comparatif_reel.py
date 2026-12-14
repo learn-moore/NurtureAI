@@ -56,7 +56,7 @@ def comparer(base, appeler):
         if avant["statut"] not in {"complete", "partielle"}:
             continue
         brouillons[ident] = avant
-        for faits in avant["volets"].values():
+        for faits in avant["volets"].values(): # type: ignore
             for fait in faits:
                 print("  Preuves ·", *(p["extrait"] for p in fait["preuves"]))
         print(ident, "· Individuel", flush=True)
@@ -89,7 +89,7 @@ def main():
     except INCIDENTS as erreur:
         cause = erreur.__context__
         if getattr(cause, "status_code", None) == 429:
-            attente = cause.response.headers.get("retry-after", "")
+            attente = cause.response.headers.get("retry-after", "") # type: ignore
             print("Quota Groq épuisé (429).", f"Attendre au moins {attente} s." if attente.isdecimal() else "")
         else:
             print("Comparatif interrompu ·", type(erreur).__name__)

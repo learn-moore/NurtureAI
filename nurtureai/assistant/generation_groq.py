@@ -1,5 +1,6 @@
 from groq import APIConnectionError, APIStatusError, Groq
 
+from nurtureai.assistant import quota_groq
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 
 
@@ -60,23 +61,33 @@ def generer_reponse_groq(
     if not isinstance(modele, str) or not modele.strip():
         raise ValueError("Le modèle Groq doit être renseigné.")
 
+    if quota_groq.en_pause(modele):
+        raise GenerationIndisponible("Délai de reprise Groq en cours.")
+
     try:
         with Groq(
             api_key=cle_api,
             timeout=20.0,
             max_retries=0,
         ) as client:
-            resultat = client.chat.completions.create(
+            completions = client.chat.completions
+            brut = getattr(completions, "with_raw_response", None) if quota_groq.suivi_actif() else None
+            resultat = (brut or completions).create(
                 model=modele,
                 messages=list(messages), # type: ignore
                 max_completion_tokens=1024,
                 stream=False,
             ) # type: ignore
+            if brut is not None:
+                quota_groq.enregistrer(modele, resultat.headers)
+                resultat = resultat.parse()
     except APIConnectionError:
         raise GenerationIndisponible(
             "Connexion à Groq indisponible."
         ) from None
     except APIStatusError as erreur:
+        if erreur.status_code == 429:
+            quota_groq.enregistrer(modele, erreur.response.headers, limite=True)
         if erreur.status_code in (408, 429) or erreur.status_code >= 500:
             raise GenerationIndisponible(
                 "Service Groq temporairement indisponible."
