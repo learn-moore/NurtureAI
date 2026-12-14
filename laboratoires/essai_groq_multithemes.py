@@ -59,13 +59,28 @@ def paire(question, base):
         yield nom, rangs, messages
 
 
+CAS_STABILITE = ("CTX-21", "CTX-29", "PART-1", "PART-2")
+
+
+def programme(selection, stabilite):
+    """Alterner la première consigne entre questions et entre tours."""
+    for tour in range(3 if stabilite else 1):
+        for index, ident in enumerate(selection):
+            yield tour + 1, ident, stabilite and (tour + index) % 2 == 1
+
+
 def main():
     cas = questions()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cas", choices=cas, action="append")
+    parser.add_argument("--stabilite", action="store_true", help="Trois tours alternés des deux consignes sur les quatre cas sensibles")
     parser.add_argument("--consignes", action="store_true", help="Comparer les consignes sur les mêmes extraits par volets")
     parser.add_argument("--envoyer", action="store_true", help="Transmettre les essais sélectionnés à Groq")
     args = parser.parse_args()
+    if args.stabilite:
+        if args.cas and not set(args.cas).issubset(CAS_STABILITE):
+            parser.error("Cas de stabilité disponibles " + ", ".join(CAS_STABILITE))
+        args.consignes = True
     base, _ = preparer(lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")
     if args.envoyer:
         with (DONNEES.parent / ".streamlit/secrets.toml").open("rb") as fichier:
@@ -74,10 +89,16 @@ def main():
     if args.consignes and not args.envoyer:
         print("Ajout à la consigne souple", VERIFICATION, sep="\n")
     premier = True
-    for ident in args.cas or cas:
+    selection = args.cas or (CAS_STABILITE if args.stabilite else cas)
+    for tour, ident, inverser in programme(selection, args.stabilite):
+        if args.stabilite:
+            print(f"Tour {tour}/3", end=" · ")
         question = cas[ident]
         print(ident, question)
-        for nom, rangs, messages in list(comparer(question, base)):
+        essais = list(comparer(question, base))
+        if inverser:
+            essais.reverse()
+        for nom, rangs, messages in essais:
             documents = json.loads(messages[1]["content"])["documents"]
             print(nom, ", ".join(d["id"] for d in documents), flush=True)
             if not args.envoyer:

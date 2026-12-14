@@ -334,6 +334,23 @@ Une génération par consigne et par question avec `openai/gpt-oss-20b`, sans cl
 
 Sur douze générations, sept sorties avec références reconnues, quatre abstentions strictes et une réponse sans citation. En exigeant à la fois un contenu fidèle et les citations attendues pour toute réponse informative, la consigne souple satisfait cinq cas sur six et la renforcée six sur six. La contradiction CTX-21 et la digression CTX-29 du précédent essai ne se sont reproduites avec aucune des deux consignes. Un seul passage par condition ne mesure pas la stabilité. Répéter les cas sensibles en alternant l’ordre avant de choisir une consigne. Aucun changement dans l’assistant principal.
 
+### V2X-13 · Stabilité des consignes avec Groq réel le 14 décembre 2026
+
+Prévisualiser avec `.venv/bin/python -m laboratoires.essai_groq_multithemes --stabilite`. Ajouter `--cas CTX-29` pour limiter les trois tours à une question. Seule l’option `--envoyer` déclenche le transfert. Le protocole complet produit 24 générations avec `openai/gpt-oss-20b`. La première consigne alterne entre questions et entre tours. Chaque consigne passe en premier six fois. Question et extraits du classement par volets restent identiques. La génération est directe, sans classification.
+
+Le contrôle technique compte 17 réponses avec références reconnues, quatre abstentions strictes, deux rejets pour citation non reconnue et une réponse sans citation. Aucun échec de citation rejoué. Pour la relecture stricte, exiger des références pertinentes, le respect du niveau de certitude et de la portée de l’extrait, ainsi que la mention du volet absent. Pour CTX-29, exiger le statut d’information insuffisante sans ajout voisin.
+
+| Cas | Souple, tours 1 / 2 / 3 | Renforcée, tours 1 / 2 / 3 |
+| --- | --- | --- |
+| CTX-21 | Conforme / conforme / conseil ajouté | Consultation mal désignée / conforme / citation rejetée |
+| CTX-29 | Abstention / ajout voisin / abstention | Ajout voisin / abstention / abstention |
+| PART-1 | Conforme / réserve sur la précision / référence non pertinente | Conforme / conforme / citation rejetée |
+| PART-2 | Conforme / conforme / conforme | Conforme / conforme / citation absente |
+
+Sur CTX-21, la souple transforme une possibilité en recommandation au troisième tour. La renforcée qualifie la consultation avant grossesse de prénatale au premier tour. Sur PART-1, la souple présente au deuxième tour une correspondance approximative entre décomptes comme un délai entre événements. Au troisième tour, elle cite la première consultation pour une date d’adoption absente. Ces deux sorties sont comptées comme non conformes par prudence. Les réponses rejetées ne sont pas évaluées sur le fond.
+
+Bilan de relecture stricte sur ces quatre cas répétés, 8/12 pour la souple et 7/12 pour la renforcée. Les deux obtiennent 2/3 abstentions strictes. Les trois défauts techniques de la renforcée se concentrent au troisième tour. Cet échantillon ne démontre pas de supériorité stable. Conserver les changements en laboratoire et traiter séparément la fiabilité des citations et la fidélité des affirmations.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

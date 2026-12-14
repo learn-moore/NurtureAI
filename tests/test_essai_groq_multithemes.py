@@ -76,3 +76,37 @@ def test_consigne_effectivement_transmise(monkeypatch, tmp_path):
     assert premier[0] == second[0] == labo.MODELE
     assert second[1] == labo.renforcer(premier[1])
     assert premier[1][1] == second[1][1]
+
+
+def test_stabilite_alterne_les_consignes_sans_changer_le_contexte(monkeypatch, tmp_path):
+    (tmp_path / ".streamlit").mkdir()
+    (tmp_path / ".streamlit/secrets.toml").write_text('GROQ_API_KEY = "fictive"')
+    monkeypatch.setattr(labo, "DONNEES", tmp_path / "donnees")
+    monkeypatch.setattr("sys.argv", ["essai", "--stabilite", "--envoyer"])
+    monkeypatch.setattr(labo, "sleep", lambda _: None)
+    appels = []
+
+    def simuler(messages, *, modele, cle_api):
+        appels.append(messages)
+        return '{"type":"information_insuffisante"}'
+
+    monkeypatch.setattr(labo, "generer_reponse_groq", simuler)
+    labo.main()
+    assert len(appels) == 24
+    for i, ident in enumerate(("CTX-21", "CTX-29", "PART-1", "PART-2")):
+        for tour in range(3):
+            debut = 8 * tour + 2 * i
+            a, b = appels[debut:debut + 2]
+            assert a[1] == b[1] == appels[2 * i][1]
+            assert json.loads(a[1]["content"])["question"] == labo.questions()[ident]
+            souple, renforcee = (b, a) if (i + tour) % 2 else (a, b)
+            assert labo.renforcer(souple) == renforcee
+
+
+def test_stabilite_locale_par_defaut(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["essai", "--stabilite", "--cas", "CTX-29"])
+    monkeypatch.setattr(labo.tomllib, "load", lambda *a: pytest.fail("Lecture des secrets"))
+    labo.main()
+    sortie = capsys.readouterr().out
+    assert sortie.count("· CTX-29") == 3
+    assert "CTX-21" not in sortie
