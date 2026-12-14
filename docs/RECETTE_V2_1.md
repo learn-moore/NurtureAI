@@ -668,6 +668,33 @@ Les 122 questions initiales doivent conserver le nombre attendu et les fragments
 
 Les 40 dernières questions ont désormais servi au réglage. Le score ne prédit pas la généralisation sur des phrases inédites. Figer les options et tester de nouvelles paires de formulations proches, avec et sans action commune, avant de décider de l’intégration.
 
+### Validation indépendante du découpage sur 25 paires
+
+Le 14 décembre 2026, trois versions du commit `72add7a` ont été comparées localement, sans modification des règles. Les 50 questions sont distinctes des 192 précédentes après normalisation de la casse et des espaces. Dans `donnees/essais/paires_volets.json`, chaque ligne contient la question puis les fragments attendus. Les séparations ont été fixées avant exécution. Seuls les espaces superflus en bord de fragment ont été retirés après le premier relevé. Les annotations sont celles d’un seul auteur.
+
+Chaque paire oppose des formulations proches. B demande un volet de plus que A. Les vingt premières opposent une et deux demandes. Les cinq dernières incluent des questions à trois ou quatre volets. Une réussite exige les fragments exacts dans l’ordre. Une paire réussie exige deux réussites. Les scores de ce jeu ciblé ne mesurent pas la fréquence des erreurs en usage réel.
+
+```bash
+.venv/bin/python -m laboratoires.validation_paires_volets
+.venv/bin/python -m laboratoires.validation_paires_volets --paire P07
+.venv/bin/python -m laboratoires.validation_paires_volets --paire P22
+.venv/bin/python -m laboratoires.validation_paires_volets --details
+```
+
+| Version | Questions /50 | Paires /25 | Fusions | Scissions |
+|---|---:|---:|---:|---:|
+| Témoin | 28 | 3 | 17 | 5 |
+| Trois améliorations | 31 | 6 | 5 | 14 |
+| Six améliorations | 40 | 15 | 3 | 7 |
+
+- Face au témoin, la dernière variante gagne 17 questions et en perd 5 (P05A, P07A, P09A, P10A, P23A). Face aux trois premières améliorations, elle en gagne 10 et perd P07A. La demande sur l’envoi commun d’un formulaire et de pièces est scindée à tort. La demande distincte de ces deux éléments en P07B est correctement séparée. Le score par question masque cet échange.
+- P18A et P20A sont également trop découpées. Les trois versions fusionnent P12B, P13B et P14B. Les dix paires incomplètes de la dernière variante ont chacune une seule erreur.
+- Vérifier sur P22 que seule la dernière version réussit les deux questions. Le planning qui contient les dates et les lieux est une demande unique avant la question sur la diffusion. En B, dates et lieux sont demandés séparément.
+
+**Décision proposée**
+
+Conserver la variante à six améliorations comme candidate en laboratoire. Différer son activation par défaut. Comparer les réponses de la chaîne expérimentale avec les volets annotés et les volets automatiques sur les dix paires incomplètes. Mesurer les omissions, les affirmations sans source et les abstentions injustifiées avant d’ajouter des règles. Aucun appel Groq dans ce protocole.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
