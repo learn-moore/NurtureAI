@@ -405,6 +405,23 @@ Sur cette série, la recopie donne quatre sorties exploitables sur six en sept a
 
 Sur CTX-29, les phrases P1 et P3 décrivent le téléphone et le rappel. Elles ne permettent pas de conclure à l’absence de SMS. Garder la variante en laboratoire et utiliser ce cas comme contre-exemple pour un contrôle de fidélité sémantique. Les comparaisons SA/SG regroupent encore plusieurs faits dans une même phrase.
 
+### V2X-13 · Vérification sémantique locale du 14 décembre 2026
+
+Lancer `.venv/bin/python -m laboratoires.essai_verification_semantique --details`. Pour comparer deux erreurs proches, ajouter `--cas SEM-05 --cas SEM-07`. Les affirmations du [jeu de contrôle](../donnees/essais/cas_verification_semantique.json) contiennent volontairement des erreurs. Le mode local affiche la grille attendue, sans appel externe et sans score de modèle.
+
+| Verdict attendu | Exemples | Critère |
+| --- | --- | --- |
+| Étayée | SEM-02, SEM-06, SEM-09 | Toutes les propositions sont justifiées. |
+| Contradictoire | SEM-03, SEM-05, SEM-10 | Une contradiction explicite prime sur les éléments exacts. |
+| Information insuffisante | SEM-01, SEM-08, SEM-12 | Aucun fait demandé n’est établi. Une absence de mention ne prouve pas une négation. |
+| Partiellement étayée | SEM-04, SEM-07, SEM-11 | Une partie seulement est établie, sans contradiction explicite. |
+
+Le laboratoire réutilise les phrases numérotées. Le vérificateur reçoit une affirmation et uniquement ses phrases justificatives. Il ne reçoit ni le verdict attendu ni le reste du passage. SEM-07 vérifie ce point en excluant la phrase qui précise l’écart entre les décomptes. Les numéros de phrases dépendent de la version des passages. Relire le jeu après une modification documentaire.
+
+Sur une réponse structurée, `auditer` demande un verdict par affirmation. Les volets vides ne déclenchent aucun appel. Tous les verdicts doivent être favorables pour classer les affirmations comme étayées. Le contrôle ne mesure ni les omissions ni la pertinence pour la question initiale. Un verdict JSON invalide interrompt la validation. Le protocole est testé avec des réponses simulées, sans intégration dans l’assistant principal.
+
+L’option `--envoyer` est réservée à l’évaluation réelle. Elle prévoit un appel Groq par exemple et mesure les accords, les acceptations à tort, les absences de verdict et la durée hors pauses. Aucun résultat de modèle recueilli à cette étape.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
