@@ -727,6 +727,36 @@ La recherche MULTI est effectuée une fois sur la question entière. Les deux d�
 
 Pour l’essai réel ultérieur, commencer par les quatre contrôles et P10A, soit dix générations initiales avant reprises et vérifications. Alterner l’ordre des découpages et conserver les mêmes paramètres. Évaluer chaque demande annotée même si elle est fusionnée dans le message automatique. Relever les omissions, les affirmations sans preuve, les citations erronées, les abstentions injustifiées et les absences non signalées. Un statut global complet sur un volet fusionné peut masquer une demande oubliée. Les contrôles supplémentaires portent sur les fusions uniquement. Aucun appel Groq dans cette préparation.
 
+### Groq réel, effet du découpage sur la couverture des demandes
+
+Le 14 décembre 2026, le laboratoire a utilisé `openai/gpt-oss-20b` pour la génération et le contrôle groupé des affirmations. Les découpages annoté et automatique alternent en première position. Pour une même question, seuls les volets changent. La vérification des affirmations produites est distincte de la revue manuelle des demandes omises.
+
+```bash
+.venv/bin/python -m pytest -q tests/test_essai_paires_reel.py
+.venv/bin/python -m laboratoires.essai_paires_reel --session "$SESSION"
+```
+
+Définir `SESSION` avec le chemin du répertoire réservé à cet essai. La relecture par défaut ne contacte pas Groq et s’arrête au premier résultat absent. Pour une exécution réelle autorisée, ajouter `--envoyer`. Un dossier neuf lance une nouvelle série. Une reprise avec le même dossier réutilise les sorties terminées pour des messages et un modèle identiques. Les fichiers de session restent hors du dépôt.
+
+| Cas | Avec annotations | Avec découpage automatique |
+|---|---|---|
+| T01 | Numéro et gratuité restitués | Deux informations réunies en une affirmation |
+| T02 | Numéro cité, horaires du dimanche signalés absents | Numéro seul, horaires omis, statut complet |
+| T03 | Modèle et page cités | Modèle et page cités ensemble |
+| T04 | Modèle cité, prix signalé absent | Modèle seul, prix omis, statut complet |
+
+Les dix affirmations des huit réponses T01 à T04 ont été jugées étayées. Les deux découpages restituent les six informations disponibles. Les deux absences documentaires sont signalées uniquement avec annotations. La mention de gratuité sur T01 concerne le service. Le passage qualifie le numéro de non surtaxé, ce qui ne permet pas de garantir que l’appel lui-même soit gratuit.
+
+Pour P10A annoté, la première sortie comportait une liste de preuves vide. La seconde a affirmé que les signes et symptômes ne figuraient pas dans le même chapitre. Le contrôle a rejeté cette négation non étayée. Le rejet protège la restitution mais ne constitue pas une abstention spontanée.
+
+Pour P10A automatique, le contrôle a également écarté la négation non prouvée. Il a retenu « Le livret décrit les signes » sur la base de l’existence d’une rubrique. Cette formulation est plus affirmative que l’extrait et ne répond pas à la question sur le chapitre commun. Le statut partiel est donc trompeur. L’abstention sur la question entière reste attendue.
+
+La session complète compte onze générations réussies, dont une correction de format, et dix audits groupés. Deux refus HTTP 429 ont nécessité des reprises sur P10A. Les 21 sorties ont été relues hors ligne. Sur 13 affirmations contrôlées, le vérificateur en a accepté 11 et écarté 2. Ces chiffres décrivent une exécution par découpage, avec un même modèle pour générer et vérifier.
+
+**Décision proposée**
+
+Différer l’activation automatique. Tester localement une vérification de la couverture de la question originale après audit, en distinguant réponse documentée, demande sans preuve signalée et demande oubliée. Conserver le sens des questions qui portent sur une relation entre plusieurs éléments.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
