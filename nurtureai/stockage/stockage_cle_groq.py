@@ -51,7 +51,7 @@ def synchroniser_stockage_cle_groq(operation: dict | None) -> dict | None:
     """Retourne la copie du navigateur et l’acquittement d’une éventuelle écriture."""
     cle_composant = "groq_stockage_navigateur"
     precedent = st.session_state.get(cle_composant, {}).get("resultat")
-    composant = st.components.v2.component(
+    composant = st.components.v2.component( # type: ignore
         "nurtureai_stockage_cle_groq", js=_JS_STOCKAGE,
     )
     resultat = composant(

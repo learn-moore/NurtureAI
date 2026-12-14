@@ -1,0 +1,47 @@
+import json
+
+import pytest
+
+from laboratoires import essai_groq_multithemes as labo
+
+
+@pytest.mark.parametrize("ident", list(labo.questions()))
+def test_paires_sans_envoi(ident):
+    base, _ = labo.preparer(labo.lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")
+    question = labo.questions()[ident]
+    actuel, volets = labo.paire(question, base)
+    assert actuel[2][0] == volets[2][0]
+    assert (actuel[2] == volets[2]) == (ident in {"CTX-20", "CTX-28", "CTX-29"})
+    for _, rangs, messages in (actuel, volets):
+        donnees = json.loads(messages[1]["content"])
+        assert donnees["question"] == question
+        assert [d["id"] for d in donnees["documents"]] == [r["passage"]["id"] for r in rangs]
+        assert [d["content"] for d in donnees["documents"]] == [r["passage"]["content"] for r in rangs]
+    if ident == "CTX-21":
+        assert volets[1][1]["passage"]["id"] == "conception_consultation_objectif"
+        assert actuel[1][1]["passage"]["id"] == "habitudes_alcool_prevention"
+
+
+def test_apercu_local_par_defaut(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["essai", "--cas", "CTX-21"])
+    monkeypatch.setattr(labo, "generer_reponse_groq", lambda *a, **k: pytest.fail("Appel réseau"))
+    monkeypatch.setattr(labo.tomllib, "load", lambda *a: pytest.fail("Lecture des secrets"))
+    labo.main()
+    texte = capsys.readouterr().out
+    assert "conception_consultation_objectif" in texte
+    assert "CTX-20" not in texte
+
+
+def test_citation_rejetee_n_interrompt_pas_la_paire(monkeypatch, capsys, tmp_path):
+    (tmp_path / ".streamlit").mkdir()
+    (tmp_path / ".streamlit/secrets.toml").write_text('GROQ_API_KEY = "fictive"')
+    monkeypatch.setattr(labo, "DONNEES", tmp_path / "donnees")
+    monkeypatch.setattr("sys.argv", ["essai", "--envoyer", "--cas", "PART-1"])
+    monkeypatch.setattr(labo, "sleep", lambda _: None)
+    sorties = iter(['{"type":"reponse","texte":"Test [inconnue]."}',
+                    '{"type":"information_insuffisante"}'])
+    monkeypatch.setattr(labo, "generer_reponse_groq", lambda *a, **k: next(sorties))
+    labo.main()
+    texte = capsys.readouterr().out
+    assert "Citation non reconnue" in texte
+    assert "information_insuffisante" in texte

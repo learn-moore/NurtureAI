@@ -299,6 +299,25 @@ Le laboratoire classe la question entière, puis recherche séparément les prop
 
 Aucun passage attendu perdu face à l’actuel ou au combiné. Le recul déjà observé au premier rang pour CTX-13 face à l’actuel persiste. Les 22 cas hors couverture avec extraits restent à tester en génération. Une question à plusieurs volets peut dépasser la limite de trois résultats. Les scores locaux ne sont pas directement comparables aux scores globaux. Aucun changement de l’assistant principal.
 
+### V2X-13 · Comparatif de génération avec Groq réel du 14 décembre 2026
+
+Lancer `.venv/bin/python -m laboratoires.essai_groq_multithemes` pour prévisualiser les questions et extraits localement. Ajouter `--cas CTX-21` pour limiter la sélection. Seule l’option `--envoyer` déclenche le transfert à Groq avec la clé locale. Le script espace les appels et retente une fois en cas d’indisponibilité.
+
+Modèle `openai/gpt-oss-20b`, même consigne `medical_souple`, même question et même base simulée avec titres adaptés. Comparaison du filtre actuel et de la recherche par volets. La génération directe isole le classement, sans classification, repli ou modification de la réponse. Contrôle de l’égalité des messages préparés et envoyés. Les références sont vérifiées par l’application puis la fidélité est examinée manuellement.
+
+| Question | Actuel | Volets | Lecture |
+| --- | --- | --- | --- |
+| CTX-20, guide et téléphone | Guide et numéro cités | Guide et numéro cités | Extraits identiques. La formulation actuelle suggère un accompagnement spécifique à la grossesse que la notice ne détaille pas. |
+| CTX-21, prévention et SG | Prévention non couverte, décomptes distingués | Prévention retrouvée et citée. Contradiction entre les deux phrases sur le décompte des SG | La consultation remplace le passage alcool. Les deux citations existent, mais le texte attribue d’abord aux SG le point de départ des SA. Réponse à écarter. |
+| CTX-28, guide en braille | Abstention stricte | Abstention stricte | Extraits identiques. |
+| CTX-29, SMS | Abstention stricte | Absence de précision sur les SMS puis rappel téléphonique cité | Même extrait. La seconde génération ne respecte pas l’abstention stricte. |
+| PART-1, SA/SG et adoption en France | Après reprise, distinction citée et date absente | Distinction citée et date absente | Le classement par volets retire le guide alimentaire. |
+| PART-2, numéro et horaires du dimanche | Numéro cité, horaires absents | Numéro cité, horaires absents | Le classement par volets retire le passage sur les médicaments. |
+
+Une indisponibilité temporaire a nécessité une reprise à CTX-28. Sur PART-1, un premier essai du classement actuel a produit une référence non reconnue. Le contrôle a écarté la réponse. La paire a été relancée à paramètres identiques. Les six paires finales comprennent trois abstentions strictes et neuf sorties avec références reconnues. Les quatre sorties finales des questions partielles distinguent bien la partie documentée de la partie absente.
+
+Ces observations ponctuelles ne permettent pas d’attribuer les variations sur entrées identiques au classement. Maintenir le comparatif en laboratoire. Revoir la fidélité SA/SG et l’abstention sur une question précise avant intégration.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
