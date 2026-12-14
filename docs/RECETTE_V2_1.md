@@ -535,6 +535,22 @@ Le 14 décembre 2026, essais Streamlit avec données fictives et transport HTTP 
 
 Rejouer les tests sans appel réel avec `.venv/bin/python -m pytest -q tests/test_quota_groq.py`. Les essais PART-1 et PART-2 du laboratoire sont distincts.
 
+## Laboratoire V2.1, découpage automatique des demandes
+
+Le mode automatique découpe la question avant la génération structurée. Les identifiants V1, V2, etc. suivent l’ordre des demandes. Le modèle reçoit aussi le texte intégral pour conserver le contexte commun. Le classement documentaire et l’assistant principal restent inchangés. Le découpage manuel reste le témoin par défaut.
+
+```bash
+.venv/bin/python -m laboratoires.essai_decoupage
+.venv/bin/python -m laboratoires.essai_decoupage --question "Quelle différence entre SA et SG et où lire le guide ?"
+.venv/bin/python -m laboratoires.essai_chaine_documentaire --automatique --cas PART-1 --cas PART-2
+.venv/bin/python -m laboratoires.essai_chaine_documentaire --automatique --comparer
+```
+
+1. Vérifier le nombre de demandes sur les 120 questions existantes et les deux cas PART. Le jeu de travail donne 106/106 questions simples et 16/16 doubles. Avec `--details`, relire les frontières, notamment VAL-04 et CTX-13 qui doivent rester entières.
+2. Vérifier que « SA et SG » reste dans le premier volet et que le second commence par « où lire ». Les interrogations successives, certaines coordinations interrogatives, les points-virgules et les listes à puces peuvent produire plus de deux volets.
+3. Vérifier les deux réponses partielles. La date d’adoption et les horaires du dimanche restent absents. Les six cas et sept incidents simulés conservent les statuts et sources du témoin. Les deux modes de vérification donnent des restitutions identiques.
+4. Les commandes ci-dessus restent locales. Les réponses fictives sont associées par position et les verdicts sont prédéfinis. Le comptage ne valide ni le sens des fragments ni les performances de Groq. Tester sur des questions inédites les demandes implicites, les incises et les énumérations ponctuées avant toute intégration.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

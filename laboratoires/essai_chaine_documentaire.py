@@ -9,6 +9,7 @@ from laboratoires.essai_groq_multithemes import MODELE
 from laboratoires.essai_variantes_lexicales import DONNEES
 from nurtureai.assistant.generation_groq import generer_reponse_groq
 
+from laboratoires.decoupage_volets import decouper
 from laboratoires.chaine_documentaire import executer
 from laboratoires.essai_variantes_lexicales import lire, preparer
 from laboratoires.essai_volets import VOLETS, questions, simuler
@@ -25,8 +26,10 @@ SCENARIOS = {
 }
 
 
-def simulation(base, ident, scenario=None, *, groupe=False):
+def simulation(base, ident, scenario=None, *, groupe=False, automatique=False):
     """Injecter des incidents connus. Les verdicts simulés ne mesurent pas un LLM."""
+    question = questions()[ident]
+    volets = decouper(question) if automatique else VOLETS[ident]
     tentatives = controles = 0
     anomalies = {
         "inversion": ("sg", "Les SG débutent le premier jour des dernières règles.", "contradictoire"),
@@ -37,7 +40,7 @@ def simulation(base, ident, scenario=None, *, groupe=False):
     def generer(messages):
         nonlocal tentatives
         tentatives += 1
-        sortie = json.loads(simuler(messages))
+        sortie = json.loads(simuler(messages, cles=VOLETS[ident] if automatique else None))
         if scenario in anomalies:
             cle, texte, _ = anomalies[scenario]
             if scenario == "sms":
@@ -48,7 +51,11 @@ def simulation(base, ident, scenario=None, *, groupe=False):
                     sortie[cle][-1]["phrases"] = ["P1", "P2"]
         if scenario == "citation" or (scenario == "correction" and tentatives == 1):
             sortie["numero"][0]["phrases"] = ["P0"]
-        return json.dumps(sortie)
+        if not automatique:
+            return json.dumps(sortie)
+        # Les réponses fictives suivent l’ordre des demandes dans chaque question.
+        cles = json.loads(messages[1]["content"])["volets"]
+        return json.dumps(dict(zip(cles, sortie.values(), strict=True)))
 
     def juger(entree):
         verdict = "etayee"
@@ -68,15 +75,15 @@ def simulation(base, ident, scenario=None, *, groupe=False):
             return json.dumps({k: juger(v) for k, v in reversed(donnees.items())})
         return json.dumps(juger(donnees))
 
-    return executer(questions()[ident], VOLETS[ident], base, generer, verifier, groupe=groupe)
+    return executer(question, volets, base, generer, verifier, groupe=groupe)
 
 
-def comparer(base, essais):
+def comparer(base, essais, *, automatique=False):
     print("Simulation locale · mêmes brouillons · verdicts prédéfinis")
     print("Cas et scénario             Individuel   Groupé   Restitution identique")
     totaux = [0, 0]
     for ident, scenario in essais:
-        paire = [simulation(base, ident, scenario, groupe=g) for g in (False, True)]
+        paire = [simulation(base, ident, scenario, groupe=g, automatique=automatique) for g in (False, True)]
         if paire[0]["avant"] != paire[1]["avant"]:
             raise ValueError("Brouillons différents, comparaison impossible.")
         nombres = [sum(map(len, r["mesures"].values())) for r in paire] # type: ignore
@@ -98,6 +105,7 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--groupe", action="store_true", help="Un seul contrôle par réponse non vide")
     modes.add_argument("--comparer", action="store_true", help="Comparer les deux modes en simulation locale")
+    parser.add_argument("--automatique", action="store_true", help="Déduire les volets du texte")
     parser.add_argument("--details", action="store_true")
     parser.add_argument("--envoyer", action="store_true", help="Groq réel, génération puis vérification")
     args = parser.parse_args()
@@ -110,7 +118,7 @@ def main():
             parser.error("Le comparatif des brouillons simulés reste local.")
         selection = [(i, s) for i, s in essais if (not args.cas or (i in args.cas and not s))
                      and (not args.incident or args.incident == s)]
-        return comparer(base, selection)
+        return comparer(base, selection, automatique=args.automatique)
     print("Vérification groupée" if args.groupe else "Vérification individuelle")
     quota = None
     if args.envoyer:
@@ -149,10 +157,12 @@ def main():
         if args.incident and args.incident != scenario:
             continue
         if args.envoyer:
-            r = executer(questions()[ident], VOLETS[ident], base, appeler, appeler, avant_appel=espacer, groupe=args.groupe) # type: ignore
+            question = questions()[ident]
+            volets = decouper(question) if args.automatique else VOLETS[ident]
+            r = executer(question, volets, base, appeler, appeler, avant_appel=espacer, groupe=args.groupe) # type: ignore
             bilans.append(r)
         else:
-            r = simulation(base, ident, scenario, groupe=args.groupe)
+            r = simulation(base, ident, scenario, groupe=args.groupe, automatique=args.automatique)
         g, v = (len(r["mesures"][k]) for k in ("generation", "verification")) # type: ignore
         titre = ident + " · " + (scenario or "normal")
         print(f"{titre:<28}{r['apres']['statut']:<26}{g:>4}{v:>8}{g+v:>7}") # type: ignore

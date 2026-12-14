@@ -31,11 +31,11 @@ SIMULATION = {
 }
 
 
-def simuler(messages):
+def simuler(messages, *, cles=None):
     donnees = json.loads(messages[1]["content"])
     docs = {d["id"]: d for d in donnees["documents"]}
     sortie = {}
-    for cle in donnees["volets"]:
+    for cle in cles or donnees["volets"]:
         source, indices = SIMULATION.get(cle, (None, ()))
         sortie[cle] = []
         if source in docs:

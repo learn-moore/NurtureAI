@@ -221,3 +221,17 @@ def test_comparatif_local_uniquement(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["essai", "--comparer", "--envoyer"])
     with pytest.raises(SystemExit):
         essai.main()
+
+
+@pytest.mark.parametrize("ident, scenario", [
+    *((ident, None) for ident in essai.VOLETS),
+    *((ident, nom) for nom, ident in essai.SCENARIOS.items()),
+])
+def test_decoupage_automatique(base, ident, scenario):
+    fixe = essai.simulation(base, ident, scenario)
+    for groupe in (False, True):
+        auto = essai.simulation(base, ident, scenario, groupe=groupe, automatique=True)
+        for champ in ("statut", "sources"):
+            assert auto["apres"][champ] == fixe["apres"][champ]
+        if auto["avant"]["volets"]:
+            assert list(auto["avant"]["volets"]) == list(essai.decouper(essai.questions()[ident]))
