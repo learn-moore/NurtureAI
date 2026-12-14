@@ -80,3 +80,19 @@ def test_mesure_des_acceptations_a_tort(monkeypatch, capsys, tmp_path):
                         lambda *a, **k: '{"verdict":"etayee","motif":"Test"}')
     essai.main()
     assert "Accords 3/12 · Acceptations à tort 9 · Sans verdict 0" in capsys.readouterr().out
+
+
+def test_matrice_distingue_erreur_absence_et_acceptation(capsys):
+    essai.afficher_bilan([
+        ("A", "etayee", "etayee", 0.5),
+        ("B", "contradictoire", "etayee", 1.0),
+        ("C", "information_insuffisante", None, 2.0),
+        ("D", "partiellement_etayee", "contradictoire", 3.0),
+    ])
+    sortie = capsys.readouterr().out
+    assert "Accords 1/4 · Acceptations à tort 1 · Sans verdict 1" in sortie
+    assert "Acceptations injustifiées · 1 sur 3 B" in sortie
+    assert "médiane 1.50 s" in sortie
+    lignes = [l.split()[-5:] for l in sortie.splitlines()
+              if l.startswith(tuple(essai.LIBELLES.values()))]
+    assert lignes == [list("10000"), list("10000"), list("00001"), list("01000")]

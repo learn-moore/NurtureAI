@@ -2,6 +2,8 @@
 
 import argparse
 import tomllib
+from collections import Counter
+from statistics import median
 from time import perf_counter, sleep
 
 from laboratoires.essai_groq_multithemes import MODELE
@@ -37,6 +39,26 @@ def exemples():
     return jeu
 
 
+def afficher_bilan(mesures):
+    """Les appels sans verdict restent visibles et ne valent jamais acceptation."""
+    comptes = Counter((attendu, obtenu) for _, attendu, obtenu, _ in mesures)
+    durees = [delai for _, _, _, delai in mesures]
+    accords = sum(comptes[v, v] for v in VERDICTS)
+    echecs = sum(comptes[v, None] for v in VERDICTS)
+    risques = [ident for ident, a, o, _ in mesures if a != "etayee" and o == "etayee"]
+    negatifs = sum(a != "etayee" for _, a, _, _ in mesures)
+    print(f"\nAccords {accords}/{len(mesures)} · Acceptations à tort {len(risques)} · Sans verdict {echecs}")
+    print("Matrice de confusion · lignes attendues, colonnes obtenues")
+    print(f"{'Attendu':<26}{'Étayée':>8}{'Contr.':>9}{'Insuff.':>9}{'Part.':>8}{'Sans':>8}")
+    for attendu in VERDICTS:
+        ligne = "".join(f"{comptes[attendu, v]:>{n}}" for v, n in zip((*VERDICTS, None), (8, 9, 9, 8, 8)))
+        print(f"{LIBELLES[attendu]:<26}{ligne}")
+    if negatifs:
+        print(f"Acceptations injustifiées · {len(risques)} sur {negatifs}", *risques)
+    print(f"Temps cumulé hors pauses · {sum(durees):.2f} s")
+    print(f"Par appel · médiane {median(durees):.2f} s · min {min(durees):.2f} s · max {max(durees):.2f} s")
+
+
 def main():
     jeu = exemples()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -53,8 +75,7 @@ def main():
         def generer(messages):
             return generer_reponse_groq(messages, cle_api=cle, modele=MODELE)
 
-    accords = faux_positifs = echecs = 0
-    duree = 0.0
+    mesures = []
     for i, ident in enumerate(selection):
         cas, fait = jeu[ident]
         attendu = cas["attendu"]
@@ -72,22 +93,19 @@ def main():
         try:
             resultat = verifier(fait, generer)
         except (ReponseInvalide, GenerationIndisponible, GenerationGroqInterrompue, ReponseGroqVide) as erreur:
-            echecs += 1
+            obtenu = None
             print("  Sans verdict ·", type(erreur).__name__)
         else:
             obtenu = resultat["verdict"]
-            accords += obtenu == attendu
-            faux_positifs += obtenu == "etayee" and attendu != "etayee"
             print("  Groq ·", LIBELLES[obtenu], "·", "accord" if obtenu == attendu else "écart")
             if args.details:
                 print("  Motif ·", resultat["motif"])
         finally:
             delai = perf_counter() - debut
-            duree += delai
+            mesures.append((ident, attendu, obtenu, delai))
             print(f"  Durée hors pause · {delai:.2f} s", flush=True)
     if args.envoyer:
-        print(f"\nAccords {accords}/{len(selection)} · Acceptations à tort {faux_positifs} · Sans verdict {echecs}")
-        print(f"Temps cumulé hors pauses · {duree:.2f} s")
+        afficher_bilan(mesures)
 
 
 if __name__ == "__main__":

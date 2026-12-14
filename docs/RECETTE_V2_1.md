@@ -420,7 +420,32 @@ Le laboratoire réutilise les phrases numérotées. Le vérificateur reçoit une
 
 Sur une réponse structurée, `auditer` demande un verdict par affirmation. Les volets vides ne déclenchent aucun appel. Tous les verdicts doivent être favorables pour classer les affirmations comme étayées. Le contrôle ne mesure ni les omissions ni la pertinence pour la question initiale. Un verdict JSON invalide interrompt la validation. Le protocole est testé avec des réponses simulées, sans intégration dans l’assistant principal.
 
-L’option `--envoyer` est réservée à l’évaluation réelle. Elle prévoit un appel Groq par exemple et mesure les accords, les acceptations à tort, les absences de verdict et la durée hors pauses. Aucun résultat de modèle recueilli à cette étape.
+L’option `--envoyer` est réservée à l’évaluation réelle. Elle prévoit un appel Groq par exemple et mesure les accords, les acceptations à tort, les absences de verdict et la durée hors pauses. La première passe locale a précédé la mesure réelle ci-dessous.
+
+#### Lecture de la matrice de confusion
+
+Les lignes correspondent aux verdicts attendus et les colonnes aux verdicts obtenus. La colonne « Sans » recense les erreurs techniques et les formats invalides. Ces erreurs comptent dans le nombre d’essais, sans être considérées comme des décisions du modèle.
+
+Pour le jeu complet, examiner en priorité les neuf affirmations qui ne doivent pas être intégralement acceptées. Toute entrée en colonne « Étayée » hors de la diagonale est une acceptation injustifiée. Le rapport donne les identifiants concernés pour la relecture. Vérifier également les trois affirmations étayées et les confusions entre contradiction, information insuffisante et justification partielle.
+
+Les durées incluent l’appel client et la validation du verdict. Les pauses de 16 secondes sont exclues. La médiane par affirmation ne représente pas la latence totale d’une réponse contenant plusieurs affirmations. La matrice et les calculs de durée ont été testés localement avec des verdicts simulés.
+
+#### Vérification sémantique avec Groq réel le 14 décembre 2026
+
+Douze appels à `openai/gpt-oss-20b` via `.venv/bin/python -m laboratoires.essai_verification_semantique --envoyer --details`. Un appel par affirmation SEM-01 à SEM-12. La consigne et les justificatifs sont restés fixes. Les verdicts attendus et les motifs de référence sont restés locaux.
+
+| Attendu / obtenu | Étayée | Contradictoire | Information insuffisante | Partiellement étayée | Sans verdict |
+| --- | --- | --- | --- | --- | --- |
+| Étayée | 3 | 0 | 0 | 0 | 0 |
+| Contradictoire | 0 | 3 | 0 | 0 | 0 |
+| Information insuffisante | 0 | 0 | 3 | 0 | 0 |
+| Partiellement étayée | 0 | 0 | 0 | 3 | 0 |
+
+Les 12 verdicts concordent avec la grille. Aucune des neuf affirmations nécessitant une réserve ou un rejet n’a été acceptée comme entièrement étayée. La relecture des motifs confirme notamment la distinction entre absence et négation pour les SMS (SEM-01), la détection des définitions inversées (SEM-05) et le repérage de la précision chiffrée absente des phrases sélectionnées (SEM-07).
+
+Temps cumulé hors pauses de 7,47 s. Médiane par appel de 0,58 s, minimum de 0,36 s et maximum de 1,29 s. Les pauses de 16 secondes, la recherche et la génération initiale ne sont pas incluses. Aucun coût monétaire mesuré.
+
+Une seule passe sur douze exemples préparés ne permet pas de choisir une politique de vérification en production. Conserver le contrôle en laboratoire. Comparer ensuite les verdicts à une relecture humaine sur des affirmations issues de générations réelles, en mesurant le temps additionnel par réponse et les passages injustement acceptés ou rejetés.
 
 ## Recette intégrée et publication
 
