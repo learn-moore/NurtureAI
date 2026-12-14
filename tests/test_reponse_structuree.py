@@ -90,3 +90,31 @@ def test_incident_technique_sans_relance_structurelle():
     with pytest.raises(TimeoutError):
         traiter("Question", VOLETS, RANGS, generer)
     assert len(appels) == 1
+
+
+def test_interruption_isolee_et_mesure_hors_pause(tmp_path, monkeypatch, capsys):
+    (tmp_path / ".streamlit").mkdir()
+    (tmp_path / ".streamlit/secrets.toml").write_text('GROQ_API_KEY = "fictive"')
+    monkeypatch.setattr(essai, "DONNEES", tmp_path / "donnees")
+    monkeypatch.setattr("sys.argv", ["essai", "--envoyer", "--justificatifs",
+                                     "--cas", "CTX-20", "--cas", "PART-2"])
+    temps = iter([0, 1, 17, 19, 35, 38])
+    monkeypatch.setattr(essai, "perf_counter", lambda: next(temps))
+    pauses = []
+    monkeypatch.setattr(essai, "sleep", pauses.append)
+    appels = []
+
+    def generer(messages, **options):
+        appels.append(messages)
+        if len(appels) == 1:
+            raise essai.GenerationGroqInterrompue("test", raison="length")
+        return "{}" if len(appels) == 2 else essai.simuler(messages)
+
+    monkeypatch.setattr(essai, "generer_reponse_groq", generer)
+    essai.main()
+    sortie = capsys.readouterr().out
+    assert "Essai interrompu · length · Appels 1" in sortie
+    assert "partielle · Appels 2" in sortie
+    assert "2.00 s + 3.00 s" in sortie
+    assert "numero 1 · habitudes_tabac_aide_distance" in sortie
+    assert pauses == [16, 16]

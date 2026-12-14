@@ -3,12 +3,15 @@
 import argparse
 import json
 import tomllib
-from time import sleep
+from time import perf_counter, sleep
 
 from laboratoires.essai_groq_multithemes import MODELE, questions
 from laboratoires.essai_variantes_lexicales import DONNEES, MULTI, classer, lire, preparer
 from laboratoires.reponse_structuree import traiter
-from nurtureai.assistant.generation_groq import generer_reponse_groq
+from nurtureai.assistant.generation_groq import (
+    GenerationGroqInterrompue, ReponseGroqVide, generer_reponse_groq,
+)
+from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 
 # Découpage fixé pour isoler la restitution. Les réponses simulées ne sont jamais envoyées.
 VOLETS = {
@@ -44,7 +47,8 @@ def simuler(messages):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cas", choices=VOLETS)
+    parser.add_argument("--cas", choices=VOLETS, action="append")
+    parser.add_argument("--justificatifs", action="store_true", help="Afficher les extraits validés par affirmation")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--incident", choices=["corrige", "persistant"], help="Simuler une source inconnue")
     mode.add_argument("--envoyer", action="store_true", help="Appeler Groq, deux appels maximum par question")
@@ -55,11 +59,12 @@ def main():
             cle = tomllib.load(fichier)["GROQ_API_KEY"]
     print("Groq réel" if args.envoyer else "Simulation locale")
     premier = True
-    for ident in ([args.cas] if args.cas else VOLETS):
+    for ident in args.cas or VOLETS:
         question = questions()[ident]
         print(f"\n{ident} · {question}", flush=True)
         rangs = classer(question, base, MULTI)
         appels = 0
+        durees = []
 
         def generer(messages):
             nonlocal appels, premier
@@ -68,17 +73,32 @@ def main():
                 if not premier:
                     sleep(16)
                 premier = False
-                return generer_reponse_groq(messages, cle_api=cle, modele=MODELE)
+                debut = perf_counter()
+                try:
+                    return generer_reponse_groq(messages, cle_api=cle, modele=MODELE) # type: ignore
+                finally:
+                    durees.append(perf_counter() - debut)
             sortie = json.loads(simuler(messages))
             if args.incident == "persistant" or (args.incident and appels == 1):
                 sortie[next(iter(sortie))] = [dict(texte="Test", source="inconnue", extrait="Test")]
             return json.dumps(sortie)
 
-        resultat = traiter(question, VOLETS[ident], rangs, generer)
-        for erreur in resultat["erreurs"]:
+        try:
+            resultat = traiter(question, VOLETS[ident], rangs, generer)
+        except (GenerationGroqInterrompue, ReponseGroqVide, GenerationIndisponible) as erreur:
+            motif = getattr(erreur, "raison", type(erreur).__name__)
+            print(f"Essai interrompu · {motif} · Appels {appels} · {sum(durees):.2f} s hors pauses")
+            continue
+        for erreur in resultat["erreurs"]: # type: ignore
             print("Rejet ·", erreur)
         print(f"{resultat['statut']} · Appels {resultat['appels']}")
+        if durees:
+            print("Durées Groq hors pauses · " + " + ".join(f"{d:.2f} s" for d in durees))
         print(resultat["reponse"])
+        if args.justificatifs and resultat["volets"]:
+            for cle_volet, faits in resultat["volets"].items(): # type: ignore
+                for indice, fait in enumerate(faits, 1):
+                    print(f"  {cle_volet} {indice} · {fait['source']} · {fait['extrait']}")
 
 
 if __name__ == "__main__":

@@ -365,6 +365,25 @@ Chaque clé de volet doit apparaître une seule fois. Une liste vide signifie qu
 
 La présence textuelle de l’extrait ne garantit ni sa pertinence, ni la fidélité de la reformulation, ni l’exhaustivité des volets. Les statuts complet et partiel décrivent le remplissage de la structure. Vérifier ces limites par relecture lors des essais réels. Le contrôle automatique ne remplace pas l’orientation des demandes de l’assistant principal.
 
+### V2X-13 · Génération structurée avec Groq réel le 14 décembre 2026
+
+Simulation locale avec `.venv/bin/python -m laboratoires.essai_volets --justificatifs`. Ajouter `--envoyer` pour Groq réel. Le paramètre `--cas` peut être répété. Les durées incluent l’appel client et excluent les pauses de 16 secondes. Le modèle reste `openai/gpt-oss-20b`, avec volets prédéfinis et plafond habituel de 1 024 jetons. Un incident technique interrompt le cas sans restitution partielle et sans correction automatique.
+
+| Cas | Premier passage | Reprise technique séparée | Relecture |
+| --- | --- | --- | --- |
+| CTX-20 | Interruption, motif et durée non enregistrés | Limite de longueur, 1,54 s | Aucune réponse exploitable |
+| CTX-21 | Complète, 1,35 s | Aucune | Rejeter. La prévention est étayée mais la relation entre les deux décomptes est inversée malgré un extrait exact. |
+| CTX-28 | Abstention, 0,68 s | Aucune | Conforme |
+| CTX-29 | Abstention, 1,25 s | Aucune | Conforme |
+| PART-1 | Limite de longueur, 1,49 s | Partielle, 1,23 s | Le passage contient l’écart approximatif mais l’extrait choisi ne contient que les définitions. Scinder les affirmations. |
+| PART-2 | Partielle, 0,91 s | Aucune | Numéro étayé et horaires absents signalés |
+
+Sur les six appels initiaux, quatre sorties structurées ont franchi les contrôles et deux générations ont été interrompues. Après les deux reprises, cinq sorties ont franchi les contrôles. Trois cas satisfont la relecture stricte. La durée médiane des cinq sorties acceptées techniquement est de 1,23 s. Aucune correction structurelle déclenchée à ce plafond.
+
+Diagnostic distinct de CTX-20 avec le même contexte et un plafond temporaire de 2 048 jetons via le client Groq. Deux sorties terminées (793 et 1 008 jetons, 1,24 puis 1,26 s), toutes deux rejetées pour extrait non retrouvé à l’identique. La seule correction automatique a échoué et aucun texte rejeté n’a été affiché. Dix appels au total, diagnostic compris. Aucune preuve que relever le plafond suffise.
+
+Garder en laboratoire. Tester la sélection d’identifiants de phrases préparées localement pour éviter la recopie. La validation d’un identifiant ou d’une chaîne exacte ne contrôle ni les inversions de sens ni les affirmations supplémentaires. Évaluer ce risque séparément avant intégration.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
