@@ -45,3 +45,34 @@ def test_citation_rejetee_n_interrompt_pas_la_paire(monkeypatch, capsys, tmp_pat
     texte = capsys.readouterr().out
     assert "Citation non reconnue" in texte
     assert "information_insuffisante" in texte
+
+
+@pytest.mark.parametrize("ident", list(labo.questions()))
+def test_consignes_seules_variables(ident):
+    base, _ = labo.preparer(labo.lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")
+    question = labo.questions()[ident]
+    souple, renforcee = labo.comparer_consignes(question, base)
+    assert souple[1] == renforcee[1] == labo.classer(question, base, labo.MULTI)
+    assert souple[2] == labo.preparer_messages(question, souple[1], mode="medical_souple")
+    assert souple[2][1] == renforcee[2][1]
+    assert renforcee[2][0]["content"] == souple[2][0]["content"] + "\n\n" + labo.VERIFICATION
+
+
+def test_consigne_effectivement_transmise(monkeypatch, tmp_path):
+    (tmp_path / ".streamlit").mkdir()
+    (tmp_path / ".streamlit/secrets.toml").write_text('GROQ_API_KEY = "fictive"')
+    monkeypatch.setattr(labo, "DONNEES", tmp_path / "donnees")
+    monkeypatch.setattr("sys.argv", ["essai", "--consignes", "--envoyer", "--cas", "CTX-29"])
+    monkeypatch.setattr(labo, "sleep", lambda _: None)
+    appels = []
+
+    def simuler(messages, *, modele, cle_api):
+        appels.append((modele, messages))
+        return '{"type":"information_insuffisante"}'
+
+    monkeypatch.setattr(labo, "generer_reponse_groq", simuler)
+    labo.main()
+    premier, second = appels
+    assert premier[0] == second[0] == labo.MODELE
+    assert second[1] == labo.renforcer(premier[1])
+    assert premier[1][1] == second[1][1]

@@ -318,6 +318,22 @@ Une indisponibilité temporaire a nécessité une reprise à CTX-28. Sur PART-1,
 
 Ces observations ponctuelles ne permettent pas d’attribuer les variations sur entrées identiques au classement. Maintenir le comparatif en laboratoire. Revoir la fidélité SA/SG et l’abstention sur une question précise avant intégration.
 
+### V2X-13 · Comparaison des consignes avec Groq réel du 14 décembre 2026
+
+Lancer `.venv/bin/python -m laboratoires.essai_groq_multithemes --consignes` pour voir localement les extraits et l’ajout expérimental à la consigne souple. Ajouter `--cas PART-2` pour isoler un cas. Seule l’option `--envoyer` déclenche les appels à Groq.
+
+Une génération par consigne et par question avec `openai/gpt-oss-20b`, sans classification. Les deux appels partagent le même message utilisateur, question et documents dans le même ordre, issu du classement par volets. La variante ajoute une vérification des définitions et des contradictions, distingue les demandes explicites du contexte et rappelle la présentation séparée des citations. Le laboratoire vérifie les messages avant envoi. Les réponses ont été relues en regard des extraits.
+
+| Cas | Souple | Renforcée |
+| --- | --- | --- |
+| CTX-20 | Guide et numéro cités | Guide et numéro cités |
+| CTX-21 | Prévention et définitions cohérentes, deux citations | Même résultat, approximation conservée |
+| CTX-28 et CTX-29 | Deux abstentions strictes | Deux abstentions strictes |
+| PART-1 | Décomptes cités, date absente signalée | Même résultat |
+| PART-2 | Numéro et absence d’horaires corrects, statut `sans_citation` | Numéro cité et absence d’horaires signalée |
+
+Sur douze générations, sept sorties avec références reconnues, quatre abstentions strictes et une réponse sans citation. En exigeant à la fois un contenu fidèle et les citations attendues pour toute réponse informative, la consigne souple satisfait cinq cas sur six et la renforcée six sur six. La contradiction CTX-21 et la digression CTX-29 du précédent essai ne se sont reproduites avec aucune des deux consignes. Un seul passage par condition ne mesure pas la stabilité. Répéter les cas sensibles en alternant l’ordre avant de choisir une consigne. Aucun changement dans l’assistant principal.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
