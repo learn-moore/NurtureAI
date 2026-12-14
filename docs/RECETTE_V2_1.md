@@ -551,6 +551,32 @@ Le mode automatique découpe la question avant la génération structurée. Les 
 3. Vérifier les deux réponses partielles. La date d’adoption et les horaires du dimanche restent absents. Les six cas et sept incidents simulés conservent les statuts et sources du témoin. Les deux modes de vérification donnent des restitutions identiques.
 4. Les commandes ci-dessus restent locales. Les réponses fictives sont associées par position et les verdicts sont prédéfinis. Le comptage ne valide ni le sens des fragments ni les performances de Groq. Tester sur des questions inédites les demandes implicites, les incises et les énumérations ponctuées avant toute intégration.
 
+### Validation indépendante du découpage, 30 questions
+
+Le 14 décembre 2026, les règles de `laboratoires/decoupage_volets.py` sont restées figées (objet Git `f3fe95763f818d2b056f2dadfc950c58ae9ce875`). Les questions sont distinctes des 122 précédentes. Les annotations ont été écrites avant l’exécution, sans seconde relecture indépendante. Dans `donnees/essais/cas_validation_volets.json`, chaque ligne contient la question puis les fragments attendus dans l’ordre. Le contexte introductif reste attaché à la première demande. Une question sur un document précis reste unique même si le document traite de plusieurs aspects.
+
+```bash
+.venv/bin/python -m laboratoires.validation_volets
+.venv/bin/python -m laboratoires.validation_volets --cas AMB-05
+.venv/bin/python -m laboratoires.validation_volets --details
+```
+
+La commande affiche les écarts par défaut. Un résultat exact exige les mêmes fragments dans le même ordre, ponctuation comprise. Une fusion désigne un nombre insuffisant de volets, une scission un excès. À nombre égal, toute différence de texte ou d’ordre est signalée séparément.
+
+| Famille | Découpages exacts | Fusions | Scissions |
+|---|---:|---:|---:|
+| Naturelles | 7/8 | 1 | 0 |
+| Implicites | 2/7 | 4 | 1 |
+| Ambiguës | 4/8 | 0 | 4 |
+| Trois volets | 5/7 | 2 | 0 |
+| Ensemble | 18/30 | 7 | 5 |
+
+Les 18 questions ayant le bon nombre de volets ont également les bons fragments. Les 122 anciens cas conservent le nombre attendu. Les deux mesures restent séparées car le premier jeu contrôle uniquement le nombre. Cette série ciblée ne mesure pas la fréquence des erreurs en usage réel.
+
+- NAT-08, IMP-01, IMP-02, IMP-03, IMP-06, TRI-04 et TRI-05 perdent une séparation entre demandes, notamment quand plusieurs informations dépendent d’un même verbe.
+- IMP-07 et AMB-07 isolent à tort une introduction. AMB-05 coupe dans un titre cité. AMB-06 et AMB-08 divisent une demande unique contenant une coordination.
+- Conserver le mode expérimental. Comparer ensuite une variante protégeant les citations et le contexte, puis une variante reconnaissant les demandes implicites. Surveiller en particulier AMB-01 et AMB-02 pour éviter de scinder toute énumération. Après ajustement, prévoir un autre jeu inédit.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
