@@ -606,6 +606,35 @@ Le 14 décembre 2026, les huit combinaisons ont été rejouées sur les mêmes q
 
 Le total agrège deux critères différents. Les 30 annotations ont servi à développer les variantes et ne constituent plus une validation indépendante. Les listes de termes et les indices syntaxiques sont limités. Figer la combinaison et la comparer au témoin sur de nouvelles formulations avant toute intégration. Aucun appel Groq ni changement du classement documentaire.
 
+### Découpage figé, validation sur 40 questions inédites
+
+Le 14 décembre 2026, le témoin et la variante réunissant les trois améliorations du commit `7c2dd67` ont été comparés sans ajustement. Les 40 questions et leurs fragments attendus ont été écrits avant exécution dans `donnees/essais/cas_independants_volets.json` (objet Git `b131067f040b4ac2d948a7ee9488f1a0586b2b3f`). Les questions sont distinctes des 152 précédentes après normalisation de la casse et des espaces. Les annotations restent celles d’un seul auteur. Ce jeu ciblé ne mesure pas la fréquence des erreurs en usage réel.
+
+```bash
+.venv/bin/python -m laboratoires.validation_independante_volets
+.venv/bin/python -m laboratoires.validation_independante_volets --cas ELL-01
+.venv/bin/python -m laboratoires.validation_independante_volets --cas PIE-02
+.venv/bin/python -m laboratoires.validation_independante_volets --details
+```
+
+Le premier élément de chaque ligne est la question. Les suivants sont les fragments attendus dans l’ordre. Le contexte introductif reste attaché à la première demande. Une alternative unique ou deux attributs d’un même justificatif ne constituent qu’une demande. La comparaison exige l’égalité de tous les fragments. Les échecs de la variante apparaissent par défaut. L’option `--details` inclut les gains et les réussites communes.
+
+| Famille | Témoin /10 | Variante /10 | Gains | Régressions | Échecs communs |
+|---|---:|---:|---:|---:|---:|
+| Conversation | 7 | 8 | 1 | 0 | 2 |
+| Implicites | 1 | 6 | 5 | 0 | 4 |
+| Pièges syntaxiques | 6 | 6 | 3 | 3 | 1 |
+| Questions complexes | 6 | 8 | 2 | 0 | 2 |
+| **Total sur 40** | **20** | **28** | **11** | **3** | **9** |
+
+- Les deux versions réussissent 17 cas. Les gains portent sur CON-09, ELL-01, ELL-04, ELL-06, ELL-09, ELL-10, PIE-01, PIE-04, PIE-05, MUL-04 et MUL-07.
+- PIE-02, PIE-06 et PIE-09 régressent. La variante scinde les attributs d’un seul justificatif, les coordonnées à vérifier ensemble et les paramètres d’une même saisie.
+- CON-03, CON-07, ELL-02, ELL-03, ELL-05, ELL-08, MUL-06 et MUL-10 restent fusionnés en tout ou partie. Sur PIE-08, le point-virgule isole le contexte. Les cinq questions à trois volets et les cinq à quatre volets comptent chacune quatre réussites pour la variante.
+
+**Décision proposée**
+
+Différer l’intégration à la chaîne expérimentale. Tester séparément la reconnaissance des attributs régis par une action commune et celle des demandes coordonnées. Rejouer les 192 cas puis valider sur un nouveau jeu inédit. Aucun appel Groq.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
