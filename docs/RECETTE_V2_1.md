@@ -509,6 +509,20 @@ Un identifiant manquant, répété ou inconnu, ou un verdict mal formé, invalid
 
 Cette mesure locale ne permet pas de déduire une réduction de latence ou de coût. La reprise des parcours individuels PART-1 et PART-2 interrompus par le quota reste distincte de ce comparatif.
 
+#### Reprise du comparatif réel PART-1 et PART-2 le 14 décembre 2026
+
+Le module `laboratoires.essai_comparatif_reel` est réservé aux deux cas fictifs. Il génère un seul brouillon par question et commence par les vérifications individuelles. Il soumet ensuite au contrôle groupé les affirmations et justificatifs de ces mêmes brouillons. La comparaison porte sur les verdicts de chaque affirmation, dans leur ordre d’origine. Un accord entre vérificateurs ne garantit pas la fidélité aux sources.
+
+Pour lancer une série, utiliser un répertoire privé hors dépôt, par exemple `session_groq=$(mktemp -d)`, puis `.venv/bin/python -m laboratoires.essai_comparatif_reel --envoyer --session "$session_groq"`. Conserver ce chemin pour reprendre la même série. Les sorties brutes terminées et leurs durées sont enregistrées localement en clair, sans la clé API. La reprise exige le même modèle et les mêmes messages. Les appels refusés ne sont pas mémorisés. Un nouveau répertoire correspond à une nouvelle mesure. Les répertoires temporaires peuvent disparaître.
+
+| Étape | Observation |
+| --- | --- |
+| PART-1, génération | Réponse partielle en 1,06 s hors pause. Une affirmation reliée à P1, P2 et P3, date d’adoption signalée absente. La relecture confirme les deux définitions et le caractère approximatif de l’écart. |
+| PART-1, vérification individuelle | Quota HTTP 429, délai minimal annoncé de 864 s. Aucun verdict obtenu. |
+| PART-2 et vérifications groupées | Non exécutés après le refus. Aucune conclusion comparative réelle. |
+
+Les tests locaux simulent une interruption après la génération et vérifient que le second passage reprend le brouillon, que chaque vérificateur reçoit les mêmes affirmations et preuves et qu’un changement de modèle ou de consigne invalide la réutilisation. Pour mesurer l’intérêt du regroupement, inclure à terme des réponses comportant plusieurs affirmations distinctes.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
