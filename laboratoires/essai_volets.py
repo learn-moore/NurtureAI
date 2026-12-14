@@ -1,0 +1,85 @@
+"""Essayer la restitution structurée sur six cas fixes, avec simulation par défaut."""
+
+import argparse
+import json
+import tomllib
+from time import sleep
+
+from laboratoires.essai_groq_multithemes import MODELE, questions
+from laboratoires.essai_variantes_lexicales import DONNEES, MULTI, classer, lire, preparer
+from laboratoires.reponse_structuree import traiter
+from nurtureai.assistant.generation_groq import generer_reponse_groq
+
+# Découpage fixé pour isoler la restitution. Les réponses simulées ne sont jamais envoyées.
+VOLETS = {
+    "CTX-20": {"guide": "Guide sur l’alimentation", "numero": "Numéro d’aide pour le tabac"},
+    "CTX-21": {"prevention": "Prévention avant conception", "sg": "Décompte des SG"},
+    "CTX-28": {"braille": "Disponibilité du guide en braille"},
+    "CTX-29": {"sms": "Réponse par SMS"},
+    "PART-1": {"definitions": "Différence entre SA et SG", "date": "Date d’adoption en France"},
+    "PART-2": {"numero": "Numéro de Tabac info service", "horaires": "Horaires du dimanche"},
+}
+SIMULATION = {
+    "guide": ("nutrition_guide_institutionnel", (0, 1)),
+    "numero": ("habitudes_tabac_aide_distance", (0,)),
+    "prevention": ("conception_consultation_objectif", (0,)),
+    "sg": ("grossesse_definitions_sa_sg", (1,)),
+    "definitions": ("grossesse_definitions_sa_sg", (0, 1)),
+}
+
+
+def simuler(messages):
+    donnees = json.loads(messages[1]["content"])
+    docs = {d["id"]: d["content"] for d in donnees["documents"]}
+    sortie = {}
+    for cle in donnees["volets"]:
+        source, indices = SIMULATION.get(cle, (None, ()))
+        sortie[cle] = []
+        if source in docs:
+            for i in indices:
+                phrase = docs[source].split(". ")[i].rstrip(".") + "."
+                sortie[cle].append(dict(texte=phrase, source=source, extrait=phrase))
+    return json.dumps(sortie)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cas", choices=VOLETS)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--incident", choices=["corrige", "persistant"], help="Simuler une source inconnue")
+    mode.add_argument("--envoyer", action="store_true", help="Appeler Groq, deux appels maximum par question")
+    args = parser.parse_args()
+    base, _ = preparer(lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")
+    if args.envoyer:
+        with (DONNEES.parent / ".streamlit/secrets.toml").open("rb") as fichier:
+            cle = tomllib.load(fichier)["GROQ_API_KEY"]
+    print("Groq réel" if args.envoyer else "Simulation locale")
+    premier = True
+    for ident in ([args.cas] if args.cas else VOLETS):
+        question = questions()[ident]
+        print(f"\n{ident} · {question}", flush=True)
+        rangs = classer(question, base, MULTI)
+        appels = 0
+
+        def generer(messages):
+            nonlocal appels, premier
+            appels += 1
+            if args.envoyer:
+                if not premier:
+                    sleep(16)
+                premier = False
+                return generer_reponse_groq(messages, cle_api=cle, modele=MODELE)
+            sortie = json.loads(simuler(messages))
+            if args.incident == "persistant" or (args.incident and appels == 1):
+                sortie[next(iter(sortie))] = [dict(texte="Test", source="inconnue", extrait="Test")]
+            return json.dumps(sortie)
+
+        resultat = traiter(question, VOLETS[ident], rangs, generer)
+        for erreur in resultat["erreurs"]:
+            print("Rejet ·", erreur)
+        print(f"{resultat['statut']} · Appels {resultat['appels']}")
+        print(resultat["reponse"])
+
+
+if __name__ == "__main__":
+    main()

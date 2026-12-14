@@ -1,0 +1,92 @@
+import json
+
+import pytest
+
+from laboratoires import essai_volets as essai
+from laboratoires.reponse_structuree import traiter
+
+VOLETS = {"a": "Première demande", "b": "Deuxième demande"}
+FAIT = dict(texte="Le document concerne un guide.", source="guide", extrait="Un guide.")
+RANGS = tuple({"passage": dict(id=cle, title=cle, content=contenu, source="Éditeur",
+                               url="https://example.org/" + cle)}
+              for cle, contenu in (("guide", "Un guide."), ("autre", "Un autre document.")))
+
+
+def produire(fait=FAIT):
+    return json.dumps({"a": [fait], "b": []})
+
+
+@pytest.mark.parametrize("ident,statut", [
+    ("CTX-20", "complete"), ("CTX-21", "complete"),
+    ("CTX-28", "information_insuffisante"), ("CTX-29", "information_insuffisante"),
+    ("PART-1", "partielle"), ("PART-2", "partielle"),
+])
+def test_six_cas(ident, statut):
+    base, _ = essai.preparer(essai.lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")
+    question = essai.questions()[ident]
+    rangs = essai.classer(question, base, essai.MULTI)
+    r = traiter(question, essai.VOLETS[ident], rangs, essai.simuler)
+    assert r["statut"] == statut
+    assert r["appels"] == 1
+    assert len(r["sources"]) == {"complete": 2, "partielle": 1, "information_insuffisante": 0}[statut]
+    if statut == "partielle":
+        assert "Précision absente" in r["reponse"]
+    for faits in r["volets"].values():
+        for fait in faits:
+            assert f"{fait['texte']} [{fait['source']}]" in r["reponse"]
+
+
+@pytest.mark.parametrize("invalide", [
+    "pas du JSON", '{"a":[]}', '{"a":[],"b":[],"c":[]}', '{"a":[],"a":[],"b":[]}',
+    '{"a":null,"b":[]}', '{"a":[{}],"b":[]}', produire(dict(FAIT, source="inconnue")),
+    produire(dict(FAIT, source="autre")), produire(dict(FAIT, texte="[autre]")),
+    produire(dict(FAIT, extrait="Inventé")), produire(dict(FAIT, extrait=" ")),
+    produire(dict(FAIT, source=["guide"])), produire(dict(FAIT, url="https://example.org")),
+])
+def test_correction_unique_sans_reinjecter_la_sortie(invalide):
+    appels = []
+
+    def generer(messages):
+        appels.append(messages)
+        return invalide if len(appels) == 1 else produire()
+
+    r = traiter("Question", VOLETS, RANGS, generer)
+    assert r["statut"] == "partielle"
+    assert len(appels) == r["appels"] == 2
+    assert appels[0][1] == appels[1][1]
+    assert appels[1][0]["content"].endswith(r["erreurs"][0])
+    assert invalide not in appels[1][0]["content"]
+    assert [s["id"] for s in r["sources"]] == ["guide"]
+
+
+def test_rejet_integral_si_citation_hors_budget():
+    appels = []
+
+    def generer(messages):
+        appels.append(messages)
+        docs = json.loads(messages[1]["content"])["documents"]
+        assert [d["id"] for d in docs] == ["guide"]
+        return json.dumps({"a": [FAIT], "b": [dict(FAIT, source="autre", extrait="Un autre document.")]})
+
+    r = traiter("Question", VOLETS, RANGS, generer, max_caracteres=150)
+    assert len(appels) == 2
+    assert r["statut"] == "sortie_invalide"
+    assert not r["sources"] and r["volets"] is None
+    assert FAIT["texte"] not in r["reponse"]
+
+
+def test_aucun_contexte_aucun_appel():
+    r = traiter("Question", VOLETS, (), lambda _: pytest.fail("Appel inattendu"))
+    assert r["statut"] == "sans_contexte" and r["appels"] == 0
+
+
+def test_incident_technique_sans_relance_structurelle():
+    appels = []
+
+    def generer(messages):
+        appels.append(messages)
+        raise TimeoutError
+
+    with pytest.raises(TimeoutError):
+        traiter("Question", VOLETS, RANGS, generer)
+    assert len(appels) == 1

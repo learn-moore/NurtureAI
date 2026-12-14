@@ -351,6 +351,20 @@ Sur CTX-21, la souple transforme une possibilité en recommandation au troisièm
 
 Bilan de relecture stricte sur ces quatre cas répétés, 8/12 pour la souple et 7/12 pour la renforcée. Les deux obtiennent 2/3 abstentions strictes. Les trois défauts techniques de la renforcée se concentrent au troisième tour. Cet échantillon ne démontre pas de supériorité stable. Conserver les changements en laboratoire et traiter séparément la fiabilité des citations et la fidélité des affirmations.
 
+### V2X-13 · Réponses structurées par volet le 14 décembre 2026
+
+Le laboratoire utilise les six questions fictives du comparatif Groq, le classement multithématique et les titres adaptés. Les intitulés de volets sont fixés pour chaque question afin de tester la restitution indépendamment du découpage automatique. Les cibles des simulations restent locales. Seule l’option `--envoyer` active les appels réels. Cette recette utilise exclusivement la simulation.
+
+| Commande depuis la racine | Résultat observé |
+| --- | --- |
+| `.venv/bin/python -m laboratoires.essai_volets` | CTX-20 et CTX-21 complets, CTX-28 et CTX-29 en abstention, PART-1 et PART-2 partiels. Un appel simulé par cas. |
+| `.venv/bin/python -m laboratoires.essai_volets --cas PART-2 --incident corrige` | Source inconnue rejetée, numéro cité à la seconde tentative et horaires signalés comme absents. |
+| `.venv/bin/python -m laboratoires.essai_volets --cas PART-2 --incident persistant` | Deux rejets. Aucun texte généré ni source affichés. |
+
+Chaque clé de volet doit apparaître une seule fois. Une liste vide signifie que la précision manque. Pour chaque affirmation, le laboratoire exige un texte, une source et un extrait continu de son contenu. Il reconstruit les citations et les métadonnées à partir des seuls documents transmis après application du budget de contexte. Une sortie invalide déclenche au maximum une correction avec les mêmes données et un motif local, sans réinjecter la première génération. Ni l’abstention ni une erreur de transport ne déclenchent cette correction.
+
+La présence textuelle de l’extrait ne garantit ni sa pertinence, ni la fidélité de la reformulation, ni l’exhaustivité des volets. Les statuts complet et partiel décrivent le remplissage de la structure. Vérifier ces limites par relecture lors des essais réels. Le contrôle automatique ne remplace pas l’orientation des demandes de l’assistant principal.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
