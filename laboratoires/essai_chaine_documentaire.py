@@ -25,7 +25,7 @@ SCENARIOS = {
 }
 
 
-def simulation(base, ident, scenario=None):
+def simulation(base, ident, scenario=None, *, groupe=False):
     """Injecter des incidents connus. Les verdicts simulés ne mesurent pas un LLM."""
     tentatives = controles = 0
     anomalies = {
@@ -50,20 +50,44 @@ def simulation(base, ident, scenario=None):
             sortie["numero"][0]["phrases"] = ["P0"]
         return json.dumps(sortie)
 
+    def juger(entree):
+        verdict = "etayee"
+        if scenario in anomalies and entree["affirmation"] == anomalies[scenario][1]:
+            verdict = anomalies[scenario][2]
+        return dict(verdict=verdict, motif="Verdict simulé")
+
     def verifier(messages):
         nonlocal controles
         controles += 1
-        if scenario == "panne" and controles == 2:
+        if scenario == "panne" and (groupe or controles == 2):
             raise GenerationIndisponible("Panne simulée")
         if scenario == "verdict-invalide":
             return "{}"
-        affirmation = json.loads(messages[1]["content"])["affirmation"]
-        verdict = "etayee"
-        if scenario in anomalies and affirmation == anomalies[scenario][1]:
-            verdict = anomalies[scenario][2]
-        return json.dumps(dict(verdict=verdict, motif="Verdict simulé"))
+        donnees = json.loads(messages[1]["content"])
+        if groupe:
+            return json.dumps({k: juger(v) for k, v in reversed(donnees.items())})
+        return json.dumps(juger(donnees))
 
-    return executer(questions()[ident], VOLETS[ident], base, generer, verifier)
+    return executer(questions()[ident], VOLETS[ident], base, generer, verifier, groupe=groupe)
+
+
+def comparer(base, essais):
+    print("Simulation locale · mêmes brouillons · verdicts prédéfinis")
+    print("Cas et scénario             Individuel   Groupé   Restitution identique")
+    totaux = [0, 0]
+    for ident, scenario in essais:
+        paire = [simulation(base, ident, scenario, groupe=g) for g in (False, True)]
+        if paire[0]["avant"] != paire[1]["avant"]:
+            raise ValueError("Brouillons différents, comparaison impossible.")
+        nombres = [sum(map(len, r["mesures"].values())) for r in paire] # type: ignore
+        meme = paire[0]["apres"] == paire[1]["apres"]
+        titre = ident + " · " + (scenario or "normal")
+        print(f"{titre:<28}{nombres[0]:>10}{nombres[1]:>9}   {'oui' if meme else 'NON'}")
+        if not scenario:
+            for i, n in enumerate(nombres):
+                totaux[i] += n
+    if totaux[0]:
+        print(f"Appels hors incidents       {totaux[0]:>10}{totaux[1]:>9}")
 
 
 def main():
@@ -71,13 +95,23 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--cas", choices=VOLETS, action="append")
     mode.add_argument("--incident", choices=SCENARIOS)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--groupe", action="store_true", help="Un seul contrôle par réponse non vide")
+    modes.add_argument("--comparer", action="store_true", help="Comparer les deux modes en simulation locale")
     parser.add_argument("--details", action="store_true")
-    parser.add_argument("--envoyer", action="store_true", help="Groq réel, génération puis vérification par affirmation")
+    parser.add_argument("--envoyer", action="store_true", help="Groq réel, génération puis vérification")
     args = parser.parse_args()
     if args.envoyer and args.incident:
         parser.error("Les incidents sont réservés aux simulations locales.")
     base, _ = preparer(lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")
     essais = [(ident, None) for ident in VOLETS] + [(ident, nom) for nom, ident in SCENARIOS.items()]
+    if args.comparer:
+        if args.envoyer:
+            parser.error("Le comparatif des brouillons simulés reste local.")
+        selection = [(i, s) for i, s in essais if (not args.cas or (i in args.cas and not s))
+                     and (not args.incident or args.incident == s)]
+        return comparer(base, selection)
+    print("Vérification groupée" if args.groupe else "Vérification individuelle")
     quota = None
     if args.envoyer:
         essais = [(ident, None) for ident in VOLETS]
@@ -115,10 +149,10 @@ def main():
         if args.incident and args.incident != scenario:
             continue
         if args.envoyer:
-            r = executer(questions()[ident], VOLETS[ident], base, appeler, appeler, avant_appel=espacer) # type: ignore
+            r = executer(questions()[ident], VOLETS[ident], base, appeler, appeler, avant_appel=espacer, groupe=args.groupe) # type: ignore
             bilans.append(r)
         else:
-            r = simulation(base, ident, scenario)
+            r = simulation(base, ident, scenario, groupe=args.groupe)
         g, v = (len(r["mesures"][k]) for k in ("generation", "verification")) # type: ignore
         titre = ident + " · " + (scenario or "normal")
         print(f"{titre:<28}{r['apres']['statut']:<26}{g:>4}{v:>8}{g+v:>7}") # type: ignore

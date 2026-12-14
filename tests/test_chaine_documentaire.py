@@ -171,3 +171,53 @@ def test_arret_quota_sans_afficher_erreur_brute(monkeypatch, tmp_path, capsys):
     assert "HTTP 429" in texte and "864 s" in texte
     assert "PART-1" in texte and "PART-2" not in texte
     assert "confidentiel" not in texte
+
+
+@pytest.mark.parametrize("ident,scenario", [(i, None) for i in essai.VOLETS] +
+                         [(i, s) for s, i in essai.SCENARIOS.items()])
+def test_groupe_preserve_la_restitution(base, ident, scenario):
+    simple = essai.simulation(base, ident, scenario)
+    groupe = essai.simulation(base, ident, scenario, groupe=True)
+    assert simple["avant"] == groupe["avant"]
+    assert simple["apres"] == groupe["apres"]
+    assert simple["controles"] == groupe["controles"]
+    assert len(groupe["mesures"]["verification"]) == int(bool(simple["mesures"]["verification"]))
+
+
+@pytest.mark.parametrize("sortie", [
+    "pas de JSON", "[]", "{}",
+    '{"A1":{"verdict":"etayee","motif":"ok"}}',
+    '{"A1":{},"A1":{},"A2":{}}',
+    '{"A1":{"verdict":"etayee","motif":"ok"},"A3":{"verdict":"etayee","motif":"ok"}}',
+    '{"A1":{"verdict":"etayee","motif":"ok"},"A2":{"verdict":"etayee","motif":"ok"},"A3":{}}',
+    '{"A1":{"verdict":"etayee","motif":"ok"},"A2":{"verdict":"inconnu","motif":"test"}}',
+])
+def test_groupe_invalide_bloque_tout(base, sortie):
+    bilan = executer(essai.questions()["CTX-21"], essai.VOLETS["CTX-21"], base,
+                     essai.simuler, lambda _: sortie, groupe=True)
+    assert bilan["apres"]["statut"] == "verification_indisponible"
+    assert not bilan["apres"]["sources"] and not bilan["controles"]
+    assert len(bilan["mesures"]["verification"]) == 1
+
+
+def test_groupe_associe_seulement_les_preuves_de_chaque_affirmation(base):
+    def verifier(messages):
+        entrees = json.loads(messages[1]["content"])
+        assert set(entrees) == {"A1", "A2", "A3"}
+        for entree in entrees.values():
+            assert set(entree) == {"affirmation", "phrases"}
+            assert entree["phrases"] == [entree["affirmation"]]
+        return json.dumps({k: dict(verdict="etayee", motif="test") for k in entrees})
+
+    bilan = executer(essai.questions()["CTX-20"], essai.VOLETS["CTX-20"], base,
+                     essai.simuler, verifier, groupe=True)
+    assert bilan["apres"]["statut"] == "complete"
+
+
+def test_comparatif_local_uniquement(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["essai", "--comparer"])
+    essai.main()
+    assert capsys.readouterr().out.splitlines()[-1].split()[-2:] == ["14", "10"]
+    monkeypatch.setattr("sys.argv", ["essai", "--comparer", "--envoyer"])
+    with pytest.raises(SystemExit):
+        essai.main()

@@ -22,11 +22,15 @@ Le motif est une brève justification factuelle en français, sans conseil ni aj
 """.strip()
 
 
-def messages_verification(fait):
+def donnees_verification(fait):
     preuves = fait["preuves"]
     if not preuves or not fait["texte"].strip():
         raise ValueError("Affirmation et justificatifs obligatoires.")
-    donnees = {"affirmation": fait["texte"], "phrases": [p["extrait"] for p in preuves]}
+    return {"affirmation": fait["texte"], "phrases": [p["extrait"] for p in preuves]}
+
+
+def messages_verification(fait):
+    donnees = donnees_verification(fait)
     return ({"role": "system", "content": CONSIGNE},
             {"role": "user", "content": json.dumps(donnees, ensure_ascii=False)})
 
@@ -36,6 +40,10 @@ def lire_verdict(sortie):
         objet = json.loads(sortie, object_pairs_hook=objet_unique)
     except (ValueError, TypeError, RecursionError):
         raise ReponseInvalide("Verdict JSON illisible.") from None
+    return valider_verdict(objet)
+
+
+def valider_verdict(objet):
     if (not isinstance(objet, dict) or set(objet) != {"verdict", "motif"}
             or objet["verdict"] not in VERDICTS
             or not isinstance(objet["motif"], str) or not objet["motif"].strip()):
@@ -58,4 +66,42 @@ def auditer(resultat, generer):
             verdict = verifier(fait, generer)
             controles.append(dict(volet=volet, position=position, **verdict))
     accepte = bool(controles) and all(c["verdict"] == "etayee" for c in controles)
+    return {"statut": "etayee" if accepte else "a_revoir", "controles": controles}
+
+
+CONSIGNE_GROUPEE = CONSIGNE.partition("Retourne seulement")[0] + """
+Traite chaque entrée indépendamment. Utilise uniquement les phrases de cette entrée,
+même si une autre entrée contient une précision utile. Ne transfère aucune preuve.
+Retourne un seul objet JSON reprenant exactement les identifiants reçus, chacun une fois.
+Pour chaque identifiant, donne un objet avec uniquement verdict et motif.
+Le motif est une brève justification factuelle en français, sans conseil ni ajout.
+"""
+
+
+def auditer_groupe(resultat, generer):
+    """Un appel pour les affirmations d’une réponse. Aucun verdict partiel en cas d’erreur."""
+    positions = {}
+    donnees = {}
+    if resultat["statut"] in {"complete", "partielle"}:
+        for volet, faits in resultat["volets"].items():
+            for position, fait in enumerate(faits, 1):
+                ident = f"A{len(positions) + 1}"
+                positions[ident] = (volet, position)
+                donnees[ident] = donnees_verification(fait)
+    if not positions:
+        return {"statut": "non_evaluable", "controles": []}
+
+    sortie = generer(({"role": "system", "content": CONSIGNE_GROUPEE},
+                      {"role": "user", "content": json.dumps(donnees, ensure_ascii=False)}))
+    try:
+        reponse = json.loads(sortie, object_pairs_hook=objet_unique)
+    except (ValueError, TypeError, RecursionError):
+        raise ReponseInvalide("Verdicts groupés illisibles.") from None
+    if not isinstance(reponse, dict) or reponse.keys() != positions.keys():
+        raise ReponseInvalide("Les identifiants de verdict ne correspondent pas aux affirmations.")
+    controles = []
+    for ident, (volet, position) in positions.items():
+        verdict = valider_verdict(reponse[ident])
+        controles.append(dict(volet=volet, position=position, **verdict))
+    accepte = all(c["verdict"] == "etayee" for c in controles)
     return {"statut": "etayee" if accepte else "a_revoir", "controles": controles}

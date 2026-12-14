@@ -493,6 +493,22 @@ La première série totalise 11 tentatives, 4,41 s de génération et 2,86 s de 
 
 Après cette série, deux reprises et un diagnostic ont échoué. Le diagnostic HTTP 429 signalait un quota de requêtes épuisé. Le laboratoire interrompt désormais la série sur ce signal et affiche le délai fourni si disponible. Reprise ciblée après renouvellement avec `.venv/bin/python -m laboratoires.essai_chaine_documentaire --cas PART-1 --cas PART-2 --envoyer --details`. Les brouillons seront générés à nouveau. Conserver les deux essais distincts. Aucune intégration à l’assistant principal.
 
+#### Vérification groupée en simulation locale le 14 décembre 2026
+
+Lancer `.venv/bin/python -m laboratoires.essai_chaine_documentaire --comparer`. Le comparatif local vérifie l’égalité des brouillons avant de comparer la restitution et ses sources. La vérification individuelle reste le mode par défaut. Utiliser `--groupe --incident ajout` pour voir le retrait du seul volet non confirmé et `--groupe --incident verdict-invalide` pour contrôler le blocage de toute la restitution. Les incidents et le comparatif local ne peuvent pas être associés à `--envoyer`.
+
+| Six questions sans incident | Individuel | Groupé |
+| --- | --- | --- |
+| Générations simulées | 6 | 6 |
+| Appels de vérification simulés | 8 | 4 |
+| Total | 14 | 10 |
+
+Les 13 scénarios donnent la même restitution avec les verdicts préprogrammés. Les deux abstentions ne déclenchent aucun contrôle. Chaque réponse non vide donne lieu à un appel groupé, jamais à un regroupement de questions différentes. Chaque entrée contient une affirmation et ses propres phrases. Les identifiants locaux A1, A2, etc. rattachent les verdicts aux volets et positions, indépendamment de l’ordre de retour.
+
+Un identifiant manquant, répété ou inconnu, ou un verdict mal formé, invalide tout le contrôle sans relance individuelle. Un verdict négatif valide retire uniquement le volet concerné. Le protocole ne détecte pas automatiquement deux verdicts permutés sous des identifiants valides. Le modèle peut aussi utiliser à tort une phrase d’une autre entrée du même appel. Tester ces risques en conditions réelles sur des brouillons identiques avant toute intégration.
+
+Cette mesure locale ne permet pas de déduire une réduction de latence ou de coût. La reprise des parcours individuels PART-1 et PART-2 interrompus par le quota reste distincte de ce comparatif.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.

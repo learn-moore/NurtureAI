@@ -4,7 +4,7 @@ from time import perf_counter
 
 from laboratoires.essai_variantes_lexicales import MULTI, classer
 from laboratoires.reponse_structuree import formater, traiter
-from laboratoires.verification_semantique import auditer
+from laboratoires.verification_semantique import auditer, auditer_groupe
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible, ReponseInvalide
 from nurtureai.assistant.generation_groq import (
     GenerationGroqInterrompue, ReponseGroqVide, RequeteGroqRefusee,
@@ -39,7 +39,7 @@ def restituer(avant, volets, controles):
                 sources=tuple(s for s in avant["sources"] if s["id"] in sources))
 
 
-def executer(question, volets, base, generer, verifier, *, avant_appel=None):
+def executer(question, volets, base, generer, verifier, *, avant_appel=None, groupe=False):
     """Séparer le diagnostic interne du seul résultat destiné à la restitution."""
     debut = perf_counter()
     mesures = {"generation": [], "verification": []}
@@ -68,7 +68,8 @@ def executer(question, volets, base, generer, verifier, *, avant_appel=None):
     try:
         avant = traiter(question, volets, rangs, mesurer("generation", generer), phrases=True)
         if avant["statut"] in {"complete", "partielle"}:
-            controles = auditer(avant, mesurer("verification", verifier))["controles"]
+            audit = auditer_groupe if groupe else auditer
+            controles = audit(avant, mesurer("verification", verifier))["controles"]
             apres = restituer(avant, volets, controles)
         else:
             apres = {k: avant[k] for k in ("statut", "reponse", "sources")}
