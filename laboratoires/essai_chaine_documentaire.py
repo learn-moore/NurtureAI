@@ -1,7 +1,13 @@
-"""Rejouer les six questions et des incidents contrôlés, exclusivement en local."""
+"""Rejouer les six questions et des incidents contrôlés, en local par défaut."""
 
 import argparse
 import json
+import tomllib
+from time import sleep
+
+from laboratoires.essai_groq_multithemes import MODELE
+from laboratoires.essai_variantes_lexicales import DONNEES
+from nurtureai.assistant.generation_groq import generer_reponse_groq
 
 from laboratoires.chaine_documentaire import executer
 from laboratoires.essai_variantes_lexicales import lire, preparer
@@ -63,37 +69,91 @@ def simulation(base, ident, scenario=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--cas", choices=VOLETS)
+    mode.add_argument("--cas", choices=VOLETS, action="append")
     mode.add_argument("--incident", choices=SCENARIOS)
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--envoyer", action="store_true", help="Groq réel, génération puis vérification par affirmation")
     args = parser.parse_args()
+    if args.envoyer and args.incident:
+        parser.error("Les incidents sont réservés aux simulations locales.")
     base, _ = preparer(lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")
     essais = [(ident, None) for ident in VOLETS] + [(ident, nom) for nom, ident in SCENARIOS.items()]
-    print("Simulation locale · verdicts prédéfinis · aucun appel réseau")
+    quota = None
+    if args.envoyer:
+        essais = [(ident, None) for ident in VOLETS]
+        with (DONNEES.parent / ".streamlit/secrets.toml").open("rb") as fichier:
+            cle = tomllib.load(fichier)["GROQ_API_KEY"]
+        print("Groq réel ·", MODELE)
+        premier = True
+
+        def espacer():
+            nonlocal premier
+            if not premier:
+                sleep(16)
+            premier = False
+
+        def appeler(messages):
+            nonlocal quota
+            try:
+                return generer_reponse_groq(messages, cle_api=cle, modele=MODELE)
+            except GenerationIndisponible as erreur:
+                cause = erreur.__context__
+                if getattr(cause, "status_code", None) == 429:
+                    quota = "Limite Groq atteinte (HTTP 429). Série interrompue."
+                    entetes = getattr(getattr(cause, "response", None), "headers", {})
+                    attente = entetes.get("retry-after", "")
+                    if attente.isdecimal():
+                        quota += f" Prochaine tentative dans {attente} s au minimum."
+                raise
+    else:
+        print("Simulation locale · verdicts prédéfinis · aucun appel réseau")
+    bilans = []
     print("Cas et scénario             Après contrôle            Gén.  Vérif.  Total")
     for ident, scenario in essais:
-        if args.cas and (ident != args.cas or scenario):
+        if args.cas and (ident not in args.cas or scenario):
             continue
         if args.incident and args.incident != scenario:
             continue
-        r = simulation(base, ident, scenario)
-        g, v = (len(r["mesures"][k]) for k in ("generation", "verification"))
+        if args.envoyer:
+            r = executer(questions()[ident], VOLETS[ident], base, appeler, appeler, avant_appel=espacer) # type: ignore
+            bilans.append(r)
+        else:
+            r = simulation(base, ident, scenario)
+        g, v = (len(r["mesures"][k]) for k in ("generation", "verification")) # type: ignore
         titre = ident + " · " + (scenario or "normal")
-        print(f"{titre:<28}{r['apres']['statut']:<26}{g:>4}{v:>8}{g+v:>7}")
+        print(f"{titre:<28}{r['apres']['statut']:<26}{g:>4}{v:>8}{g+v:>7}") # type: ignore
+        if args.envoyer:
+            print(f"  Hors pauses · génération {sum(r['mesures']['generation']):.2f} s · " # type: ignore
+                  f"vérification {sum(r['mesures']['verification']):.2f} s · total {r['duree']:.2f} s", flush=True) # type: ignore
         if args.details or args.cas or args.incident:
             print("\n  Question ·", questions()[ident])
             print("\n  Avant contrôle · brouillon fictif non validé")
             if r["avant"]:
-                print(r["avant"]["reponse"])
-                for erreur in r["avant"]["erreurs"]:
+                print(r["avant"]["reponse"]) # type: ignore
+                for erreur in r["avant"]["erreurs"]: # type: ignore
                     print("  Rejet structurel ·", erreur)
-            for c in r["controles"]:
-                print(f"  {c['volet']} {c['position']} · {c['verdict']}")
+                if args.envoyer:
+                    for volet, faits in (r["avant"]["volets"] or {}).items(): # type: ignore
+                        for i, fait in enumerate(faits, 1):
+                            print(f"  {volet} {i} ·", *(p["extrait"] for p in fait["preuves"]))
+            for c in r["controles"]: # type: ignore
+                print(f"  {c['volet']} {c['position']} · {c['verdict']}") # type: ignore
+                if args.envoyer:
+                    print("   ", c["motif"]) # type: ignore
             if r["incident"]:
                 print("  Interruption ·", r["incident"])
             print("\n  Après contrôle")
-            print(r["apres"]["reponse"])
-            print(f"  Durée locale simulée · {1000*r['duree']:.2f} ms\n")
+            print(r["apres"]["reponse"]) # type: ignore
+            if not args.envoyer:
+                print(f"  Durée locale simulée · {1000*r['duree']:.2f} ms\n") # type: ignore
+        if quota:
+            print(quota)
+            break
+    if bilans:
+        for etape in ("generation", "verification"):
+            appels = [d for bilan in bilans for d in bilan["mesures"][etape]]
+            print(f"{etape} · {len(appels)} appels · {sum(appels):.2f} s hors pauses")
+        print(f"Durée cumulée hors pauses · {sum(b['duree'] for b in bilans):.2f} s")
 
 
 if __name__ == "__main__":

@@ -86,3 +86,88 @@ def test_sans_contexte(base):
     r = executer("xyzzy", {"a": "Sujet"}, base, interdit, interdit)
     assert r["apres"]["statut"] == "sans_contexte"
     assert r["mesures"] == {"generation": [], "verification": []}
+
+
+def test_appels_distants_simules_par_affirmation(monkeypatch, tmp_path, capsys):
+    (tmp_path / ".streamlit").mkdir()
+    (tmp_path / ".streamlit/secrets.toml").write_text('GROQ_API_KEY = "fictive"')
+    monkeypatch.setattr(essai, "DONNEES", tmp_path / "donnees")
+    monkeypatch.setattr("sys.argv", ["essai", "--envoyer", "--details"])
+    pauses = []
+    monkeypatch.setattr(essai, "sleep", pauses.append)
+    envois = []
+
+    def fournisseur(messages, *, cle_api, modele):
+        donnees = json.loads(messages[1]["content"])
+        envois.append(donnees)
+        if "question" in donnees:
+            assert donnees["question"] in essai.questions().values()
+            return essai.simuler(messages)
+        assert set(donnees) == {"affirmation", "phrases"}
+        assert donnees["affirmation"] in donnees["phrases"]
+        return json.dumps(dict(verdict="etayee", motif="Essai local"))
+
+    monkeypatch.setattr(essai, "generer_reponse_groq", fournisseur)
+    essai.main()
+    assert len(envois) == 14
+    assert pauses == [16] * 13
+    texte = capsys.readouterr().out
+    assert "generation · 6 appels" in texte
+    assert "verification · 8 appels" in texte
+    assert "Durée locale simulée" not in texte
+
+
+def test_pauses_exclues_du_chronometrage(monkeypatch, base):
+    horloge = [0]
+    monkeypatch.setattr("laboratoires.chaine_documentaire.perf_counter", lambda: horloge[0])
+
+    def espacer():
+        horloge[0] += 16
+
+    def generation(messages):
+        horloge[0] += 2
+        return essai.simuler(messages)
+
+    def verification(messages):
+        horloge[0] += 1
+        return json.dumps(dict(verdict="etayee", motif="Test"))
+
+    bilan = executer(essai.questions()["PART-2"], essai.VOLETS["PART-2"], base,
+                     generation, verification, avant_appel=espacer)
+    assert bilan["pauses"] == 32
+    assert bilan["duree"] == 3
+    assert bilan["mesures"] == {"generation": [2], "verification": [1]}
+
+
+def test_aucun_incident_simule_transmis(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["essai", "--incident", "sms", "--envoyer"])
+    with pytest.raises(SystemExit) as erreur:
+        essai.main()
+    assert erreur.value.code == 2
+
+
+def test_arret_quota_sans_afficher_erreur_brute(monkeypatch, tmp_path, capsys):
+    from types import SimpleNamespace
+
+    (tmp_path / ".streamlit").mkdir()
+    (tmp_path / ".streamlit/secrets.toml").write_text('GROQ_API_KEY = "fictive"')
+    monkeypatch.setattr(essai, "DONNEES", tmp_path / "donnees")
+    monkeypatch.setattr("sys.argv", ["essai", "--envoyer", "--cas", "PART-1", "--cas", "PART-2"])
+    monkeypatch.setattr(essai, "sleep", lambda _: pytest.fail("Nouvelle requête après quota"))
+
+    class Limite(Exception):
+        status_code = 429
+        response = SimpleNamespace(headers={"retry-after": "864"})
+
+    def fournisseur(*args, **kwargs):
+        try:
+            raise Limite("contenu confidentiel")
+        except Limite:
+            raise essai.GenerationIndisponible("Indisponible") from None
+
+    monkeypatch.setattr(essai, "generer_reponse_groq", fournisseur)
+    essai.main()
+    texte = capsys.readouterr().out
+    assert "HTTP 429" in texte and "864 s" in texte
+    assert "PART-1" in texte and "PART-2" not in texte
+    assert "confidentiel" not in texte

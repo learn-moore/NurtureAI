@@ -39,13 +39,20 @@ def restituer(avant, volets, controles):
                 sources=tuple(s for s in avant["sources"] if s["id"] in sources))
 
 
-def executer(question, volets, base, generer, verifier):
+def executer(question, volets, base, generer, verifier, *, avant_appel=None):
     """Séparer le diagnostic interne du seul résultat destiné à la restitution."""
     debut = perf_counter()
     mesures = {"generation": [], "verification": []}
 
+    pauses = 0.0
+
     def mesurer(etape, appel):
         def chronometrer(messages):
+            nonlocal pauses
+            if avant_appel:
+                attente = perf_counter()
+                avant_appel()
+                pauses += perf_counter() - attente
             depart = perf_counter()
             try:
                 return appel(messages)
@@ -67,8 +74,8 @@ def executer(question, volets, base, generer, verifier):
             apres = {k: avant[k] for k in ("statut", "reponse", "sources")}
     except INCIDENTS as erreur:
         etape = "verification" if avant is not None else "generation"
-        incident = type(erreur).__name__
+        incident = getattr(erreur, "raison", type(erreur).__name__)
         apres = dict(statut=etape + "_indisponible",
                      reponse="La réponse n’a pas pu être contrôlée.", sources=())
     return dict(avant=avant, apres=apres, controles=controles, incident=incident,
-                recherche=recherche, mesures=mesures, duree=perf_counter() - debut)
+                recherche=recherche, mesures=mesures, pauses=pauses, duree=perf_counter() - debut - pauses)

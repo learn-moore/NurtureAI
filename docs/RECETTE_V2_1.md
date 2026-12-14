@@ -468,6 +468,31 @@ Le laboratoire part de questions générales déjà orientées, avec les volets 
 
 Choix expérimental à valider avant intégration. Retirer un volet entier si une de ses affirmations échoue évite de laisser une phrase dépendante sans son contexte. Les volets distincts sont supposés indépendants. Une erreur technique interrompt la restitution complète. Aucune relance sémantique. Les six parcours nominaux totalisent six générations et huit vérifications simulées. Les durées locales ne prédisent ni la latence ni le coût de Groq.
 
+#### Protocole de mesure de la chaîne avec Groq
+
+Le mode par défaut reste local. L’option `--envoyer` limite le parcours aux six questions fictives ou au seul cas choisi avec `--cas`. Elle exclut les incidents simulés. Le premier appel envoie la question, ses volets et les extraits numérotés. Après contrôle structurel, chaque affirmation donne lieu à un nouvel appel avec son texte et ses seules phrases justificatives. Une abstention n’entraîne aucun appel de vérification.
+
+Utiliser `--details` pour comparer le brouillon, les preuves, les motifs de contrôle et la restitution. Pour chaque affirmation, vérifier si le verdict est justifié à partir des seules phrases sélectionnées. Distinguer une acceptation injustifiée, un rejet injustifié, un manque documentaire et une interruption technique. Vérifier les sources restantes lorsqu’un seul volet est retiré.
+
+Le tableau sépare les appels et durées de génération et de vérification. La durée totale inclut aussi la recherche et les contrôles locaux. Les pauses de 16 secondes entre appels sont exclues des mesures. Le test avec fournisseur simulé vérifie six générations, huit contrôles et treize pauses. Ces nombres dépendent des réponses simulées et ne préjugent pas des mesures réelles.
+
+#### Première série Groq de bout en bout du 14 décembre 2026
+
+Modèle `openai/gpt-oss-20b`, recherche multithématique et volets prédéfinis. La classification reste hors mesure. Les temps sont exprimés en secondes hors pauses. Les nombres d’appels incluent les échecs techniques.
+
+| Cas | Génération | Vérification | Total | Appels | Relecture |
+| --- | --- | --- | --- | --- | --- |
+| CTX-20 | 1,30 | 1,28 | 2,59 | 1 + 2 | Guide et numéro étayés, réponse conservée. |
+| CTX-21 | 1,04 | 1,48 | 2,53 | 1 + 2 | Prévention étayée. Le contrôle accepte à tort tout le second volet. Le premier jour des dernières règles ne figure pas dans les phrases sélectionnées. |
+| CTX-28 | 0,75 | 0 | 0,76 | 1 + 0 | Abstention justifiée sur le braille. |
+| CTX-29 | 0,60 | 0 | 0,61 | 1 + 0 | Abstention justifiée sur les SMS. |
+| PART-1 | 0,64 | 0,10 | 0,75 | 1 + 1 | Brouillon partiel cohérent, contrôle indisponible, restitution bloquée. |
+| PART-2 | 0,09 | 0 | 0,09 | 1 + 0 | Génération indisponible, aucune restitution. |
+
+La première série totalise 11 tentatives, 4,41 s de génération et 2,86 s de vérification, pour 7,33 s avec les traitements locaux. Les quatre verdicts rendus sont favorables. La relecture confirme trois affirmations et classe la quatrième comme partiellement étayée. Aucun rejet sémantique observé. Les interruptions techniques ne constituent ni des abstentions ni des rejets documentaires.
+
+Après cette série, deux reprises et un diagnostic ont échoué. Le diagnostic HTTP 429 signalait un quota de requêtes épuisé. Le laboratoire interrompt désormais la série sur ce signal et affiche le délai fourni si disponible. Reprise ciblée après renouvellement avec `.venv/bin/python -m laboratoires.essai_chaine_documentaire --cas PART-1 --cas PART-2 --envoyer --details`. Les brouillons seront générés à nouveau. Conserver les deux essais distincts. Aucune intégration à l’assistant principal.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
