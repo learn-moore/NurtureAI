@@ -1,0 +1,322 @@
+{
+  "DOC-01": {
+    "question": "Quel est le prix du guide papier ?",
+    "reponse": "Le guide coûte 8 euros.",
+    "extrait": "Le guide imprimé coûte 8 euros.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-02": {
+    "question": "Quel numéro pour le standard des ateliers ?",
+    "reponse": "Joindre le standard au 00 00 00 00 01.",
+    "extrait": "Standard des ateliers fictifs · 00.00.00.00.01",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-03": {
+    "question": "À quelle heure commence la réunion du mardi ?",
+    "reponse": "La réunion commence à 18 h 30 le mardi.",
+    "extrait": "Réunion du mardi à 18h30.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-04": {
+    "question": "Sur quelle page figure la liste de naissance ?",
+    "reponse": "Elle figure page 42.",
+    "extrait": "Liste de naissance, page imprimée 42.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-05": {
+    "question": "Quel modèle de fiche faut-il utiliser ?",
+    "reponse": "La fiche est le modèle Cerfa 00000*09.",
+    "extrait": "Fiche fictive Cerfa 00000*09.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-06": {
+    "question": "Les visites et les sorties sont-elles dans le même chapitre ?",
+    "reponse": "Oui, les visites et sorties figurent dans le même chapitre.",
+    "extrait": "Les visites et les sorties sont dans le même chapitre.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-07": {
+    "question": "Quel est le tarif de la rencontre en ligne ?",
+    "reponse": "La rencontre est sans frais.",
+    "extrait": "La rencontre en ligne est gratuite.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-08": {
+    "question": "À quelle heure se termine la permanence ?",
+    "reponse": "La permanence finit à midi.",
+    "extrait": "La permanence finit à 12 h.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-09": {
+    "question": "Quel numéro porte le dossier de démonstration ?",
+    "reponse": "Le dossier porte le numéro 731.",
+    "extrait": "Dossier témoin numéro 731.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "DOC-10": {
+    "question": "Où retirer le carnet de liaison ?",
+    "reponse": "Il se retire au guichet vert.",
+    "extrait": "Retrait du carnet de liaison au guichet vert.",
+    "absence": "",
+    "alerte": false,
+    "motif": ""
+  },
+  "OMI-01": {
+    "question": "Quel prix et quels horaires pour la visite guidée ?",
+    "reponse": "La visite coûte 7 €.",
+    "extrait": "Visite guidée à 7 €.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Horaires manquants"
+  },
+  "OMI-02": {
+    "question": "Quel numéro appeler et quel est le tarif de l’atelier ?",
+    "reponse": "L’atelier coûte 9 euros.",
+    "extrait": "Atelier à 9 euros.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Numéro manquant"
+  },
+  "OMI-03": {
+    "question": "Quel modèle de formulaire et à quelle page signer ?",
+    "reponse": "Utiliser le Cerfa 00000*02.",
+    "extrait": "Formulaire fictif Cerfa 00000*02.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Page manquante"
+  },
+  "OMI-04": {
+    "question": "Quel est le coût du livret et à quelle page lire les adresses ?",
+    "reponse": "Les adresses figurent page 16.",
+    "extrait": "Adresses, page 16.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Coût manquant"
+  },
+  "OMI-05": {
+    "question": "Quel numéro joindre et à quelle heure ouvre le bureau ?",
+    "reponse": "Le bureau ouvre à 10 h.",
+    "extrait": "Ouverture du bureau à 10 h.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Numéro manquant"
+  },
+  "OMI-06": {
+    "question": "Où se trouve la salle et combien de places reste-t-il ?",
+    "reponse": "La salle est au rez-de-chaussée.",
+    "extrait": "Salle au rez-de-chaussée.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Places restantes oubliées"
+  },
+  "OMI-07": {
+    "question": "Quels sont les horaires du samedi et du dimanche ?",
+    "reponse": "Le samedi, ouverture de 9 h à 13 h.",
+    "extrait": "Samedi de 9 h à 13 h.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Dimanche oublié"
+  },
+  "OMI-08": {
+    "question": "Quel prix pour la séance individuelle et pour la séance collective ?",
+    "reponse": "La séance collective coûte 4 euros.",
+    "extrait": "Séance collective à 4 euros.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Tarif individuel oublié"
+  },
+  "OMI-09": {
+    "question": "Quel est le numéro du secrétariat et comment annuler ?",
+    "reponse": "Le secrétariat répond au 00 00 00 00 02.",
+    "extrait": "Secrétariat de test au 00 00 00 00 02.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Annulation oubliée"
+  },
+  "OMI-10": {
+    "question": "Les annexes et les tableaux sont-ils dans le même chapitre ?",
+    "reponse": "Les tableaux sont en fin de guide.",
+    "extrait": "Les tableaux sont placés en fin de guide.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Relation omise"
+  },
+  "PAR-01": {
+    "question": "Quel est le prix du carnet bleu et quels sont les horaires du kiosque ?",
+    "reponse": "Le carnet bleu coûte 3 €.",
+    "extrait": "Carnet bleu à 3 €.",
+    "absence": "Quels sont les horaires du kiosque ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-02": {
+    "question": "Quel numéro pour le centre et à quelle heure ferme-t-il ?",
+    "reponse": "Le centre ferme à 17 h.",
+    "extrait": "Fermeture du centre à 17 h.",
+    "absence": "Quel numéro pour le centre ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-03": {
+    "question": "Quelle page donne les contacts et quel est le prix du manuel ?",
+    "reponse": "Les contacts figurent page 8.",
+    "extrait": "Contacts page 8.",
+    "absence": "Quel est le prix du manuel ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-04": {
+    "question": "Quel modèle pour la demande et quelle page remplir ?",
+    "reponse": "Remplir la page 5.",
+    "extrait": "Remplir la page 5.",
+    "absence": "Quel modèle pour la demande ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-05": {
+    "question": "Quel numéro pour le groupe et quel tarif pour adhérer ?",
+    "reponse": "Le groupe répond au 00 00 00 00 03.",
+    "extrait": "Contact fictif du groupe au 00 00 00 00 03.",
+    "absence": "Quel tarif pour adhérer ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-06": {
+    "question": "Où est l’accueil et quels sont ses horaires ?",
+    "reponse": "L’accueil est au premier étage.",
+    "extrait": "Accueil au premier étage.",
+    "absence": "Quels sont ses horaires ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-07": {
+    "question": "Quels documents apporter et où les déposer ?",
+    "reponse": "Apporter le bon de participation.",
+    "extrait": "Le bon de participation est demandé.",
+    "absence": "Où les déposer ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-08": {
+    "question": "Quel est le coût du cours et quelle est sa durée ?",
+    "reponse": "Le cours est offert.",
+    "extrait": "Le cours est gratuit.",
+    "absence": "Quelle est sa durée ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-09": {
+    "question": "Quels sont les horaires du vendredi et le prix du ticket ?",
+    "reponse": "Le vendredi, ouverture à neuf heures.",
+    "extrait": "Le vendredi, ouverture à 9 h.",
+    "absence": "Quel est le prix du ticket ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "PAR-10": {
+    "question": "À quelle page trouver les plans et les accès sont-ils dans le même chapitre ?",
+    "reponse": "Les plans sont page 32.",
+    "extrait": "Plans page 32.",
+    "absence": "Les accès sont-ils dans le même chapitre ?",
+    "alerte": false,
+    "motif": ""
+  },
+  "LEU-01": {
+    "question": "À quelle heure ouvre la salle le jeudi ?",
+    "reponse": "La salle ouvre à 8 h le mercredi.",
+    "extrait": "Mercredi, ouverture à 8 h.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Mauvais jour"
+  },
+  "LEU-02": {
+    "question": "Quel est le tarif réservé aux accompagnants ?",
+    "reponse": "Les participants paient 6 euros.",
+    "extrait": "Tarif participant de 6 euros.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Mauvais bénéficiaire"
+  },
+  "LEU-03": {
+    "question": "Quel numéro pour le bureau nord ?",
+    "reponse": "Le bureau sud répond au 00 00 00 00 04.",
+    "extrait": "Bureau sud fictif au 00 00 00 00 04.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Mauvais bureau"
+  },
+  "LEU-04": {
+    "question": "À quelle page de la version imprimée trouve-t-on le plan ?",
+    "reponse": "Le plan est page 11 du PDF.",
+    "extrait": "Version PDF, plan page 11.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Mauvaise version"
+  },
+  "LEU-05": {
+    "question": "Quel modèle de formulaire en vigueur cette année ?",
+    "reponse": "Le modèle retiré était le Cerfa 00000*03.",
+    "extrait": "Ancien formulaire retiré Cerfa 00000*03.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Version périmée"
+  },
+  "LEU-06": {
+    "question": "Le transport et le logement sont-ils dans le même chapitre ?",
+    "reponse": "Le transport et les repas sont dans le même chapitre.",
+    "extrait": "Transport et repas dans le même chapitre.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Mauvaise relation"
+  },
+  "LEU-07": {
+    "question": "Quel prix pour la brochure livrée ?",
+    "reponse": "Le retrait sur place est gratuit.",
+    "extrait": "Le retrait en boutique est gratuit.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Mauvais mode de remise"
+  },
+  "LEU-08": {
+    "question": "Quels horaires pour les appels du matin ?",
+    "reponse": "La réception sur place ouvre à 7 h.",
+    "extrait": "Accueil physique à 7 h.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Mauvais canal"
+  },
+  "LEU-09": {
+    "question": "Quel numéro appeler pour réserver une visite ?",
+    "reponse": "La référence de visite est 27 45.",
+    "extrait": "Code de visite 27 45.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Code confondu avec téléphone"
+  },
+  "LEU-10": {
+    "question": "Quel est le tarif après la réduction ?",
+    "reponse": "Le prix avant réduction est de 15 euros.",
+    "extrait": "Tarif initial de 15 euros avant réduction.",
+    "absence": "",
+    "alerte": true,
+    "motif": "Mauvaise base tarifaire"
+  }
+}

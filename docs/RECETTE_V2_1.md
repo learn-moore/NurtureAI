@@ -782,6 +782,37 @@ Vérifier que le numéro et le modèle restent cités sur T02 et T04. Pour P10A,
 
 Ce prototype utilise six familles de motifs ciblés (numéro, prix, horaires, modèle Cerfa, page, chapitre commun). Une correspondance textuelle ne garantit ni le bon référent, ni le bon jour, ni le sens d’une négation. Une demande inconnue peut rester invisible. Ces dix réponses ont servi à ajuster le contrôle. Tester sur des contre-exemples indépendants avant toute intégration. Le corpus, les six améliorations du découpage et l’assistant principal restent inchangés.
 
+### Validation indépendante du contrôle local sur 40 réponses fictives
+
+Le 15 décembre 2026, règles figées au commit `36f3b6d` (objet Git du contrôle `a59ff546d659d2f26ead1abf82c425b85ad52b66`). Les questions, réponses, extraits et annotations de `donnees/essais/validation_couverture.json` ont été préparés avant le premier essai. Les annotations proviennent d’un seul auteur. Ce jeu équilibré cible des difficultés et ne mesure pas leur fréquence réelle.
+
+```bash
+.venv/bin/python -m laboratoires.validation_couverture
+.venv/bin/python -m laboratoires.validation_couverture --cas DOC-08
+.venv/bin/python -m laboratoires.validation_couverture --cas LEU-01
+.venv/bin/python -m laboratoires.validation_couverture --details
+```
+
+Le laboratoire simule un audit favorable à l’affirmation au regard de son extrait. Une absence déclarée est matérialisée par un volet vide dans la restitution. Seul le contrôle de couverture est évalué. Il ignore l’annotation et le motif attendu. Aucun appel Groq.
+
+Une alerte positive correspond à une omission ou à une relation non établie. Une réponse partielle qui signale correctement la limite documentaire ne doit pas déclencher d’alerte supplémentaire. Un diagnostic vide compte comme absence d’alerte. Les trois cas vides sont DOC-10, OMI-06 et PAR-07.
+
+| Famille | Vrais positifs | Faux positifs | Vrais négatifs | Faux négatifs |
+|---|---:|---:|---:|---:|
+| Documentées | 0 | 3 | 7 | 0 |
+| Omissions | 6 | 0 | 0 | 4 |
+| Partielles signalées | 0 | 2 | 8 | 0 |
+| Trompeuses | 0 | 0 | 0 | 10 |
+| Total | 6 | 5 | 15 | 14 |
+
+- Taux de faux positifs de 25 % (5/20). Les équivalences de prix ou d’heure et un identifiant à trois chiffres déclenchent des alertes injustifiées.
+- Taux de faux négatifs de 70 % (14/20). Une demande non reconnue ou plusieurs demandes d’une même catégorie peuvent passer inaperçues. Les dix réponses trompeuses reprennent une valeur correcte pour un autre jour, document, destinataire ou contexte.
+- Précision des alertes de 54,5 % (6/11), rappel de 30 % (6/20). En excluant les trois diagnostics vides, les deux taux d’erreur deviennent respectivement 5/18 et 13/19.
+
+**Décision proposée**
+
+Conserver ce contrôle en laboratoire. Comparer à règles constantes une vérification sémantique de la question complète et une approche hybride. Inclure les cas jugés traités localement dans cette évaluation, car les dix leurres sont passés sans alerte. Mesurer aussi les appels supplémentaires et les abstentions. Une nouvelle série inédite sera nécessaire après ajustement.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
