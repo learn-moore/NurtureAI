@@ -1,5 +1,11 @@
 # Couverture du corpus documentaire
 
+## V2.1 · Lot B du 15 décembre 2026
+
+Le corpus passe de 16 à 40 passages. Les ajouts traitent la fertilité (6), l’hygiène alimentaire (6), le suivi prénatal et les démarches françaises (12). Les contenus des 16 fiches historiques sont conservés. Cinq titres précisent la préparation et le rôle des consultations, les SA et SG, la datation et la mise au froid.
+
+COR-06 intègre la conservation des restes, le froid, les fromages, le réchauffage, les dates et l’ouverture des emballages. Les durées de congélation et la cuisson à cœur de la volaille restent hors couverture. Voir la [revue](REVUE_SOURCES.md) et la [recette consolidée](../../docs/RECETTE_V2_1.md). Les décisions datées ci-dessous décrivent les états antérieurs.
+
 ## Objet
 
 Relier les questions générales visées aux passages documentaires et aux preuves de leur couverture.
@@ -25,7 +31,7 @@ Un classement favorable ou une citation reconnue ne suffit pas à déclarer une 
 | COR-03 | suivi_grossesse | Que signifient semaines d’aménorrhée et semaines de grossesse ? | Vérifié sur les cas prévus |
 | COR-04 | suivi_grossesse | À quoi sert la première consultation de grossesse en France ? | Vérifié sur les cas prévus |
 | COR-05 | nutrition | Où trouver des recommandations alimentaires institutionnelles pour la grossesse ? | Vérifié sur les cas prévus |
-| COR-06 | nutrition | Quelles précautions alimentaires générales sont recommandées pendant la grossesse ? | En revue |
+| COR-06 | nutrition | Quelles précautions alimentaires générales sont recommandées pendant la grossesse ? | Couverture partielle · lot B |
 | COR-07 | habitudes_de_vie | Quels sont les messages généraux de prévention concernant l’alcool pendant la grossesse ? | Évalué avec réserves |
 | COR-08 | habitudes_de_vie | Quels accompagnements sont proposés pour arrêter le tabac pendant la grossesse ? | Évalué avec réserves |
 | COR-09 | medicaments | Pourquoi signaler un projet de grossesse lors d’une discussion sur les médicaments ? | Vérifié sur les cas prévus |

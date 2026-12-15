@@ -1,5 +1,21 @@
 # Revue des sources
 
+## Lot B · Décision documentaire du 15 décembre 2026
+
+Le corpus français contient 24 nouvelles synthèses. Les champs `source_format`, `source_version`, `url`, `retrieved_at` et `reuse_notice` identifient la provenance. Les dates de mise à jour restent dans la version quand la première publication est inconnue. Les statuts d’approbation correspondent à la sélection interne du prototype. Aucune validation clinique indépendante ni approbation institutionnelle de NurtureAI n’est revendiquée.
+
+| Support examiné | Passages retenus | Périmètre et réutilisation |
+| --- | --- | --- |
+| [HAS, Fertilité et santé globale](https://www.has-sante.fr/jcms/p_3632767/fr/sante-sexuelle-et-reproductive-volet-1-fertilite-et-sante-globale-volet-2-infertilite-exploration-en-1ere-intention), volet 1 du 11 juin 2026 | 6 | PDF, pages 15 à 19, R19, R22 à R24, R28, R30, R32. Entretien, limites des prévisions, environnement et suivi. [Conditions HAS](https://has-sante.fr/jcms/c_518191/en/mentions-legales). Lien vers la page de publication qui dessert le PDF. |
+| [Flux XML DILA](https://www.data.gouv.fr/datasets/fiches-pratiques-et-ressources-de-service-public-gouv-fr-particuliers) | 12 | [Archive Particuliers](https://lecomarquage.service-public.gouv.fr/vdd/3.5/part/zip/vosdroits-latest.zip), Licence Ouverte. [F963](https://www.service-public.gouv.fr/particuliers/vosdroits/F963) du 16 mars 2026, sept passages sur le suivi. [F968](https://www.service-public.gouv.fr/particuliers/vosdroits/F968) du 30 octobre 2026, trois passages sur la déclaration et le calendrier. [F164](https://www.service-public.gouv.fr/particuliers/vosdroits/F164) du 7 août 2026, deux passages sur la prise en charge. Versions selon les métadonnées XML. |
+| [Anses](https://www.anses.fr/fr/article/quest-ce-que-la-listeriose-et-comment-sen-premunir), 20 août 2025 | 3 | HTML. Froid, fromages et réchauffage. [Conditions Anses](https://www.anses.fr/fr/mentions-legales-site-ansesfr). |
+| [Ministère de l’Économie](https://www.economie.gouv.fr/particuliers/mes-droits-conso/alimentation/date-limite-de-consommation-dlc-date-de-durabilite-minimale-ddm-quelles-differences), 22 octobre 2025 | 2 | HTML. DLC, DDM et ouverture. [Licence Ouverte 2.0](https://www.economie.gouv.fr/mentions-legales). |
+| [Ministère de la Santé](https://sante.gouv.fr/soins-et-maladies/maladies-infectieuses-d-origine-alimentaire/article/listeriose), rubrique 3 | 1 | HTML. Section indexée consultée, accès direct limité par la vérification du site, date de publication inconnue. [Conditions du ministère](https://sante.gouv.fr/ministere/article/mentions-legales). |
+
+**COR-06.** La durée de conservation des restes a été recoupée avec l’Anses et la portée de la DLC avec le ministère de l’Économie. Distinguer mise au froid, conservation, réchauffage et cuisson initiale. La température de réchauffage ne documente pas la cuisson de la volaille. La version active remplace le brouillon pour la recherche dans l’application. Le brouillon reste disponible pour reproduire les essais historiques.
+
+Seuls les faits reformulés et leurs références entrent dans le corpus. Les illustrations, textes intégraux, documents tiers et supports bureautiques sans apport distinct vérifié restent exclus. Réexaminer les versions lors des mises à jour, en particulier les démarches et remboursements français.
+
 ## RM-04 : revue du 24 novembre 2026
 
 Statut : revue documentaire suivie d’une décision produit. Le porteur du projet a retenu le simulateur fictif indépendant du profil.

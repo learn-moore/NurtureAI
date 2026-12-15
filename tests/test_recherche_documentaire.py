@@ -400,14 +400,16 @@ def test_filtre_theme_ne_masque_pas_un_passage_invalide(passage_valide):
 
 
 @pytest.mark.parametrize("nom_jeu", ["cas_comparaison_lexicale.json", "cas_validation_lexicale.json"])
-def test_ponderation_conserve_les_passages_attendus_sur_le_jeu_de_recette(nom_jeu):
+@pytest.mark.parametrize("historique", [True, False])
+def test_ponderation_conserve_les_passages_attendus_sur_le_jeu_de_recette(nom_jeu, historique):
     """Contrôle la conservation des références sur le jeu initial et le second jeu."""
     from pathlib import Path
 
     from nurtureai.assistant.recherche_documentaire import ponderer_resultats_lexicaux
 
     donnees = Path(__file__).resolve().parents[1] / "donnees"
-    corpus = charger_corpus(donnees / "application" / "corpus_medical.json")
+    base = "essais/corpus_avant_lot_b.json" if historique else "application/corpus_medical.json"
+    corpus = charger_corpus(donnees / base)
     cas = json.loads((donnees / "essais" / nom_jeu).read_text(encoding="utf-8"))
 
     for entree in cas:
@@ -421,10 +423,16 @@ def test_ponderation_conserve_les_passages_attendus_sur_le_jeu_de_recette(nom_je
         if entree["id"] == "COR-11-var":
             assert ids[0] == entree["attendu"]
         if entree["id"] == "COR-06-hors":
-            assert len(ids) == 1
+            if historique:
+                assert len(ids) == 1
+            else:
+                assert ids[0] == "nutrition_conservation_restes"
         if entree["id"] == "Temoin-hors":
             assert ids == []
         if entree["id"] == "VAL-H05":
             sans_filtre = ponderer_resultats_lexicaux(candidats, question=question, seuil_relatif=0)
             assert len(sans_filtre) >= 3
-            assert len(ids) == 2
+            if historique:
+                assert len(ids) == 2
+            else:
+                assert "suivi_remboursement" in ids

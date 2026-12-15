@@ -181,7 +181,7 @@ def classer(question, base, regles):
 
 
 def preparer(lot, variante):
-    actif = charger_corpus(DONNEES / "application/corpus_medical.json")
+    actif = charger_corpus(DONNEES / "essais/corpus_avant_lot_b.json")
     candidats = valider_corpus(lire("candidats/passages_candidats.json"))
     bases = configurations(actif, {p["id"]: p for p in candidats}, lot)
     cas = list(lot["cas"])

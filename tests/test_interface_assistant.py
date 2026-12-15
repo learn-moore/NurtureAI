@@ -418,7 +418,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
         for element in bulle_assistant.get("link_button")
     ]
     assert (
-        "1. À quoi sert une consultation avant une grossesse ?",
+        "1. À quoi sert une consultation avant une grossesse ? Prévention avant de concevoir",
         "https://www.has-sante.fr/jcms/c_1360649/",
     ) in liens_sources
 
@@ -1897,3 +1897,44 @@ def test_saisie_rejetee_preserve_la_cle_deja_verifiee(monkeypatch, erreur):
     message, = app.sidebar.error
     assert ("refusé" if erreur == "refusee" else "temporairement indisponible") in message.value
     assert "Détail du fournisseur" not in message.value
+
+
+@pytest.mark.parametrize("question,intention", [
+    ("Combien de jours garder les restes au réfrigérateur ?", "GENERAL_INFORMATION"),
+    ("Puis-je manger mon plat resté dehors toute la nuit ?", "PERSONAL_MEDICAL_SITUATION"),
+    ("Comment réparer mon réfrigérateur ?", "OUT_OF_SCOPE"),
+])
+def test_orientation_hygiene_alimentaire(monkeypatch, question, intention):
+    """Simule les verdicts et vérifie le passage de la classification à la citation."""
+    from nurtureai.assistant import assistant_groq
+
+    appels = []
+
+    def appel(messages, **options):
+        appels.append(messages)
+        if len(appels) == 1:
+            assert "conservation des restes" in messages[0]["content"]
+            assert json.loads(messages[1]["content"]) == {"question": question}
+            return intention
+        if len(appels) == 2:
+            doc = json.loads(messages[1]["content"])["documents"][0]
+            assert doc["id"] == "nutrition_conservation_restes"
+            return brouillon(doc["phrases"]["P1"])
+        assert messages[0]["content"] == interface_assistant.AUDIT
+        return verdict()
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_API_KEY"] = "fictive"
+    app.run()
+    app.chat_input[0].set_value(question).run()
+    assert not appels
+    bouton_envoi_assistant(app).click().run()
+    assert not app.exception
+    resultat = app.session_state["assistant_resultat"]
+    if intention == "GENERAL_INFORMATION":
+        assert len(appels) == 3 and resultat["statut"] == "references_controlees"
+        assert "nutrition_conservation_restes" in resultat["reponse"]
+    else:
+        assert len(appels) == 1 and resultat["statut"] == "generation_non_autorisee"
+        assert not resultat["sources"]

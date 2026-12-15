@@ -238,8 +238,10 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
 
     st.caption(
         "Ce bouton autorise l’envoi à Groq de cette question et, si elle est admissible, "
-        "des extraits du corpus affichés dans l’aperçu. Jusqu’à trois appels, dont un contrôle "
-        "de la question, des affirmations générées et de leurs extraits justificatifs."
+        "des extraits du corpus affichés dans l’aperçu. Jusqu’à quatre appels, dont un contrôle "
+        "de la question, des affirmations générées et de leurs extraits justificatifs. "
+        "Si le format du contrôle est invalide ou incohérent, les mêmes données de contrôle "
+        "peuvent être envoyées une seconde fois selon le quota disponible."
     )
     deja_traite = st.session_state.get("assistant_envoi_termine") == apercu["id_envoi"]
     envoyer = st.button(

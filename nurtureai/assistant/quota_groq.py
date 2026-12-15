@@ -57,3 +57,10 @@ def attente(releves, *modeles):
 
 def en_pause(modele):
     return attente(_releves.get() or {}, modele) > 0
+
+
+def reprise_audit_possible(modele):
+    """Consulter le dernier relevé du modèle dans cette action, sans appel réseau."""
+    releve = (_releves.get() or {}).get(modele, {})
+    return (not en_pause(modele) and releve.get("remaining_requests") != 0
+            and releve.get("remaining_tokens") != 0)

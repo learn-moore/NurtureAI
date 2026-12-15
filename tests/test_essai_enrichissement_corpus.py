@@ -69,3 +69,26 @@ def test_reformulation_et_origine_intrus(monkeypatch, capsys):
     assert "3. [intrus]" in texte
     assert "Mots communs · date, permet, sa" in texte
     assert "RES-1" not in texte
+
+
+def test_recette_lot_b_contexte_application():
+    avant = labo.charger_corpus(labo.DONNEES / "essais/corpus_avant_lot_b.json")
+    apres = labo.charger_corpus(labo.DONNEES / "application/corpus_medical.json")
+    assert len(avant) == 16
+    anciens = {p["id"]: p["content"] for p in avant}
+    assert anciens.items() <= {p["id"]: p["content"] for p in apres}.items()
+    nouveaux = {p["id"]: p for p in apres if p["id"] not in anciens}
+    questions = labo.lire("essais/recette_lot_b.json")
+    assert len(nouveaux) == 24
+    assert nouveaux.keys() == questions.keys() - {"sans_preuve"}
+    assert {p["source_format"] for p in nouveaux.values()} == {"PDF", "XML", "HTML"}
+    for ident, passage in nouveaux.items():
+        assert len(set(questions[ident])) == 2
+        assert passage["source_version"] and passage["reuse_notice"]
+    lignes = list(labo.mesurer_lot_b(avant, apres))
+    assert len(lignes) == len({r["id"] for r in lignes}) == 174
+    assert sum(bool(r["cibles"]) for r in lignes) == 143
+    assert sum(r["groupe"] == "Sans preuve" for r in lignes) == 6
+    for r in lignes:
+        assert not r["pertes"], r["id"]
+        assert r["cibles"].issubset(r["apres"]), r["id"]

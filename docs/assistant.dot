@@ -9,7 +9,7 @@ digraph Assistant {
   classer [label="05   Groq   /   Classer la question\nValider l’intention retournée" fillcolor="#CCEFE7" color="#4FAD98"]
   generer [label="06   Groq   /   Générer\nQuestion et extraits autorisés\nRéponse souple, preuves structurées" fillcolor="#CCEFE7" color="#4FAD98"]
   verifier [label="07   Contrôles locaux\nRéponse et références connues\nStructure et phrases justificatives"]
-  audit [label="08   Groq   /   Audit groupé\nQuestion, affirmations et preuves\nFidélité et couverture des demandes" fillcolor="#CCEFE7" color="#4FAD98"]
+  audit [label="08   Groq   /   Audit groupé\nQuestion, affirmations et preuves\nFidélité et couverture des demandes\nUne reprise si format invalide et quota disponible" fillcolor="#CCEFE7" color="#4FAD98"]
   sortie [label="09   Restitution avec sources\nRéponse complète ou partielle\nSignaler les précisions manquantes" fillcolor="#143B59" fontcolor="white"]
   node [fillcolor="#FFF1EF" color="#E6ACA7"]
   securite [label="Message de sécurité local\nAucun envoi"]

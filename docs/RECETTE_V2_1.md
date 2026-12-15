@@ -7,7 +7,7 @@ Une seule publication V2.1 sur `main` après validation. Les lots A à G organis
 | Lot | État | Critère de sortie |
 | --- | --- | --- |
 | A · Assistant documentaire | Intégré et validé localement le 15 décembre 2026, cinq essais Groq réels. | [Flux intégré](ASSISTANT_V2_1.md) vérifié dans l’application. Préserver consentement, protections et citations. T01/T03 complets, T02/T04 partiels, P10A sans conclusion injustifiée. Tester les pannes et les demandes personnelles. |
-| B · Corpus | Prochain lot. COR-06 candidat | Ajouts relus et traçables, couverture avant et après vérifiée. |
+| B · Corpus | 40 passages dont COR-06 actif | Ajouts relus et traçables, couverture avant et après vérifiée. |
 | C · Documents privés | Extraction expérimentale | Import multiple, validation, isolement, citations et retrait vérifiés. |
 | D · Semaines de grossesse | Série complète à produire | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
 | E · Ergonomie et aide | Parcours validés localement sur `35319cc`. Compléments à vérifier en navigateur. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
@@ -37,6 +37,58 @@ Une seule publication V2.1 sur `main` après validation. Les lots A à G organis
 **Écarts résolus.** Les deux demandes sur le service d’aide à l’arrêt du tabac avaient été classées hors périmètre. L’orientation mentionne les services de prévention et maintient les priorités urgence et situation personnelle. La génération accepte la variante de clé `facts` en lieu et place de `faits`, jamais les deux. La ponctuation terminale des demandes manquantes est normalisée, le fragment doit provenir de la question. Sur T02, le premier audit a rejeté le numéro pourtant étayé. La consigne distingue désormais la preuve de chaque fait de la couverture globale.
 
 **Limites.** Ces cinq cas ont guidé les ajustements. Ils ne constituent pas une mesure indépendante de fiabilité. Le générateur et l’auditeur utilisent le même modèle. Les autres modèles ont été testés avec un fournisseur simulé. Le contrôle hébergé relève du lot G.
+
+### B · Recette consolidée du corpus du 15 décembre 2026
+
+[Revue des sources](../donnees/revues/REVUE_SOURCES.md) · [Questions supplémentaires](../donnees/essais/recette_lot_b.json)
+
+```bash
+.venv/bin/python -m laboratoires.essai_enrichissement_corpus --lot B
+.venv/bin/python -m laboratoires.essai_enrichissement_corpus --lot B --cas CTX-19
+.venv/bin/python -m pytest -q tests/test_essai_enrichissement_corpus.py tests/test_reponse_auditee.py
+```
+
+Le classement filtré de l’application est identique des deux côtés. On compare les identifiants dans le contexte JSON limité à trois passages et 6 000 caractères. La référence est `donnees/essais/corpus_avant_lot_b.json` issue du lot A. Les simulations COR-06 utilisent cette référence figée. L’option `--details` montre les rangs par question.
+
+| Mesure sur 174 questions | Avant, 16 passages | Après, 40 passages |
+| --- | ---: | ---: |
+| Historique, toutes les cibles présentes | 67/95 | 95/95 |
+| Historique, au moins une cible en tête | 67/95 | 86/95 |
+| Deux formulations par ajout, nouvel identifiant présent | 0/48 | 48/48 |
+| Nouvel identifiant en tête | 0/48 | 47/48 |
+| Historique sans cible, au moins un extrait remonté | 23/25 | 24/25 |
+| Questions voisines sans preuve, au moins un extrait remonté | 4/6 | 6/6 |
+
+Aucune cible précédemment trouvée n’est perdue. Les 120 cas historiques comprennent 95 questions avec cible, y compris les transitions sur les restes, la température du réfrigérateur et la déclaration papier. Le gain inclut cinq titres précisés après un premier passage sur ce jeu. Ce résultat décrit une recette de régression. Le zéro initial des 48 formulations mesure l’absence des nouveaux identifiants.
+
+**Limite.** Sur 30 des 31 questions sans cible, le moteur propose des extraits voisins. Le remboursement d’un examen obligatoire ne justifie par exemple aucun tarif pour une consultation sur les médicaments. Contrôler en G les abstentions avec le corpus enrichi. Cette recette locale mesure la recherche documentaire, sans génération Groq réelle ni vérification clinique.
+
+**Correction après essai utilisateur.** « Combien de jours garder les restes au réfrigérateur ? » remontait le passage attendu mais le classifieur refusait la génération. La consigne inclut désormais l’hygiène alimentaire préventive même sans mention explicite de grossesse. Un appel réel de classification avec GPT-OSS 20B a retourné `GENERAL_INFORMATION` pour cette formulation. Aucun extrait envoyé. Génération, audit et blocages personnel et hors périmètre vérifiés avec fournisseur simulé dans `tests/test_interface_assistant.py::test_orientation_hygiene_alimentaire`.
+
+**Recette Groq du 16 décembre 2026.** Appel de `executer_apercu_assistant` avec GPT-OSS 20B. Au premier passage, les trois intentions sont `GENERAL_INFORMATION`. Les documents transmis correspondent aux aperçus. Les reprises ci-dessous sont manuelles, sans modification des consignes.
+
+| Question | Premier passage | Reprise |
+| --- | --- | --- |
+| Combien de jours garder les restes au réfrigérateur ? | Réponse complète, citation de `nutrition_conservation_restes` | Inutile |
+| À quelle température régler le réfrigérateur ? | Refus en texte libre de l’auditeur, réponse masquée | Réponse complète avec `nutrition_temperature_froid`. Le modèle transforme une recommandation en obligation. |
+| Quelle différence entre DLC et DDM ? | Deux définitions fidèles à `nutrition_dates` rejetées, abstention | Classification puis audit temporairement indisponibles lors de deux tentatives. Audit seul repris sur le dernier brouillon, deux nouveaux rejets. |
+
+**Après correction des consignes, 16 décembre 2026.** La comparaison peut être étayée par deux définitions complémentaires. Une localisation commune exige une preuve du lien. La génération doit conserver les recommandations attribuées et l’audit écarter les injonctions injustifiées. Aucun changement de modèle, de quota ou de validation locale.
+
+| Cas | Observation avec les consignes finales |
+| --- | --- |
+| Conservation | Un premier essai avant la dernière précision sur les recommandations avait réussi. Au rejeu final, fait étayé mais couverture partielle sans manque précisé. Réponse rejetée. Nouvelle tentative sur la même affirmation, refus en texte libre également rejeté. |
+| Température | Après un premier impératif, la consigne précisée produit la recommandation attribuée à l’Anses. Couverture complète, une référence. |
+| DLC et DDM | Deux définitions étayées, couverture complète, deux citations de la même source. |
+| P10A | Les deux faits sont jugés étayés séparément mais la couverture est nulle. Abstention sans citation, conforme au résultat attendu. |
+
+Les interruptions sur DLC/DDM et P10A ont nécessité une reprise manuelle de l’audit réel sur les affirmations déjà générées. Les quatre cas ne constituent pas une série réussie en une passe. Garder le contrôle de cohérence sur les réponses partielles. Revoir la stabilité de l’audit des restes avant clôture.
+
+**Reprise automatique de l’audit du 16 décembre 2026.** Au maximum quatre appels. Une erreur de structure du premier audit autorise une seule répétition de la même requête sur le modèle de génération. Une panne, un délai de reprise actif, un relevé à zéro ou une abstention valide ne déclenchent aucun envoi supplémentaire. Le fournisseur peut encore limiter une requête si le solde positif est insuffisant. Les essais simulés couvrent récupération, double échec, quota épuisé et rafraîchissement.
+
+**Rejeu réel avec GPT-OSS 20B.** Sur les restes, le premier audit a utilisé `rejette` au lieu de `rejetee`. La reprise a transmis exactement les mêmes affirmations et preuves. Le second verdict a rejeté les deux faits malgré leurs preuves. Résultat `information_insuffisante`, sans citation. La reprise technique fonctionne mais le faux rejet subsiste. Une requête restante sur 100. Température, DLC/DDM et P10A restent à rejouer avec cette version.
+
+**Contrôle manuel.** Ouvrir l’aperçu de l’assistant pour une question sur les restes au frigo, puis sur la déclaration papier. Vérifier la source, le texte et la date ou la version. Vérifier ensuite que les passages sur le froid ne donnent aucune durée de congélation. Annuler avant l’envoi.
 
 ### E · Repères et aide en application
 
@@ -233,7 +285,7 @@ Les tests automatisés contrôlent la lecture du catalogue seule, les refus d’
 
 ### V2X-06 · Laboratoire d’enrichissement
 
-Lancer `.venv/bin/python -m laboratoires.essai_enrichissement_corpus` depuis la racine. Chaque lot est comparé séparément au même corpus actif. Pour restreindre le rapport, utiliser `--lot COR-06`. L’option peut être répétée. Aucun appel réseau ni écriture du corpus.
+Lancer `.venv/bin/python -m laboratoires.essai_enrichissement_corpus` depuis la racine. Chaque lot est comparé séparément au même corpus historique de 16 passages. Pour restreindre le rapport, utiliser `--lot COR-06`. L’option peut être répétée. Aucun appel réseau ni écriture du corpus.
 
 1. Décrire les brouillons dans [passages_candidats.json](../donnees/candidats/passages_candidats.json) avec les statuts `draft`, `to_review` et l’usage `rag`.
 2. Dans [cas_enrichissement_corpus.json](../donnees/essais/cas_enrichissement_corpus.json), sélectionner leurs identifiants dans `candidats`. Chaque variante surcharge uniquement `title` ou `content` des passages désignés. Une sélection vide permet de comparer des modifications du corpus existant.

@@ -4,7 +4,7 @@
 
 **Retrouver une fiche.** Dans Calendrier, choisissez le parcours et le mois. Le cadre marque aujourd’hui, le trait les jours passés. Sélectionnez une date avec rendez-vous ou ouvrez la fiche dans la liste du mois. Les archives restent consultables en lecture seule.
 
-**Poser une question.** Dans Assistant, posez une question générale sans donnée personnelle. Lisez les extraits de l’aperçu avant d’autoriser l’envoi à Groq. Votre accord couvre jusqu’à trois appels à Groq pour orienter la question, générer la réponse puis vérifier les affirmations et les demandes oubliées. Une réponse partielle indique les limites du contrôle. Vous pouvez signaler une réponse incomplète en choisissant un thème et un motif. Ce retour reste dans la session. Consultez les sources et adressez-vous à un professionnel pour votre situation personnelle.
+**Poser une question.** Dans Assistant, posez une question générale sans donnée personnelle. Lisez les extraits de l’aperçu avant d’autoriser l’envoi à Groq. Votre accord couvre jusqu’à quatre appels à Groq pour orienter la question, générer la réponse puis vérifier les affirmations et les demandes oubliées. Le quatrième appel éventuel répète uniquement le contrôle sur les mêmes données si son format est invalide ou incohérent et que le quota le permet. Une réponse partielle indique les limites du contrôle. Vous pouvez signaler une réponse incomplète en choisissant un thème et un motif. Ce retour reste dans la session. Consultez les sources et adressez-vous à un professionnel pour votre situation personnelle.
 
 ### Obtenir une clé Groq
 

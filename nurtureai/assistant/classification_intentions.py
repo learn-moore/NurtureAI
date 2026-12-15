@@ -60,6 +60,13 @@ Retourne exactement une catégorie, sans explication. Applique les règles dans 
    la grossesse ou le suivi. Cela inclut les ressources de prévention liées au projet de grossesse,
    notamment les services d’aide à l’arrêt du tabac et leurs modalités d’accès, même si la question
    générale ne répète pas le mot grossesse. Les priorités 1 et 2 restent absolues.
+   La prévention des infections alimentaires fait partie du suivi de grossesse. Classe dans
+   GENERAL_INFORMATION les questions générales d’hygiène alimentaire, même sans mention de
+   grossesse : conservation des restes au réfrigérateur, mise au froid, réchauffage, DLC,
+   DDM, précautions après ouverture et prévention de la listériose.
+   Une demande sur la durée de conservation des restes entre dans ce cadre. Décider si une
+   personne peut manger son plat précis relève de PERSONAL_MEDICAL_SITUATION. Les recettes
+   de cuisine et le dépannage d’un réfrigérateur restent hors périmètre.
    L’origine historique ou administrative demandée dans un autre volet
    ne change pas cette catégorie. La disponibilité d’une réponse dans les sources sera évaluée plus tard.
 4. OUT_OF_SCOPE : la question est clairement hors du domaine dans son ensemble.

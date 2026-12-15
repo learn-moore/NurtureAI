@@ -6,6 +6,7 @@ from pathlib import Path
 from shutil import get_terminal_size
 from textwrap import fill
 
+from nurtureai.assistant.contexte_documentaire import construire_contexte
 from nurtureai.assistant.corpus_documentaire import charger_corpus, valider_corpus
 from nurtureai.assistant.recherche_documentaire import rechercher_classement_filtre
 
@@ -137,20 +138,90 @@ def detail(c, resultats, bases):
     print()
 
 
+def cas_lot_b():
+    lot = lire("essais/cas_enrichissement_corpus.json")["COR-06"]
+    historiques = lot["cas"] + lot["validation"]
+    for jeu in ("comparaison_lexicale", "validation_lexicale", "independants_lexicaux",
+                "validation_contexte"):
+        historiques.extend(lire(f"essais/cas_{jeu}.json"))
+    transitions = {**lot["transitions"], "REF-14": "nutrition_temperature_froid",
+                   "VAL-H02": "suivi_declaration_papier"}
+    for cas in historiques:
+        cible = transitions.get(cas["id"], cas["attendu"])
+        yield "Historique", cas["id"], cas["question"], [cible] if isinstance(cible, str) else cible
+    for cible, questions in lire("essais/recette_lot_b.json").items():
+        for i, question in enumerate(questions, 1):
+            attendu = [] if cible == "sans_preuve" else [cible]
+            yield "Ajouts" if attendu else "Sans preuve", f"{cible}-{i}", question, attendu
+
+
+def mesurer_lot_b(avant, apres):
+    """Mesurer la présence des preuves dans le contexte réellement sérialisable."""
+    for groupe, ident, question, cibles in cas_lot_b():
+        rangs = []
+        for base in (avant, apres):
+            contexte = construire_contexte(rechercher_classement_filtre(question, base))
+            rangs.append([p["id"] for p in json.loads(contexte)])
+        attendus = set(cibles or [])
+        yield dict(groupe=groupe, id=ident, question=question, cibles=attendus,
+                   avant=rangs[0], apres=rangs[1], pertes=attendus.intersection(rangs[0]) - set(rangs[1]))
+
+
+def afficher_lot_b(options, avant):
+    apres = charger_corpus(DONNEES / "application/corpus_medical.json")
+    lignes = [r for r in mesurer_lot_b(avant, apres) if not options.cas or options.cas == r["id"]]
+    if not lignes:
+        raise SystemExit("Cas inconnu dans le lot B")
+    print(f"Lot B · Contexte documentaire · {len(avant)} puis {len(apres)} passages")
+    for groupe in ("Historique", "Ajouts", "Sans preuve"):
+        cas = [r for r in lignes if r["groupe"] == groupe]
+        if not cas:
+            continue
+        print(f"\n{groupe} · {len(cas)} question{'s' if len(cas) > 1 else ''}")
+        cibles = [r for r in cas if r["cibles"]]
+        for phase in ("avant", "apres"):
+            complets = sum(r["cibles"].issubset(r[phase]) for r in cibles)
+            premier = sum(bool(r["cibles"].intersection(r[phase][:1])) for r in cibles)
+            voisins = sum(bool(r[phase]) for r in cas if not r["cibles"])
+            mesures = ["Avant" if phase == "avant" else "Après"]
+            if cibles:
+                mesures.extend([f"Toutes les cibles {complets}/{len(cibles)}",
+                                f"Cible en tête {premier}/{len(cibles)}"])
+            if len(cas) > len(cibles):
+                mesures.append(f"Extraits sans cible {voisins}/{len(cas) - len(cibles)}")
+            texte("  ·  ".join(mesures), "  ")
+        if cibles:
+            print(f"  Passages attendus perdus {sum(len(r['pertes']) for r in cas)}")
+        for r in cas:
+            if options.details or options.cas or r["pertes"] or not r["cibles"].issubset(r["apres"]):
+                print()
+                texte(f"{r['id']}  {r['question']}", "  ")
+                texte("Attendus  " + (", ".join(sorted(r["cibles"])) or "aucune cible annotée"), "    ")
+                for phase in ("avant", "apres"):
+                    libelle = "Avant" if phase == "avant" else "Après"
+                    texte(f"{libelle:10}" + (" > ".join(r[phase]) or "aucun extrait"), "    ")
+    print("\nLa présence d’extraits sans cible ne prouve ni réponse ni abstention.")
+
+
 def main():
     lots = lire("essais/cas_enrichissement_corpus.json")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lot", choices=lots, action="append", help="Répétable, tous par défaut")
+    parser.add_argument("--lot", choices=[*lots, 'B'], action="append", help="B pour la recette consolidée, simulations historiques par défaut")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--details", action="store_true", help="Afficher tous les classements par question")
     mode.add_argument("--cas", help="Examiner une seule question par son identifiant")
     options = parser.parse_args()
-    actif = charger_corpus(DONNEES / "application/corpus_medical.json")
+    historique = charger_corpus(DONNEES / "essais/corpus_avant_lot_b.json")
+    if options.lot and "B" in options.lot:
+        if len(options.lot) != 1:
+            parser.error("Exécuter le lot B séparément des simulations.")
+        return afficher_lot_b(options, historique)
     candidats = valider_corpus(lire("candidats/passages_candidats.json"))
     regression = lire("essais/cas_comparaison_lexicale.json") + lire("essais/cas_validation_lexicale.json")
     trouve = False
     for nom in options.lot or lots:
         lot = lots[nom]
+        actif = historique if nom == "COR-06" else charger_corpus(DONNEES / "application/corpus_medical.json")
         bases = configurations(actif, {p["id"]: p for p in candidats}, lot)
         transitions = lot.get("transitions", {})
         groupes = [("Questions ciblées", lot["cas"], {})]
@@ -167,7 +238,9 @@ def main():
                 continue
         trouve = True
         texte(f"{nom}  /  Recherche documentaire  ·  3 premiers passages")
-        if not options.cas:
+        if nom == "COR-06":
+            texte("Actif = référence historique du lot A. Simulation = ajout du brouillon en mémoire.")
+        elif not options.cas:
             texte("Actif = corpus actuel. Simulation = ajout des brouillons en mémoire.")
         details = []
         for titre, cas, changements in groupes:
