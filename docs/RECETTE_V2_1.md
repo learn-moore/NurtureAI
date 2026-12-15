@@ -757,6 +757,31 @@ La session complète compte onze générations réussies, dont une correction de
 
 Différer l’activation automatique. Tester localement une vérification de la couverture de la question originale après audit, en distinguant réponse documentée, demande sans preuve signalée et demande oubliée. Conserver le sens des questions qui portent sur une relation entre plusieurs éléments.
 
+### Contrôle local de couverture après audit sémantique
+
+Le 15 décembre 2026, relecture des 21 sorties Groq conservées pour les dix réponses du laboratoire. Le module ne propose aucun mode d’envoi. Une session absente ou incomplète interrompt la relecture. Le dossier temporaire de l’essai initial reste hors du dépôt.
+
+```bash
+.venv/bin/python -m laboratoires.controle_couverture --session "$SESSION" --details
+.venv/bin/python -m pytest -q tests/test_controle_couverture.py
+```
+
+Utiliser le même dossier que pour l’essai réel précédent. Les tests unitaires fonctionnent aussi sans dossier. Le diagnostic rapproche les demandes reconnues dans la question originale des valeurs présentes à la fois dans les affirmations retenues et les preuves citées. Un intitulé associé à une liste vide permet de reconnaître une absence déjà signalée. Une omission ne démontre pas une lacune du corpus. L’avertissement invite à vérifier l’information manquante sans inventer de réponse.
+
+| Cas | Avec annotations | Avec découpage automatique |
+|---|---|---|
+| T01 | Complète, inchangée | Complète, inchangée |
+| T02 | Horaires déjà signalés absents | Horaires omis, complète devient partielle |
+| T03 | Complète, inchangée | Complète, inchangée |
+| T04 | Prix déjà signalé absent | Prix omis, complète devient partielle |
+| P10A | Rejet remplacé par une abstention explicite | Réponse partielle écartée, abstention sans citation |
+
+Vérifier que le numéro et le modèle restent cités sur T02 et T04. Pour P10A, la présence d’une rubrique ne suffit pas à établir la relation demandée. Les deux restitutions doivent s’abstenir sans affirmer ni nier la présence dans un chapitre commun.
+
+**Limites de la relecture**
+
+Ce prototype utilise six familles de motifs ciblés (numéro, prix, horaires, modèle Cerfa, page, chapitre commun). Une correspondance textuelle ne garantit ni le bon référent, ni le bon jour, ni le sens d’une négation. Une demande inconnue peut rester invisible. Ces dix réponses ont servi à ajuster le contrôle. Tester sur des contre-exemples indépendants avant toute intégration. Le corpus, les six améliorations du découpage et l’assistant principal restent inchangés.
+
 ## Recette intégrée et publication
 
 Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
