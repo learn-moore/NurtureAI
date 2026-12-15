@@ -1,5 +1,7 @@
 """Point d’entrée Streamlit pour le chargement du profil et les écrans de suivi."""
 
+from pathlib import Path
+
 import streamlit as st
 from datetime import (
     date,
@@ -199,6 +201,10 @@ with st.sidebar:
 page.run()
 
 afficher_reglage_groq()
+
+with st.sidebar.expander("Guide utilisateur"):
+    guide = Path(__file__).resolve().parent / "docs" / "GUIDE_UTILISATEUR.md"
+    st.markdown(guide.read_text(encoding="utf-8"))
 
 st.sidebar.subheader("Mes données")
 

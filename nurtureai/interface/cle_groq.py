@@ -111,6 +111,10 @@ def afficher_reglage_groq() -> None:
         if st.session_state.get(CLE_SESSION) or st.session_state.get("groq_retrait_a_reessayer"):
             st.button("Retirer ma clé", key="groq_retirer_cle", on_click=retirer_cle_groq)
 
+        st.caption(
+            "Besoin d’une clé ? Connectez-vous à la [console Groq](https://console.groq.com/keys), "
+            "créez une clé dans API Keys puis copiez-la ici et choisissez « Vérifier et utiliser »."
+        )
         afficher_quotas()
         with st.form("groq_formulaire_cle", clear_on_submit=True):
             st.text_input("Clé API Groq personnelle", type="password", key=CLE_SAISIE)

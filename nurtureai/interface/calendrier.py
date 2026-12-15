@@ -1,5 +1,6 @@
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -20,6 +21,20 @@ from nurtureai.rendez_vous.fiches_rendez_vous import (
 from nurtureai.modeles import ConceptionJourney, PregnancyJourney, UserProfile
 
 
+def reperes_temporels(grille, aujourd_hui):
+    """Superposer les repères sans modifier les couleurs des événements ni les points cliquables."""
+    for y, semaine in enumerate(grille):
+        for x, jour in enumerate(semaine):
+            if jour is None or jour > aujourd_hui:
+                continue
+            if jour == aujourd_hui:
+                yield dict(type="rect", x0=x-.44, x1=x+.44, y0=y-.43, y1=y+.43,
+                           line=dict(color="#00695C", width=3))
+            else:
+                yield dict(type="line", x0=x-.19, x1=x+.19, y0=y-.36, y1=y-.36,
+                           line=dict(color="#58687D", width=2))
+
+
 def afficher_grille_graphique(
     grille: tuple[tuple[date | None, ...], ...],
     jours_semaine: tuple[str, ...],
@@ -27,6 +42,7 @@ def afficher_grille_graphique(
     rendez_vous_par_jour: dict[date, int],
     *,
     cle: str,
+    aujourd_hui: date,
 ) -> date | None:
     """Trace le mois et renvoie la date sélectionnée si elle contient des rendez-vous."""
     couleurs = []
@@ -110,10 +126,15 @@ def afficher_grille_graphique(
         fixedrange=True,
     )
     figure.update_layout(
+        shapes=list(reperes_temporels(grille, aujourd_hui)),
         clickmode="event+select",
         height=42 + 47 * len(grille),
         margin=dict(t=32, r=4, b=4, l=4),
         plot_bgcolor="rgba(0,0,0,0)",
+    )
+    st.caption(
+        f"Trait en haut · jour passé  •  Cadre vert · aujourd’hui ({aujourd_hui:%d/%m/%Y}, Paris)  •  "
+        "Sans marque · jour à venir"
     )
     st.caption("🟣 Repère déclaré · 🟠 Repère estimé · 📅 Rendez-vous saisis")
     if cellules_rdv:
@@ -158,7 +179,8 @@ def afficher_calendrier(
             else len(ids_calendrier) - 1
         )
 
-        mois_initial = date.today()
+        aujourd_hui = datetime.now(ZoneInfo("Europe/Paris")).date()
+        mois_initial = aujourd_hui
         if archive_demandee in parcours_calendrier:
             archive = parcours_calendrier[archive_demandee]
             choix_initial = ids_calendrier.index(archive.id)
@@ -284,6 +306,7 @@ def afficher_calendrier(
             version_selection = st.session_state.get("calendrier_version_selection", 0)
             jour_selectionne = afficher_grille_graphique(
                 grille, jours_semaine, evenements_par_jour, rendez_vous_par_jour,
+                aujourd_hui=aujourd_hui,
                 cle=f"grille_calendrier_{vue}_{version_selection}",
             )
             emplacement_fiches = st.container() if jour_selectionne else None

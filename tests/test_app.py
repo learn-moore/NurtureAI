@@ -3921,3 +3921,22 @@ def test_copie_fiche_archivee_vers_le_suivi_repris():
     assert "Fiche copiée depuis le parcours d’origine." in [
         element.value for element in app.caption
     ]
+
+
+def test_reperes_sur_deux_annees():
+    from nurtureai.interface.calendrier import reperes_temporels
+
+    grille = ((None, date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 2)),)
+    passe, present = reperes_temporels(grille, date(2027, 1, 1))
+    assert passe["type"] == "line" and passe["x0"] < 1 < passe["x1"]
+    assert present["type"] == "rect" and present["x0"] < 2 < present["x1"]
+    assert not list(reperes_temporels(grille, date(2026, 12, 30)))
+    assert [s["type"] for s in reperes_temporels(grille, date(2027, 1, 3))] == ["line"] * 3
+
+
+def test_guide_et_acces_console():
+    app = AppTest.from_file("../app.py").run(timeout=10)
+    assert not app.exception
+    assert "Guide utilisateur" in [e.label for e in app.sidebar.expander]
+    assert any("console.groq.com/keys" in m.value and "sans chiffrement" in m.value
+               for m in app.sidebar.markdown)

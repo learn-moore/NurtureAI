@@ -11,9 +11,15 @@
 
 Utilisez un profil fictif pour découvrir la démo.
 
+## V2.1 en préparation
+
+[Guide utilisateur et clé Groq](docs/GUIDE_UTILISATEUR.md) · [Schéma du RAG et des contrôles](docs/ASSISTANT_V2_1.md) · [Avancement et recette A à G](docs/RECETTE_V2_1.md)
+
+Le guide est aussi accessible dans le menu latéral. La démo publique suit la version publiée sur `main`.
+
 ## Prise en main
 
-Depuis la racine d’un checkout de la branche `v2`, avec Python 3.12 installé sur macOS ou Linux.
+Depuis la racine du dépôt, avec Python 3.12 installé sur macOS ou Linux.
 
 ```bash
 python3.12 -m venv .venv

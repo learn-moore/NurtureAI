@@ -1,13 +1,28 @@
 # Recette de NurtureAI V2.1
 
-V2.1 réunit quatre lots pour une seule publication sur `main`. Ce document recueille les résultats par lot, puis ceux de la recette intégrée.
+## Pilotage au 15 décembre 2026
 
-| Lot | État de la validation |
-| --- | --- |
-| Parcours et rendez-vous | Recette locale terminée sur `35319cc`. |
-| Assistant documentaire | Comparatif du laboratoire vérifié avec un fournisseur simulé. Essais Groq réels et intégration à réaliser. |
-| Grossesse semaine par semaine | À réaliser et à valider. |
-| Bibliothèque documentaire privée | À réaliser et à valider. |
+Une seule publication V2.1 sur `main` après validation. Les lots A à G organisent le travail restant. Les résultats historiques ci-dessous gardent leurs intitulés et leurs dates. Les anciennes propositions de campagnes ou de vérificateurs indépendants sont closes. Une recette fonctionnelle par lot suffit, complétée par les tests de sécurité et de non-régression.
+
+| Lot | État | Critère de sortie |
+| --- | --- | --- |
+| A · Assistant documentaire | Prochain lot. Orientation, recherche filtrée, génération souple, clé et quota déjà intégrés. Audit groupé en laboratoire. | [Flux cible](ASSISTANT_V2_1.md) vérifié dans l’application. Préserver consentement, protections et citations. T01/T03 complets, T02/T04 partiels, P10A sans conclusion injustifiée. Tester les pannes et les demandes personnelles. |
+| B · Corpus | COR-06 candidat | Ajouts relus et traçables, couverture avant et après vérifiée. |
+| C · Documents privés | Extraction expérimentale | Import multiple, validation, isolement, citations et retrait vérifiés. |
+| D · Semaines de grossesse | Série complète à produire | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
+| E · Ergonomie et aide | Parcours validés localement sur `35319cc`. Compléments à vérifier en navigateur. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
+| F · Documentation et laboratoires | [Guide](GUIDE_UTILISATEUR.md) et [schéma](ASSISTANT_V2_1.md) disponibles | Flux mis à jour après A et commandes de référence vérifiées. |
+| G · Intégration et publication | À venir | Recette transversale, validation du candidat et contrôle de la version publiée. |
+
+### E · Repères et aide en application
+
+- V2X-16. Consulter le mois courant puis un mois passé et un mois futur. Le trait marque les dates passées et le cadre vert la date de Paris. Les dates à venir restent sans marque temporelle. Contrôler les rendez-vous cliquables, les repères déclarés ou estimés, un mois archivé et le changement d’année.
+- V2X-17 et V2X-18. Depuis une session sans clé, lire le guide et retrouver le lien vers la console dans « Clé Groq ». Vérifier que la lecture du guide ne déclenche aucun envoi à Groq et que le champ reste masqué.
+- Les tests Streamlit et les contrôles de dates couvrent la présence du guide et les repères à la frontière de deux années. La vérification visuelle sur petit écran reste à faire.
+
+### F · Laboratoires à utiliser
+
+Pour A, privilégier `laboratoires.essai_chaine_documentaire` en simulation et `laboratoires.essai_paires_reel` en relecture locale si la session existe. Pour B, utiliser `laboratoires.essai_enrichissement_corpus`. Les autres comparatifs sont des références historiques. Aucun nouveau jeu de questions générique n’est requis avant A.
 
 ## Lot Parcours et rendez-vous
 
@@ -815,6 +830,6 @@ Conserver ce contrôle en laboratoire. Comparer à règles constantes une vérif
 
 ## Recette intégrée et publication
 
-Le porteur du projet décidera de la publication après validation des quatre lots et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
+Le porteur du projet décidera de la publication après validation des lots A à F et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
 
 Après mise en ligne, relever le commit déployé. Avec un profil fictif vierge, vérifier l’accueil, le choix de parcours et la restauration après rechargement. Ouvrir une fiche depuis le calendrier et vérifier une réponse documentaire citée avec une configuration Groq valide. Consigner les résultats et le commit effectivement vérifié.
