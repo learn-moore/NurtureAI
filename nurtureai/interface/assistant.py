@@ -10,6 +10,7 @@ from nurtureai.assistant.quota_groq import suivre_quota
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from nurtureai.assistant.messages_assistant import preparer_messages
+from nurtureai.assistant.reponse_auditee import AUDIT
 from nurtureai.assistant.recherche_documentaire import rechercher_classement_filtre
 from nurtureai.assistant.classification_intentions import CONSIGNES_ORIENTATION_MIXTE
 from nurtureai.assistant.assistant_groq import traiter_demande_groq
@@ -57,11 +58,12 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
     messages_attendus = preparer_messages(
         apercu["question"],
         resultats,
-        mode="medical_souple",
+        mode="medical_audite",
     )
 
     if (
-        messages_attendus != apercu["messages"]
+        not messages_attendus or messages_attendus != apercu["messages"]
+        or apercu.get("consignes_audit") != AUDIT
         or apercu["consignes_classification"] != CONSIGNES_ORIENTATION_MIXTE
         or apercu.get("modele_classification") != MODELE
         or modele_selectionne not in MODELES_GENERATION_GROQ
@@ -77,7 +79,7 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
         cle_api=cle_api,
         modele=modele_selectionne,
         modele_classification=MODELE,
-        mode="medical_souple",
+        mode="medical_audite",
         rechercher=lambda _question, _corpus: resultats,
         consignes_classification=CONSIGNES_ORIENTATION_MIXTE,
     )
@@ -162,7 +164,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             messages = preparer_messages(
                 question,
                 resultats,
-                mode="medical_souple",
+                mode="medical_audite",
             )
         except ValueError:
             st.error("L’aperçu documentaire ne peut pas être préparé.")
@@ -178,6 +180,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             "question": question.strip(),
             "messages": messages,
             "corpus": corpus,
+            "consignes_audit": AUDIT,
             "consignes_classification": CONSIGNES_ORIENTATION_MIXTE,
             "modele": modele,
             "modele_classification": MODELE,
@@ -193,6 +196,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         apercu["question"] != question.strip()
         or apercu.get("modele") != modele
         or apercu.get("modele_classification") != MODELE
+        or apercu.get("consignes_audit") != AUDIT
         or not apercu.get("id_envoi")
     ):
         effacer_apercu_assistant()
@@ -211,10 +215,15 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
                 language="text",
             )
 
+        with st.expander("Consignes du contrôle groupé"):
+            st.code(apercu["consignes_audit"], language="text")
+
         st.write(
             "Le traitement distant prévu utilise Groq. Un premier appel transmet les consignes de classification "
             "et votre question. Si la demande est autorisée, un second appel peut transmettre les consignes documentaires, "
-            "votre question et les passages présentés dans l’aperçu."
+            "votre question et les passages présentés dans l’aperçu. Le troisième appel éventuel "
+            "vérifie ensemble les affirmations produites et la couverture de votre question. "
+            "Les affirmations seront créées après votre accord. Le modèle de génération effectue aussi ce contrôle."
         )
         st.caption(
             "Le profil et les rendez-vous ne sont pas ajoutés automatiquement. Les informations personnelles que vous "
@@ -229,7 +238,8 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
 
     st.caption(
         "Ce bouton autorise l’envoi à Groq de cette question et, si elle est admissible, "
-        "des extraits du corpus affichés dans l’aperçu."
+        "des extraits du corpus affichés dans l’aperçu. Jusqu’à trois appels, dont un contrôle "
+        "de la question, des affirmations générées et de leurs extraits justificatifs."
     )
     deja_traite = st.session_state.get("assistant_envoi_termine") == apercu["id_envoi"]
     envoyer = st.button(
@@ -274,7 +284,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         if afficher_attente(MODELE, modele):
             return
         st.session_state["assistant_resultat"] = resultat
-        if resultat["statut"] == "references_controlees":
+        if resultat["statut"] in {"references_controlees", "information_insuffisante"}:
             st.session_state["assistant_envoi_termine"] = apercu["id_envoi"]
 
     resultat = st.session_state.get("assistant_resultat")
@@ -282,6 +292,28 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         return
 
     afficher_reponse_assistant(resultat, len(historique))
+    if resultat["statut"] in {"references_controlees", "information_insuffisante"}:
+        afficher_retour(apercu["id_envoi"])
+
+
+def afficher_retour(identifiant):
+    """Recueillir un seul retour facultatif par échange, limité à deux choix prédéfinis."""
+    if st.session_state.get("assistant_retour_effectue") == identifiant:
+        st.caption("Retour enregistré pour cette session.")
+        return
+    with st.expander("Réponse incomplète ?"):
+        st.caption("Facultatif. Seuls le thème et le motif sont comptés dans cette session. Aucun envoi.")
+        with st.form(f"assistant_retour_{identifiant}"):
+            theme = st.selectbox("Thème", ("Conception", "Grossesse", "Alimentation", "Autre"), index=None)
+            motif = st.selectbox("Motif", ("Question oubliée", "Précision manquante", "Source peu adaptée"), index=None)
+            if st.form_submit_button("Signaler une réponse incomplète"):
+                if not theme or not motif:
+                    st.warning("Choisissez un thème et un motif.")
+                else:
+                    retours = st.session_state.setdefault("assistant_retours", {})
+                    retours[theme, motif] = retours.get((theme, motif), 0) + 1
+                    st.session_state["assistant_retour_effectue"] = identifiant
+                    st.rerun()
 
 
 def afficher_question_assistant(question: str):
@@ -302,9 +334,14 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
     with st.chat_message("assistant"):
         if resultat["statut"] == "references_controlees":
             st.caption("Réponse générée à partir du corpus documentaire")
+            if resultat.get("couverture") == "partielle":
+                st.info("Réponse partielle. Certaines précisions n’ont pas pu être confirmées.")
         else:
             st.caption(f"Statut : {resultat['statut']}")
         st.markdown(reponse, unsafe_allow_html=False)
+
+        for manque in resultat.get("manques", ()):
+            st.text(f"Précision non confirmée · {manque}")
 
         if sources:
             with st.container(border=True):

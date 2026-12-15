@@ -1,8 +1,19 @@
+import json
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from nurtureai.interface import assistant as interface_assistant
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
+
+
+def brouillon(texte, *phrases):
+    return json.dumps({"faits": [{"texte": texte, "phrases": list(phrases or ("P1",))}], "manques": []})
+
+
+def verdict(*manques):
+    return json.dumps({"verdicts": {"A1": "etayee"}, "couverture": "partielle" if manques else "complete",
+                       "manques": list(manques)})
 
 
 def page_assistant():
@@ -67,7 +78,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     from datetime import date
 
     from nurtureai.assistant import assistant_groq
-    from nurtureai.assistant.messages_assistant import adapter_consignes_souples, CONSIGNES_MEDICALES
+    from nurtureai.assistant.reponse_auditee import GENERATION
     from nurtureai.modeles import UserProfile
 
     def appel_interdit(*args, **kwargs):
@@ -96,10 +107,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
 
     messages = json.loads(app.json[0].value)
     assert len(messages) == 2
-    systeme_attendu, _ = adapter_consignes_souples((
-        {"role": "system", "content": CONSIGNES_MEDICALES}, messages[1],
-    ))
-    assert messages[0] == systeme_attendu
+    assert messages[0] == {"role": "system", "content": GENERATION}
     assert messages[1]["role"] == "user"
 
     donnees = json.loads(messages[1]["content"])
@@ -249,8 +257,9 @@ def apercu_assistant():
         "messages": interface_assistant.preparer_messages(
             question,
             resultats,
-            mode="medical_souple",
+            mode="medical_audite",
         ),
+        "consignes_audit": interface_assistant.AUDIT,
         "consignes_classification": (
             interface_assistant.CONSIGNES_ORIENTATION_MIXTE
         ),
@@ -269,7 +278,7 @@ def test_execution_transmet_apercu_exact(
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
-        """Contrôle les arguments des deux appels et simule la classification puis la réponse citée."""
+        """Contrôle les arguments des trois appels et simule la classification, la génération et le contrôle."""
         assert cle_api == "cle-fictive"
         assert modele == apercu_assistant["modele"]
         appels.append(messages)
@@ -283,16 +292,16 @@ def test_execution_transmet_apercu_exact(
             }
             return "GENERAL_INFORMATION"
 
-        assert len(appels) == 2
-        assert messages == apercu_assistant["messages"]
-
-        return json.dumps({
-            "type": "reponse",
-            "texte": (
-                "Échanger sur le projet de grossesse "
-                "[conception_consultation_objectif]."
-            ),
-        })
+        if len(appels) == 2:
+            assert messages == apercu_assistant["messages"]
+            return brouillon("Échanger sur le projet de grossesse.")
+        assert messages[0]["content"] == apercu_assistant["consignes_audit"]
+        preuve = json.loads(appels[1][1]["content"])["documents"][0]["phrases"]["P1"]
+        assert json.loads(messages[1]["content"]) == {
+            "question": apercu_assistant["question"],
+            "affirmations": {"A1": {"texte": "Échanger sur le projet de grossesse.", "preuves": [preuve]}},
+        }
+        return verdict()
 
     monkeypatch.setattr(
         assistant_groq,
@@ -305,13 +314,14 @@ def test_execution_transmet_apercu_exact(
         cle_api="cle-fictive",
     )
 
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert resultat["statut"] == "references_controlees"
 
 @pytest.mark.parametrize(
     "champ, valeur",
     [
         ("messages", ()),
+        ("consignes_audit", "autre"),
         ("consignes_classification", "Anciennes consignes fictives"),
         ("modele", "ancien-modele-fictif"),
         ("modele", "openai/gpt-oss-120b"),
@@ -350,12 +360,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     from nurtureai.assistant import assistant_groq
 
     appels = []
-    reponse = (
-        "Échanger sur le projet de grossesse "
-        "[conception_consultation_objectif]."
-    )
-
-    reponse_affichee = reponse.replace("[conception_consultation_objectif]", "［1］")
+    reponse_affichee = "Échanger sur le projet de grossesse. ［1］"
 
     def faux_appel(messages, *, cle_api, modele):
         """Enregistre les appels et simule la réponse de classification puis une réponse avec citation."""
@@ -363,16 +368,12 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
         assert modele == interface_assistant.MODELE
         appels.append(messages)
 
-        if len(appels) in (1, 3, 5):
+        if len(appels) in (1, 4, 7):
             return "GENERAL_INFORMATION"
-
-        assert len(appels) in (2, 4, 6)
-        return json.dumps({
-            "type": "reponse",
-            "texte": reponse if len(appels) in (2, 6) else (
-                "Les points de départ diffèrent [grossesse_definitions_sa_sg]."
-            ),
-        })
+        if len(appels) in (3, 6, 9):
+            return verdict()
+        return brouillon("Les points de départ diffèrent." if len(appels) == 5 else
+                         "Échanger sur le projet de grossesse.")
 
     monkeypatch.setattr(
         assistant_groq,
@@ -399,7 +400,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert list(appels[1]) == apercu
     question, bulle_assistant = app.chat_message
     assert question.name == "user"
@@ -424,7 +425,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     app.run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert reponse_affichee in [
         element.value for element in app.markdown
     ]
@@ -433,7 +434,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     app.chat_input(key="assistant_saisie_chat").set_value(seconde_question).run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert len(app.json) == 1
     assert "assistant_resultat" not in app.session_state
     assert reponse_affichee in [
@@ -443,9 +444,9 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
-    assert len(appels) == 4
-    assert json.loads(appels[2][1]["content"]) == {"question": seconde_question}
-    donnees = json.loads(appels[3][1]["content"])
+    assert len(appels) == 6
+    assert json.loads(appels[3][1]["content"]) == {"question": seconde_question}
+    donnees = json.loads(appels[4][1]["content"])
     assert set(donnees) == {"question", "documents"}
     assert donnees["question"] == seconde_question
     assert [bulle.name for bulle in app.chat_message] == ["user", "assistant", "user", "assistant"]
@@ -458,7 +459,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
 
     assert not app.exception
     assert len(app.chat_message) == 6
-    assert len(appels) == 6
+    assert len(appels) == 9
     assert len(app.get("link_button")) == 3
 
 
@@ -1544,10 +1545,7 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
         appels.append((modele, messages))
         if len(appels) == 1:
             return "GENERAL_INFORMATION"
-        return json.dumps({
-            "type": "reponse",
-            "texte": "Échanger sur le projet de grossesse [conception_consultation_objectif].",
-        })
+        return verdict() if len(appels) == 3 else brouillon("Échanger sur le projet de grossesse.")
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
     app = AppTest.from_function(page_assistant)
@@ -1578,13 +1576,13 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
     bouton_envoi_assistant(app).click().run()
     assert not app.exception
     assert [modele_utilise for modele_utilise, _ in appels] == [
-        "openai/gpt-oss-20b", modele,
+        "openai/gpt-oss-20b", modele, modele,
     ]
     assert app.session_state["assistant_resultat"]["statut"] == "references_controlees"
 
     app.selectbox(key="assistant_modele").set_value("openai/gpt-oss-20b").run()
     assert "assistant_resultat" not in app.session_state
-    assert len(appels) == 2
+    assert len(appels) == 3
 
 
 def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
@@ -1681,7 +1679,11 @@ def test_assistant_transmet_uniquement_les_extraits_du_classement_filtre(monkeyp
         appels.append(list(messages))
         if len(appels) == 1:
             return classification
-        return json.dumps({"type": "reponse", "texte": f"{texte} [{citation}]"})
+        if len(appels) == 3:
+            return verdict()
+        docs = json.loads(messages[1]["content"])["documents"]
+        ref = next((next(iter(d["phrases"])) for d in docs if d["id"] == citation), "P999")
+        return brouillon(texte, ref)
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
     app = AppTest.from_function(page_assistant)
@@ -1707,7 +1709,7 @@ def test_assistant_transmet_uniquement_les_extraits_du_classement_filtre(monkeyp
     if classification == "PERSONAL_MEDICAL_SITUATION":
         assert len(appels) == 1
     else:
-        assert len(appels) == 2
+        assert len(appels) == (3 if statut == "references_controlees" else 2)
         assert appels[1] == apercu
     if statut == "reponse_rejetee":
         assert resultat["motif_rejet"] == "reference_inconnue"
@@ -1719,7 +1721,7 @@ def test_assistant_transmet_uniquement_les_extraits_du_classement_filtre(monkeyp
     [
         (
             "Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?",
-            "GENERAL_INFORMATION", 2,
+            "GENERAL_INFORMATION", 3,
         ),
         (
             "Quelle différence entre SA et SG ? À partir de mes dernières règles, calcule aussi ma date prévue d’accouchement.",
@@ -1739,7 +1741,7 @@ def test_chat_utilise_orientation_mixte_et_consignes_souples(monkeypatch, questi
     from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
     appels = []
-    limite = "Les extraits ne précisent pas la date d’adoption."
+    limite = "à quelle date cette convention a-t-elle été adoptée en France"
 
     def faux_appel(messages, *, cle_api, modele):
         """Simule les résultats de classement et la réponse partielle contrôlée."""
@@ -1747,10 +1749,9 @@ def test_chat_utilise_orientation_mixte_et_consignes_souples(monkeypatch, questi
         appels.append(list(messages))
         if len(appels) == 1:
             return classification
-        return json.dumps({
-            "type": "reponse",
-            "texte": f"Les décomptes ont des points de départ différents [grossesse_definitions_sa_sg]. {limite}",
-        })
+        if len(appels) == 3:
+            return verdict(limite)
+        return brouillon("Les décomptes ont des points de départ différents.", "P1", "P2")
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
     app = AppTest.from_function(page_assistant)
@@ -1782,7 +1783,8 @@ def test_chat_utilise_orientation_mixte_et_consignes_souples(monkeypatch, questi
         assert appels[1] == apercu
         assert resultat["statut"] == "references_controlees"
         assert [source["id"] for source in resultat["sources"]] == ["grossesse_definitions_sa_sg"]
-        assert any(limite in element.value for element in app.markdown)
+        assert resultat["couverture"] == "partielle"
+        assert any(limite in element.value for element in app.text)
 
 
 def page_assistant_avec_reglage_groq():

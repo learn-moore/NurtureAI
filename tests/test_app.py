@@ -3393,8 +3393,8 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     from nurtureai.assistant.intentions import MESSAGE_URGENCE
 
     appels = []
-    reponse = "Réponse fictive [conception_consultation_objectif]."
-    reponse_affichee = "Réponse fictive ［1］."
+    reponse = "Réponse fictive."
+    reponse_affichee = "Réponse fictive. ［1］"
 
     def faux_appel(messages, *, cle_api, modele):
         """Enregistre les requêtes et produit une classification puis une réponse citée simulées."""
@@ -3404,11 +3404,10 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
         if len(appels) == 1:
             return "GENERAL_INFORMATION"
 
-        assert len(appels) == 2
-        return json.dumps({
-            "type": "reponse",
-            "texte": reponse,
-        })
+        if len(appels) == 2:
+            return json.dumps({"faits": [{"texte": reponse, "phrases": ["P1"]}], "manques": []})
+        assert len(appels) == 3
+        return json.dumps({"verdicts": {"A1": "etayee"}, "couverture": "complete", "manques": []})
 
     monkeypatch.setattr(
         assistant_groq,
@@ -3445,7 +3444,7 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert json.loads(appels[0][1]["content"]) == {"question": question}
     assert list(appels[1]) == apercu
 
@@ -3471,7 +3470,7 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     app.switch_page("ecrans/page_assistant.py").run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert app.chat_message[0].name == "user"
     assert app.chat_message[0].text[0].value == question
     assert app.selectbox(key="assistant_modele").value == modele
@@ -3496,7 +3495,7 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     ).run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert MESSAGE_URGENCE in [
         element.value for element in app.warning
     ]

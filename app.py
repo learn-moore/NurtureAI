@@ -69,8 +69,8 @@ with st.expander("À propos de NurtureAI"):
     )
     st.markdown(
         "**Sources.** Les fiches de suivi indiquent leurs sources. L’assistant documentaire affiche les références qu’il cite. "
-        "Le contrôle des références vérifie leur présence dans les documents transmis. La fidélité de chaque affirmation "
-        "reste à apprécier."
+        "Les références sont contrôlées localement. Un contrôle automatique des affirmations et des précisions manquantes "
+        "peut laisser passer des erreurs."
     )
     st.markdown(
         "**Confidentialité.** Le profil est sauvegardé dans ce navigateur lorsque l’enregistrement réussit. En cas d’utilisation de l’IA, "

@@ -3,7 +3,7 @@
 import json
 import re
 
-from nurtureai.assistant.assistant_documentaire import ReponseInvalide
+from nurtureai.assistant.reponse_auditee import ReponseInvalide, indexer, objet_unique
 from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
 from nurtureai.assistant.contexte_documentaire import construire_contexte
 
@@ -33,21 +33,6 @@ Ni crochets ni URL dans le texte.
 """
 
 
-def indexer(documents):
-    """Numéroter dans le seul contexte retenu, sans modifier les passages originaux."""
-    index = {}
-    envoi = []
-    for doc in documents:
-        phrases = {}
-        for fragment in re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ0-9«])", doc["content"]):
-            if fragment.strip():
-                cle = f"P{len(index) + 1}"
-                phrases[cle] = fragment
-                index[cle] = {"id": cle, "source": doc["id"], "extrait": fragment}
-        envoi.append({**{k: v for k, v in doc.items() if k != "content"}, "phrases": phrases})
-    return envoi, index
-
-
 def reconstruire(fait, index):
     if not isinstance(fait, dict) or fait.keys() != {"texte", "phrases"}:
         raise ReponseInvalide("Chaque affirmation nécessite texte et phrases.")
@@ -62,13 +47,6 @@ def reconstruire(fait, index):
 def formater(fait):
     sources = dict.fromkeys(p["source"] for p in fait.get("preuves", [fait]))
     return fait["texte"].strip() + " " + " ".join(f"[{s}]" for s in sources)
-
-
-def objet_unique(paires):
-    objet = dict(paires)
-    if len(objet) != len(paires):
-        raise ReponseInvalide("Clé répétée.")
-    return objet
 
 
 def valider(sortie, volets, documents, index=None):

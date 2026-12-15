@@ -6,13 +6,37 @@ Une seule publication V2.1 sur `main` après validation. Les lots A à G organis
 
 | Lot | État | Critère de sortie |
 | --- | --- | --- |
-| A · Assistant documentaire | Prochain lot. Orientation, recherche filtrée, génération souple, clé et quota déjà intégrés. Audit groupé en laboratoire. | [Flux cible](ASSISTANT_V2_1.md) vérifié dans l’application. Préserver consentement, protections et citations. T01/T03 complets, T02/T04 partiels, P10A sans conclusion injustifiée. Tester les pannes et les demandes personnelles. |
-| B · Corpus | COR-06 candidat | Ajouts relus et traçables, couverture avant et après vérifiée. |
+| A · Assistant documentaire | Intégré et validé localement le 15 décembre 2026, cinq essais Groq réels. | [Flux intégré](ASSISTANT_V2_1.md) vérifié dans l’application. Préserver consentement, protections et citations. T01/T03 complets, T02/T04 partiels, P10A sans conclusion injustifiée. Tester les pannes et les demandes personnelles. |
+| B · Corpus | Prochain lot. COR-06 candidat | Ajouts relus et traçables, couverture avant et après vérifiée. |
 | C · Documents privés | Extraction expérimentale | Import multiple, validation, isolement, citations et retrait vérifiés. |
 | D · Semaines de grossesse | Série complète à produire | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
 | E · Ergonomie et aide | Parcours validés localement sur `35319cc`. Compléments à vérifier en navigateur. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
-| F · Documentation et laboratoires | [Guide](GUIDE_UTILISATEUR.md) et [schéma](ASSISTANT_V2_1.md) disponibles | Flux mis à jour après A et commandes de référence vérifiées. |
+| F · Documentation et laboratoires | [Guide](GUIDE_UTILISATEUR.md) et [schéma](ASSISTANT_V2_1.md) disponibles | V2X-22. Dans le README, une section par fonctionnalité et schéma RAG intégré à la section Assistant. Contrôler le rendu GitHub et les commandes. |
 | G · Intégration et publication | À venir | Recette transversale, validation du candidat et contrôle de la version publiée. |
+
+### A · Recette consolidée de l’assistant du 15 décembre 2026
+
+**Décision.** Lot A intégré sur la branche V2.1, sans publication sur `main`. Les contrôles automatisés portent sur V2X-07, 08, 09, 13, 14 et 15. La suite complète compte 1 519 tests réussis.
+
+```bash
+.venv/bin/python -m pytest -q tests/test_reponse_auditee.py tests/test_interface_assistant.py tests/test_quota_groq.py tests/test_app.py::test_assistant_integre_conserve_et_efface_reponse
+```
+
+**Application avec fournisseur simulé.** Saisie vide et urgence explicite sans envoi. Blocage des demandes personnelles avant génération. Cas mixte SA/SG avec date non confirmée. Vérification du modèle et du contenu de l’aperçu, absence de profil et de fiche dans les trois appels, contrôle des références et suppression des sources rejetées. Citation inconnue, JSON invalide, verdict manquant ou panne ne laissent pas passer le brouillon. Une liste vide provoque l’abstention sans audit. Les tests couvrent aussi clé absente ou refusée, délai de quota, absence de relance au rafraîchissement et retour facultatif limité au thème et au motif en session.
+
+**Groq réel.** Cinq questions fictives autorisées, corpus actif et classement de l’application, modèle `openai/gpt-oss-20b` pour les trois étapes. Les questions complètes figurent dans `laboratoires/couverture_paires.py`. Les sorties de requêtes identiques ont été réutilisées lors des corrections. Les 25 appels réels de la recette incluent les essais intermédiaires. Le parcours final représente 15 messages de requête, rejoués dans Streamlit AppTest sans réseau pour vérifier le statut et les liens visibles.
+
+| Cas | Observation finale | Sources affichées |
+| --- | --- | --- |
+| T01 | Numéro et coût du service, réponse complète | Une |
+| T02 | Numéro conservé, ouverture du dimanche signalée comme non confirmée | Une |
+| T03 | Modèle du carnet et page, réponse complète | Une |
+| T04 | Modèle conservé, prix signalé comme non confirmé | Une |
+| P10A | Négation non étayée écartée, abstention sur le chapitre commun | Aucune |
+
+**Écarts résolus.** Les deux demandes sur le service d’aide à l’arrêt du tabac avaient été classées hors périmètre. L’orientation mentionne les services de prévention et maintient les priorités urgence et situation personnelle. La génération accepte la variante de clé `facts` en lieu et place de `faits`, jamais les deux. La ponctuation terminale des demandes manquantes est normalisée, le fragment doit provenir de la question. Sur T02, le premier audit a rejeté le numéro pourtant étayé. La consigne distingue désormais la preuve de chaque fait de la couverture globale.
+
+**Limites.** Ces cinq cas ont guidé les ajustements. Ils ne constituent pas une mesure indépendante de fiabilité. Le générateur et l’auditeur utilisent le même modèle. Les autres modèles ont été testés avec un fournisseur simulé. Le contrôle hébergé relève du lot G.
 
 ### E · Repères et aide en application
 

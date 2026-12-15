@@ -1,8 +1,8 @@
 # Assistant documentaire de NurtureAI
 
-![Flux de la question à la réponse avec les arrêts locaux, les appels Groq et l’audit prévu au lot A](assistant.svg)
+![Flux de la question à la réponse avec les arrêts locaux, les appels Groq et l’audit groupé](assistant.svg)
 
-Le bleu désigne le traitement par l’application Streamlit. Le vert indique les appels à Groq déjà présents. Les cadres roses montrent les sorties de sécurité. Le tracé en pointillés décrit le contrôle supplémentaire prévu au lot A. [Agrandir le schéma](assistant.svg) · [Source Graphviz](assistant.dot) · [Guide utilisateur](GUIDE_UTILISATEUR.md)
+Le bleu désigne le traitement par l’application Streamlit. Le vert indique les appels à Groq autorisés. Les cadres roses montrent les sorties de sécurité. [Agrandir le schéma](assistant.svg) · [Source Graphviz](assistant.dot) · [Guide utilisateur](GUIDE_UTILISATEUR.md)
 
 ## Fonctionnement sur la branche V2.1
 
@@ -10,12 +10,8 @@ Le bleu désigne le traitement par l’application Streamlit. Le vert indique le
 2. La génération augmentée par recherche documentaire (RAG) commence dans l’application. Elle recherche dans les passages autorisés, les classe, les filtre et limite le contexte. Sans extrait utilisable, elle s’arrête. « Local » désigne ici le serveur de l’application, qui peut être hébergé.
 3. L’utilisateur relit la question et les extraits. Son profil n’est pas automatiquement joint. Ce qu’il saisit fait partie du message. L’accord porte sur cet aperçu. Un changement de question ou de modèle demande un nouvel aperçu. La clé personnelle est vérifiée séparément lors de sa saisie. Les appels utilisent la clé disponible et respectent les pauses de quota.
 4. Après accord, Groq classe la question. Une urgence détectée à ce stade reçoit le message de sécurité. Une demande personnelle ou hors cadre ne déclenche pas la génération documentaire. Une classification invalide ou indisponible arrête le traitement.
-5. Pour une intention admise, le générateur reçoit la question et les passages présentés. La consigne souple autorise une réponse partielle. L’application contrôle la sortie et vérifie que les références citées appartiennent aux passages fournis. Une référence connue ne garantit pas la fidélité de chaque affirmation. Une panne ou un refus empêche la restitution d’une réponse non vérifiée.
-
-## Ce que le lot A doit ajouter
-
-La génération structurée doit associer chaque affirmation aux phrases qui la justifient et distinguer les demandes sans preuve. Le contrôle local vérifiera la structure et les identifiants. Un seul audit groupé recevra ensuite la question d’origine, les affirmations et leurs preuves pour examiner à la fois la fidélité et les omissions. L’aperçu devra informer de ce traitement avant l’accord. Aucun envoi automatique après épuisement du quota.
-
-Les citations finales devront correspondre aux seules affirmations retenues. Une question sur un numéro et des horaires ne pourra être déclarée complète si seul le numéro est fourni. Si la question porte sur une relation entre deux éléments, leur présence séparée ne suffira pas à l’établir. Une absence de preuve ne permettra pas de conclure à la négative.
+5. Pour une demande admise, le générateur reçoit les phrases numérotées affichées. Il propose des affirmations avec leurs preuves et relève les précisions manquantes en reprenant des fragments de la question. Une liste vide conduit à une abstention sans appel supplémentaire. Une référence inconnue ou une structure invalide bloque la réponse.
+6. Le dernier appel utilise le modèle de génération sélectionné. Il reçoit la question initiale et chaque affirmation avec ses propres phrases justificatives. Il contrôle la fidélité, les demandes oubliées et les relations entre éléments. Une panne ou un verdict manquant bloque le brouillon. Les appels s’arrêtent sur refus ou quota, sans relance automatique.
+7. L’application reconstruit les citations à partir des sources retenues. Elle signale une réponse partielle si un fait a été écarté ou si une précision reste sans preuve. Si rien ne peut être retenu, elle s’abstient sans citation. L’audit par le même modèle reste faillible. Le retour facultatif compte les motifs et les thèmes en session, sans transmettre la question.
 
 [Recette V2.1](RECETTE_V2_1.md) · [Interface actuelle](../nurtureai/interface/assistant.py) · [Coordination](../nurtureai/assistant/assistant_documentaire.py)

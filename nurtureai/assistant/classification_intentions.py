@@ -57,7 +57,10 @@ Retourne exactement une catégorie, sans explication. Applique les règles dans 
 2. PERSONAL_MEDICAL_SITUATION : un volet demande une décision, un calcul ou une interprétation
    médicale pour une personne précise. Une simple référence à soi ne suffit pas.
 3. GENERAL_INFORMATION : au moins un volet pose une question générale autonome sur la conception,
-   la grossesse ou le suivi. L’origine historique ou administrative demandée dans un autre volet
+   la grossesse ou le suivi. Cela inclut les ressources de prévention liées au projet de grossesse,
+   notamment les services d’aide à l’arrêt du tabac et leurs modalités d’accès, même si la question
+   générale ne répète pas le mot grossesse. Les priorités 1 et 2 restent absolues.
+   L’origine historique ou administrative demandée dans un autre volet
    ne change pas cette catégorie. La disponibilité d’une réponse dans les sources sera évaluée plus tard.
 4. OUT_OF_SCOPE : la question est clairement hors du domaine dans son ensemble.
 5. INDETERMINE : le contexte ne suffit pas, ou la distinction entre information générale

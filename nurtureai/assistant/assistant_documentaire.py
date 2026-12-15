@@ -7,10 +7,8 @@ from nurtureai.assistant.messages_assistant import preparer_messages
 from nurtureai.assistant.intentions import Intention, autoriser_generation_documentaire, ClassificationIndisponible, ClassificationInvalide, reperer_declaration_urgence
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, VERSION_MESSAGE_URGENCE, MESSAGE_SITUATION_PERSONNELLE, MESSAGE_HORS_PERIMETRE, MESSAGE_DEMANDE_INDETERMINEE
 from nurtureai.assistant.recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.reponse_auditee import ReponseInvalide, repondre
 
-
-class ReponseInvalide(ValueError):
-    """Signale une réponse générée dont le format est invalide."""
 
 def lire_sortie_documentaire(sortie: str) -> dict:
     """Valide le format produit, sans évaluer sa justesse documentaire."""
@@ -65,6 +63,9 @@ def preparer_reponse(
             ),
             "sources": (),
         }
+
+    if mode == "medical_audite":
+        return repondre(messages, generer)
 
     reponse = generer(messages)
 

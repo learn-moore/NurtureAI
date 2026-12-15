@@ -1,5 +1,6 @@
 import json
 
+from nurtureai.assistant.reponse_auditee import GENERATION, indexer
 from nurtureai.assistant.contexte_documentaire import construire_contexte
 from nurtureai.rendez_vous.fiches_rendez_vous import preparer_contenu_ia
 
@@ -127,6 +128,8 @@ def preparer_messages(
     """Prépare les messages sans appeler de modèle."""
     if mode == "laboratoire":
         consignes = CONSIGNES_LABORATOIRE
+    elif mode == "medical_audite":
+        consignes = GENERATION
     elif mode in {"medical", "medical_souple"}:
         consignes = CONSIGNES_MEDICALES
     else:
@@ -144,6 +147,9 @@ def preparer_messages(
         "question": question.strip(),
         "documents": json.loads(contexte),
     }
+
+    if mode == "medical_audite":
+        donnees["documents"], _ = indexer(donnees["documents"])
 
     messages = (
         {
