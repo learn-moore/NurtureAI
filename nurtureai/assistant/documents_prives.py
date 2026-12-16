@@ -26,11 +26,6 @@ RISQUES = re.compile(
 
 
 def blocs(extension, donnees):
-    if extension == "md":
-        contenu = donnees.decode("utf-8-sig")
-        if "\x00" in contenu or len(contenu) > 200_000:
-            raise ValueError
-        return [(f"Paragraphe {i}", t) for i, t in enumerate(re.split(r"\n\s*\n", contenu), 1)]
     proc = subprocess.run(
         [sys.executable, "-m", "outils.lire_document_prive", extension],
         cwd=Path(__file__).resolve().parents[2], input=donnees, timeout=10,
@@ -54,9 +49,12 @@ def analyser(nom, donnees):
         texte = " ".join(texte.split())
         if not texte:
             continue
-        normalise = "".join(c for c in unicodedata.normalize("NFKD", texte)
+        # Les titres Markdown donnent le contexte local sans être ajoutés au texte transmis.
+        section = lieu.rpartition(" › ")[0] if extension == "md" else ""
+        contexte = section + " " + texte
+        normalise = "".join(c for c in unicodedata.normalize("NFKD", contexte)
                             if not unicodedata.combining(c))
-        if RISQUES.search(normalise) or any(unicodedata.category(c) == "Cf" for c in texte):
+        if RISQUES.search(normalise) or any(unicodedata.category(c) == "Cf" for c in contexte):
             exclus += 1
             continue
         while texte:
@@ -68,8 +66,9 @@ def analyser(nom, donnees):
                     break
             extrait, texte = texte[:fin], texte[fin:].strip()
             mots = extraire_mots(extrait)
-            themes = [t for t, lexique in THEMES.items() if mots.intersection(lexique.split())]
-            if not themes and {"sage", "femme"} <= mots:
+            sujet = mots | extraire_mots(section)
+            themes = [t for t, lexique in THEMES.items() if sujet.intersection(lexique.split())]
+            if not themes and {"sage", "femme"} <= sujet:
                 themes.append("Grossesse")
             if not themes or len(mots) < 4:
                 exclus += 1

@@ -139,3 +139,24 @@ def test_retrait_direct_invalide_apercu_et_reimport_vierge():
     app.file_uploader[0].set_value([md]).run()
     assert not passages_actifs(app.session_state["assistant_documents"])
     assert not app.exception
+
+
+def test_markdown_contexte_local_et_code_exclu():
+    texte = """# Grossesse
+## Atelier fictif
+
+La rencontre **Azur** a lieu dans la salle Magnolia.
+
+~~~text
+La grossesse est mentionnée dans ce code à écarter.
+~~~
+"""
+    doc = analyser("guide.md", texte.encode())
+    extrait, = doc["extraits"]
+    assert extrait["lieu"] == "Grossesse › Atelier fictif › Ligne 4"
+    assert extrait["themes"] == ["Grossesse"]
+    doc["origine"] = "Démonstration"
+    extrait["actif"] = True
+    passage, = passages_actifs({"doc": doc})
+    assert passage["content"] == "La rencontre Azur a lieu dans la salle Magnolia."
+    assert "Atelier fictif" not in str(passage)

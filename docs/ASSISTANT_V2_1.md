@@ -16,10 +16,30 @@ Le bleu désigne le traitement par l’application Streamlit. Le vert indique le
 
 ## Documents privés et provenance
 
-Les fichiers sont analysés sur le serveur Streamlit. Le texte des fichiers bureautiques et PDF est lu par un processus de courte durée, sans chemin fourni par l’utilisateur. Le Markdown UTF-8 est traité en mémoire. La recherche combine les passages autorisés du corpus commun et les seuls extraits activés dans la session, avant classement et limitation à trois résultats. Un extrait privé peut donc modifier l’ordre des sources proposées.
+Les fichiers sont analysés sur le serveur Streamlit. Les six formats sont lus en mémoire dans un processus de courte durée, sans chemin fourni par l’utilisateur. La bibliothèque et la commande de revue utilisent le même registre dans [extraire_document_corpus.py](../outils/extraire_document_corpus.py). La recherche combine les passages autorisés du corpus commun et les seuls extraits activés dans la session, avant classement et limitation à trois résultats. Un extrait privé peut donc modifier l’ordre des sources proposées.
 
 Les identifiants privés aléatoires permettent de retrouver dans la session le fichier, le paragraphe, la page, le bloc, la diapositive ou la ligne du classeur. La provenance saisie, le nom du fichier et le nom de la feuille restent hors des messages Groq. Le texte d’un extrait peut lui-même contenir des informations identifiantes. Relire le contenu reste indispensable. Les mêmes contrôles de citations et de fidélité s’appliquent aux deux catégories de sources. Ils ne vérifient ni l’auteur ni l’exactitude médicale du document.
 
 Une modification de la sélection annule l’aperçu en cours et retire les échanges utilisant des documents privés. Les extraits ne rejoignent jamais le corpus partagé par ce parcours. Une éventuelle publication exige une revue éditoriale indépendante, avec la provenance et les droits de réutilisation.
+
+### Extraction pour la revue documentaire
+
+Depuis la racine du projet, la commande accepte un fichier local et une URL de provenance facultative. Elle produit du JSON sur la sortie standard. Elle ne modifie aucun corpus et ne contacte pas cette URL. Réserver la commande directe aux documents de confiance.
+
+```bash
+.venv/bin/python -m outils.extraire_document_corpus tests/fixtures/document_prive.md
+.venv/bin/python -m outils.extraire_document_corpus tests/fixtures/document_prive.xls
+```
+
+| Format | Résultat JSON | Repère |
+| --- | --- | --- |
+| PDF | `pages` | Page physique |
+| DOCX | `blocs` | Bloc, section, tableau |
+| PPTX | `diapositives` | Diapositive et forme |
+| XLSX | `feuilles` | Feuille, visibilité, coordonnées, valeurs et formules |
+| XLS | `feuilles` | Feuille, visibilité, coordonnées et valeurs enregistrées |
+| Markdown UTF-8 | `blocs` | Numéro du bloc, lignes, hiérarchie des titres, listes et tableaux |
+
+Le Markdown suit CommonMark avec les tableaux à barres verticales. Les listes conservent leur chemin dans `liste`, avec un numéro pour une liste ordonnée et `null` pour une puce. La revue conserve les blocs de code identifiés par leur type. L’application privée les exclut et utilise les titres comme contexte local de classement thématique. Les libellés de liens restent lisibles sans chargement des URL. Les formules des classeurs ne sont jamais exécutées. Le lecteur XLS ne distingue pas toujours un résultat de formule enregistré d’une valeur saisie.
 
 [Recette V2.1](RECETTE_V2_1.md) · [Interface actuelle](../nurtureai/interface/assistant.py) · [Coordination](../nurtureai/assistant/assistant_documentaire.py)

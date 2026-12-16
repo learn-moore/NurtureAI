@@ -14,6 +14,8 @@
 4. Si la recherche retient un extrait privé, vérifiez son contenu avant d’autoriser l’envoi à Groq. Les sources de la réponse permettent de retrouver le passage dans votre fichier.
 5. Pour désactiver un extrait, décochez-le puis validez. **Retirer le document** efface tous ses passages de la bibliothèque. Les données déjà transmises à Groq ne peuvent pas être rappelées.
 
+Dans les documents Markdown, les titres et les numéros de ligne permettent de retrouver les passages. Les blocs de code sont écartés. Pour Excel, vérifiez les valeurs enregistrées dans le fichier, car les formules ne sont pas recalculées.
+
 La bibliothèque est propre à la session Streamlit. Elle disparaît lors d’une nouvelle session ou du remplacement du profil. Gardez vos originaux. Les sauvegardes et exports du profil ne contiennent pas cette bibliothèque.
 
 ### Obtenir une clé Groq

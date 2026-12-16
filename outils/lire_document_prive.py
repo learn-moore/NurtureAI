@@ -5,14 +5,6 @@ from io import BytesIO
 from zipfile import ZipFile
 
 
-class Flux:
-    def __init__(self, donnees):
-        self.donnees = donnees
-
-    def open(self, mode):
-        return BytesIO(self.donnees)
-
-
 def texte(bloc):
     if "lignes" in bloc:
         return "\n".join(" | ".join(ligne) for ligne in bloc["lignes"])
@@ -20,9 +12,10 @@ def texte(bloc):
 
 
 def extraire(extension, donnees):
-    from outils.extraire_document_corpus import (
-        extraire_pages, extraire_blocs_word, extraire_diapos_powerpoint, extraire_feuilles_excel,
-    )
+    from outils.extraire_document_corpus import EXTRACTEURS
+
+    if extension == "md" and len(donnees.decode("utf-8-sig")) > 200_000:
+        raise ValueError
     if extension in ("docx", "pptx", "xlsx"):
         with ZipFile(BytesIO(donnees)) as archive:
             if len(archive.filelist) > 1500 or sum(f.file_size for f in archive.filelist) > 25_000_000:
@@ -32,18 +25,27 @@ def extraire(extension, donnees):
                     raise ValueError
                 if f.filename.endswith((".xml", ".rels")) and b"<!DOCTYPE" in archive.read(f).upper():
                     raise ValueError
-    flux = Flux(donnees)
+    _, lecteur = EXTRACTEURS["." + extension]
+    elements = lecteur(donnees)
     if extension == "pdf":
-        for page in extraire_pages(flux): # type: ignore
+        for page in elements:
             yield f"Page {page['page']}", texte(page)
+    elif extension == "md":
+        for bloc in elements:
+            if bloc["type"] in ("titre", "code"):
+                continue
+            lieu = f"Ligne {bloc['ligne_debut']}"
+            if bloc["ligne_fin"] != bloc["ligne_debut"]:
+                lieu = f"Lignes {bloc['ligne_debut']} à {bloc['ligne_fin']}"
+            yield " › ".join([*bloc["section"], lieu]), texte(bloc)
     elif extension == "docx":
-        for bloc in extraire_blocs_word(flux): # type: ignore
+        for bloc in elements:
             yield f"Bloc {bloc['bloc']}", texte(bloc)
     elif extension == "pptx":
-        for diapo in extraire_diapos_powerpoint(flux): # type: ignore
+        for diapo in elements:
             yield f"Diapositive {diapo['diapositive']}", "\n".join(map(texte, diapo["blocs"]))
-    elif extension == "xlsx":
-        for feuille in extraire_feuilles_excel(BytesIO(donnees)): # type: ignore
+    elif extension in ("xlsx", "xls"):
+        for feuille in elements:
             if feuille["visibilite"] != "visible":
                 continue
             lignes = {}
@@ -54,14 +56,6 @@ def extraire(extension, donnees):
                 lignes.setdefault(numero, []).append(str(c["valeur"]))
             for numero, valeurs in lignes.items():
                 yield f"{feuille['feuille']} · ligne {numero}", " | ".join(valeurs)
-    elif extension == "xls":
-        import xlrd
-        with xlrd.open_workbook(file_contents=donnees, on_demand=True) as livre:
-            for feuille in livre.sheets():
-                if feuille.visibility:
-                    continue
-                for n in range(feuille.nrows):
-                    yield f"{feuille.name} · ligne {n + 1}", " | ".join(map(str, feuille.row_values(n)))
 
 
 if __name__ == "__main__":

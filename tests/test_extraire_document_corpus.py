@@ -206,3 +206,51 @@ def test_extraction_powerpoint_refuse_un_fichier_invalide(tmp_path):
     assert resultat.returncode == 1
     assert resultat.stdout == ""
     assert "Extraction impossible" in resultat.stderr
+
+
+def test_markdown_structure_et_provenance(tmp_path):
+    from outils.extraire_document_corpus import extraire_blocs_markdown
+
+    chemin = tmp_path / "livret.MD"
+    chemin.write_text("""# Grossesse
+## Début
+3. Premier élément
+   - **Suivi** du [livret](https://example.org)
+
+| Atelier | Lieu |
+| --- | --- |
+| Azur | Magnolia |
+
+~~~python
+print('test')
+~~~
+
+## Suite
+Nouveau paragraphe
+sur deux lignes.
+""", encoding="utf-8-sig")
+    url = "https://example.org/livret"
+    resultat = subprocess.run([*COMMANDE, chemin, "--url-source", url], cwd=RACINE,
+                              capture_output=True, check=True, text=True)
+    document = json.loads(resultat.stdout)
+    assert document["url_source"] == url
+    blocs = document["blocs"]
+    assert blocs == extraire_blocs_markdown(chemin.read_bytes())
+    assert blocs[3]["section"] == ["Grossesse", "Début"]
+    assert blocs[3]["liste"] == [3, None] and blocs[3]["texte"] == "Suivi du livret"
+    assert blocs[4]["lignes"] == [["Atelier", "Lieu"], ["Azur", "Magnolia"]]
+    assert blocs[5]["type"] == "code" and blocs[5]["langage"] == "python"
+    assert blocs[-1]["section"] == ["Grossesse", "Suite"]
+    assert (blocs[-1]["ligne_debut"], blocs[-1]["ligne_fin"]) == (15, 16)
+
+
+def test_xls_meme_schema_que_xlsx():
+    from outils.extraire_document_corpus import extraire_feuilles_xls
+
+    chemin = EXEMPLES / "document_prive.xls"
+    resultat = subprocess.run([*COMMANDE, chemin], cwd=RACINE, check=True,
+                              capture_output=True, text=True)
+    feuilles = json.loads(resultat.stdout)["feuilles"]
+    assert feuilles == extraire_feuilles_xls(chemin.read_bytes())
+    assert feuilles == [{"feuille": "Suivi", "visibilite": "visible", "cellules": [
+        {"cellule": "A1", "valeur": "Le livret de grossesse présente les ateliers Azur."}]}]
