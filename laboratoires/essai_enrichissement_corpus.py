@@ -203,14 +203,14 @@ def afficher_lot_b(options, avant):
     print("\nLa présence d’extraits sans cible ne prouve ni réponse ni abstention.")
 
 
-def main():
+def main(argv=None):
     lots = lire("essais/cas_enrichissement_corpus.json")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lot", choices=[*lots, 'B'], action="append", help="B pour la recette consolidée, simulations historiques par défaut")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--details", action="store_true", help="Afficher tous les classements par question")
     mode.add_argument("--cas", help="Examiner une seule question par son identifiant")
-    options = parser.parse_args()
+    options = parser.parse_args(argv)
     historique = charger_corpus(DONNEES / "essais/corpus_avant_lot_b.json")
     if options.lot and "B" in options.lot:
         if len(options.lot) != 1:

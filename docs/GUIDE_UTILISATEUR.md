@@ -2,6 +2,10 @@
 
 **Commencer ou reprendre.** Depuis Accueil, démarrez un projet de conception ou un suivi de grossesse. Si un parcours est actif, ouvrez Mon suivi pour consulter ou modifier ses repères. Pour un calcul ponctuel, utilisez Outils de simulation.
 
+**Reprendre une archive.** Sans parcours actif, ouvrez **Mon suivi → Historique des parcours**. La reprise crée un nouveau suivi après sauvegarde. Les rendez-vous d’origine restent dans l’archive. Vous pouvez copier une fiche sans date puis la compléter.
+
+**Simuler.** Dans **Outils de simulation**, choisissez les repères du cycle, les repères de grossesse ou la fenêtre fertile. Ces calculs ne changent pas les dates du parcours.
+
 ### Bébé semaine par semaine
 
 Avec un parcours grossesse actif, ouvrez le guide depuis le menu pour parcourir les 43 fiches de 0 à 42 semaines d’aménorrhée (SA). Quand votre grossesse est datée, le guide s’ouvre sur la semaine estimée. Après avoir exploré une autre fiche, choisissez « Revenir à ma semaine ». La consultation libre ne modifie aucun repère. Les dessins ont des échelles différentes. Comparez les dimensions écrites.
@@ -17,6 +21,8 @@ Choisissez un parcours et le mois à consulter. **Aujourd’hui** ramène au moi
 Le fond violet indique un repère déclaré et le fond orange un repère estimé. Sélectionnez une date marquée 📅 pour afficher ses rendez-vous. Le nombre indique combien de fiches sont associées à cette date. Vous pouvez aussi ouvrir **Calendrier en texte** ou consulter la liste sous la grille.
 
 Dans **Mes rendez-vous**, choisissez **Nouveau rendez-vous** pour créer une fiche. Les fiches sans date restent dans cette liste. Les archives se consultent en lecture seule.
+
+**Préparer un rendez-vous.** Ouvrez une fiche enregistrée, sélectionnez les notes ou questions utiles et relisez l’aperçu. Après accord, Groq peut recevoir jusqu’à trois appels pour contrôler la demande, reformuler et vérifier la fidélité. Corrigez la proposition avant de confirmer l’ajout. La préparation manuelle et le téléchargement restent disponibles sans clé.
 
 ### Poser une question
 
@@ -49,3 +55,6 @@ En cas de quota atteint, consultez le délai dans **Clé Groq** puis réessayez 
 ### Conserver ses données
 
 Le profil est lié au navigateur. Vérifiez la sauvegarde dans **Mes données** et exportez votre profil avant de changer de navigateur ou d’effacer les données du site.
+
+
+L’import JSON remplace le profil de session sans fusionner les parcours. Vérifiez l’aperçu et le statut de sauvegarde après remplacement. L’effacement de la session seule conserve la sauvegarde du navigateur. Les exports téléchargés restent sur votre appareil. Conservez-les dans un emplacement privé, car ils ne sont pas chiffrés par NurtureAI.

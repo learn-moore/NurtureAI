@@ -9,9 +9,9 @@ Une seule publication V2.1 sur `main` après validation. Les lots A à G organis
 | A · Assistant documentaire | Intégré et validé localement le 15 décembre 2026, cinq essais Groq réels. | [Flux intégré](ASSISTANT_V2_1.md) vérifié dans l’application. Préserver consentement, protections et citations. T01/T03 complets, T02/T04 partiels, P10A sans conclusion injustifiée. Tester les pannes et les demandes personnelles. |
 | B · Corpus | 40 passages dont COR-06 actif | Ajouts relus et traçables, couverture avant et après vérifiée. |
 | C · Documents privés | Intégré sur la branche | V2X-11 et V2X-12. Contrôle en session, fournisseur simulé. |
-| D · Semaines de grossesse | [Série candidate en relecture](../donnees/revues/EVOLUTION_SEMAINES.md) | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
-| E · Ergonomie et aide | Parcours validés localement sur `35319cc`. Compléments à vérifier en navigateur. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
-| F · Documentation et laboratoires | [Guide](GUIDE_UTILISATEUR.md) et [schéma](ASSISTANT_V2_1.md) disponibles | V2X-22. Dans le README, une section par fonctionnalité et schéma RAG intégré à la section Assistant. Contrôler le rendu GitHub et les commandes. |
+| D · Semaines de grossesse | [43 fiches intégrées](../donnees/revues/EVOLUTION_SEMAINES.md), accès réservé à une grossesse active | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
+| E · Ergonomie et aide | Repères et aide vérifiés dans Chrome, y compris à 320 px. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
+| F · Documentation et laboratoires | [README](../README.md), [schéma](ASSISTANT_V2_1.md) et [commande locale](../laboratoires/README.md) intégrés | V2X-22. Dans le README, une section par fonctionnalité et schéma RAG intégré à la section Assistant. Contrôler le rendu GitHub et les commandes. |
 | G · Intégration et publication | À venir | Recette transversale, validation du candidat et contrôle de la version publiée. |
 
 ### A · Recette consolidée de l’assistant du 15 décembre 2026
@@ -123,9 +123,19 @@ Explorer 0 et 5 SA sans mesure, 6 et 9 SA pour les petites dimensions, 19 et 20 
 
 **Contrôle du 16 décembre 2026.** Les 1 577 tests du projet passent. Calendrier vérifié dans Chrome à 1 440 et 320 px. À 320 px, passage de décembre à novembre puis retour à décembre avec « Aujourd’hui », ouverture du guide et des instructions Groq. Largeur mobile simulée. Une erreur d’import de pandas au chargement du calendrier a disparu après redémarrage du serveur. Aucun secret saisi et aucun appel réel de validation Groq pour ce lot.
 
-### F · Laboratoires à utiliser
+### F · Documentation et laboratoires
 
-Pour A, privilégier `laboratoires.essai_chaine_documentaire` en simulation et `laboratoires.essai_paires_reel` en relecture locale si la session existe. Pour B, utiliser `laboratoires.essai_enrichissement_corpus`. Les autres comparatifs sont des références historiques. Aucun nouveau jeu de questions générique n’est requis avant A.
+Le [README](../README.md) décrit les fonctionnalités de la branche et affiche le [schéma du flux RAG](assistant.svg). Le [guide utilisateur](GUIDE_UTILISATEUR.md) alimente aussi l’aide intégrée. Pour actualiser le schéma, suivre les [instructions Graphviz](ASSISTANT_V2_1.md#mettre-à-jour-le-dessin).
+
+- Rejouer `python -m laboratoires assistant --cas PART-1` pour voir une réponse partielle simulée. La date d’adoption manque.
+- Rejouer `python -m laboratoires corpus` pour comparer les 16 puis 40 passages. Les 95 questions historiques avec cible et les 48 ajouts retrouvent leurs cibles. Les six questions supplémentaires sans preuve remontent aussi des extraits. Ce contrôle ne mesure pas les abstentions.
+- Consulter les [modes de relecture](../laboratoires/README.md) si une session antérieure existe. Le point d’entrée commun refuse les envois. Les essais directs historiques restent disponibles.
+
+Le 16 décembre 2026, 1 583 tests réussis, dont les simulations locales et le refus des envois par la commande commune. Aucun appel Groq réel pour le lot F. Vérifier le rendu GitHub sur la branche après envoi.
+
+## Historique des validations
+
+Les comptes rendus suivants décrivent les versions testées à leur date. Les propositions d’essais antérieures ne sont pas des prérequis supplémentaires pour la livraison.
 
 ## Lot Parcours et rendez-vous
 

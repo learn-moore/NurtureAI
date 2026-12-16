@@ -97,7 +97,7 @@ def comparer(base, essais, *, automatique=False):
         print(f"Appels hors incidents       {totaux[0]:>10}{totaux[1]:>9}")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--cas", choices=VOLETS, action="append")
@@ -108,7 +108,7 @@ def main():
     parser.add_argument("--automatique", action="store_true", help="Déduire les volets du texte")
     parser.add_argument("--details", action="store_true")
     parser.add_argument("--envoyer", action="store_true", help="Groq réel, génération puis vérification")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.envoyer and args.incident:
         parser.error("Les incidents sont réservés aux simulations locales.")
     base, _ = preparer(lire("essais/cas_enrichissement_corpus.json")["COR-06"], "Titres adaptés")

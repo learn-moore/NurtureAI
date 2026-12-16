@@ -4,6 +4,8 @@
 
 Le bleu désigne le traitement par l’application Streamlit. Le vert indique les appels à Groq autorisés. Les cadres roses montrent les sorties de sécurité. [Agrandir le schéma](assistant.svg) · [Source Graphviz](assistant.dot) · [Guide utilisateur](GUIDE_UTILISATEUR.md)
 
+[Voir le flux technique vertical dans le README](../README.md#architecture-technique-du-rag)
+
 ## Fonctionnement sur la branche V2.1
 
 1. Le chat limite la saisie à 2 000 caractères. Une saisie vide est refusée. Une urgence explicitement déclarée déclenche un message local avant la recherche et sans appel externe.
@@ -13,6 +15,20 @@ Le bleu désigne le traitement par l’application Streamlit. Le vert indique le
 5. Pour une demande admise, le générateur reçoit les phrases numérotées affichées. Il propose des affirmations avec leurs preuves et relève les précisions manquantes en reprenant des fragments de la question. Une liste vide conduit à une abstention sans appel supplémentaire. Une référence inconnue ou une structure invalide bloque la réponse.
 6. L’audit utilise le modèle de génération sélectionné. Il reçoit la question initiale et chaque affirmation avec ses propres phrases justificatives. Il contrôle la fidélité, les demandes oubliées et les relations entre éléments. Un audit mal formé, incomplet ou dont la couverture contredit les manques peut être repris une seule fois à données identiques. La limite est de quatre appels par envoi. Un rejet valide, une panne ou un quota épuisé ne déclenchent aucune reprise. Si le second contrôle échoue, le brouillon reste masqué.
 7. L’application reconstruit les citations à partir des sources retenues. Elle signale une réponse partielle si un fait a été écarté ou si une précision reste sans preuve. Si rien ne peut être retenu, elle s’abstient sans citation. L’audit par le même modèle reste faillible. Le retour facultatif compte les motifs et les thèmes en session, sans transmettre la question.
+
+## Architecture de la recherche et des contrôles
+
+| Étape | Traitement dans la version intégrée | Code |
+| --- | --- | --- |
+| Recherche | Les termes distinctifs ont plus de poids. Un mot du titre bénéficie d’un coefficient de 1,3. Le filtre retient les scores atteignant au moins 25 % du meilleur score, puis les trois premiers passages. | [Classement lexical](../nurtureai/assistant/recherche_documentaire.py) et [combinaison des sources](../nurtureai/assistant/documents_prives.py) |
+| Contexte | Le contexte documentaire JSON est limité à 6 000 caractères avant numérotation des phrases. Un passage trop long interrompt l’ajout. Cette limite ne porte pas sur le message complet. | [Contexte](../nurtureai/assistant/contexte_documentaire.py) et [messages](../nurtureai/assistant/messages_assistant.py) |
+| Consentement | Au clic, le serveur reconstitue les messages et contrôle les extraits privés, les modèles et les consignes. Un aperçu périmé est refusé. | [Interface](../nurtureai/interface/assistant.py) |
+| Orientation | La classification utilise le modèle fixe. La génération puis l’audit utilisent le modèle choisi. | [Appels Groq](../nurtureai/assistant/assistant_groq.py) et [intentions](../nurtureai/assistant/classification_intentions.py) |
+| Contrôle | Les identifiants doivent exister dans les phrases envoyées. Le serveur vérifie les verdicts, la couverture et les fragments manquants, puis associe les sources aux faits retenus. | [Réponse auditée](../nurtureai/assistant/reponse_auditee.py) et [quota](../nurtureai/assistant/quota_groq.py) |
+
+**Exemple de lecture.** Si une question demande la différence entre SA et SG et la date d’adoption de cette convention, un extrait explicatif peut étayer la première partie. Sans preuve pour la date, une réponse partielle doit le signaler. Le score de recherche ne prouve pas qu’un passage répond aux deux demandes.
+
+Les [laboratoires](../laboratoires/README.md) conservent les expériences de découpage en volets. Dans le flux intégré, l’audit porte sur la question originale. Les résultats d’un ancien comparatif ne décrivent pas nécessairement les choix de l’application.
 
 ## Documents privés et provenance
 
@@ -43,3 +59,14 @@ Depuis la racine du projet, la commande accepte un fichier local et une URL de p
 Le Markdown suit CommonMark avec les tableaux à barres verticales. Les listes conservent leur chemin dans `liste`, avec un numéro pour une liste ordonnée et `null` pour une puce. La revue conserve les blocs de code identifiés par leur type. L’application privée les exclut et utilise les titres comme contexte local de classement thématique. Les libellés de liens restent lisibles sans chargement des URL. Les formules des classeurs ne sont jamais exécutées. Le lecteur XLS ne distingue pas toujours un résultat de formule enregistré d’une valeur saisie.
 
 [Recette V2.1](RECETTE_V2_1.md) · [Interface actuelle](../nurtureai/interface/assistant.py) · [Coordination](../nurtureai/assistant/assistant_documentaire.py)
+
+
+## Mettre à jour le dessin
+
+Modifiez [la source Graphviz](assistant.dot), puis régénérez l’unique SVG depuis la racine. Graphviz est nécessaire uniquement pour cette commande.
+
+```bash
+dot -Tsvg docs/assistant.dot -o docs/assistant.svg
+```
+
+Le [README](../README.md#assistant-documentaire) et cette page affichent le même fichier.

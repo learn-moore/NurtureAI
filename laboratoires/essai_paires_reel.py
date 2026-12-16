@@ -48,11 +48,11 @@ def comparer(appeler):
     return bilans
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--envoyer", action="store_true", help="Autoriser les appels absents de la session")
     parser.add_argument("--session", type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not args.envoyer:
         def absent(messages):
             raise SystemExit("Session incomplète. Aucun envoi en mode local.")
