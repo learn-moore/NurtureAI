@@ -8,6 +8,7 @@ import streamlit as st
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
 from nurtureai.assistant.quota_groq import attente
 from nurtureai.assistant.generation_groq import CleGroqRefusee, verifier_cle_groq
+from nurtureai.interface.guide import RUBRIQUE_GROQ, rubriques_guide
 from nurtureai.stockage.stockage_cle_groq import synchroniser_stockage_cle_groq
 
 
@@ -111,10 +112,8 @@ def afficher_reglage_groq() -> None:
         if st.session_state.get(CLE_SESSION) or st.session_state.get("groq_retrait_a_reessayer"):
             st.button("Retirer ma clé", key="groq_retirer_cle", on_click=retirer_cle_groq)
 
-        st.caption(
-            "Besoin d’une clé ? Connectez-vous à la [console Groq](https://console.groq.com/keys), "
-            "créez une clé dans API Keys puis copiez-la ici et choisissez « Vérifier et utiliser »."
-        )
+        with st.expander(RUBRIQUE_GROQ, icon=":material/help_outline:"):
+            st.markdown(rubriques_guide()[RUBRIQUE_GROQ])
         afficher_quotas()
         with st.form("groq_formulaire_cle", clear_on_submit=True):
             st.text_input("Clé API Groq personnelle", type="password", key=CLE_SAISIE)
@@ -123,6 +122,7 @@ def afficher_reglage_groq() -> None:
                 key="groq_memoriser_cle",
                 help="La clé sera stockée sans chiffrement dans le stockage local de ce site. À utiliser sur un navigateur privé.",
             )
+            st.caption("La mémorisation conserve la clé sans chiffrement. Sur un appareil partagé, laissez cette case décochée.")
             st.form_submit_button("Vérifier et utiliser", key="groq_utiliser_cle", on_click=enregistrer_cle_groq)
 
         erreur = st.session_state.get("groq_erreur_verification")

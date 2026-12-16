@@ -117,9 +117,11 @@ Explorer 0 et 5 SA sans mesure, 6 et 9 SA pour les petites dimensions, 19 et 20 
 
 ### E · Repères et aide en application
 
-- V2X-16. Consulter le mois courant puis un mois passé et un mois futur. Le trait marque les dates passées et le cadre vert la date de Paris. Les dates à venir restent sans marque temporelle. Contrôler les rendez-vous cliquables, les repères déclarés ou estimés, un mois archivé et le changement d’année.
-- V2X-17 et V2X-18. Depuis une session sans clé, lire le guide et retrouver le lien vers la console dans « Clé Groq ». Vérifier que la lecture du guide ne déclenche aucun envoi à Groq et que le champ reste masqué.
-- Les tests Streamlit et les contrôles de dates couvrent la présence du guide et les repères à la frontière de deux années. La vérification visuelle sur petit écran reste à faire.
+- **V2X-16 · Calendrier.** Consulter le mois courant puis un mois passé et un mois futur. Vérifier le trait supérieur pour les jours passés, le cadre vert pour aujourd’hui à Paris et l’absence de marque pour les jours à venir. Comparer les infobulles avec la légende. Choisir « Aujourd’hui » après un changement d’année et vérifier que le parcours consulté reste inchangé. Contrôler les rendez-vous cliquables et les repères déclarés ou estimés, y compris dans une archive.
+- **V2X-17 · Clé Groq.** Ouvrir « Clé Groq » puis « Obtenir une clé Groq ». Vérifier le lien vers la console, les étapes de création, la saisie masquée, la mémorisation désactivée par défaut et la distinction entre retrait et révocation.
+- **V2X-18 · Guide utilisateur.** Changer de rubrique et comparer les instructions de création de clé au même texte dans le [guide](GUIDE_UTILISATEUR.md). Aucune validation de clé ne doit se déclencher en lisant l’aide.
+
+**Contrôle du 16 décembre 2026.** Les 1 577 tests du projet passent. Calendrier vérifié dans Chrome à 1 440 et 320 px. À 320 px, passage de décembre à novembre puis retour à décembre avec « Aujourd’hui », ouverture du guide et des instructions Groq. Largeur mobile simulée. Une erreur d’import de pandas au chargement du calendrier a disparu après redémarrage du serveur. Aucun secret saisi et aucun appel réel de validation Groq pour ce lot.
 
 ### F · Laboratoires à utiliser
 

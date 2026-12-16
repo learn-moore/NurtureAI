@@ -2599,15 +2599,16 @@ def test_calendrier_affiche_un_rendez_vous_cree_depuis_un_suivi_conception():
     assert not app.exception
     graphique, = app.get("plotly_chart")
     trace, jours_selectionnables = json.loads(graphique.proto.spec)["data"]
-    assert f"{date_rdv:%d/%m/%Y}<br>Début des règles déclaré<br>1 rendez-vous" in [
+    assert f"{date_rdv:%d/%m/%Y} · Passé<br>Début des règles déclaré<br>1 rendez-vous" in [
         info for semaine in trace["customdata"] for info in semaine
     ]
     assert jours_selectionnables["customdata"] == [date_rdv.isoformat()]
 
 
 @pytest.mark.parametrize("archive", [False, True])
-def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
+def test_calendrier_regles_et_rendez_vous_meme_jour(archive, monkeypatch):
     """Vérifie que la grille présente à la fois un repère de règles et un rendez-vous le même jour."""
+    monkeypatch.setattr("nurtureai.interface.calendrier.date_paris", lambda: date(2026, 9, 28))
     import json
 
     profil = UserProfile().demarrer_parcours(
@@ -2661,7 +2662,7 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
     assert trace["z"][4][6] is None
     assert trace["text"][4][0] == "28<br>📅 1"
     assert trace["customdata"][4][0] == (
-        "28/09/2026<br>Début des règles déclaré<br>1 rendez-vous"
+        "28/09/2026 · Aujourd’hui<br>Début des règles déclaré<br>1 rendez-vous"
     )
 
     app.date_input(
@@ -2678,7 +2679,7 @@ def test_calendrier_regles_et_rendez_vous_meme_jour(archive):
     graphique, = app.get("plotly_chart")
     trace = json.loads(graphique.proto.spec)["data"][0]
     assert trace["z"][0][3:6] == [2, 2, 0]
-    assert trace["customdata"][0][3] == "01/10/2026<br>Jour de règles estimé"
+    assert trace["customdata"][0][3] == "01/10/2026 · À venir<br>Jour de règles estimé"
     assert app.session_state["profil"] == profil
 
 
@@ -3939,3 +3940,37 @@ def test_guide_et_acces_console():
     assert "Guide utilisateur" in [e.label for e in app.sidebar.expander]
     assert any("console.groq.com/keys" in m.value and "sans chiffrement" in m.value
                for m in app.sidebar.markdown)
+
+
+def test_retour_aujourdhui_calendrier(monkeypatch):
+    import json
+    jour = date(2027, 1, 1)
+    monkeypatch.setattr("nurtureai.interface.calendrier.date_paris", lambda: jour)
+    app = app_mon_suivi().run()
+    app.button(key="demarrer_parcours").click().run()
+    app.switch_page("ecrans/page_calendrier.py").run()
+    profil = app.session_state["profil"]
+    app.button(key="calendrier_precedent").click().run()
+    assert app.date_input(key="calendrier_mois").value == date(2026, 12, 1)
+    app.button(key="calendrier_aujourdhui").click().run()
+    assert not app.exception and app.session_state["profil"] == profil
+    assert app.date_input(key="calendrier_mois").value == jour
+    spec = json.loads(app.get("plotly_chart")[0].proto.spec)
+    assert [s["type"] for s in spec["layout"]["shapes"]] == ["rect"]
+    assert spec["data"][0]["customdata"][0][4] == "01/01/2027 · Aujourd’hui"
+
+
+def test_rubriques_guide_et_cle_sans_envoi(monkeypatch):
+    from nurtureai.interface.guide import RUBRIQUE_GROQ, rubriques_guide
+
+    monkeypatch.setattr("nurtureai.interface.cle_groq.verifier_cle_groq",
+                        lambda *args: pytest.fail("Vérification non demandée"))
+    app = AppTest.from_file("../app.py").run()
+    choix = app.selectbox(key="guide_rubrique")
+    assert choix.options == list(rubriques_guide())
+    choix.set_value(RUBRIQUE_GROQ).run()
+    assert not app.exception
+    texte = rubriques_guide()[RUBRIQUE_GROQ]
+    assert sum(m.value == texte for m in app.sidebar.markdown) == 2
+    assert "Create API Key" in texte and "révoquer" in texte
+    assert not app.checkbox(key="groq_memoriser_cle").value

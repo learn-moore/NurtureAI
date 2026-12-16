@@ -1,13 +1,12 @@
 """Point d’entrée Streamlit pour le chargement du profil et les écrans de suivi."""
 
-from pathlib import Path
-
 import streamlit as st
 from datetime import (
     date,
     datetime,
     timezone,
 )
+from nurtureai.interface.guide import afficher_guide
 from nurtureai.interface.cle_groq import afficher_reglage_groq, synchroniser_cle_groq
 from nurtureai.interface.etat_session import (
     initialiser_session,
@@ -216,9 +215,7 @@ page.run()
 
 afficher_reglage_groq()
 
-with st.sidebar.expander("Guide utilisateur"):
-    guide = Path(__file__).resolve().parent / "docs" / "GUIDE_UTILISATEUR.md"
-    st.markdown(guide.read_text(encoding="utf-8"))
+afficher_guide()
 
 st.sidebar.subheader("Mes données")
 

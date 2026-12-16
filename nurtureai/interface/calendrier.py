@@ -21,6 +21,20 @@ from nurtureai.rendez_vous.fiches_rendez_vous import (
 from nurtureai.modeles import ConceptionJourney, PregnancyJourney, UserProfile
 
 
+def date_paris():
+    return datetime.now(ZoneInfo("Europe/Paris")).date()
+
+
+def revenir_aujourdhui():
+    st.session_state["calendrier_mois"] = date_paris()
+
+
+def periode(jour, aujourd_hui):
+    if jour == aujourd_hui:
+        return "Aujourd’hui"
+    return "Passé" if jour < aujourd_hui else "À venir"
+
+
 def reperes_temporels(grille, aujourd_hui):
     """Superposer les repères sans modifier les couleurs des événements ni les points cliquables."""
     for y, semaine in enumerate(grille):
@@ -63,7 +77,7 @@ def afficher_grille_graphique(
             evenement = evenements_par_jour.get(jour)
             nombre = rendez_vous_par_jour.get(jour, 0)
             code_couleur = 0
-            info = [f"{jour:%d/%m/%Y}"]
+            info = [f"{jour:%d/%m/%Y} · {periode(jour, aujourd_hui)}"]
             if evenement is not None:
                 code_couleur = 1 if evenement.nature == "declared" else 2
                 info.append(evenement.libelle)
@@ -132,10 +146,13 @@ def afficher_grille_graphique(
         margin=dict(t=32, r=4, b=4, l=4),
         plot_bgcolor="rgba(0,0,0,0)",
     )
-    st.caption(
-        f"Trait en haut · jour passé  •  Cadre vert · aujourd’hui ({aujourd_hui:%d/%m/%Y}, Paris)  •  "
-        "Sans marque · jour à venir"
-    )
+    st.html(f"""
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:.9rem">
+          <span><span aria-hidden="true" style="color:#58687D">━</span> Passé</span>
+          <strong style="border:2px solid #008879;border-radius:6px;padding:2px 6px">
+            Aujourd’hui · {aujourd_hui:%d/%m/%Y} (Paris)</strong>
+          <span>À venir · sans marque</span>
+        </div>""")
     st.caption("🟣 Repère déclaré · 🟠 Repère estimé · 📅 Rendez-vous saisis")
     if cellules_rdv:
         st.caption("Sélectionnez un jour marqué 📅 pour afficher ses fiches.")
@@ -179,7 +196,7 @@ def afficher_calendrier(
             else len(ids_calendrier) - 1
         )
 
-        aujourd_hui = datetime.now(ZoneInfo("Europe/Paris")).date()
+        aujourd_hui = date_paris()
         mois_initial = aujourd_hui
         if archive_demandee in parcours_calendrier:
             archive = parcours_calendrier[archive_demandee]
@@ -208,31 +225,14 @@ def afficher_calendrier(
             key="calendrier_mois",
         )
 
-        precedent, suivant = st.columns(2)
-
-        with precedent:
-            st.button(
-                "Mois précédent",
-                key="calendrier_precedent",
-                disabled=(
-                    mois_consulte is None
-                    or (mois_consulte.year, mois_consulte.month) == (1, 1)
-                ),
-                on_click=changer_mois_calendrier,
-                args=(-1,),
-            )
-
-        with suivant:
-            st.button(
-                "Mois suivant",
-                key="calendrier_suivant",
-                disabled=(
-                    mois_consulte is None
-                    or (mois_consulte.year, mois_consulte.month) == (9999, 12)
-                ),
-                on_click=changer_mois_calendrier,
-                args=(1,),
-            )
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.button("Mois précédent", key="calendrier_precedent",
+                      disabled=mois_consulte is None or (mois_consulte.year, mois_consulte.month) == (1, 1),
+                      on_click=changer_mois_calendrier, args=(-1,))
+            st.button("Aujourd’hui", key="calendrier_aujourdhui", on_click=revenir_aujourdhui)
+            st.button("Mois suivant", key="calendrier_suivant",
+                      disabled=mois_consulte is None or (mois_consulte.year, mois_consulte.month) == (9999, 12),
+                      on_click=changer_mois_calendrier, args=(1,))
 
         st.caption(
             "Rendez-vous saisis et repères de conception et de grossesse. Les fiches sans date restent dans Mes rendez-vous ou dans l’historique. "
@@ -333,6 +333,7 @@ def afficher_calendrier(
                 lignes_grille.append(ligne)
 
             with st.expander("Calendrier en texte"):
+                st.caption(f"Aujourd’hui à Paris · {aujourd_hui:%d/%m/%Y}. Les dates antérieures sont passées, les suivantes sont à venir.")
                 st.table(lignes_grille)
 
             st.caption("RDV : rendez-vous saisis. Le nombre entre parenthèses indique combien de rendez-vous sont prévus ce jour-là.")

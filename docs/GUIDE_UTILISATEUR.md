@@ -2,11 +2,25 @@
 
 **Commencer ou reprendre.** Depuis Accueil, démarrez un projet de conception ou un suivi de grossesse. Si un parcours est actif, ouvrez Mon suivi pour consulter ou modifier ses repères. Pour un calcul ponctuel, utilisez Outils de simulation.
 
-**Bébé semaine par semaine.** Avec un parcours grossesse actif, ouvrez le guide depuis le menu pour parcourir les 43 fiches de 0 à 42 semaines d’aménorrhée (SA). Quand votre grossesse est datée, le guide s’ouvre sur la semaine estimée. Après avoir exploré une autre fiche, choisissez « Revenir à ma semaine ». La consultation libre ne modifie aucun repère. Les dessins ont des échelles différentes. Comparez les dimensions écrites.
+### Bébé semaine par semaine
 
-**Retrouver une fiche.** Dans Calendrier, choisissez le parcours et le mois. Le cadre marque aujourd’hui, le trait les jours passés. Sélectionnez une date avec rendez-vous ou ouvrez la fiche dans la liste du mois. Les archives restent consultables en lecture seule.
+Avec un parcours grossesse actif, ouvrez le guide depuis le menu pour parcourir les 43 fiches de 0 à 42 semaines d’aménorrhée (SA). Quand votre grossesse est datée, le guide s’ouvre sur la semaine estimée. Après avoir exploré une autre fiche, choisissez « Revenir à ma semaine ». La consultation libre ne modifie aucun repère. Les dessins ont des échelles différentes. Comparez les dimensions écrites.
 
-**Poser une question.** Dans Assistant, posez une question générale sans donnée personnelle. Lisez les extraits de l’aperçu avant d’autoriser l’envoi à Groq. Votre accord couvre jusqu’à quatre appels à Groq pour orienter la question, générer la réponse puis vérifier les affirmations et les demandes oubliées. Le quatrième appel éventuel répète uniquement le contrôle sur les mêmes données si son format est invalide ou incohérent et que le quota le permet. Une réponse partielle indique les limites du contrôle. Vous pouvez signaler une réponse incomplète en choisissant un thème et un motif. Ce retour reste dans la session. Consultez les sources et adressez-vous à un professionnel pour votre situation personnelle.
+### Calendrier et rendez-vous
+
+Choisissez un parcours et le mois à consulter. **Aujourd’hui** ramène au mois courant, à la date de Paris, sans changer de parcours.
+
+- Un trait en haut indique un jour passé.
+- Un cadre vert entoure la date du jour.
+- Une case sans trait ni cadre correspond à un jour à venir.
+
+Le fond violet indique un repère déclaré et le fond orange un repère estimé. Sélectionnez une date marquée 📅 pour afficher ses rendez-vous. Le nombre indique combien de fiches sont associées à cette date. Vous pouvez aussi ouvrir **Calendrier en texte** ou consulter la liste sous la grille.
+
+Dans **Mes rendez-vous**, choisissez **Nouveau rendez-vous** pour créer une fiche. Les fiches sans date restent dans cette liste. Les archives se consultent en lecture seule.
+
+### Poser une question
+
+Dans Assistant, posez une question générale sans donnée personnelle. Lisez les extraits de l’aperçu avant d’autoriser l’envoi à Groq. Votre accord couvre jusqu’à quatre appels à Groq pour orienter la question, générer la réponse puis vérifier les affirmations et les demandes oubliées. Le quatrième appel éventuel répète uniquement le contrôle sur les mêmes données si son format est invalide ou incohérent et que le quota le permet. Une réponse partielle indique les limites du contrôle. Vous pouvez signaler une réponse incomplète en choisissant un thème et un motif. Ce retour reste dans la session. Consultez les sources et adressez-vous à un professionnel pour votre situation personnelle.
 
 ### Utiliser mes documents dans l’assistant
 
@@ -22,13 +36,13 @@ La bibliothèque est propre à la session Streamlit. Elle disparaît lors d’un
 
 ### Obtenir une clé Groq
 
-1. Connectez-vous ou créez un compte sur la [console Groq](https://console.groq.com/keys).
-2. Dans **API Keys**, créez une clé, donnez-lui un nom et copiez-la.
+1. Ouvrez [API Keys dans la console Groq](https://console.groq.com/keys). Connectez-vous ou créez un compte.
+2. Choisissez **Create API Key**, nommez la clé (par exemple « NurtureAI ») et copiez-la dès son affichage.
 3. Revenez dans le menu latéral de NurtureAI. Ouvrez **Clé Groq**, collez la clé dans le champ masqué puis choisissez **Vérifier et utiliser**.
 
-La vérification contacte Groq. La clé personnelle sert à l’assistant et à la préparation assistée des rendez-vous. La configuration de la démo peut aussi fournir une clé. Les fonctions de suivi restent accessibles sans clé personnelle.
+La vérification contacte Groq. Attendez la confirmation « Clé personnelle vérifiée et active pour cette session ». Si la clé est refusée, vérifiez dans la console qu’elle est encore active et recopiez-la en entier. La clé personnelle sert à l’assistant et à la préparation assistée des rendez-vous. La configuration de la démo peut aussi fournir une clé. Les fonctions de suivi restent accessibles sans clé personnelle.
 
-Laissez **Mémoriser sur ce navigateur** décoché sur un appareil partagé. Si vous cochez cette option, la clé est enregistrée sans chiffrement sur ce navigateur. **Retirer ma clé** la retire de NurtureAI. Pour la révoquer chez Groq, utilisez la console. Ne la collez jamais dans le chat.
+Laissez **Mémoriser sur ce navigateur** décoché sur un appareil partagé. Si vous cochez cette option, la clé est enregistrée sans chiffrement sur ce navigateur. **Retirer ma clé** la retire de NurtureAI. Pour la révoquer chez Groq, utilisez la console. Ne la collez jamais dans une question ou un document. Si elle a été partagée par erreur, révoquez-la et créez-en une autre.
 
 En cas de quota atteint, consultez le délai dans **Clé Groq** puis réessayez manuellement après ce délai. [Guide officiel Groq](https://console.groq.com/docs/quickstart)
 
