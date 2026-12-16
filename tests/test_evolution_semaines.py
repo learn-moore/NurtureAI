@@ -133,3 +133,57 @@ def test_fiche_sans_illustration(tmp_path):
     chemin.write_text(json.dumps(serie))
     with pytest.raises(ValueError, match="Illustration invalide à 42 SA"):
         charger_serie_candidate(chemin)
+
+
+@pytest.mark.parametrize("cas,attendue", [
+    ("libre", None), ("conception", None), ("archive", None), ("incomplet", 0), ("sans_terme", 0),
+    ("regles", 23), ("dpa", 41), ("borne", 42), ("depasse", 0),
+])
+def test_guide_dans_application(cas, attendue, monkeypatch):
+    from datetime import timedelta
+    from nurtureai.modeles import UserProfile
+    from nurtureai.stockage import stockage_navigateur
+
+    monkeypatch.setattr(stockage_navigateur, "afficher_stockage_navigateur",
+                        lambda *args, **kwargs: {"lecture": "ok", "texte": ""})
+
+    profil = UserProfile()
+    origine = date.today() - timedelta(days={"borne": 294, "depasse": 295}.get(cas, 164))
+    if cas != "libre":
+        profil = profil.demarrer_parcours("conception" if cas == "conception" else "pregnancy", origine)
+    if cas == "archive":
+        profil = profil.terminer_parcours_actif(date.today())
+    if cas in ("regles", "borne", "depasse"):
+        profil = profil.renseigner_reperes_actifs(
+            PregnancyJourney(dating_method="last_period", last_period_date=origine))
+    if cas in ("dpa", "sans_terme"):
+        profil = profil.renseigner_reperes_actifs(PregnancyJourney(
+            dating_method="due_date", estimated_due_date=date.today(),
+            term_reference_days=287 if cas == "dpa" else None,
+            dating_rule_version="sa-reference-v1" if cas == "dpa" else None))
+    app = AppTest.from_file("../app.py").switch_page("ecrans/evolution.py")
+    app.session_state["profil"] = profil
+    app.run()
+    assert not app.exception
+
+    if attendue is None:
+        assert "Accueil" in [x.value for x in app.header]
+        assert not app.get("image")
+        assert not any("semaine" in x.proto.label for x in app.get("page_link"))
+        assert app.session_state["profil"] == profil
+        return
+
+    def select():
+        return next(x for x in app.selectbox if x.key and x.key.startswith("evolution_sa_"))
+
+    assert select().value == attendue
+    if cas == "depasse":
+        assert any("dépasse" in x.value for x in app.info)
+    select().set_value(15).run()
+    assert select().value == 15
+    retour = [b for b in app.button if b.label.startswith("Revenir à ma semaine")]
+    assert bool(retour) == bool(attendue)
+    if retour:
+        retour[0].click().run()
+        assert select().value == attendue
+    assert not app.exception and app.session_state["profil"] == profil

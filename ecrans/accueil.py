@@ -6,10 +6,7 @@ from ecrans import LIBELLES_PARCOURS
 from nurtureai.interface.etat_session import demarrer_nouveau_parcours
 from nurtureai.modeles import ConceptionJourney, Journey, PregnancyJourney
 from nurtureai.rendez_vous.fiches_rendez_vous import LIBELLES_TYPES as types_rdv
-from nurtureai.suivi.fiches_hebdomadaires import (
-    charger_fiches_hebdomadaires,
-    selectionner_fiche_semaine,
-)
+from nurtureai.suivi.evolution_semaines import charger_serie_candidate, situer_semaine
 from nurtureai.suivi.timeline import calculer_jours_sa_timeline
 
 
@@ -37,12 +34,13 @@ def afficher_resume_parcours(parcours: Journey, aujourd_hui: date) -> None:
         if jours_sa is not None:
             st.write(f"Datation estimée : {jours_sa // 7} SA révolues.")
             try:
-                fiche = selectionner_fiche_semaine(charger_fiches_hebdomadaires(), jours_sa)
-            except ValueError:
+                fiche = situer_semaine(charger_serie_candidate(), jours_sa)
+            except (OSError, ValueError):
                 st.caption("La fiche de la semaine est indisponible.")
             else:
                 if fiche is not None:
-                    st.caption(f"À lire dans Mon suivi : {fiche['title']}")
+                    st.page_link("ecrans/evolution.py", label=f"{fiche['week_sa']} SA · {fiche['title']}",
+                                 icon=":material/child_care:")
 
 
 st.header("Accueil")

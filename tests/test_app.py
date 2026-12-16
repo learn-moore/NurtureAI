@@ -117,7 +117,7 @@ def test_accueil_presente_la_fiche_de_la_semaine(monkeypatch):
 
     assert not app.exception
     assert "Datation estimée : 20 SA révolues." in [element.value for element in app.markdown]
-    assert any(element.value.startswith("À lire dans Mon suivi :") for element in app.caption)
+    assert any(element.proto.label.startswith("20 SA ·") for element in app.get("page_link"))
 
 
 @pytest.mark.parametrize("avec_rendez_vous_a_venir", [False, True])
@@ -3186,15 +3186,15 @@ def test_affichage_fiche_hebdomadaire(monkeypatch, cas):
     attendus = {
         "sans_parcours": (
             "info",
-            "Démarrez un parcours grossesse pour consulter les fiches hebdomadaires.",
+            "Le guide est réservé aux parcours grossesse actifs.",
         ),
         "sans_reperes": (
             "info",
             "Complétez les repères enregistrés pour déterminer la semaine SA.",
         ),
         "vide": (
-            "info",
-            "Aucune fiche disponible pour 9 SA révolues.",
+            "caption",
+            "Le guide utilise les repères enregistrés du parcours actif.",
         ),
         "erreur": (
             "warning",

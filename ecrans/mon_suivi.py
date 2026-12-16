@@ -18,8 +18,9 @@ from nurtureai.suivi.calculs import (
 from nurtureai.modeles import Appointment, ConceptionJourney, Journey, PregnancyJourney, UserProfile
 from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte
 from nurtureai.suivi.timeline import construire_timeline, choisir_etape_a_mettre_en_avant, calculer_jours_sa_timeline
+from nurtureai.suivi.evolution_semaines import BORNE_JOURS
 from nurtureai.suivi.fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
-from ecrans import LIBELLES_PARCOURS, ecran_du_parcours
+from ecrans import LIBELLES_PARCOURS, ecran_du_parcours, grossesse_active_du_profil
 from nurtureai.interface.cycle import afficher_diagramme_cycle
 from nurtureai.interface.timeline import LIBELLES_POSITIONS, afficher_graphique_timeline
 
@@ -570,15 +571,7 @@ elif parcours == "Grossesse en cours":
 
             modification_datation.caption("Cette action remplace la méthode et les champs du formulaire par les repères du parcours actif.")
 
-    profil_timeline = st.session_state["profil"]
-    grossesse_active = next(
-        (
-            journey for journey in profil_timeline.journeys
-            if journey.id == profil_timeline.active_journey_id
-            and journey.type == "pregnancy"
-        ),
-        None,
-    )
+    grossesse_active = grossesse_active_du_profil(st.session_state["profil"])
 
     with onglet_timeline:
         st.subheader("Les étapes de mon suivi grossesse")
@@ -713,12 +706,12 @@ elif parcours == "Grossesse en cours":
 
     with onglet_resume:
         st.subheader("Ma fiche de la semaine")
-        st.caption("Couverture partielle : fiches à 9, 20, 24 et 32 SA révolues.")
-
         if grossesse_active is None:
-            st.info("Démarrez un parcours grossesse pour consulter les fiches hebdomadaires.")
+            st.info("Le guide est réservé aux parcours grossesse actifs.")
         else:
-            st.caption("Cette fiche utilise les repères enregistrés du parcours actif.")
+            st.page_link("ecrans/evolution.py", label="Bébé semaine par semaine · Guide illustré de 0 à 42 SA",
+                         icon=":material/child_care:")
+            st.caption("Le guide utilise les repères enregistrés du parcours actif.")
 
             try:
                 jours_fiche = calculer_jours_sa_timeline(
@@ -739,9 +732,10 @@ elif parcours == "Grossesse en cours":
                 if jours_fiche is None:
                     st.info("Complétez les repères enregistrés pour déterminer la semaine SA.")
                 elif fiche_semaine is None:
-                    st.info(f"Aucune fiche disponible pour {jours_fiche // 7} SA révolues.")
+                    if jours_fiche > BORNE_JOURS:
+                        st.info("Le repère enregistré dépasse la fin du guide.")
                 else:
-                    st.caption(f"{jours_fiche // 7} SA révolues.")
+                    st.caption(f"Lecture complémentaire · {jours_fiche // 7} SA révolues.")
                     st.text(fiche_semaine["title"])
                     st.text(fiche_semaine["body"])
 

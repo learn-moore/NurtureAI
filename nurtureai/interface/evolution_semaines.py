@@ -1,4 +1,4 @@
-"""Composant de lecture des semaines. Prévisualisation indépendante avant publication."""
+"""Composant de lecture des semaines. Guide intégré et aperçu indépendant."""
 from base64 import b64encode
 
 import streamlit as st
@@ -46,16 +46,23 @@ def navigation(serie, semaine, jours_sa):
                       index=semaine, format_func=lambda n: f"{n} SA", key=cle)
     position = options.index(sa)
     with st.container(horizontal=True, vertical_alignment="center"):
-        st.button("Précédente", icon=":material/arrow_back:", disabled=position == 0,
+        st.button("Précédente", disabled=position == 0,
                   on_click=_choisir, args=(cle, options[max(0, position - 1)]))
-        st.caption(f"{position + 1} / {len(options)}")
-        st.button("Suivante", icon=":material/arrow_forward:", icon_position="right",
+        st.button("Suivante",
                   disabled=position == len(options) - 1,
                   on_click=_choisir, args=(cle, options[min(len(options) - 1, position + 1)]))
     return sa
 
 
 def afficher_evolution(serie, jours_sa=None):
+    st.html("""<style>
+        .st-key-comparatif_semaine {
+            padding: 1rem; border-radius: 16px; background: #DCEBE3; color: #1F3D33;
+        }
+        .st-key-comparatif_semaine :is(p, strong, label, [data-testid="stMetricValue"]) {
+            color: #1F3D33;
+        }
+    </style>""")
     actuelle = situer_semaine(serie, jours_sa)
     semaine = actuelle["week_sa"] if actuelle else 0
     if jours_sa is not None and actuelle is None:
@@ -63,6 +70,9 @@ def afficher_evolution(serie, jours_sa=None):
     elif actuelle:
         st.caption(f"Repère estimé du parcours · {semaine} SA + {jours_sa % 7} j")
     sa = navigation(serie, semaine, jours_sa)
+    if actuelle and sa != semaine:
+        st.button(f"Revenir à ma semaine · {semaine} SA", icon=":material/today:",
+                  on_click=_choisir, args=(f"evolution_sa_{jours_sa}", semaine))
     fiche = serie["fiches"][sa]
     with st.container(border=True):
         periode = "Borne du guide" if sa == 42 else f"Du jour {sa * 7} au jour {sa * 7 + 6}"
@@ -105,14 +115,6 @@ def afficher_evolution(serie, jours_sa=None):
 
 if __name__ == "__main__":
     st.set_page_config(page_title="NurtureAI · Relecture des semaines")
-    st.html("""<style>
-        .st-key-comparatif_semaine {
-            padding: 1rem; border-radius: 16px; background: #DCEBE3; color: #1F3D33;
-        }
-        .st-key-comparatif_semaine :is(p, strong, label, [data-testid="stMetricValue"]) {
-            color: #1F3D33;
-        }
-    </style>""")
     bandeau_apercu()
     st.title("Le développement semaine par semaine")
     st.caption("Aperçu éditorial · Version de travail du lot D")

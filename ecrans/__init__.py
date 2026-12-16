@@ -11,3 +11,9 @@ def ecran_du_parcours(parcours):
     if parcours.type == "pregnancy":
         return "Grossesse en cours"
     return "Projet de conception"
+
+
+def grossesse_active_du_profil(profil):
+    """La datation est facultative, seul le parcours actif donne accès au guide."""
+    return next((p for p in profil.journeys
+                 if p.id == profil.active_journey_id and p.type == "pregnancy"), None)

@@ -24,7 +24,7 @@ from nurtureai.modeles import (
 from nurtureai.stockage.persistance import exporter_profil, importer_profil, lire_export, sauvegarde_automatique_necessaire, etat_ecriture_transition
 from nurtureai.stockage.stockage_navigateur import afficher_stockage_navigateur, lire_sauvegarde_initiale
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
-from ecrans import LIBELLES_PARCOURS
+from ecrans import LIBELLES_PARCOURS, grossesse_active_du_profil
 
 
 def afficher_pied_de_page() -> None:
@@ -42,24 +42,25 @@ def afficher_pied_de_page() -> None:
         )
 
 
-page = st.navigation(
-    [
-        st.Page("ecrans/accueil.py", title="Accueil", default=True),
-        st.Page("ecrans/mon_suivi.py", title="Mon suivi"),
-        st.Page(
-            "ecrans/page_calendrier.py",
-            title="Calendrier",
-            url_path="calendrier",
-        ),
-        st.Page("ecrans/page_assistant.py", title="Assistant", url_path="assistant"),
-        st.Page("ecrans/mes_rendez_vous.py", title="Mes rendez-vous"),
-        st.Page("ecrans/outils_simulation.py", title="Outils de simulation", icon=":material/calculate:"),
-    ],
-)
+def navigation(acces_guide=False):
+    return st.navigation(
+        [
+            st.Page("ecrans/accueil.py", title="Accueil", default=True),
+            st.Page("ecrans/mon_suivi.py", title="Mon suivi"),
+            st.Page("ecrans/evolution.py", title="Bébé semaine par semaine", url_path="evolution",
+                    icon=":material/child_care:", visibility="visible" if acces_guide else "hidden"),
+            st.Page(
+                "ecrans/page_calendrier.py",
+                title="Calendrier",
+                url_path="calendrier",
+            ),
+            st.Page("ecrans/page_assistant.py", title="Assistant", url_path="assistant"),
+            st.Page("ecrans/mes_rendez_vous.py", title="Mes rendez-vous"),
+            st.Page("ecrans/outils_simulation.py", title="Outils de simulation", icon=":material/calculate:"),
+        ],
+    )
 
-st.title("NurtureAI")
-st.write("Votre compagnon d'information sur la conception et la grossesse.")
-
+entete = st.container()
 with st.expander("À propos de NurtureAI"):
     st.caption("Version de démonstration V2 · Prototype pédagogique.")
 
@@ -90,6 +91,8 @@ if "profil" not in st.session_state:
     lecture_initiale = lire_sauvegarde_initiale()
 
     if lecture_initiale is None:
+        # Conserver la route demandée pendant la lecture asynchrone du navigateur.
+        navigation()
         st.info("Lecture de votre sauvegarde locale…")
         afficher_pied_de_page()
         st.stop()
@@ -131,6 +134,13 @@ if "profil" not in st.session_state:
         st.session_state["mode_temporaire"] = True
 
 initialiser_session()
+
+acces_guide = grossesse_active_du_profil(st.session_state["profil"]) is not None
+page = navigation(acces_guide)
+
+if page.url_path != "evolution":
+    entete.title("NurtureAI")
+    entete.write("Votre compagnon d'information sur la conception et la grossesse.")
 
 transition = st.session_state.get("transition_en_attente")
 
