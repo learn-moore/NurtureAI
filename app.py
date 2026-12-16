@@ -61,7 +61,7 @@ def navigation(acces_guide=False):
 
 entete = st.container()
 with st.expander("À propos de NurtureAI"):
-    st.caption("Version de démonstration V2 · Prototype pédagogique.")
+    st.caption("Version de démonstration V2.1 · Prototype pédagogique.")
 
     st.markdown(
         "**Calculs.** Les repères de conception sont estimés à partir des dates et durées saisies. Les repères de grossesse utilisent "

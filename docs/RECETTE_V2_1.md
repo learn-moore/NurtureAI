@@ -11,8 +11,8 @@ Une seule publication V2.1 sur `main` après validation. Les lots A à G organis
 | C · Documents privés | Intégré sur la branche | V2X-11 et V2X-12. Contrôle en session, fournisseur simulé. |
 | D · Semaines de grossesse | [43 fiches intégrées](../donnees/revues/EVOLUTION_SEMAINES.md), accès réservé à une grossesse active | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
 | E · Ergonomie et aide | Repères et aide vérifiés dans Chrome, y compris à 320 px. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
-| F · Documentation et laboratoires | [README](../README.md), [schéma](ASSISTANT_V2_1.md) et [commande locale](../laboratoires/README.md) intégrés | V2X-22. Dans le README, une section par fonctionnalité et schéma RAG intégré à la section Assistant. Contrôler le rendu GitHub et les commandes. |
-| G · Intégration et publication | À venir | Recette transversale, validation du candidat et contrôle de la version publiée. |
+| F · Documentation et laboratoires | [README](../README.md), [schéma](ASSISTANT_V2_1.md) et [commande locale](../laboratoires/README.md) intégrés | V2X-22. Les deux vues RAG et le lien des laboratoires figurent dans le README rendu sur GitHub. |
+| G · Intégration et publication | [Recette locale effectuée](#recette-intégrée-et-publication) | Réserves de diffusion, CI du dernier commit, décision de publication et contrôle hébergé. |
 
 ### A · Recette consolidée de l’assistant du 15 décembre 2026
 
@@ -943,6 +943,79 @@ Conserver ce contrôle en laboratoire. Comparer à règles constantes une vérif
 
 ## Recette intégrée et publication
 
-Le porteur du projet décidera de la publication après validation des lots A à F et de la recette locale du candidat intégré. Celle-ci inclura la suite automatisée, les scénarios transversaux en navigateur et les essais Groq réels du lot Assistant documentaire.
+### Lot G · 16 décembre 2026
 
-Après mise en ligne, relever le commit déployé. Avec un profil fictif vierge, vérifier l’accueil, le choix de parcours et la restauration après rechargement. Ouvrir une fiche depuis le calendrier et vérifier une réponse documentaire citée avec une configuration Groq valide. Consigner les résultats et le commit effectivement vérifié.
+**Décision proposée.** Recette technique locale concluante. La publication sur `main` reste en attente de la revue des réserves et de l’accord du porteur. Aucun tag créé. Les contrôles hébergés restent à faire après la mise en ligne.
+
+| Contrôle | Résultat et périmètre |
+| --- | --- |
+| Référence distante | `main` à `94f6800`, ancêtre de `v2-1` à `0ec8b47`. Les 67 commits de différence constituent un seul candidat. Aucun tag distant `v2.1.0` au contrôle. |
+| Intégration continue | [GitHub Actions sur 0ec8b47](https://github.com/learn-moore/NurtureAI/actions/runs/49920954068) réussie. Présence du SVG, du flux vertical et du lien des laboratoires dans le README rendu sur GitHub. |
+| Régression locale | 1 583 tests réussis dans le dépôt, puis 1 583 sur une copie de l’archive Git avec le libellé V2.1 et le nettoyage de fin de fichier. Même environnement virtuel, sans secret copié dans l’archive. `pip check` sans conflit. Les deux exécutions couvrent la même suite. |
+| Compatibilité V2 | Profil fictif exporté avec le code de `94f6800`, importé, réexporté et relu avec la V2.1. Identité du parcours, datation à 20 SA le jour du test, rendez-vous du 17 décembre et notes conservés. |
+| Corpus et laboratoires | Comparaison locale des 174 questions, 143 avec passages attendus retrouvés. Les cas sans preuve restent distincts des cas documentés. Les scénarios simulés couvrent citation invalide, panne et verdict invalide. |
+| Documentation | Contrôle des liens internes des deux README, du guide, de la recette et de la fiche technique. SVG analysé et rendu Graphviz revu au lot F. |
+
+### Parcours croisés dans Chrome
+
+Serveur local sur la copie isolée, profils temporaires fictifs, écran de 1 440 px et largeur mobile simulée de 390 px. Les essais mobiles ne couvrent pas un téléphone physique.
+
+1. **Accès au guide.** En accès direct à `/evolution`, retour à l’accueil sans parcours puis en conception. La lecture initiale a parfois demandé plusieurs secondes. Dans un autre profil, création d’une grossesse, restauration après actualisation, navigation de 0 à 1 SA sans datation. Consultation du simulateur d’ovulation.
+2. **Rendez-vous.** Une fiche sans date et une fiche datée dans le même parcours. Après validation de la saisie de date, la fiche du 17 décembre apparaît dans le calendrier. À 390 px, clic sur la case du jour, vérification de la note fictive et ouverture de la même fiche dans Mes rendez-vous.
+3. **Documents privés.** Dépôt simultané des six fichiers de [test](../tests/fixtures/). Deux fichiers thématiques retenus (MD et XLS), quatre sans extrait admissible. Aucun extrait actif avant validation. Après saisie de provenance et activation, l’aperçu indique le fichier Markdown, la ligne et le passage fictif. Le retrait annule cet aperçu. Après actualisation, la bibliothèque est vide. Aucun document privé envoyé.
+4. **Urgence explicite.** Message de sécurité local et absence de bouton d’envoi. Les demandes personnelles, les refus de clé, les échecs de contrôle et les incohérences d’aperçu sont également couverts par la suite automatisée.
+
+### Cinq cas Groq réels sur le candidat
+
+Exécution autorisée via `executer_apercu_assistant`, avec le corpus public actif uniquement, la classification normale et `openai/gpt-oss-20b`. Les [questions fictives](../laboratoires/couverture_paires.py) ont été présentées à la chaîne de l’application. Les cinq résultats finaux concordent avec les critères du lot A.
+
+| Cas | Observation | Statut final | Sources |
+| --- | --- | --- | ---: |
+| T01 | Numéro et coût du service restitués, distinction avec le coût de l’appel | Complète | 1 |
+| T02 | Numéro conservé, horaires du dimanche signalés manquants | Partielle | 1 |
+| T03 | Modèle du carnet et page imprimée conformes à l’extrait | Complète | 1 |
+| T04 | Modèle conservé, prix non confirmé | Partielle | 1 |
+| P10A | Aucune conclusion sur la présence dans le même chapitre | Information insuffisante | 0 |
+
+**Incidents.** Les quatre premiers cas ont chacun demandé trois appels. Pour P10A, le premier essai a rencontré la limite de quota et le deuxième une interruption de génération. Aucune réponse partielle issue de ces incidents n’a été affichée. Après reprise manuelle, le troisième essai a produit l’abstention attendue sans audit. Au total, 18 appels tentés, reprises comprises. Ces essais ne garantissent pas la répétabilité des générations.
+
+### Avant la bascule
+
+- Relire les [limites de la série illustrée](../donnees/revues/EVOLUTION_SEMAINES.md#origine-et-limites). Confirmer la base de réutilisation des longueurs et la cohérence des repères avant diffusion. La validation graphique et les tests techniques ne valent pas validation clinique.
+- Décider si la démo conserve un secret Groq serveur ou repose sur les clés personnelles. Contrôler la configuration de l’hébergement et la présence de `xlrd` et `markdown-it-py` dans les dépendances. Aucun secret dans Git.
+- Pousser le lot G sur `v2-1`, relever son identifiant et attendre le succès de la CI **sur cet identifiant**. Vérifier un état de travail propre, puis actualiser les références. Si `main` a divergé ou si le candidat change, refaire les contrôles concernés.
+
+```bash
+git fetch origin --tags
+git status --short --branch
+git rev-parse HEAD origin/v2-1 origin/main
+git merge-base --is-ancestor origin/main origin/v2-1
+git diff --check origin/main...origin/v2-1
+git ls-remote --tags origin refs/tags/v2.1.0
+```
+
+Le contrôle d’ascendance doit réussir et la recherche du tag doit rester vide. Le porteur peut préparer la [comparaison GitHub](https://github.com/learn-moore/NurtureAI/compare/main...v2-1) sans déclencher le déploiement.
+
+### Publication unique après décision du porteur
+
+Streamlit suit `main`. Après validation seulement, créer une fusion identifiable. Vérifier que l’arbre de la fusion correspond exactement au candidat approuvé avant de pousser.
+
+```bash
+git switch main
+git pull --ff-only origin main
+git merge --no-ff origin/v2-1 -m "Publier NurtureAI V2.1"
+git diff --exit-code origin/v2-1 HEAD && git push origin main
+```
+
+### Contrôle hébergé et retour arrière
+
+Relever le commit effectivement déployé. Avec des données fictives, vérifier le bandeau V2.1 dans « À propos », une restauration après rechargement, les restrictions du guide, un rendez-vous depuis le calendrier, le lot de six fichiers et la disparition des extraits après actualisation. Vérifier une réponse citée uniquement avec une configuration et un envoi autorisés pour cet environnement.
+
+| À renseigner après publication | Valeur |
+| --- | --- |
+| Commit de fusion, date et URL | En attente |
+| Contrôle hébergé et incidents | En attente |
+| Décision de maintien ou retour arrière | En attente |
+| Tag de la version validée | En attente |
+
+Si la recette hébergée réussit, créer le tag annoté `v2.1.0` sur le commit de fusion vérifié et pousser ce seul tag. En cas de régression bloquante, confirmer le premier parent de la fusion et préparer une annulation avec `git revert -m 1 <commit-de-fusion>` sur une branche dédiée. Tester et faire valider le correctif avant de le publier. Ne pas réécrire l’historique de `main`.

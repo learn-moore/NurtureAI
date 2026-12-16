@@ -150,4 +150,3 @@ else:
         " · [ASRM, convention illustrée et fenêtre de six jours]"
         "(https://doi.org/10.1016/j.fertnstert.2021.10.007)"
     )
-
