@@ -5,6 +5,8 @@ from pathlib import Path
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from nurtureai.interface.documents_prives import afficher_bibliotheque, afficher_provenance, bibliotheque
+from nurtureai.assistant.documents_prives import passages_actifs, rechercher_avec_documents
 from nurtureai.interface.cle_groq import MESSAGE_CLE_REFUSEE, lire_cle_groq, afficher_attente, quotas_session
 from nurtureai.assistant.quota_groq import suivre_quota
 from nurtureai.assistant.corpus_documentaire import charger_corpus
@@ -54,7 +56,11 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
     La classification utilise le modèle fixe, puis la génération admissible utilise
     le modèle sélectionné. La confirmation d’envoi est gérée par l’appelant.
     """
-    resultats = rechercher_classement_filtre(apercu["question"], apercu["corpus"])
+    prives = passages_actifs(bibliotheque()) if apercu.get("prives") else ()
+    if prives != apercu.get("prives", ()):
+        raise ValueError("La sélection privée a changé.")
+    resultats = (rechercher_avec_documents(apercu["question"], apercu["corpus"], prives)
+                 if prives else rechercher_classement_filtre(apercu["question"], apercu["corpus"]))
     messages_attendus = preparer_messages(
         apercu["question"],
         resultats,
@@ -96,6 +102,7 @@ def afficher_assistant():
         "L’envoi à Groq demande une confirmation distincte."
     )
 
+    afficher_bibliotheque()
     dernier_modele = st.session_state.get("assistant_dernier_modele")
     if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
         st.session_state["assistant_modele"] = (
@@ -160,7 +167,9 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     if renouveler_apercu:
         try:
             corpus = charger_corpus(CHEMIN_CORPUS)
-            resultats = rechercher_classement_filtre(question, corpus)
+            prives = passages_actifs(bibliotheque())
+            resultats = (rechercher_avec_documents(question, corpus, prives)
+                         if prives else rechercher_classement_filtre(question, corpus))
             messages = preparer_messages(
                 question,
                 resultats,
@@ -180,6 +189,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             "question": question.strip(),
             "messages": messages,
             "corpus": corpus,
+            "prives": prives,
             "consignes_audit": AUDIT,
             "consignes_classification": CONSIGNES_ORIENTATION_MIXTE,
             "modele": modele,
@@ -202,6 +212,15 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         effacer_apercu_assistant()
         return
 
+    ids_prives = []
+    if apercu.get("prives"):
+        documents = json.loads(apercu["messages"][1]["content"])["documents"]
+        ids_prives = [d["id"] for d in documents if d["id"].startswith("prive_")]
+    if ids_prives:
+        st.warning("Votre accord autorise aussi l’envoi à Groq des extraits privés ci-dessous. "
+                   "Le nom du fichier, son emplacement et la provenance saisie restent dans la session.")
+        for identifiant in ids_prives:
+            afficher_provenance(identifiant)
     with st.expander("Voir l’aperçu technique"):
         st.caption(
             "Documents proposés par la recherche locale. Leur présence ne garantit pas qu’ils répondent à la question. "
@@ -274,6 +293,8 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
                     cle_api=cle,
                     modele_selectionne=modele,
                 )
+                if ids_prives:
+                    resultat["contexte_prive"] = True
         except ValueError:
             st.error(
                 "La demande ne peut pas être envoyée. Saisissez à nouveau votre question pour réessayer."
@@ -340,7 +361,10 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
                 st.info("Réponse partielle. Certaines précisions n’ont pas pu être confirmées.")
         else:
             st.caption(f"Statut : {resultat['statut']}")
-        st.markdown(reponse, unsafe_allow_html=False)
+        if resultat.get("contexte_prive"):
+            st.text(reponse)
+        else:
+            st.markdown(reponse, unsafe_allow_html=False)
 
         for manque in resultat.get("manques", ()):
             st.text(f"Précision non confirmée · {manque}")
@@ -349,6 +373,10 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
             with st.container(border=True):
                 st.markdown("**Sources documentaires**")
                 for numero, source in enumerate(sources, start=1):
+                    if source["id"].startswith("prive_"):
+                        st.markdown(f"**{numero}. Document privé · contenu non vérifié par NurtureAI**")
+                        afficher_provenance(source["id"])
+                        continue
                     st.link_button(
                         f"{numero}. {source['title']}",
                         source["url"],
@@ -362,7 +390,8 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
                     st.caption(attribution)
                     if "reuse_notice" in source:
                         st.caption(source["reuse_notice"])
-                st.caption("Les liens permettent de vérifier les affirmations de la réponse.")
+                if any(s["url"] for s in sources):
+                    st.caption("Les liens permettent de vérifier les affirmations de la réponse.")
 
 
 def effacer_apercu_rendez_vous(identifiant):

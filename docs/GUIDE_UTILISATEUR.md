@@ -6,6 +6,16 @@
 
 **Poser une question.** Dans Assistant, posez une question générale sans donnée personnelle. Lisez les extraits de l’aperçu avant d’autoriser l’envoi à Groq. Votre accord couvre jusqu’à quatre appels à Groq pour orienter la question, générer la réponse puis vérifier les affirmations et les demandes oubliées. Le quatrième appel éventuel répète uniquement le contrôle sur les mêmes données si son format est invalide ou incohérent et que le quota le permet. Une réponse partielle indique les limites du contrôle. Vous pouvez signaler une réponse incomplète en choisissant un thème et un motif. Ce retour reste dans la session. Consultez les sources et adressez-vous à un professionnel pour votre situation personnelle.
 
+### Utiliser mes documents dans l’assistant
+
+1. Ouvrez **Assistant → Mes documents**. Déposez jusqu’à huit fichiers de 5 Mo chacun. Les formats acceptés sont PDF avec texte, DOCX, PPTX, XLSX, XLS et Markdown UTF-8. Utilisez des documents généraux dont vous connaissez la provenance et les droits. Évitez les dossiers médicaux individuels.
+2. Lisez les passages proposés. L’analyse par mots-clés écarte certains contenus hors sujet ou sensibles. Elle peut aussi manquer des passages utiles. Vérifiez le contexte, les chiffres, la date et l’absence de données personnelles.
+3. Renseignez la provenance, cochez les extraits utiles et choisissez **Valider la sélection**. Posez ensuite votre question. L’import et la relecture fonctionnent sans clé Groq.
+4. Si la recherche retient un extrait privé, vérifiez son contenu avant d’autoriser l’envoi à Groq. Les sources de la réponse permettent de retrouver le passage dans votre fichier.
+5. Pour désactiver un extrait, décochez-le puis validez. **Retirer le document** efface tous ses passages de la bibliothèque. Les données déjà transmises à Groq ne peuvent pas être rappelées.
+
+La bibliothèque est propre à la session Streamlit. Elle disparaît lors d’une nouvelle session ou du remplacement du profil. Gardez vos originaux. Les sauvegardes et exports du profil ne contiennent pas cette bibliothèque.
+
 ### Obtenir une clé Groq
 
 1. Connectez-vous ou créez un compte sur la [console Groq](https://console.groq.com/keys).

@@ -73,6 +73,10 @@ with st.expander("À propos de NurtureAI"):
         "peut laisser passer des erreurs."
     )
     st.markdown(
+        "**Mes documents.** Dans Assistant, importez plusieurs fichiers et relisez les extraits avant de les "
+        "activer. La bibliothèque reste dans cette session et ne figure pas dans le profil sauvegardé."
+    )
+    st.markdown(
         "**Confidentialité.** Le profil est sauvegardé dans ce navigateur lorsque l’enregistrement réussit. En cas d’utilisation de l’IA, "
         "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. Dans le menu latéral, « Mes données » "
         "permet d’exporter le profil ou de l’effacer."

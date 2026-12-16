@@ -8,7 +8,7 @@ Une seule publication V2.1 sur `main` après validation. Les lots A à G organis
 | --- | --- | --- |
 | A · Assistant documentaire | Intégré et validé localement le 15 décembre 2026, cinq essais Groq réels. | [Flux intégré](ASSISTANT_V2_1.md) vérifié dans l’application. Préserver consentement, protections et citations. T01/T03 complets, T02/T04 partiels, P10A sans conclusion injustifiée. Tester les pannes et les demandes personnelles. |
 | B · Corpus | 40 passages dont COR-06 actif | Ajouts relus et traçables, couverture avant et après vérifiée. |
-| C · Documents privés | Extraction expérimentale | Import multiple, validation, isolement, citations et retrait vérifiés. |
+| C · Documents privés | Intégré sur la branche | V2X-11 et V2X-12. Contrôle en session, fournisseur simulé. |
 | D · Semaines de grossesse | Série complète à produire | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
 | E · Ergonomie et aide | Parcours validés localement sur `35319cc`. Compléments à vérifier en navigateur. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
 | F · Documentation et laboratoires | [Guide](GUIDE_UTILISATEUR.md) et [schéma](ASSISTANT_V2_1.md) disponibles | V2X-22. Dans le README, une section par fonctionnalité et schéma RAG intégré à la section Assistant. Contrôler le rendu GitHub et les commandes. |
@@ -89,6 +89,14 @@ Les interruptions sur DLC/DDM et P10A ont nécessité une reprise manuelle de l�
 **Rejeu réel avec GPT-OSS 20B.** Sur les restes, le premier audit a utilisé `rejette` au lieu de `rejetee`. La reprise a transmis exactement les mêmes affirmations et preuves. Le second verdict a rejeté les deux faits malgré leurs preuves. Résultat `information_insuffisante`, sans citation. La reprise technique fonctionne mais le faux rejet subsiste. Une requête restante sur 100. Température, DLC/DDM et P10A restent à rejouer avec cette version.
 
 **Contrôle manuel.** Ouvrir l’aperçu de l’assistant pour une question sur les restes au frigo, puis sur la déclaration papier. Vérifier la source, le texte et la date ou la version. Vérifier ensuite que les passages sur le froid ne donnent aucune durée de congélation. Annuler avant l’envoi.
+
+### C · Documents privés du 16 décembre 2026
+
+**V2X-11 et V2X-12.** Lancer `.venv/bin/python -m pytest -q tests/test_documents_prives.py`. Les fichiers fictifs vérifient les six lecteurs. Le scénario Streamlit dépose un lot Markdown contenant un fichier recevable, une copie et un fichier hors sujet. Il vérifie le refus sans provenance, la sélection d’un seul passage, le cloisonnement de deux sessions, le contenu envoyé après accord et la citation locale. Le retrait désactive la recherche et invalide l’aperçu. Le corpus partagé reste inchangé. Aucun envoi réel à Groq pendant cette recette.
+
+**Rejeu manuel.** Importer [le livret fictif](../tests/fixtures/document_prive.md) et [le classeur fictif](../tests/fixtures/document_prive.xls). Donner la provenance « Atelier fictif 2026 », puis activer uniquement le premier passage Markdown. Demander « Où se retrouvent les ateliers Azur du livret de grossesse ? ». Vérifier la salle Magnolia dans l’aperçu et l’absence du second passage. Retirer le document, vérifier la disparition de l’aperçu puis reposer la question. Aucune autorisation d’envoi nécessaire.
+
+**Limites.** Au plus huit fichiers de 5 Mo, 200 000 caractères et 60 passages proposés par fichier. Les lecteurs PDF et Office ont une limite de dix secondes par fichier. Aucun OCR. Les images, annotations et notes ne sont pas analysées. Les formules ne sont pas exécutées. Les formules XLSX sont écartées et les anciennes feuilles XLS peuvent exposer leurs valeurs enregistrées. Les mots-clés et motifs sensibles sont indicatifs. Contrôler aussi les limites de l’hébergement lors de la recette G.
 
 ### E · Repères et aide en application
 

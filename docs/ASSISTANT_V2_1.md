@@ -14,4 +14,12 @@ Le bleu désigne le traitement par l’application Streamlit. Le vert indique le
 6. L’audit utilise le modèle de génération sélectionné. Il reçoit la question initiale et chaque affirmation avec ses propres phrases justificatives. Il contrôle la fidélité, les demandes oubliées et les relations entre éléments. Un audit mal formé, incomplet ou dont la couverture contredit les manques peut être repris une seule fois à données identiques. La limite est de quatre appels par envoi. Un rejet valide, une panne ou un quota épuisé ne déclenchent aucune reprise. Si le second contrôle échoue, le brouillon reste masqué.
 7. L’application reconstruit les citations à partir des sources retenues. Elle signale une réponse partielle si un fait a été écarté ou si une précision reste sans preuve. Si rien ne peut être retenu, elle s’abstient sans citation. L’audit par le même modèle reste faillible. Le retour facultatif compte les motifs et les thèmes en session, sans transmettre la question.
 
+## Documents privés et provenance
+
+Les fichiers sont analysés sur le serveur Streamlit. Le texte des fichiers bureautiques et PDF est lu par un processus de courte durée, sans chemin fourni par l’utilisateur. Le Markdown UTF-8 est traité en mémoire. La recherche combine les passages autorisés du corpus commun et les seuls extraits activés dans la session, avant classement et limitation à trois résultats. Un extrait privé peut donc modifier l’ordre des sources proposées.
+
+Les identifiants privés aléatoires permettent de retrouver dans la session le fichier, le paragraphe, la page, le bloc, la diapositive ou la ligne du classeur. La provenance saisie, le nom du fichier et le nom de la feuille restent hors des messages Groq. Le texte d’un extrait peut lui-même contenir des informations identifiantes. Relire le contenu reste indispensable. Les mêmes contrôles de citations et de fidélité s’appliquent aux deux catégories de sources. Ils ne vérifient ni l’auteur ni l’exactitude médicale du document.
+
+Une modification de la sélection annule l’aperçu en cours et retire les échanges utilisant des documents privés. Les extraits ne rejoignent jamais le corpus partagé par ce parcours. Une éventuelle publication exige une revue éditoriale indépendante, avec la provenance et les droits de réutilisation.
+
 [Recette V2.1](RECETTE_V2_1.md) · [Interface actuelle](../nurtureai/interface/assistant.py) · [Coordination](../nurtureai/assistant/assistant_documentaire.py)

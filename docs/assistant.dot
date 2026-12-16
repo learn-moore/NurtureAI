@@ -4,7 +4,7 @@ digraph Assistant {
   edge [color="#496982" arrowsize=.65 fontname="Helvetica" fontsize=10 fontcolor="#425B70"]
   saisie [label="01   Question générale\nSaisie limitée, retrait des espaces"]
   urgence [label="02   Détection locale\nUrgence explicite ?"]
-  rag [label="03   Recherche RAG locale\nCorpus approuvé, classement filtré\nSélection et limitation des extraits"]
+  rag [label="03   Recherche RAG locale\nCorpus commun et extraits privés validés\nSélection et limitation des extraits"]
   accord [label="04   Aperçu et accord explicite\nQuestion, extraits, modèle et envois\nClé disponible et quota vérifié"]
   classer [label="05   Groq   /   Classer la question\nValider l’intention retournée" fillcolor="#CCEFE7" color="#4FAD98"]
   generer [label="06   Groq   /   Générer\nQuestion et extraits autorisés\nRéponse souple, preuves structurées" fillcolor="#CCEFE7" color="#4FAD98"]

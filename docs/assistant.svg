@@ -34,9 +34,9 @@
 <!-- rag -->
 <g id="node3" class="node">
 <title>rag</title>
-<path fill="#e9f3fe" stroke="#a1bcd6" d="M235.92,-616.46C235.92,-616.46 49.5,-616.46 49.5,-616.46 43.5,-616.46 37.5,-610.46 37.5,-604.46 37.5,-604.46 37.5,-572.93 37.5,-572.93 37.5,-566.93 43.5,-560.93 49.5,-560.93 49.5,-560.93 235.92,-560.93 235.92,-560.93 241.92,-560.93 247.92,-566.93 247.92,-572.93 247.92,-572.93 247.92,-604.46 247.92,-604.46 247.92,-610.46 241.92,-616.46 235.92,-616.46"/>
+<path fill="#e9f3fe" stroke="#a1bcd6" d="M252.8,-616.46C252.8,-616.46 32.62,-616.46 32.62,-616.46 26.62,-616.46 20.63,-610.46 20.63,-604.46 20.63,-604.46 20.63,-572.93 20.63,-572.93 20.63,-566.93 26.63,-560.93 32.63,-560.93 32.63,-560.93 252.8,-560.93 252.8,-560.93 258.8,-560.93 264.8,-566.93 264.8,-572.93 264.8,-572.93 264.8,-604.46 264.8,-604.46 264.8,-610.46 258.8,-616.46 252.8,-616.46"/>
 <text xml:space="preserve" text-anchor="middle" x="142.71" y="-596.42" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">03 &#160;&#160;Recherche RAG locale</text>
-<text xml:space="preserve" text-anchor="middle" x="142.71" y="-583.67" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Corpus approuvé, classement filtré</text>
+<text xml:space="preserve" text-anchor="middle" x="142.71" y="-583.67" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Corpus commun et extraits privés validés</text>
 <text xml:space="preserve" text-anchor="middle" x="142.71" y="-570.92" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Sélection et limitation des extraits</text>
 </g>
 <!-- urgence&#45;&gt;rag -->
@@ -77,15 +77,15 @@
 <!-- aucun -->
 <g id="node11" class="node">
 <title>aucun</title>
-<path fill="#fff1ef" stroke="#e6aca7" d="M385.55,-610.08C385.55,-610.08 313.88,-610.08 313.88,-610.08 307.88,-610.08 301.88,-604.08 301.88,-598.08 301.88,-598.08 301.88,-579.3 301.88,-579.3 301.88,-573.3 307.88,-567.3 313.88,-567.3 313.88,-567.3 385.55,-567.3 385.55,-567.3 391.55,-567.3 397.55,-573.3 397.55,-579.3 397.55,-579.3 397.55,-598.08 397.55,-598.08 397.55,-604.08 391.55,-610.08 385.55,-610.08"/>
-<text xml:space="preserve" text-anchor="middle" x="349.71" y="-590.04" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Aucun extrait</text>
-<text xml:space="preserve" text-anchor="middle" x="349.71" y="-577.29" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Arrêt local</text>
+<path fill="#fff1ef" stroke="#e6aca7" d="M401.55,-610.08C401.55,-610.08 329.88,-610.08 329.88,-610.08 323.88,-610.08 317.88,-604.08 317.88,-598.08 317.88,-598.08 317.88,-579.3 317.88,-579.3 317.88,-573.3 323.88,-567.3 329.88,-567.3 329.88,-567.3 401.55,-567.3 401.55,-567.3 407.55,-567.3 413.55,-573.3 413.55,-579.3 413.55,-579.3 413.55,-598.08 413.55,-598.08 413.55,-604.08 407.55,-610.08 401.55,-610.08"/>
+<text xml:space="preserve" text-anchor="middle" x="365.71" y="-590.04" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Aucun extrait</text>
+<text xml:space="preserve" text-anchor="middle" x="365.71" y="-577.29" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Arrêt local</text>
 </g>
 <!-- rag&#45;&gt;aucun -->
 <g id="edge11" class="edge">
 <title>rag&#45;&gt;aucun</title>
-<path fill="none" stroke="#496982" d="M248.23,-588.69C263.42,-588.69 278.61,-588.69 293.8,-588.69"/>
-<polygon fill="#496982" stroke="#496982" points="293.73,-590.97 300.23,-588.7 293.73,-586.42 293.73,-590.97"/>
+<path fill="none" stroke="#496982" d="M265.1,-588.69C280.05,-588.69 295,-588.69 309.95,-588.69"/>
+<polygon fill="#496982" stroke="#496982" points="309.75,-590.97 316.25,-588.7 309.75,-586.42 309.75,-590.97"/>
 </g>
 <!-- classer -->
 <g id="node5" class="node">
