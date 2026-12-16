@@ -22,6 +22,10 @@
     "pieces": [
       "EUR-Lex · Caractéristiques des pièces en euros",
       "https://eur-lex.europa.eu/FR/legal-content/summary/denominations-and-technical-specifications-of-euro-coins.html"
+    ],
+    "dpa": [
+      "NHS · Estimation de la date d’accouchement",
+      "https://www.nhs.uk/pregnancy/finding-out/due-date-calculator/"
     ]
   },
   "fiches": [
@@ -30,47 +34,71 @@
       "title": "Le point de départ",
       "body": "Le premier jour des dernières règles marque le début du décompte en SA. Il ne date pas la fécondation.",
       "reference": "ameli",
-      "measure": null
+      "measure": null,
+      "illustration": {
+        "file": "sa-0.svg",
+        "caption": "Le premier jour des dernières règles sert de point de départ."
+      }
     },
     {
       "week_sa": 1,
       "title": "Avant la conception",
       "body": "Le cycle se poursuit. Le moment de l’ovulation varie, même lorsque les cycles paraissent réguliers.",
       "reference": "ameli",
-      "measure": null
+      "measure": null,
+      "illustration": {
+        "file": "sa-1.svg",
+        "caption": "Le calendrier représente le cycle sans fixer la date de l’ovulation."
+      }
     },
     {
       "week_sa": 2,
       "title": "Une rencontre possible",
       "body": "Autour de l’ovulation, un ovocyte peut être fécondé. Le décalage entre le début des règles et la fécondation reste une estimation.",
       "reference": "ameli",
-      "measure": null
+      "measure": null,
+      "illustration": {
+        "file": "sa-2.svg",
+        "caption": "Un ovocyte et des spermatozoïdes, avant une éventuelle fécondation."
+      }
     },
     {
       "week_sa": 3,
       "title": "Les premières divisions",
-      "body": "Après la fécondation, la cellule initiale se divise. Le groupe de cellules chemine vers l’utérus.",
+      "body": "Dans les jours qui suivent la fécondation, la cellule initiale se divise plusieurs fois en chemin vers l’utérus. Autour de cette période, l’ensemble des cellules peut commencer à s’implanter dans la muqueuse utérine.",
       "reference": "developpement",
-      "measure": null
+      "measure": null,
+      "illustration": {
+        "file": "sa-3.svg",
+        "caption": "Deux, quatre puis huit cellules. Le schéma retrace les premières divisions sans fixer leur date à 3 SA."
+      }
     },
     {
       "week_sa": 4,
       "title": "L’implantation",
       "body": "Au début de la grossesse, le groupe de cellules s’ancre dans la muqueuse de l’utérus.",
       "reference": "developpement",
-      "measure": null
+      "measure": null,
+      "illustration": {
+        "file": "sa-4.svg",
+        "caption": "Le groupe de cellules au contact de la muqueuse utérine."
+      }
     },
     {
       "week_sa": 5,
       "title": "Des cellules spécialisées",
       "body": "Les cellules de l’embryon se différencient. Certaines participent à la formation du système nerveux.",
       "reference": "developpement",
-      "measure": null
+      "measure": null,
+      "illustration": {
+        "file": "sa-5.svg",
+        "caption": "Vue agrandie et simplifiée des cellules qui se différencient."
+      }
     },
     {
       "week_sa": 6,
-      "title": "Les bourgeons des membres",
-      "body": "De petits bourgeons se dessinent là où se développeront les bras et les jambes.",
+      "title": "Les membres se dessinent",
+      "body": "Sur les côtés de l’embryon apparaissent de petits reliefs. Ces bourgeons sont les premières ébauches des bras et des jambes.",
       "reference": "developpement",
       "measure": {
         "length_mm": 4,
@@ -82,6 +110,10 @@
           "dimension": "diamètre",
           "mm": 4.0
         }
+      },
+      "illustration": {
+        "file": "sa-6.svg",
+        "caption": "Les deux petits reliefs sur le côté de l’embryon représentent les membres en formation. À droite, une perle."
       }
     },
     {
@@ -99,6 +131,10 @@
           "dimension": "diamètre",
           "mm": 11.0
         }
+      },
+      "illustration": {
+        "file": "sa-7.svg",
+        "caption": "Les contours de l’œil et de l’oreille se dessinent. À droite, un bouton de chemise. Le trait indique la dimension comparée (diamètre)."
       }
     },
     {
@@ -116,12 +152,16 @@
           "dimension": "diamètre",
           "mm": 16.25
         }
+      },
+      "illustration": {
+        "file": "sa-8.svg",
+        "caption": "Les extrémités des membres s’élargissent. À droite, une pièce de 1 centime. Le trait indique la dimension comparée (diamètre)."
       }
     },
     {
       "week_sa": 9,
-      "title": "Les articulations",
-      "body": "Les bras se précisent et les coudes se dessinent.",
+      "title": "Les bras se replient",
+      "body": "Les bras s’allongent et les coudes se dessinent. La main se rapproche du visage lorsque le bras se replie.",
       "reference": "developpement",
       "measure": {
         "length_mm": 23,
@@ -133,6 +173,10 @@
           "dimension": "diamètre",
           "mm": 23.25
         }
+      },
+      "illustration": {
+        "file": "sa-9.svg",
+        "caption": "Profil simplifié avec le coude fléchi. À droite, une pièce de 1 euro."
       }
     },
     {
@@ -150,6 +194,10 @@
           "dimension": "longueur",
           "mm": 30.0
         }
+      },
+      "illustration": {
+        "file": "sa-10.svg",
+        "caption": "Les paupières sont figurées par un trait courbe. À droite, un petit trombone. Le trait indique la dimension comparée (longueur)."
       }
     },
     {
@@ -167,6 +215,10 @@
           "dimension": "diamètre",
           "mm": 40.0
         }
+      },
+      "illustration": {
+        "file": "sa-11.svg",
+        "caption": "À droite, une balle de tennis de table. Le trait indique la dimension comparée (diamètre)."
       }
     },
     {
@@ -184,6 +236,10 @@
           "dimension": "petit côté",
           "mm": 54.0
         }
+      },
+      "illustration": {
+        "file": "sa-12.svg",
+        "caption": "À droite, une carte bancaire. Le trait indique la dimension comparée (petit côté)."
       }
     },
     {
@@ -201,6 +257,10 @@
           "dimension": "côté",
           "mm": 76.0
         }
+      },
+      "illustration": {
+        "file": "sa-13.svg",
+        "caption": "Le médaillon montre le bout d’un doigt et son ongle. À droite, une note adhésive carrée. Le trait indique la dimension comparée (côté)."
       }
     },
     {
@@ -218,6 +278,10 @@
           "dimension": "grand côté",
           "mm": 86.0
         }
+      },
+      "illustration": {
+        "file": "sa-14.svg",
+        "caption": "À droite, une carte bancaire. Le trait indique la dimension comparée (grand côté)."
       }
     },
     {
@@ -235,6 +299,10 @@
           "dimension": "côté",
           "mm": 100.0
         }
+      },
+      "illustration": {
+        "file": "sa-15.svg",
+        "caption": "À droite, un dessous de verre carré. Le trait indique la dimension comparée (côté)."
       }
     },
     {
@@ -252,6 +320,10 @@
           "dimension": "longueur",
           "mm": 115.0
         }
+      },
+      "illustration": {
+        "file": "sa-16.svg",
+        "caption": "À droite, une petite cuillère. Le trait indique la dimension comparée (longueur)."
       }
     },
     {
@@ -269,6 +341,10 @@
           "dimension": "longueur",
           "mm": 130.0
         }
+      },
+      "illustration": {
+        "file": "sa-17.svg",
+        "caption": "La main se rapproche du visage. À droite, un stylo. Le trait indique la dimension comparée (longueur)."
       }
     },
     {
@@ -286,6 +362,10 @@
           "dimension": "côté",
           "mm": 140.0
         }
+      },
+      "illustration": {
+        "file": "sa-18.svg",
+        "caption": "Le bras et la jambe se déplient. À droite, une enveloppe carrée. Le trait indique la dimension comparée (côté)."
       }
     },
     {
@@ -303,12 +383,16 @@
           "dimension": "graduation",
           "mm": 150.0
         }
+      },
+      "illustration": {
+        "file": "sa-19.svg",
+        "caption": "Les courbes évoquent les sons. À droite, une règle d’écolier. Le trait indique la dimension comparée (graduation)."
       }
     },
     {
       "week_sa": 20,
-      "title": "Les mouvements perceptibles",
-      "body": "Certaines personnes décrivent de petits frôlements. Le moment où les mouvements deviennent perceptibles varie.",
+      "title": "Les premiers mouvements ressentis",
+      "body": "Le bébé bouge déjà depuis un moment. Les premiers mouvements perçus peuvent ressembler à de légers frôlements. Le moment où on les ressent varie d’une grossesse à l’autre.",
       "reference": "developpement",
       "measure": {
         "length_mm": 255,
@@ -320,6 +404,10 @@
           "dimension": "diamètre",
           "mm": 255.0
         }
+      },
+      "illustration": {
+        "file": "sa-20.svg",
+        "caption": "Les traits près du pied évoquent le mouvement. À droite, une assiette plate."
       }
     },
     {
@@ -337,6 +425,10 @@
           "dimension": "diamètre",
           "mm": 260.0
         }
+      },
+      "illustration": {
+        "file": "sa-21.svg",
+        "caption": "À droite, un moule à tarte. Le trait indique la dimension comparée (diamètre)."
       }
     },
     {
@@ -354,6 +446,10 @@
           "dimension": "diamètre",
           "mm": 280.0
         }
+      },
+      "illustration": {
+        "file": "sa-22.svg",
+        "caption": "À droite, une poêle. Le trait indique la dimension comparée (diamètre)."
       }
     },
     {
@@ -371,6 +467,10 @@
           "dimension": "largeur",
           "mm": 290.0
         }
+      },
+      "illustration": {
+        "file": "sa-23.svg",
+        "caption": "À droite, un classeur. Le trait indique la dimension comparée (largeur)."
       }
     },
     {
@@ -388,6 +488,10 @@
           "dimension": "grand côté",
           "mm": 297.0
         }
+      },
+      "illustration": {
+        "file": "sa-24.svg",
+        "caption": "À droite, une feuille a4. Le trait indique la dimension comparée (grand côté)."
       }
     },
     {
@@ -405,6 +509,10 @@
           "dimension": "diamètre",
           "mm": 350.0
         }
+      },
+      "illustration": {
+        "file": "sa-25.svg",
+        "caption": "À droite, un set de table rond. Le trait indique la dimension comparée (diamètre)."
       }
     },
     {
@@ -422,6 +530,10 @@
           "dimension": "longueur",
           "mm": 360.0
         }
+      },
+      "illustration": {
+        "file": "sa-26.svg",
+        "caption": "Le médaillon agrandit les lignes du bout du doigt. À droite, un plat à gratin. Le trait indique la dimension comparée (longueur)."
       }
     },
     {
@@ -439,6 +551,10 @@
           "dimension": "côté",
           "mm": 370.0
         }
+      },
+      "illustration": {
+        "file": "sa-27.svg",
+        "caption": "À droite, un petit coussin carré. Le trait indique la dimension comparée (côté)."
       }
     },
     {
@@ -456,6 +572,10 @@
           "dimension": "longueur",
           "mm": 380.0
         }
+      },
+      "illustration": {
+        "file": "sa-28.svg",
+        "caption": "L’œil est représenté ouvert. À droite, un plateau. Le trait indique la dimension comparée (longueur)."
       }
     },
     {
@@ -473,6 +593,10 @@
           "dimension": "largeur",
           "mm": 390.0
         }
+      },
+      "illustration": {
+        "file": "sa-29.svg",
+        "caption": "À droite, un cintre. Le trait indique la dimension comparée (largeur)."
       }
     },
     {
@@ -490,6 +614,10 @@
           "dimension": "côté",
           "mm": 400.0
         }
+      },
+      "illustration": {
+        "file": "sa-30.svg",
+        "caption": "À droite, une housse de coussin. Le trait indique la dimension comparée (côté)."
       }
     },
     {
@@ -507,12 +635,16 @@
           "dimension": "longueur",
           "mm": 410.0
         }
+      },
+      "illustration": {
+        "file": "sa-31.svg",
+        "caption": "À droite, une planche à découper. Le trait indique la dimension comparée (longueur)."
       }
     },
     {
       "week_sa": 32,
       "title": "Les mouvements respiratoires",
-      "body": "Des mouvements rythmiques du thorax préparent la respiration. Les poumons poursuivent leur maturation.",
+      "body": "Le thorax du bébé effectue des mouvements rythmiques qui préparent la respiration après la naissance. Les poumons poursuivent leur maturation.",
       "reference": "developpement",
       "measure": {
         "length_mm": 425,
@@ -524,6 +656,10 @@
           "dimension": "grand côté",
           "mm": 420.0
         }
+      },
+      "illustration": {
+        "file": "sa-32.svg",
+        "caption": "Le bébé est représenté en entier, jambes repliées. Le médaillon montre les poumons et le mouvement du diaphragme. Le grand côté de la feuille A3 est comparé à la longueur tête-talons."
       }
     },
     {
@@ -541,6 +677,10 @@
           "dimension": "largeur",
           "mm": 440.0
         }
+      },
+      "illustration": {
+        "file": "sa-33.svg",
+        "caption": "À droite, un clavier de bureau. Le trait indique la dimension comparée (largeur)."
       }
     },
     {
@@ -558,6 +698,10 @@
           "dimension": "côté",
           "mm": 450.0
         }
+      },
+      "illustration": {
+        "file": "sa-34.svg",
+        "caption": "À droite, une serviette de table carrée. Le trait indique la dimension comparée (côté)."
       }
     },
     {
@@ -575,6 +719,10 @@
           "dimension": "grand côté",
           "mm": 460.0
         }
+      },
+      "illustration": {
+        "file": "sa-35.svg",
+        "caption": "Les yeux fermés évoquent un moment de sommeil. À droite, un plateau rectangulaire. Le trait indique la dimension comparée (grand côté)."
       }
     },
     {
@@ -592,6 +740,10 @@
           "dimension": "largeur",
           "mm": 480.0
         }
+      },
+      "illustration": {
+        "file": "sa-36.svg",
+        "caption": "À droite, un tapis de bureau. Le trait indique la dimension comparée (largeur)."
       }
     },
     {
@@ -609,6 +761,10 @@
           "dimension": "largeur",
           "mm": 490.0
         }
+      },
+      "illustration": {
+        "file": "sa-37.svg",
+        "caption": "À droite, une étagère. Le trait indique la dimension comparée (largeur)."
       }
     },
     {
@@ -626,6 +782,10 @@
           "dimension": "longueur",
           "mm": 500.0
         }
+      },
+      "illustration": {
+        "file": "sa-38.svg",
+        "caption": "À droite, un demi-mètre de ruban. Le trait indique la dimension comparée (longueur)."
       }
     },
     {
@@ -643,13 +803,17 @@
           "dimension": "graduation",
           "mm": 500.0
         }
+      },
+      "illustration": {
+        "file": "sa-39.svg",
+        "caption": "Un détail montre l’ongle au bout du doigt. À droite, une règle de 50 cm. Le trait indique la dimension comparée (graduation)."
       }
     },
     {
       "week_sa": 40,
-      "title": "Une date estimée",
-      "body": "Une date prévue d’accouchement reste un repère. La durée retenue pour le calcul dépend de la convention enregistrée.",
-      "reference": "ameli",
+      "title": "À l’approche de la naissance",
+      "body": "Les ongles peuvent dépasser le bout des doigts. Une grande partie du fin duvet qui recouvrait la peau a disparu. La date prévue d’accouchement reste une estimation.",
+      "reference": "developpement",
       "measure": {
         "length_mm": 510,
         "axis": "tete_talons",
@@ -660,6 +824,10 @@
           "dimension": "côté",
           "mm": 510.0
         }
+      },
+      "illustration": {
+        "file": "sa-40.svg",
+        "caption": "Une position repliée possible, sans indication sur la présentation du bébé. À droite, un oreiller carré."
       }
     },
     {
@@ -677,6 +845,10 @@
           "dimension": "côté",
           "mm": 520.0
         }
+      },
+      "illustration": {
+        "file": "sa-41.svg",
+        "caption": "À droite, un foulard carré. Le trait indique la dimension comparée (côté)."
       }
     },
     {
@@ -684,7 +856,11 @@
       "title": "La limite du guide",
       "body": "À 42 SA commence le terme dépassé selon le CNGOF. Le guide s’arrête ici. Pour votre suivi, référez-vous aux consignes de votre maternité.",
       "reference": "terme",
-      "measure": null
+      "measure": null,
+      "illustration": {
+        "file": "sa-42.svg",
+        "caption": "Fin du guide à 42 SA."
+      }
     }
   ]
 }

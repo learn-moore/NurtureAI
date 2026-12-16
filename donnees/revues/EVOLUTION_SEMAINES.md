@@ -2,6 +2,30 @@
 
 **Revue du 16 décembre 2026.** [Série candidate](../candidats/evolution_semaines.json) pour relecture. Les fiches en production à 9, 20, 24 et 32 SA conservent leurs contenus et leurs attributions. Les textes proposés décrivent des phénomènes progressifs autour de chaque période. Ils ne datent pas la survenue d’un événement chez une personne et ne permettent pas d’interpréter une échographie.
 
+## Échantillon illustré du 16 décembre 2026
+
+Les six schémas vectoriels originaux sont des supports de relecture. La [planche harmonisée](../../docs/echantillon-semaines.png) rassemble les six compositions dans la palette NurtureAI. Le développement est présenté à gauche et le comparatif à droite, avec un trait qui indique la dimension de l’objet. Les grossissements sont indépendants. À 3 SA, le dessin occupe toute la largeur pour raconter une séquence. À 32 SA, le bébé entier reste au premier plan et un médaillon détaille les poumons.
+
+| Début de grossesse | Milieu et fin de grossesse |
+| --- | --- |
+| **3 SA · Divisions cellulaires** | **20 SA · Mouvements** |
+| ![De deux à huit cellules](../candidats/illustrations/sa-3.svg) | ![Mouvement du pied et assiette](../candidats/illustrations/sa-20.svg) |
+| Séquence des premiers jours après fécondation, sans objet. | Longueur tête-talons proche du diamètre d’une assiette de 25,5 cm. |
+| **6 SA · Bourgeons des membres** | **32 SA · Mouvements respiratoires** |
+| ![Embryon et perle](../candidats/illustrations/sa-6.svg) | ![Bébé entier, détail des poumons et feuille A3](../candidats/illustrations/sa-32.svg) |
+| Longueur tête-fesses d’environ 4 mm, diamètre d’une petite perle. | Les 42,5 cm concernent le bébé entier. Le grand côté d’une feuille A3 mesure 42 cm. |
+| **9 SA · Bras replié** | **40 SA · À l’approche de la naissance** |
+| ![Coude fléchi et pièce de monnaie](../candidats/illustrations/sa-9.svg) | ![Position repliée et oreiller](../candidats/illustrations/sa-40.svg) |
+| Longueur tête-fesses d’environ 23 mm, proche du diamètre de la pièce de 1 euro. | Position possible, sans valeur prédictive. Longueur tête-talons d’environ 51 cm, côté d’un oreiller choisi pour l’exemple. |
+
+**Relecture éditoriale.** [MedlinePlus](https://medlineplus.gov/ency/article/002398.htm) décrit la séquence des divisions et les changements par périodes. Les dessins ne datent pas précisément un stade. À 20 SA, la perception des mouvements varie. À 32 SA, le schéma indique des mouvements préparatoires, sans représenter une respiration à l’air libre. Voir aussi la [revue sur les rythmes périnatals](https://pmc.ncbi.nlm.nih.gov/articles/PMC4166894/). À 40 SA, la [date prévue reste estimative](https://www.nhs.uk/pregnancy/finding-out/due-date-calculator/).
+
+## Série complète de 0 à 42 SA
+
+Les six modèles validés ont été conservés. La [planche de relecture des 43 fiches](../../docs/serie-semaines.png) inclut les 37 nouveaux dessins. Les premières fiches présentent le calendrier, la rencontre possible des cellules, les divisions et les premières étapes de développement. Les 36 comparatifs couvrent 6 à 41 SA. À 42 SA, le calendrier matérialise la fin du guide. Les médaillons à 13, 26, 32 et 39 SA permettent de regarder un détail sans remplacer la vue d’ensemble.
+
+**Avant publication.** Les proportions, formes et positions sont schématiques. La vérification technique et documentaire ne constitue pas une validation anatomique par un spécialiste. Les droits relatifs aux données de longueur restent à vérifier avant diffusion.
+
 ## Comment lire les semaines
 
 - La semaine affichée correspond au nombre de semaines d’aménorrhée **révolues**. Le premier jour des dernières règles est le jour zéro. Par exemple, la fiche 9 SA couvre les jours 63 à 69 inclus. Le décalage entre règles et conception est variable. [Assurance Maladie, datation](https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/premiers-symptomes-grossesse).
@@ -31,10 +55,10 @@ Chaque objet illustre **une seule dimension**. Les formats courants sont des exe
 | 3 | Les premières divisions | Sans mesure |  |  |
 | 4 | L’implantation | Sans mesure |  |  |
 | 5 | Des cellules spécialisées | Sans mesure |  |  |
-| 6 | Les bourgeons des membres | 4 mm | Une petite perle | diamètre · 4 mm |
+| 6 | Les membres se dessinent | 4 mm | Une petite perle | diamètre · 4 mm |
 | 7 | Les contours du visage | 11 mm | Un bouton de chemise | diamètre · 11 mm |
 | 8 | Les mains et les pieds | 16 mm | Une pièce de 1 centime | diamètre · 16,25 mm |
-| 9 | Les articulations | 23 mm | Une pièce de 1 euro | diamètre · 23,25 mm |
+| 9 | Les bras se replient | 23 mm | Une pièce de 1 euro | diamètre · 23,25 mm |
 | 10 | Les paupières | 31 mm | Un petit trombone | longueur · 30 mm |
 | 11 | Les doigts se replient | 41 mm | Une balle de tennis de table | diamètre · 40 mm |
 | 12 | Les premières dents, bien cachées | 54 mm | Une carte bancaire | petit côté · 54 mm |
@@ -45,7 +69,7 @@ Chaque objet illustre **une seule dimension**. Les formats courants sont des exe
 | 17 | Les gestes de succion | 13 cm | Un stylo | longueur · 13 cm |
 | 18 | Des étirements | 14 cm | Une enveloppe carrée | côté · 14 cm |
 | 19 | Le monde sonore | 15,5 cm | Une règle d’écolier | graduation · 15 cm |
-| 20 | Les mouvements perceptibles | 25,5 cm | Une assiette plate | diamètre · 25,5 cm |
+| 20 | Les premiers mouvements ressentis | 25,5 cm | Une assiette plate | diamètre · 25,5 cm |
 | 21 | La déglutition | 26,5 cm | Un moule à tarte | diamètre · 26 cm |
 | 22 | Un fin duvet | 28 cm | Une poêle | diamètre · 28 cm |
 | 23 | Dans la moelle osseuse | 29 cm | Un classeur | largeur · 29 cm |
@@ -65,6 +89,6 @@ Chaque objet illustre **une seule dimension**. Les formats courants sont des exe
 | 37 | Les proportions évoluent | 48,5 cm | Une étagère | largeur · 49 cm |
 | 38 | Le duvet s’estompe | 50 cm | Un demi-mètre de ruban | longueur · 50 cm |
 | 39 | Jusqu’au bout des doigts | 50,5 cm | Une règle de 50 cm | graduation · 50 cm |
-| 40 | Une date estimée | 51 cm | Un oreiller carré | côté · 51 cm |
+| 40 | À l’approche de la naissance | 51 cm | Un oreiller carré | côté · 51 cm |
 | 41 | Autour du terme | 51,5 cm | Un foulard carré | côté · 52 cm |
 | 42 | La limite du guide | Sans mesure |  |  |

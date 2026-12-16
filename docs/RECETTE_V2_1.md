@@ -109,7 +109,11 @@ V2X-10. Les quatre fiches publiées restent inchangées. Exécuter depuis la rac
 .venv/bin/python -m streamlit run nurtureai/interface/evolution_semaines.py
 ```
 
-Explorer 0 et 5 SA sans mesure, 6 et 9 SA pour les petites dimensions, 19 et 20 SA pour le changement d’axe, 24 et 25 SA pour la discontinuité de la série, 32 et 41 SA pour les grands objets puis 42 SA pour la borne. Les tests parcourent chaque jour de 0 à 294, les deux conventions de DPA, une convention absente et les erreurs de provenance ou de dimension. Les illustrations, l’intégration au parcours et la validation mobile restent à réaliser.
+Explorer 0 et 5 SA sans mesure, 6 et 9 SA pour les petites dimensions, 19 et 20 SA pour le changement d’axe, 24 et 25 SA pour la discontinuité de la série, 32 et 41 SA pour les grands objets puis 42 SA pour la borne. Les tests parcourent chaque jour de 0 à 294, les deux conventions de DPA, une convention absente et les erreurs de provenance ou de dimension. L’intégration au parcours et la validation mobile restent à réaliser.
+
+**Série illustrée.** Comparer les fiches à la [planche des 43 semaines](serie-semaines.png) et aux [six modèles validés](echantillon-semaines.png). Vérifier que la navigation est continue, sans filtre. « Précédente » est indisponible à 0 SA et « Suivante » à 42 SA. Contrôler les deux axes de la carte bancaire à 12 et 14 SA, le détail des empreintes à 26 SA et celui des poumons à 32 SA. À largeur mobile, vérifier la lisibilité de l’objet, de la mesure et des sources. La série reste dans l’aperçu du lot D.
+
+**Identité du lot D.** Comparer avec la [maquette à 32 SA](IDENTITE_LOT_D.md). Vérifier le bandeau de feuilles, le logo sur fond sombre, le repère avec la pousse et le livre dans « Sources et méthode ». Vérifier que le thème de l’application principale reste inchangé.
 
 ### E · Repères et aide en application
 

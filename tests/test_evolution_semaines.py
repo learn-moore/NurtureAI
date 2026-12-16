@@ -67,3 +67,69 @@ def test_apercu_semaines():
             assert ("tête-fesses" if sa < 20 else "tête-talons") in app.metric[0].label
         else:
             assert not app.metric
+
+
+def test_43_illustrations_et_navigation():
+    from xml.etree import ElementTree
+    from nurtureai.suivi.evolution_semaines import ILLUSTRATIONS
+
+    serie = charger_serie_candidate()
+    semaines = list(range(43))
+    assert [f["week_sa"] for f in serie["fiches"] if "illustration" in f] == semaines
+    app = AppTest.from_file("../nurtureai/interface/evolution_semaines.py").run()
+    assert not app.toggle
+    assert app.selectbox[0].options == [f"{n} SA" for n in semaines]
+    for sa in semaines:
+        image = serie["fiches"][sa]["illustration"]
+        svg = ElementTree.parse(ILLUSTRATIONS / image["file"]).getroot()
+        assert svg.attrib["viewBox"] == "0 0 800 360"
+        assert svg.findtext("{*}title")
+        app.selectbox[0].set_value(sa).run()
+        assert not app.exception and len(app.get("image")) == 1
+        assert image["caption"] in [c.value for c in app.caption]
+        assert bool(app.metric) == (6 <= sa <= 41)
+
+
+@pytest.mark.parametrize("champ,valeur", [("file", "../autre.svg"), ("file", "sa-6.svg"), ("caption", "")])
+def test_illustration_invalide(tmp_path, champ, valeur):
+    serie = charger_serie_candidate()
+    serie["fiches"][3]["illustration"][champ] = valeur
+    chemin = tmp_path / "serie.json"
+    chemin.write_text(json.dumps(serie))
+    with pytest.raises(ValueError):
+        charger_serie_candidate(chemin)
+
+
+def test_identite_limitee_a_apercu_et_focus_32_sa():
+    from xml.etree import ElementTree
+    from nurtureai.interface.evolution_semaines import IDENTITE
+
+    for nom in ("sources", "suivi", "motif-bandeau", "nurtureai-horizontal-fond-sombre"):
+        svg = ElementTree.parse(IDENTITE / f"{nom}.svg").getroot()
+        assert svg.attrib["viewBox"]
+        assert not svg.findall(".//{*}script")
+    app = AppTest.from_file("../nurtureai/interface/evolution_semaines.py").run()
+    app.selectbox[0].set_value(32).run()
+    assert not app.exception
+    assert any("médaillon" in c.value for c in app.caption)
+    assert app.metric[0].value == "≈ 42,5 cm"
+    assert len(app.get("html")) >= 3
+
+
+def test_navigation_entre_fiches_illustrees_et_bornes():
+    app = AppTest.from_file("../nurtureai/interface/evolution_semaines.py").run()
+    assert app.button[0].disabled and app.selectbox[0].value == 0
+    app.selectbox[0].set_value(41).run()
+    app.button[1].click().run()
+    assert app.button[1].disabled and app.selectbox[0].value == 42
+    app.button[0].click().run()
+    assert app.selectbox[0].value == 41 and not app.exception
+
+
+def test_fiche_sans_illustration(tmp_path):
+    serie = charger_serie_candidate()
+    del serie["fiches"][42]["illustration"]
+    chemin = tmp_path / "serie.json"
+    chemin.write_text(json.dumps(serie))
+    with pytest.raises(ValueError, match="Illustration invalide à 42 SA"):
+        charger_serie_candidate(chemin)

@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from nurtureai.suivi.fiches_hebdomadaires import selectionner_fiche_semaine
 
 CANDIDATS = Path(__file__).resolve().parents[2] / "donnees/candidats/evolution_semaines.json"
+ILLUSTRATIONS = CANDIDATS.parent / "illustrations"
 BORNE_JOURS = 42 * 7
 CHANGEMENT_MESURE = 20
 
@@ -43,7 +44,7 @@ def charger_serie_candidate(chemin=CANDIDATS):
         raise ValueError("Série candidate attendue.")
     date.fromisoformat(serie.get("review_date", ""))
     sources = serie.get("sources")
-    if not isinstance(sources, dict) or not {"ameli", "developpement", "terme", "longueur", "pieces"} <= sources.keys():
+    if not isinstance(sources, dict) or not {"ameli", "developpement", "terme", "longueur", "pieces", "dpa"} <= sources.keys():
         raise ValueError("Références manquantes.")
     for ref in sources.values():
         if not isinstance(ref, list) or len(ref) != 2 or not all(map(_texte, ref)):
@@ -60,6 +61,10 @@ def charger_serie_candidate(chemin=CANDIDATS):
                 or not all(_texte(fiche.get(c)) for c in ("title", "body")) or "measure" not in fiche):
             raise ValueError(f"Fiche absente ou invalide à {sa} SA.")
         _valider_mesure(sa, fiche["measure"])
+        image = fiche.get("illustration")
+        if (not isinstance(image, dict) or image.get("file") != f"sa-{sa}.svg"
+                or not _texte(image.get("caption")) or not (ILLUSTRATIONS / image["file"]).is_file()):
+            raise ValueError(f"Illustration invalide à {sa} SA.")
     return serie
 
 
