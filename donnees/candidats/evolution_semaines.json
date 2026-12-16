@@ -1,0 +1,690 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-16",
+  "editorial_status": "draft",
+  "sources": {
+    "ameli": [
+      "Assurance Maladie · Comment dater la grossesse",
+      "https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/premiers-symptomes-grossesse"
+    ],
+    "developpement": [
+      "MedlinePlus · Fetal development, revue du 18 août 2025",
+      "https://medlineplus.gov/ency/article/002398.htm"
+    ],
+    "terme": [
+      "CNGOF · Grossesse prolongée et terme dépassé, 2011",
+      "https://cngof.fr/app/uploads/2023/06/RPC_gr_prolongee_2011.pdf"
+    ],
+    "longueur": [
+      "M. A. Hill · UNSW Embryology, Crown-Rump Length",
+      "https://embryology.med.unsw.edu.au/embryology/index.php?title=Crown-Rump_Length"
+    ],
+    "pieces": [
+      "EUR-Lex · Caractéristiques des pièces en euros",
+      "https://eur-lex.europa.eu/FR/legal-content/summary/denominations-and-technical-specifications-of-euro-coins.html"
+    ]
+  },
+  "fiches": [
+    {
+      "week_sa": 0,
+      "title": "Le point de départ",
+      "body": "Le premier jour des dernières règles marque le début du décompte en SA. Il ne date pas la fécondation.",
+      "reference": "ameli",
+      "measure": null
+    },
+    {
+      "week_sa": 1,
+      "title": "Avant la conception",
+      "body": "Le cycle se poursuit. Le moment de l’ovulation varie, même lorsque les cycles paraissent réguliers.",
+      "reference": "ameli",
+      "measure": null
+    },
+    {
+      "week_sa": 2,
+      "title": "Une rencontre possible",
+      "body": "Autour de l’ovulation, un ovocyte peut être fécondé. Le décalage entre le début des règles et la fécondation reste une estimation.",
+      "reference": "ameli",
+      "measure": null
+    },
+    {
+      "week_sa": 3,
+      "title": "Les premières divisions",
+      "body": "Après la fécondation, la cellule initiale se divise. Le groupe de cellules chemine vers l’utérus.",
+      "reference": "developpement",
+      "measure": null
+    },
+    {
+      "week_sa": 4,
+      "title": "L’implantation",
+      "body": "Au début de la grossesse, le groupe de cellules s’ancre dans la muqueuse de l’utérus.",
+      "reference": "developpement",
+      "measure": null
+    },
+    {
+      "week_sa": 5,
+      "title": "Des cellules spécialisées",
+      "body": "Les cellules de l’embryon se différencient. Certaines participent à la formation du système nerveux.",
+      "reference": "developpement",
+      "measure": null
+    },
+    {
+      "week_sa": 6,
+      "title": "Les bourgeons des membres",
+      "body": "De petits bourgeons se dessinent là où se développeront les bras et les jambes.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 4,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Ultrasound CRL",
+        "comparison": {
+          "object": "Une petite perle",
+          "dimension": "diamètre",
+          "mm": 4.0
+        }
+      }
+    },
+    {
+      "week_sa": 7,
+      "title": "Les contours du visage",
+      "body": "Les premières structures des yeux et des oreilles se mettent en place.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 11,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Ultrasound CRL",
+        "comparison": {
+          "object": "Un bouton de chemise",
+          "dimension": "diamètre",
+          "mm": 11.0
+        }
+      }
+    },
+    {
+      "week_sa": 8,
+      "title": "Les mains et les pieds",
+      "body": "Les membres s’allongent. Les extrémités prennent peu à peu la forme de mains et de pieds.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 16,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une pièce de 1 centime",
+          "dimension": "diamètre",
+          "mm": 16.25
+        }
+      }
+    },
+    {
+      "week_sa": 9,
+      "title": "Les articulations",
+      "body": "Les bras se précisent et les coudes se dessinent.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 23,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une pièce de 1 euro",
+          "dimension": "diamètre",
+          "mm": 23.25
+        }
+      }
+    },
+    {
+      "week_sa": 10,
+      "title": "Les paupières",
+      "body": "Les paupières se développent et commencent à recouvrir les yeux.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 31,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un petit trombone",
+          "dimension": "longueur",
+          "mm": 30.0
+        }
+      }
+    },
+    {
+      "week_sa": 11,
+      "title": "Les doigts se replient",
+      "body": "Les mouvements des mains évoluent. Les doigts peuvent se replier pour former un poing.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 41,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une balle de tennis de table",
+          "dimension": "diamètre",
+          "mm": 40.0
+        }
+      }
+    },
+    {
+      "week_sa": 12,
+      "title": "Les premières dents, bien cachées",
+      "body": "Dans les mâchoires, les ébauches des futures dents de lait se forment.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 54,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une carte bancaire",
+          "dimension": "petit côté",
+          "mm": 54.0
+        }
+      }
+    },
+    {
+      "week_sa": 13,
+      "title": "Les ongles",
+      "body": "De minuscules ongles apparaissent au bout des doigts et des orteils.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 74,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une note adhésive carrée",
+          "dimension": "côté",
+          "mm": 76.0
+        }
+      }
+    },
+    {
+      "week_sa": 14,
+      "title": "Des membres plus longs",
+      "body": "La tête occupe encore une part importante de la silhouette. Les bras et les jambes s’allongent.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 87,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une carte bancaire",
+          "dimension": "grand côté",
+          "mm": 86.0
+        }
+      }
+    },
+    {
+      "week_sa": 15,
+      "title": "La peau se dessine",
+      "body": "À cette période, la peau reste fine et laisse encore transparaître les tissus sous-jacents.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 100,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un dessous de verre carré",
+          "dimension": "côté",
+          "mm": 100.0
+        }
+      }
+    },
+    {
+      "week_sa": 16,
+      "title": "Des os plus fermes",
+      "body": "Le tissu osseux se renforce progressivement pendant que les muscles se développent.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 115,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une petite cuillère",
+          "dimension": "longueur",
+          "mm": 115.0
+        }
+      }
+    },
+    {
+      "week_sa": 17,
+      "title": "Les gestes de succion",
+      "body": "La bouche peut déjà effectuer de petits mouvements de succion.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 130,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un stylo",
+          "dimension": "longueur",
+          "mm": 130.0
+        }
+      }
+    },
+    {
+      "week_sa": 18,
+      "title": "Des étirements",
+      "body": "Le corps bouge et s’étire. Les mouvements ne sont pas tous perceptibles de l’extérieur.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 140,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une enveloppe carrée",
+          "dimension": "côté",
+          "mm": 140.0
+        }
+      }
+    },
+    {
+      "week_sa": 19,
+      "title": "Le monde sonore",
+      "body": "Les capacités auditives progressent à cette période.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 155,
+        "axis": "tete_fesses",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une règle d’écolier",
+          "dimension": "graduation",
+          "mm": 150.0
+        }
+      }
+    },
+    {
+      "week_sa": 20,
+      "title": "Les mouvements perceptibles",
+      "body": "Certaines personnes décrivent de petits frôlements. Le moment où les mouvements deviennent perceptibles varie.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 255,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une assiette plate",
+          "dimension": "diamètre",
+          "mm": 255.0
+        }
+      }
+    },
+    {
+      "week_sa": 21,
+      "title": "La déglutition",
+      "body": "Le bébé développe la capacité à avaler du liquide amniotique.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 265,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un moule à tarte",
+          "dimension": "diamètre",
+          "mm": 260.0
+        }
+      }
+    },
+    {
+      "week_sa": 22,
+      "title": "Un fin duvet",
+      "body": "Un duvet très fin, appelé lanugo, recouvre la peau.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 280,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une poêle",
+          "dimension": "diamètre",
+          "mm": 280.0
+        }
+      }
+    },
+    {
+      "week_sa": 23,
+      "title": "Dans la moelle osseuse",
+      "body": "La moelle osseuse commence à participer à la production des cellules du sang.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 290,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un classeur",
+          "dimension": "largeur",
+          "mm": 290.0
+        }
+      }
+    },
+    {
+      "week_sa": 24,
+      "title": "Les voies respiratoires",
+      "body": "De petites ramifications se développent dans les poumons encore immatures.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 300,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une feuille A4",
+          "dimension": "grand côté",
+          "mm": 297.0
+        }
+      }
+    },
+    {
+      "week_sa": 25,
+      "title": "Les réserves de graisse",
+      "body": "Du tissu graisseux commence à se constituer sous la peau.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 345,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un set de table rond",
+          "dimension": "diamètre",
+          "mm": 350.0
+        }
+      }
+    },
+    {
+      "week_sa": 26,
+      "title": "Les empreintes",
+      "body": "Des motifs se dessinent sur les doigts et la plante des pieds.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 355,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un plat à gratin",
+          "dimension": "longueur",
+          "mm": 360.0
+        }
+      }
+    },
+    {
+      "week_sa": 27,
+      "title": "Le cerveau en développement",
+      "body": "Le cerveau poursuit une phase de croissance rapide.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 365,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un petit coussin carré",
+          "dimension": "côté",
+          "mm": 370.0
+        }
+      }
+    },
+    {
+      "week_sa": 28,
+      "title": "Les yeux s’ouvrent",
+      "body": "Les paupières peuvent désormais s’ouvrir et se refermer.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 375,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un plateau",
+          "dimension": "longueur",
+          "mm": 380.0
+        }
+      }
+    },
+    {
+      "week_sa": 29,
+      "title": "Le rôle du surfactant",
+      "body": "Les poumons produisent une substance qui aidera les petites poches d’air à se déployer après la naissance.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 385,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un cintre",
+          "dimension": "largeur",
+          "mm": 390.0
+        }
+      }
+    },
+    {
+      "week_sa": 30,
+      "title": "Le système nerveux",
+      "body": "Le système nerveux coordonne progressivement davantage de fonctions du corps.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 400,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une housse de coussin",
+          "dimension": "côté",
+          "mm": 400.0
+        }
+      }
+    },
+    {
+      "week_sa": 31,
+      "title": "Les réserves minérales",
+      "body": "Le corps accumule des réserves de minéraux, notamment du calcium et du fer.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 410,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une planche à découper",
+          "dimension": "longueur",
+          "mm": 410.0
+        }
+      }
+    },
+    {
+      "week_sa": 32,
+      "title": "Les mouvements respiratoires",
+      "body": "Des mouvements rythmiques du thorax préparent la respiration. Les poumons poursuivent leur maturation.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 425,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une feuille A3",
+          "dimension": "grand côté",
+          "mm": 420.0
+        }
+      }
+    },
+    {
+      "week_sa": 33,
+      "title": "Un squelette encore souple",
+      "body": "Les os sont formés et conservent une certaine souplesse.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 435,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un clavier de bureau",
+          "dimension": "largeur",
+          "mm": 440.0
+        }
+      }
+    },
+    {
+      "week_sa": 34,
+      "title": "Une silhouette plus ronde",
+      "body": "Le tissu graisseux se développe et modifie les contours du corps.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 450,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une serviette de table carrée",
+          "dimension": "côté",
+          "mm": 450.0
+        }
+      }
+    },
+    {
+      "week_sa": 35,
+      "title": "Les rythmes de sommeil",
+      "body": "Des périodes de sommeil plus régulières se dessinent.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 460,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un plateau rectangulaire",
+          "dimension": "grand côté",
+          "mm": 460.0
+        }
+      }
+    },
+    {
+      "week_sa": 36,
+      "title": "La peau se lisse",
+      "body": "Avec la graisse qui s’accumule sous la peau, les plis deviennent moins marqués.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 475,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un tapis de bureau",
+          "dimension": "largeur",
+          "mm": 480.0
+        }
+      }
+    },
+    {
+      "week_sa": 37,
+      "title": "Les proportions évoluent",
+      "body": "En fin de grossesse, le poids peut continuer à augmenter alors que la longueur évolue plus lentement.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 485,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une étagère",
+          "dimension": "largeur",
+          "mm": 490.0
+        }
+      }
+    },
+    {
+      "week_sa": 38,
+      "title": "Le duvet s’estompe",
+      "body": "Le lanugo disparaît en grande partie. Il peut en rester sur les épaules.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 500,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un demi-mètre de ruban",
+          "dimension": "longueur",
+          "mm": 500.0
+        }
+      }
+    },
+    {
+      "week_sa": 39,
+      "title": "Jusqu’au bout des doigts",
+      "body": "Les ongles peuvent maintenant dépasser l’extrémité des doigts.",
+      "reference": "developpement",
+      "measure": {
+        "length_mm": 505,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Une règle de 50 cm",
+          "dimension": "graduation",
+          "mm": 500.0
+        }
+      }
+    },
+    {
+      "week_sa": 40,
+      "title": "Une date estimée",
+      "body": "Une date prévue d’accouchement reste un repère. La durée retenue pour le calcul dépend de la convention enregistrée.",
+      "reference": "ameli",
+      "measure": {
+        "length_mm": 510,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un oreiller carré",
+          "dimension": "côté",
+          "mm": 510.0
+        }
+      }
+    },
+    {
+      "week_sa": 41,
+      "title": "Autour du terme",
+      "body": "À partir de 41 SA, le repère de grossesse prolongée concerne la durée. Il ne permet pas de déduire la taille individuelle du bébé.",
+      "reference": "terme",
+      "measure": {
+        "length_mm": 515,
+        "axis": "tete_talons",
+        "reference": "longueur",
+        "section": "Fetal Development - Length - Weight",
+        "comparison": {
+          "object": "Un foulard carré",
+          "dimension": "côté",
+          "mm": 520.0
+        }
+      }
+    },
+    {
+      "week_sa": 42,
+      "title": "La limite du guide",
+      "body": "À 42 SA commence le terme dépassé selon le CNGOF. Le guide s’arrête ici. Pour votre suivi, référez-vous aux consignes de votre maternité.",
+      "reference": "terme",
+      "measure": null
+    }
+  ]
+}

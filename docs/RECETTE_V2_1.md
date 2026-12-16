@@ -1,6 +1,6 @@
 # Recette de NurtureAI V2.1
 
-## Pilotage au 15 décembre 2026
+## Pilotage au 16 décembre 2026
 
 Une seule publication V2.1 sur `main` après validation. Les lots A à G organisent le travail restant. Les résultats historiques ci-dessous gardent leurs intitulés et leurs dates. Les anciennes propositions de campagnes ou de vérificateurs indépendants sont closes. Une recette fonctionnelle par lot suffit, complétée par les tests de sécurité et de non-régression.
 
@@ -9,7 +9,7 @@ Une seule publication V2.1 sur `main` après validation. Les lots A à G organis
 | A · Assistant documentaire | Intégré et validé localement le 15 décembre 2026, cinq essais Groq réels. | [Flux intégré](ASSISTANT_V2_1.md) vérifié dans l’application. Préserver consentement, protections et citations. T01/T03 complets, T02/T04 partiels, P10A sans conclusion injustifiée. Tester les pannes et les demandes personnelles. |
 | B · Corpus | 40 passages dont COR-06 actif | Ajouts relus et traçables, couverture avant et après vérifiée. |
 | C · Documents privés | Intégré sur la branche | V2X-11 et V2X-12. Contrôle en session, fournisseur simulé. |
-| D · Semaines de grossesse | Série complète à produire | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
+| D · Semaines de grossesse | [Série candidate en relecture](../donnees/revues/EVOLUTION_SEMAINES.md) | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
 | E · Ergonomie et aide | Parcours validés localement sur `35319cc`. Compléments à vérifier en navigateur. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
 | F · Documentation et laboratoires | [Guide](GUIDE_UTILISATEUR.md) et [schéma](ASSISTANT_V2_1.md) disponibles | V2X-22. Dans le README, une section par fonctionnalité et schéma RAG intégré à la section Assistant. Contrôler le rendu GitHub et les commandes. |
 | G · Intégration et publication | À venir | Recette transversale, validation du candidat et contrôle de la version publiée. |
@@ -99,6 +99,17 @@ Les interruptions sur DLC/DDM et P10A ont nécessité une reprise manuelle de l�
 **Rejeu manuel.** Importer [le livret fictif](../tests/fixtures/document_prive.md) et [le classeur fictif](../tests/fixtures/document_prive.xls). Donner la provenance « Atelier fictif 2026 », puis activer uniquement le premier passage Markdown. Demander « Où se retrouvent les ateliers Azur du livret de grossesse ? ». Vérifier la salle Magnolia dans l’aperçu et l’absence du second passage. Retirer le document, vérifier la disparition de l’aperçu puis reposer la question. Aucune autorisation d’envoi nécessaire.
 
 **Limites.** Au plus huit fichiers de 5 Mo, 200 000 caractères et 60 passages proposés par fichier. Les six lecteurs privés ont une limite de dix secondes par fichier. Aucun OCR. Les images, annotations et notes ne sont pas analysées. Les formules ne sont pas exécutées. Les formules XLSX sont écartées et les anciennes feuilles XLS peuvent exposer leurs valeurs enregistrées. Les mots-clés et motifs sensibles sont indicatifs. Contrôler aussi les limites de l’hébergement lors de la recette G.
+
+### D · Repères documentaires et comparatifs du 16 décembre 2026
+
+V2X-10. Les quatre fiches publiées restent inchangées. Exécuter depuis la racine du dépôt.
+
+```bash
+.venv/bin/python -m pytest -q tests/test_evolution_semaines.py
+.venv/bin/python -m streamlit run nurtureai/interface/evolution_semaines.py
+```
+
+Explorer 0 et 5 SA sans mesure, 6 et 9 SA pour les petites dimensions, 19 et 20 SA pour le changement d’axe, 24 et 25 SA pour la discontinuité de la série, 32 et 41 SA pour les grands objets puis 42 SA pour la borne. Les tests parcourent chaque jour de 0 à 294, les deux conventions de DPA, une convention absente et les erreurs de provenance ou de dimension. Les illustrations, l’intégration au parcours et la validation mobile restent à réaliser.
 
 ### E · Repères et aide en application
 
