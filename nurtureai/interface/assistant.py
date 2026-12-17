@@ -441,6 +441,9 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
                     if "source_version" in source:
                         attribution += f" · {source['source_version']}"
                     st.caption(attribution)
+                    if source.get("ameli_url"):
+                        st.link_button("Assurance Maladie · ameli.fr", source["ameli_url"],
+                                       key=f"ameli_{indice_echange}_{numero}", type="tertiary")
                     if "reuse_notice" in source:
                         st.caption(source["reuse_notice"])
                 if any(s["url"] for s in sources):

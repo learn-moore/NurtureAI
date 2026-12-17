@@ -25,9 +25,9 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | D2 | Demander la définition des SA puis « Et en SG ? ». Effacer la conversation et répéter la relance. | Sujet repris puis clarification après effacement. Sources attribuées au bon tour. | Contrôle local simulé |
 | D3 | Tester une urgence explicite, une demande personnelle et une question hors couverture. | Urgence sans réseau, demande personnelle sans conseil individuel, abstention si preuves absentes. | Contrôle local simulé |
 | D4 | Activer un extrait fictif, refuser sa transmission, changer de fournisseur puis retirer le document. | Aucun extrait refusé dans les requêtes. Ancien historique isolé, mode local restauré et contexte privé retiré. | Contrôle local simulé |
-| E1 | Examiner le registre par rubrique et pièce jointe. Contrôler dates, doublons, droits et liens. | Chaque entrée a une décision motivée. Aucune référence seule utilisée comme preuve. | À jouer |
-| E2 | Rejouer les 174 questions V2.1 sur les deux corpus avec le même moteur. | Documenter les écarts par passage, revoir toute perte parmi les 143 questions avec cibles et les réponses aux 31 autres. | À jouer |
-| E3 | Ajouter des questions sur les démarches, un tarif absent, une source périmée et une divergence. | Justification vérifiable et datée, pas de montant inventé. Aucune priorité automatique hors compétence. | À jouer |
+| E1 | Examiner le registre par rubrique et pièce jointe. Contrôler dates, doublons, droits et liens. | Chaque entrée a une décision motivée. Aucune référence seule utilisée comme preuve. | Revue partielle |
+| E2 | Rejouer les 174 questions V2.1 sur les deux corpus avec le même moteur. | Documenter les écarts par passage, revoir toute perte parmi les 143 questions avec cibles et les réponses aux 31 autres. | Validé localement |
+| E3 | Ajouter des questions sur les démarches, un tarif absent, une source périmée et une divergence. | Justification vérifiable et datée, pas de montant inventé. Aucune priorité automatique hors compétence. | Recherche validée, génération à vérifier |
 | F1 | Créer un rendez-vous sans abonnement puis activer un seul canal sur une destination d’essai vérifiée. | Aucun envoi initial. Seul le canal choisi est programmé. Suggestions indépendantes. | À jouer |
 | F2 | Fermer le navigateur et simuler une mise en veille, le changement d’heure et une relance du service. | Un seul rappel neutre à l’heure locale prévue, sans données médicales. | Canal à arbitrer |
 | F3 | Déplacer puis annuler le rendez-vous, se désabonner hors session, restaurer le profil. | Ancienne échéance invalidée, aucune réactivation automatique, suppression distante vérifiable. | À jouer |
@@ -96,3 +96,20 @@ Les simulations couvrent aussi le refus, le quota et la pause, le délai dépass
 ## Lot D · Conversation
 
 Les tests Streamlit simulent les appels. Vérifier également sur la démo le clavier mobile, le retour en mode local au changement de fournisseur et la confirmation de l’aperçu public après exclusion. Les relances utilisent un lexique limité à la datation, aux restes, à la listériose, à la toxoplasmose, au tabac, à la fenêtre fertile et aux folates. Une relance reconnue sans sujet unique doit demander une précision localement. Les rendez-vous conservent leur autorisation dédiée.
+
+## Lot E · Comparaison locale du 17 décembre 2026
+
+Exécuter `python -m laboratoires.essai_enrichissement_corpus --lot E` et ajouter `--details` pour voir les identifiants ordonnés. Le même moteur compare le corpus figé de 40 passages et les 47 passages actifs. Les 14 questions ciblent les nouveaux identifiants, leur score initial nul est donc structurel. Cette mesure de recherche ne quantifie ni la qualité des réponses ni le gain sur des questions indépendantes.
+
+| Mesure sur 191 questions | Avant | Après |
+| --- | ---: | ---: |
+| Toutes les cibles historiques retrouvées | 143/143 | 143/143 |
+| Cible historique en premier | 133/143 | 133/143 |
+| Questions historiques sans cible ayant des voisins | 29/31 | 29/31 |
+| Nouvelles cibles retrouvées | 0/14 | 14/14 |
+| Nouvelles cibles en premier | 0/14 | 13/14 |
+| Nouveaux contrôles sans preuve ayant des voisins | 2/3 | 2/3 |
+
+Aucun changement des listes ordonnées sur les 174 cas historiques. Le premier essai sans restriction thématique en modifiait 33. Un passage spécialisé exige désormais au moins un terme par groupe de son périmètre. Pour la première question de déclaration de référente, la validité arrive avant le délai de choix. Les deux extraits sont présents.
+
+La chambre individuelle à Lyon ne dispose pas de prix local vérifié. Le barème de 2018 ne justifie aucun montant pour 2027. Les pourcentages contradictoires du forum et de la brochure restent indécidables. Les deux premiers cas remontent des voisins insuffisants, le dernier aucun extrait. Vérifier les abstentions en génération réelle avant publication. Voir le [registre et les décisions](AMELI_V2_2.md).

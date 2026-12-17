@@ -617,7 +617,8 @@
       "reviewed_at": "2026-12-15",
       "editorial_status": "approved",
       "reuse_status": "approved",
-      "usage": "rag"
+      "usage": "rag",
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse"
     },
     {
       "id": "suivi_declaration_papier",
@@ -635,7 +636,8 @@
       "reviewed_at": "2026-12-15",
       "editorial_status": "approved",
       "reuse_status": "approved",
-      "usage": "rag"
+      "usage": "rag",
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse"
     },
     {
       "id": "suivi_calendrier",
@@ -653,7 +655,8 @@
       "reviewed_at": "2026-12-15",
       "editorial_status": "approved",
       "reuse_status": "approved",
-      "usage": "rag"
+      "usage": "rag",
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse"
     },
     {
       "id": "suivi_dentaire",
@@ -671,7 +674,8 @@
       "reviewed_at": "2026-12-15",
       "editorial_status": "approved",
       "reuse_status": "approved",
-      "usage": "rag"
+      "usage": "rag",
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse"
     },
     {
       "id": "suivi_remboursement",
@@ -689,7 +693,207 @@
       "reviewed_at": "2026-12-15",
       "editorial_status": "approved",
       "reuse_status": "approved",
-      "usage": "rag"
+      "usage": "rag",
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse"
+    },
+    {
+      "id": "ameli_referente",
+      "topic": "suivi_grossesse",
+      "title": "Choisir une sage-femme référente en France, délai de déclaration",
+      "content": "Avec son accord, une sage-femme référente peut être déclarée à la caisse dès la constatation médicale de la grossesse et avant la fin du cinquième mois. Pour une mineure, un parent au moins ou le titulaire de l’autorité parentale doit donner son accord.",
+      "source": "Légifrance",
+      "url": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000048387932",
+      "country": "FR",
+      "publication_date": "2023-11-11",
+      "source_version": "Décret 2023-1035 · article 1 · 12/11/2023",
+      "source_format": "HTML",
+      "reuse_notice": "Synthèse originale NurtureAI du texte réglementaire · Recoupement ameli.fr.",
+      "retrieved_at": "2026-12-17",
+      "reviewed_at": "2026-12-17",
+      "editorial_status": "approved",
+      "reuse_status": "approved",
+      "usage": "rag",
+      "scope_terms": [
+        [
+          "referente",
+          "referentes"
+        ]
+      ],
+      "ameli_url": "https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/sage-femme-referente-suivi-grossesse"
+    },
+    {
+      "id": "ameli_validite",
+      "topic": "suivi_grossesse",
+      "title": "Quand expire la désignation de la référente après la naissance ?",
+      "content": "La déclaration de sage-femme référente reste valable jusqu’à quatorze semaines après l’accouchement en France.",
+      "source": "Légifrance",
+      "url": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000048387932",
+      "country": "FR",
+      "publication_date": "2023-11-11",
+      "source_version": "Décret 2023-1035 · article 1 · 12/11/2023",
+      "source_format": "HTML",
+      "reuse_notice": "Synthèse originale NurtureAI du texte réglementaire · Recoupement ameli.fr.",
+      "retrieved_at": "2026-12-17",
+      "reviewed_at": "2026-12-17",
+      "editorial_status": "approved",
+      "reuse_status": "approved",
+      "usage": "rag",
+      "scope_terms": [
+        [
+          "referente",
+          "referentes"
+        ]
+      ],
+      "ameli_url": "https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/sage-femme-referente-suivi-grossesse"
+    },
+    {
+      "id": "ameli_echo",
+      "topic": "suivi_grossesse",
+      "title": "Remboursement des échographies de suivi, quel taux ?",
+      "content": "En France, les deux premières échographies réalisées avant la fin du cinquième mois sont remboursées à 70 % du tarif de référence. À partir du sixième mois, la troisième échographie est couverte à 100 % de cette base, hors dépassements.",
+      "source": "Service Public · Direction de l’information légale et administrative",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F164",
+      "country": "FR",
+      "publication_date": null,
+      "source_version": "Fiche F164 · mise à jour le 07/08/2026",
+      "source_format": "HTML",
+      "reuse_notice": "Synthèse originale NurtureAI · DILA, Licence Ouverte · Recoupement ameli.fr.",
+      "retrieved_at": "2026-12-17",
+      "reviewed_at": "2026-12-17",
+      "editorial_status": "approved",
+      "reuse_status": "approved",
+      "usage": "rag",
+      "scope_terms": [
+        [
+          "echographie",
+          "echographies",
+          "echo",
+          "echos"
+        ],
+        [
+          "taux",
+          "remboursement",
+          "rembourse",
+          "remboursee",
+          "remboursees",
+          "rembourses",
+          "rembourser",
+          "charge",
+          "couverture",
+          "couvert",
+          "couverte",
+          "cout",
+          "tarif",
+          "prix",
+          "payant",
+          "payer"
+        ]
+      ],
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse"
+    },
+    {
+      "id": "ameli_tiers",
+      "topic": "suivi_grossesse",
+      "title": "Tiers payant maternité et dispense d’avance de frais",
+      "content": "En France, du début du sixième mois au douzième jour après l’accouchement, la dispense d’avance de frais concerne aussi les soins remboursables sans lien avec la grossesse. Le tiers payant se limite à la part couverte par l’Assurance Maladie, hors dépassements.",
+      "source": "Service Public · Direction de l’information légale et administrative",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F164",
+      "country": "FR",
+      "publication_date": null,
+      "source_version": "Fiche F164 · mise à jour le 07/08/2026",
+      "source_format": "HTML",
+      "reuse_notice": "Synthèse originale NurtureAI · DILA, Licence Ouverte · Recoupement ameli.fr.",
+      "retrieved_at": "2026-12-17",
+      "reviewed_at": "2026-12-17",
+      "editorial_status": "approved",
+      "reuse_status": "approved",
+      "usage": "rag",
+      "scope_terms": [
+        [
+          "tiers",
+          "avance",
+          "dispense"
+        ]
+      ],
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse"
+    },
+    {
+      "id": "ameli_sejour",
+      "topic": "suivi_grossesse",
+      "title": "Séjour à la maternité et chambre particulière",
+      "content": "En France, à l’hôpital ou en clinique conventionnée, le séjour pour accouchement est couvert à 100 % du tarif de référence dans la limite de douze jours. Les suppléments de confort comme la chambre particulière et les dépassements restent exclus de ce remboursement par l’Assurance Maladie.",
+      "source": "Service Public · Direction de l’information légale et administrative",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F164",
+      "country": "FR",
+      "publication_date": null,
+      "source_version": "Fiche F164 · mise à jour le 07/08/2026",
+      "source_format": "HTML",
+      "reuse_notice": "Synthèse originale NurtureAI · DILA, Licence Ouverte · Recoupement ameli.fr.",
+      "retrieved_at": "2026-12-17",
+      "reviewed_at": "2026-12-17",
+      "editorial_status": "approved",
+      "reuse_status": "approved",
+      "usage": "rag",
+      "scope_terms": [
+        [
+          "sejour",
+          "chambre",
+          "hospitalisation"
+        ]
+      ],
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/accouchement-retour-domicile"
+    },
+    {
+      "id": "ameli_transport",
+      "topic": "suivi_grossesse",
+      "title": "Transport vers la maternité sur prescription",
+      "content": "En France, une prescription médicale peut permettre la prise en charge du trajet vers l’hôpital ou la clinique pour l’accouchement, notamment en ambulance.",
+      "source": "Service Public · Direction de l’information légale et administrative",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F164",
+      "country": "FR",
+      "publication_date": null,
+      "source_version": "Fiche F164 · mise à jour le 07/08/2026",
+      "source_format": "HTML",
+      "reuse_notice": "Synthèse originale NurtureAI · DILA, Licence Ouverte · Recoupement ameli.fr.",
+      "retrieved_at": "2026-12-17",
+      "reviewed_at": "2026-12-17",
+      "editorial_status": "approved",
+      "reuse_status": "approved",
+      "usage": "rag",
+      "scope_terms": [
+        [
+          "trajet",
+          "transport",
+          "transports",
+          "ambulance"
+        ]
+      ],
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/accouchement-retour-domicile"
+    },
+    {
+      "id": "ameli_forfait",
+      "topic": "suivi_grossesse",
+      "title": "Période de remboursement du forfait hospitalier en maternité",
+      "content": "En France, le forfait hospitalier est intégralement couvert du premier jour du sixième mois de grossesse au douzième jour après l’accouchement.",
+      "source": "Service Public · Direction de l’information légale et administrative",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F164",
+      "country": "FR",
+      "publication_date": null,
+      "source_version": "Fiche F164 · mise à jour le 07/08/2026",
+      "source_format": "HTML",
+      "reuse_notice": "Synthèse originale NurtureAI · DILA, Licence Ouverte · Recoupement ameli.fr.",
+      "retrieved_at": "2026-12-17",
+      "reviewed_at": "2026-12-17",
+      "editorial_status": "approved",
+      "reuse_status": "approved",
+      "usage": "rag",
+      "scope_terms": [
+        [
+          "forfait",
+          "hospitalier"
+        ]
+      ],
+      "ameli_url": "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/accouchement-retour-domicile"
     }
   ]
 }

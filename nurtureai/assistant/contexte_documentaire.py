@@ -23,7 +23,7 @@ def construire_contexte(
             "url": passage["url"],
         }
 
-        for champ in ("source_version", "reuse_notice"):
+        for champ in ("source_version", "reuse_notice", "ameli_url"):
             if champ in passage:
                 document[champ] = passage[champ]
 

@@ -65,7 +65,7 @@ def retrouver_sources_citees(
             "url": document["url"],
         }
 
-        for champ in ("source_version", "reuse_notice"):
+        for champ in ("source_version", "reuse_notice", "ameli_url"):
             if champ in document:
                 source[champ] = document[champ]
 

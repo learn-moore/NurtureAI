@@ -73,7 +73,7 @@ def test_reformulation_et_origine_intrus(monkeypatch, capsys):
 
 def test_recette_lot_b_contexte_application():
     avant = labo.charger_corpus(labo.DONNEES / "essais/corpus_avant_lot_b.json")
-    apres = labo.charger_corpus(labo.DONNEES / "application/corpus_medical.json")
+    apres = labo.charger_corpus(labo.DONNEES / "essais/corpus_avant_lot_e.json")
     assert len(avant) == 16
     anciens = {p["id"]: p["content"] for p in avant}
     assert anciens.items() <= {p["id"]: p["content"] for p in apres}.items()
@@ -92,3 +92,19 @@ def test_recette_lot_b_contexte_application():
     for r in lignes:
         assert not r["pertes"], r["id"]
         assert r["cibles"].issubset(r["apres"]), r["id"]
+
+
+def test_lot_e_contexte_et_references():
+    from nurtureai.assistant.citations_documentaires import retrouver_sources_citees
+    avant = labo.charger_corpus(labo.DONNEES / "essais/corpus_avant_lot_e.json")
+    actif = labo.charger_corpus(labo.DONNEES / "application/corpus_medical.json")
+    lignes = list(labo.mesurer_lot_b(avant, actif, labo.cas_lot_e))
+    assert len(lignes) == 191
+    assert all(r["avant"] == r["apres"] for r in lignes[:174])
+    assert all(r["cibles"] <= set(r["apres"]) for r in lignes)
+    assert sum(bool(r["cibles"]) for r in lignes[174:]) == 14
+    for r in lignes[174:]:
+        if r["cibles"]:
+            contexte = labo.construire_contexte(labo.rechercher_classement_filtre(r["question"], actif))
+            source, = retrouver_sources_citees(f"[{next(iter(r['cibles']))}]", contexte)
+            assert source["ameli_url"].startswith("https://www.ameli.fr/assure/")

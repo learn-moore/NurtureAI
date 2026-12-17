@@ -66,6 +66,8 @@ Une relance comme « Et en SG ? » peut reprendre le thème du dernier échange 
 
 ### Architecture RAG et flux de réponse
 
+Le corpus contient 47 passages. Pour les démarches françaises, les sources citées peuvent proposer un lien complémentaire vers ameli.fr. [Périmètre et hiérarchie des sources](docs/AMELI_V2_2.md) · [Comparaison sur 191 questions](docs/RECETTE_V2_2.md#lot-e--comparaison-locale-du-17-décembre-2026)
+
 La génération augmentée par recherche documentaire (RAG) fournit au modèle des passages sélectionnés pour la question. La recherche lexicale se fait sur le serveur Streamlit. L’utilisateur peut examiner les sources avant tout envoi de la question.
 
 ![Le serveur filtre les extraits, puis le fournisseur choisi classe la question, produit des faits et vérifie leurs preuves après accord. Le serveur reconstruit les citations ou s’abstient.](docs/assistant.svg)

@@ -12,7 +12,7 @@
 | B · Identité | Intégré en local. Rendu ordinateur et mobile émulé contrôlé. Validation hébergée au lot G | Accueil, navigation, chat puis autres écrans | B1–B2 |
 | C · Fournisseurs | Intégré localement, essais simulés. Recette réelle ouverte | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
 | D · Conversation | Intégré localement, recette hébergée à prévoir | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
-| E · Ameli | Registre amorcé | Inventaire délimité, sources admissibles et évaluation comparative | E1–E3 |
+| E · Ameli | 47 passages actifs, 191 questions rejouées. Inventaire partiel | Inventaire délimité, sources admissibles et évaluation comparative | E1–E3 |
 | F · Notifications | Canal et hébergement à arbitrer dès le départ | Rappels locaux et premier canal externe opérationnel | F1–F4 |
 | G · Harmonisation et publication | Inventaire Git initial effectué | Nettoyage, migration, régression, documentation, CI et démo | G1–G5 |
 

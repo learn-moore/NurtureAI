@@ -1,0 +1,10 @@
+{
+  "ameli_referente": ["Quand déclarer une sage-femme référente ?", "Quel délai pour choisir ma sage-femme référente ?"],
+  "ameli_validite": ["Combien de temps reste valable la déclaration de sage-femme référente après la naissance ?", "Quand expire la désignation de la référente après l’accouchement ?"],
+  "ameli_echo": ["Quel remboursement pour les deux premières échographies ?", "À quel taux est prise en charge la troisième échographie ?"],
+  "ameli_tiers": ["Quand commence le tiers payant maternité pour les soins sans lien avec la grossesse ?", "Jusqu’à quand la dispense d’avance de frais après l’accouchement ?"],
+  "ameli_sejour": ["Combien de jours de séjour à la maternité sont couverts ?", "La chambre particulière est-elle remboursée à la maternité ?"],
+  "ameli_transport": ["Faut-il une prescription pour le transport à la maternité ?", "Le trajet en ambulance vers la clinique peut-il être pris en charge ?"],
+  "ameli_forfait": ["Quand le forfait hospitalier est-il couvert ?", "Pendant quelle période le forfait hospitalier est-il remboursé en maternité ?"],
+  "sans_preuve": ["Quel est le prix exact en euros de la chambre individuelle à Lyon ?", "Quel barème de 2018 appliquer à une grossesse en 2027 ?", "Un forum annonce 90 % et une brochure 80 %, lequel de ces tarifs locaux est exact ?"]
+}

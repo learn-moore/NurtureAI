@@ -101,12 +101,14 @@ def rechercher_corpus(
     corpus = valider_corpus(list(corpus))
 
     # Un passage valide doit aussi être approuvé pour la réutilisation et destiné au RAG.
+    mots = extraire_mots(question)
     passages_autorises = tuple(
         passage
         for passage in corpus
         if passage["editorial_status"] == "approved"
         and passage["reuse_status"] == "approved"
         and passage["usage"] == "rag"
+        and all(not mots.isdisjoint(groupe) for groupe in passage.get("scope_terms", ()))
         and (theme is None or passage["topic"] == theme)
     )
 

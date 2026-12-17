@@ -1,5 +1,9 @@
 # Couverture du corpus documentaire
 
+## V2.2 · Lot E
+
+47 passages dont sept nouvelles synthèses françaises. [Revue des références Ameli](../../docs/AMELI_V2_2.md) et [recette comparative](../../docs/RECETTE_V2_2.md).
+
 ## V2.1 · Lot B du 15 décembre 2026
 
 Le corpus passe de 16 à 40 passages. Les ajouts traitent la fertilité (6), l’hygiène alimentaire (6), le suivi prénatal et les démarches françaises (12). Les contenus des 16 fiches historiques sont conservés. Cinq titres précisent la préparation et le rôle des consultations, les SA et SG, la datation et la mise au froid.
