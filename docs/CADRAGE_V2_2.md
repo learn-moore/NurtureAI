@@ -1,22 +1,22 @@
 # NurtureAI V2.2 · Cadrage stratégique
 
-17 décembre 2026 · Base stable [V2.1.0](https://github.com/learn-moore/NurtureAI/releases/tag/v2.1.0) · [Recette](RECETTE_V2_2.md)
+**Clôture du 17 décembre 2026** · [v2.2.0](https://github.com/learn-moore/NurtureAI/tree/v2.2.0) · [Recette](RECETTE_V2_2.md) · [Notes GitHub](NOTES_V2_2.md)
 
-**Objectif.** Permettre de situer un test LH par rapport aux repères du cycle, de poursuivre une conversation sans confirmation répétitive et de choisir comment recevoir des rappels. L’identité visuelle accompagne ces usages dès la V2.2. Une seule publication est envisagée après validation des lots. Les arbitrages ci-dessous restent ouverts.
+Les sept lots ont été intégrés dans une version unique sur `main`. Les reports ci-dessous délimitent le périmètre validé. La création de la release GitHub est une opération distincte.
 
-## Kanban et ordre de livraison
+## Kanban de clôture
 
-| Lot | État du lot | Résultat attendu | Recette |
+| Lot | État | Périmètre livré et suites | Recette |
 | --- | --- | --- | --- |
-| A · Tests d’ovulation | Intégré et testé en local, recette hébergée au lot G | Journal, comparaison descriptive, graphique et sauvegarde | A1–A8 |
-| B · Identité | Intégré en local. Rendu ordinateur et mobile émulé contrôlé. Validation hébergée au lot G | Accueil, navigation, chat puis autres écrans | B1–B2 |
-| C · Fournisseurs | Intégré localement, essais simulés. Recette réelle ouverte | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
-| D · Conversation | Intégré localement, recette hébergée à prévoir | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
-| E · Ameli | 47 passages actifs, 191 questions rejouées. Inventaire partiel | Inventaire délimité, sources admissibles et évaluation comparative | E1–E3 |
-| F · Notifications | Rappels intégrés en local, courriel autonome simulé, push reporté | Rappels locaux et canal courriel à qualifier hors Cloud | F1–F4 |
-| G · Harmonisation et publication | Recette locale effectuée, validation distante ouverte | Nettoyage, migration, régression, documentation, CI et démo | G1–G5 |
+| A · Tests d’ovulation | Clos | Journal LH, conservation après actualisation et export de schéma 5 vérifiés sur la démo | A1–A8 |
+| B · Identité | Clos | Kit intégré. Compléter les contrôles d’accessibilité et sur téléphones physiques | B1–B2 |
+| C · Fournisseurs | Clos avec réserve | Quatre interfaces et adaptateurs simulés. Qualification sur comptes réels à poursuivre | C1–C3 |
+| D · Conversation | Clos avec réserve | Envoi direct et relances testés en simulation. Isolation des documents vérifiée sur la démo | D1–D4 |
+| E · Ameli | Clos sur le périmètre recensé | 47 passages et 191 questions. Inventaire exhaustif et abstentions réelles à poursuivre | E1–E3 |
+| F · Notifications | Clos sur le canal intégré | Rappels vérifiés sur la démo. Courriel autonome à qualifier avant activation, push reporté | F1–F4 |
+| G · Harmonisation et publication | Clos | Nettoyage, recette locale et hébergée, fusion et tag vérifiés | G1–G5 |
 
-Conserver une seule matrice de recette. Commencer en parallèle du lot A l’inventaire documentaire et le choix d’hébergement des rappels. Aucune campagne supplémentaire sans défaut à reproduire.
+Les sections suivantes conservent les décisions de conception et les critères de chaque lot.
 
 ## A · Observation et estimation
 
@@ -60,12 +60,6 @@ Pour le push, vérifier d’abord la maîtrise de l’origine, du service worker
 
 ### Bilan Git du lot G
 
-Les 15 branches historiques intégrées ont été nettoyées par le porteur au lot A. Les trois branches distantes observées au lot G correspondent aux branches locales.
+Le commit `475aaa5` de `v2-2` est intégré dans [la fusion ac08f2a](https://github.com/learn-moore/NurtureAI/commit/ac08f2a1f1f8a12a52e6364f352dab28ca9105c3), issue de `main` à `bca8be6`. Le tag annoté [v2.2.0](https://github.com/learn-moore/NurtureAI/tree/v2.2.0) cible cette fusion. [CI de fusion](https://github.com/learn-moore/NurtureAI/actions/runs/50157584256) et [CI du tag](https://github.com/learn-moore/NurtureAI/actions/runs/50159651525) réussies.
 
-| Branche | Tête avant lot G | Décision |
-| --- | --- | --- |
-| `main` | `bca8be6` | Conserver. Ancêtre du candidat avec neuf commits d’écart |
-| `v2-2` | `461a501` | Conserver pour la recette et la préparation de la fusion |
-| `v2-fournisseur-openai` | `7a60624` | Conserver. Un commit non fusionné, adapté au lot C sans intégration de son historique |
-
-Les tags v1.0.0, v2.0.0 et v2.1.0 sont conservés. Ne retirer aucune branche sans recontrôler l’ascendance, les demandes de fusion et les protections au moment de la décision. [Recette de publication](RECETTE_V2_2.md#lot-g--recette-transversale) · [Notes préparatoires](NOTES_V2_2.md)
+Conserver les tags historiques. La branche `v2-2` est fusionnée. Le prototype `v2-fournisseur-openai` conserve un commit distinct adapté au lot C. Aucune branche supprimée à la clôture. Recontrôler usages et protections avant tout retrait.

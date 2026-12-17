@@ -4,7 +4,7 @@
 
 [Démo publique](https://nurture-ai.streamlit.app) · [Guide utilisateur](docs/GUIDE_UTILISATEUR.md) · [Assistant et RAG](#assistant-documentaire) · [Laboratoires](laboratoires/README.md) · [Recette V2.2](docs/RECETTE_V2_2.md) · [Nouveautés](docs/NOTES_V2_2.md)
 
-Ce document décrit **la V2.2 en recette**. La démo suit la version publiée sur `main`. Pour la découvrir, utilisez un profil fictif. Les estimations ne confirment ni une ovulation ni une grossesse et ne constituent pas une méthode contraceptive. Pour une situation personnelle, adressez-vous à un professionnel de santé.
+Ce document décrit **la version [v2.2.0](https://github.com/learn-moore/NurtureAI/tree/v2.2.0)**. La démo suit la version publiée sur `main`. Pour la découvrir, utilisez un profil fictif. Les estimations ne confirment ni une ovulation ni une grossesse et ne constituent pas une méthode contraceptive. Pour une situation personnelle, adressez-vous à un professionnel de santé.
 
 ## Prise en main
 
@@ -199,7 +199,7 @@ La commande commune n’envoie rien au fournisseur choisi. La commande `corpus` 
 
 ## Versions et recettes
 
-- **V2.2 en recette** · [Notes proposées](docs/NOTES_V2_2.md) · [Cadrage et kanban](docs/CADRAGE_V2_2.md) · [Recette](docs/RECETTE_V2_2.md)
+- **V2.2.0** · [Notes de publication](docs/NOTES_V2_2.md) · [Cadrage et kanban](docs/CADRAGE_V2_2.md) · [Recette](docs/RECETTE_V2_2.md)
 - **V2.1.0 publiée** · [Notes](docs/NOTES_V2_1.md) · [Recette](docs/RECETTE_V2_1.md)
 - **Archives** · [V2](docs/RECETTE_V2.md) · [Captures V2](docs/captures-v2/) · [V1](docs/RECETTE_V1.md) · [Captures V1](docs/captures-v1/)
 

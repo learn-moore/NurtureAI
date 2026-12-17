@@ -1,6 +1,6 @@
 # Recette fonctionnelle V2.2
 
-**Candidat V2.2, recette locale.** [Kanban](CADRAGE_V2_2.md) · [Notes de publication proposées](NOTES_V2_2.md). Les essais hébergés restent à effectuer sur le candidat déployé.
+**Recette clôturée le 17 décembre 2026 avec réserves.** [Kanban](CADRAGE_V2_2.md) · [Notes de publication](NOTES_V2_2.md). Les contrôles partiels restent identifiés dans la matrice.
 
 ## Mode opératoire
 
@@ -11,41 +11,56 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | A1 | Démarrer un cycle de 28 jours le 1er juin. Comparer au simulateur, saisir un négatif puis un test invalide. | Repère initial au 14 juin conservé. Observations visibles, aucun jour exclu. | Contrôle partiel |
 | A2 | Cycle régulier de 28 jours à partir du 1er juin. Saisir des positifs les 12, 13 et 16 juin. | Les 12 et 13 dans la simulation, le 16 après. Trois observations, aucune ovulation affirmée. Le 14 et la période du 9 au 14 restent inchangés. | Contrôle partiel |
 | A3 | Tester deux horaires le même jour, double clic, date future, correction puis retrait du dernier positif. | Deux observations distinctes possibles, aucun doublon involontaire, date future refusée, estimation recalculée. | Contrôle partiel |
-| A4 | Restaurer un export V2.1, ajouter des tests, sauvegarder, recharger, exporter, réimporter puis changer de cycle et de parcours. | Tests conservés au bon endroit, pas de fuite vers un autre cycle, la grossesse, le simulateur ou le fournisseur IA. | Contrôle partiel |
+| A4 | Restaurer un export V2.1, ajouter des tests, sauvegarder, recharger, exporter, réimporter puis changer de cycle et de parcours. | Tests conservés au bon endroit, pas de fuite vers un autre cycle, la grossesse, le simulateur ou le fournisseur IA. | Persistance et export vérifiés sur la démo, scénario complet partiel |
 | A5 | Même cycle que A2, tester séparément les 8, 9, 14 et 15 juin. | Respectivement avant, pendant, pendant, après. Les bornes sont inclusives. | Validé localement |
 | A6 | Saisir un positif sans J1, avec cycle irrégulier ou inconnu puis hors diagramme. Tester un cycle de 19 jours. | Journal disponible. Aucun rattachement forcé, aucune comparaison chiffrée. À 19 jours aucune fenêtre simulée. | Contrôle partiel |
 | A7 | Enregistrer un positif et un négatif le même jour. Corriger J1 puis déclarer un nouveau cycle. | Deux observations lisibles, dates réelles conservées, aucune migration silencieuse ni conclusion biologique. | Contrôle partiel |
 | A8 | Comparer journal, graphique, calendrier, texte accessible et simulateur. Vérifier les données transmises aux services simulés. | [Règles LH](TESTS_LH_V2_2.md) cohérentes, simulation indépendante, aucun test dans les envois IA ou les rappels. | Contrôle partiel |
 | B1 | Comparer les accueils vide, conception et grossesse à 320, 390 et 1440 px, barre ouverte et repliée. | Signature unique, aucun débordement, action principale et prochain événement accessibles. | Contrôle partiel |
-| B2 | Parcourir au clavier chat, calendrier, aide et documents. Tester zoom 200 %, images absentes et erreur. | Focus et libellés lisibles, pictogrammes non indispensables, alertes compréhensibles sans couleur. | Contrôle partiel |
+| B2 | Parcourir au clavier chat, calendrier, aide et documents. Tester zoom 200 %, images absentes et erreur. | Focus et libellés lisibles, pictogrammes non indispensables, alertes compréhensibles sans couleur. | Contrôles partiels, dont émulation à 390 px |
 | C1 | Pour chaque fournisseur saisir une clé absente, refusée, valide, puis la retirer et actualiser. | Validation immédiate, statut explicite, aucune clé exposée dans les traces ou exports, isolation des clés. | Contrôle partiel |
 | C2 | Simuler quota, délai dépassé, modèle indisponible, citation inventée et réponse mal formée. | Erreurs distinctes, aucune bascule de fournisseur, aucune affirmation sans preuve, essais bornés. | Contrôle partiel |
 | C3 | Rejouer T01 à T04 et P10A puis préparer une fiche fictive avec chaque adaptateur. | Comparer aux [cas V2.1](RECETTE_V2_1.md#cinq-cas-groq-réels-sur-le-candidat). Tracer séparément qualité, abstentions, appels, délai et coût. | Contrôle partiel |
 | D1 | Choisir le mode local puis direct. Envoyer une question par Entrée et provoquer un rafraîchissement de composant. | Zéro envoi en local. En direct, un seul traitement par message sans bouton supplémentaire. | Contrôle local simulé |
 | D2 | Demander la définition des SA puis « Et en SG ? ». Effacer la conversation et répéter la relance. | Sujet repris puis clarification après effacement. Sources attribuées au bon tour. | Contrôle local simulé |
 | D3 | Tester une urgence explicite, une demande personnelle et une question hors couverture. | Urgence sans réseau, demande personnelle sans conseil individuel, abstention si preuves absentes. | Contrôle local simulé |
-| D4 | Activer un extrait fictif, refuser sa transmission, changer de fournisseur puis retirer le document. | Aucun extrait refusé dans les requêtes. Ancien historique isolé, mode local restauré et contexte privé retiré. | Contrôle local simulé |
+| D4 | Activer un extrait fictif, refuser sa transmission, changer de fournisseur puis retirer le document. | Aucun extrait refusé dans les requêtes. Ancien historique isolé, mode local restauré et contexte privé retiré. | Retrait simulé, isolation confirmée sur la démo |
 | E1 | Examiner le registre par rubrique et pièce jointe. Contrôler dates, doublons, droits et liens. | Chaque entrée a une décision motivée. Aucune référence seule utilisée comme preuve. | Revue partielle |
 | E2 | Rejouer les 174 questions V2.1 sur les deux corpus avec le même moteur. | Documenter les écarts par passage, revoir toute perte parmi les 143 questions avec cibles et les réponses aux 31 autres. | Validé localement |
 | E3 | Ajouter des questions sur les démarches, un tarif absent, une source périmée et une divergence. | Justification vérifiable et datée, pas de montant inventé. Aucune priorité automatique hors compétence. | Recherche validée, génération à vérifier |
-| F1 | Créer un rendez-vous sans abonnement puis activer un seul canal sur une destination d’essai vérifiée. | Aucun envoi initial. Seul le canal choisi est programmé. Suggestions indépendantes. | Contrôle local partiel |
+| F1 | Créer un rendez-vous sans abonnement puis activer un seul canal sur une destination d’essai vérifiée. | Aucun envoi initial. Seul le canal choisi est programmé. Suggestions indépendantes. | Rappels intégrés sur la démo, SMTP simulé |
 | F2 | Fermer le navigateur et simuler une mise en veille, le changement d’heure et une relance du service. | Un seul rappel neutre à l’heure locale prévue, sans données médicales. | Horloge et SMTP simulés |
 | F3 | Déplacer puis annuler le rendez-vous, se désabonner hors session, restaurer le profil. | Ancienne échéance invalidée, aucune réactivation automatique, suppression distante vérifiable. | Contrôle local partiel |
 | F4 | Simuler une panne, une adresse non vérifiée ou une permission push refusée si retenu. | État fidèle, reprise bornée, pas de fausse confirmation ni changement de canal. | Contrôle local partiel |
-| G1 | Rejouer la suite Python et les parcours V2.1, dont les 43 fiches et le rendez-vous cliquable. | Pas de régression bloquante. Sauvegarde confirmée avant rechargement. | Contrôles locaux |
-| G2 | Sur la démo, importer les six fichiers fictifs V2.1, activer Magnolia, vérifier l’aperçu puis actualiser. | Six lectures, deux documents admissibles, puis aucun extrait privé dans la même recherche. | Rejoué sur clone local, démo ouverte |
-| G3 | Vérifier les notes, le guide, la CI, la démo et le plan de retour arrière avant tag, puis la CI du tag. | Commit publié identifié, preuves liées, décision et réserves consignées. | Notes prêtes, publication en attente |
+| G1 | Rejouer la suite Python et les parcours V2.1, dont les 43 fiches et le rendez-vous cliquable. | Pas de régression bloquante. Sauvegarde confirmée avant rechargement. | Suite locale et parcours hébergés ciblés |
+| G2 | Sur la démo, importer les six fichiers fictifs V2.1, activer Magnolia, vérifier l’aperçu puis actualiser. | Six lectures, deux documents admissibles, puis aucun extrait privé dans la même recherche. | Validé sur la démo |
+| G3 | Vérifier les notes, le guide, la CI, la démo et le plan de retour arrière avant tag, puis la CI du tag. | Commit publié identifié, preuves liées, décision et réserves consignées. | Fusion et tag vérifiés, notes prêtes |
 | G4 | Avant G1, contrôler le rangement depuis un clone propre, installer les dépendances, suivre le README, ouvrir les liens et exécuter les commandes de démonstration. | Chemins cohérents, ressources et licences présentes, pas de secrets, données privées ou artefacts inutiles suivis. | Contrôlé localement |
 | G5 | Refaire l’inventaire des branches et vérifier les usages et l’ascendance avant tout retrait. | Liste des décisions conservée, branches non fusionnées protégées, tags intacts et références locales et distantes contrôlées. | Références contrôlées, aucun retrait |
 
 ## Décision de sortie
 
-Conserver une ligne par fournisseur et canal retenu dans le bilan. Distinguer simulation et essai réel. Bloquer la sortie en cas de perte de données, transmission non autorisée, urgence explicite envoyée, rappel adressé au mauvais destinataire ou conseil individuel injustifié. Tout report de périmètre doit être explicite.
+**Version acceptée avec réserves pour le périmètre décrit ci-dessous.** Le tag annoté [v2.2.0](https://github.com/learn-moore/NurtureAI/tree/v2.2.0) (objet `a283e868e8510ba8143b4c52f928b68852fa2111`) pointe sur `ac08f2a1f1f8a12a52e6364f352dab28ca9105c3`, identique à la tête distante de main au contrôle. [CI de fusion](https://github.com/learn-moore/NurtureAI/actions/runs/50157584256) et [CI du tag](https://github.com/learn-moore/NurtureAI/actions/runs/50159651525) réussies. Les notes de publication sont prêtes. La publication de la release GitHub reste distincte.
 
-| Version testée | Preuves locales et hébergées | Réserves | Décision | Tag et CI |
-| --- | --- | --- | --- | --- |
-| À renseigner | À joindre | À examiner | Non prise | À vérifier |
+### Recette hébergée
 
+Sur la [démo](https://nurture-ai.streamlit.app), Chrome en profil vierge, données fictives. L’interface indiquait « V2.2 en développement ». La version a été reconnue par ses fonctionnalités, sans lecture du SHA depuis la démo.
+
+- **Profil.** Résultat LH positif fictif conservé après actualisation, présent dans l’export JSON de schéma 5 relu localement. Un rendez-vous et un test LH visibles le même jour. Le passage au parcours grossesse donne accès au guide de 0 à 42 SA. La fiche initiale s’affiche à 390 px sans débordement constaté.
+- **Documents.** Six fichiers lus. Markdown et XLS admis. Magnolia apparaît après activation du premier extrait Markdown, avec possibilité d’exclusion. Après actualisation, la même question ne retrouve ni document ni extrait privé. Magnolia est absent de l’export.
+- **Sécurité.** Aucun appel IA réel. La revue automatique a refusé la déclaration d’urgence fictive à la première personne sur la démo. Trois tests locaux ciblés réussis. L’urgence et le retour au mode local après changement de fournisseur restent à confirmer en conditions hébergées.
+
+| Service ou canal | Preuve et limite |
+| --- | --- |
+| Groq (GroqCloud) | Clé personnelle exigée sur la démo, transport simulé |
+| OpenAI (ChatGPT) | Sélection et état sans clé vérifiés, transport simulé |
+| Anthropic (Claude) | Choix visible, transport simulé |
+| Google (Gemini) | Choix visible, transport simulé |
+| Rappels intégrés | Silence respecté, rappel affiché puis marqué lu, accès à la fiche vérifié |
+| Courriel | Désactivé sur la démo, service autonome testé avec transport simulé uniquement |
+| Push | Reporté, aucune souscription |
+
+Les essais réels de qualité et de coût, la qualification SMTP, les contrôles sur téléphone physique et l’inventaire complet Ameli restent ouverts. Une perte de données, un envoi non autorisé, une urgence explicite transmise, une erreur de destinataire ou un conseil individuel injustifié impose de réévaluer la diffusion.
 
 ## Lot A · Contrôle local du 17 décembre 2026
 
@@ -122,7 +137,7 @@ Restent ouverts le contrôle mobile hébergé et la réception réelle sur une b
 
 ## Lot G · Recette transversale
 
-**Base du candidat** · `461a501` sur `v2-2`, plus les modifications du lot G. [CI du lot F](https://github.com/learn-moore/NurtureAI/actions/runs/50143506494). CI réussie pour le lot F. Le futur commit G doit obtenir son propre résultat.
+**Base du candidat** · `461a501` sur `v2-2`, plus les modifications du lot G. [CI du lot F](https://github.com/learn-moore/NurtureAI/actions/runs/50143506494). CI réussie pour le lot F. [CI du lot G](https://github.com/learn-moore/NurtureAI/actions/runs/50147539788) réussie sur `475aaa5`. Les 149 tests ciblés de préfusion ont réussi.
 
 - **Bilan local.** 1 648 tests réussis en 209,38 secondes dans le clone après correction du délai de démarrage. Aucun appel IA ni courriel réel.
 - **Installation.** Clone local indépendant, Python 3.12 en environnement vierge, installation des dépendances et `pip check` réussis. Démarrage Streamlit sans secrets, contrôle de santé positif. Premier démarrage à froid au-delà du délai initial du test d’accueil. Délai du seul premier rendu porté à 20 secondes, sans changement des assertions.
@@ -131,9 +146,6 @@ Restent ouverts le contrôle mobile hébergé et la réception réelle sur une b
 - **Import multiple.** Les six fichiers de `tests/fixtures` sont lus. Markdown et XLS admis, DOCX, PDF, PPTX et XLSX sans passage admissible. Activer uniquement le premier extrait Markdown avec la provenance fictive. La question « Où se retrouvent les ateliers Azur du livret de grossesse ? » affiche Magnolia et impose un accord ciblé. Après actualisation, zéro document, zéro extrait actif et aucune mention de Magnolia à la même question. Aucun envoi IA.
 - **Rangement.** Quatre SVG identiques octet pour octet remplacés par leurs références au kit de 95 fichiers. L’aperçu autonome et les contrôles SVG utilisent ce kit. Conservation des illustrations, du thème actif, de la notice du kit, des corpus figés et des laboratoires historiques. Les exclusions des secrets, données locales, caches et fichiers de travail sont désormais partageables par Git. Vérification des chemins Markdown locaux et recherche ciblée de motifs de clés. Cela ne constitue pas un audit de confidentialité exhaustif.
 
-### Décision de publication et retour arrière
+### Retour arrière
 
-1. Contrôler la CI du commit G, puis celle du commit de fusion et la révision effectivement déployée. Conserver le tag V2.1.0 et les exports antérieurs.
-2. Sur la démo, vérifier les parcours, le journal LH après actualisation, les rendez-vous, les rappels locaux et G2. Vérifier les changements de fournisseur et l’absence de clé serveur par défaut. Distinguer les essais API réels autorisés des simulations. Consigner les limites du courriel et du push.
-3. En cas de régression bloquante, suspendre le tag. Revenir au code stable via une annulation revue de la fusion sur une branche de correction, sans réécriture de main. Recontrôler CI, déploiement et lecture du profil V2.1. Ne pas écraser un profil de schéma 5 avec une ancienne version. Sauvegarder séparément les exports V2.2 avant toute restauration. Sur une instance équipée, suspendre aussi le planificateur et traiter les échéances en attente.
-4. Après décision favorable seulement, créer le tag sur le commit validé, contrôler sa cible et sa CI puis publier les notes. Inscrire les identifiants et résultats réels dans cette recette.
+En cas de régression bloquante, suspendre la diffusion et préparer la réversion de la fusion sur une branche de correction sans réécriture de main. Conserver les tags. Recontrôler CI, déploiement et lecture du profil V2.1. Sauvegarder séparément les exports V2.2 avant toute restauration. Ne pas écraser un profil de schéma 5 avec une ancienne version. Sur une instance équipée, suspendre aussi le planificateur et traiter les échéances en attente.

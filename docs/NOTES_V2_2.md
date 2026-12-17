@@ -1,20 +1,26 @@
-# NurtureAI V2.2 · Notes de publication proposées
+# NurtureAI v2.2.0 · Suivi LH, assistant conversationnel et rappels
 
-**Candidat en recette.** La version publiée reste identifiée par son tag. [Guide](GUIDE_UTILISATEUR.md) · [Recette](RECETTE_V2_2.md) · [Cadrage et kanban](CADRAGE_V2_2.md)
+La V2.2 permet de consigner ses tests d’ovulation, de choisir son fournisseur IA et de préparer ses rendez-vous avec des rappels intégrés. Le suivi reste accessible sans clé API.
+
+[Découvrir la démo](https://nurture-ai.streamlit.app) · [Lire le guide](https://github.com/learn-moore/NurtureAI/blob/v2.2.0/docs/GUIDE_UTILISATEUR.md) · [Comparer avec la V2.1.0](https://github.com/learn-moore/NurtureAI/compare/v2.1.0...v2.2.0)
 
 ## Nouveautés
 
-- **Conception.** Journal des tests LH, conservation dans le profil et affichage sur le graphique et le calendrier. Une observation positive ne confirme pas une ovulation et ne déplace pas automatiquement les estimations. [Règles documentaires](TESTS_LH_V2_2.md)
-- **Navigation.** Identité visuelle commune, accueil adapté au parcours actif, outils de simulation et accès aux données harmonisés. [Ressources](IDENTITE_V2_2.md)
-- **Fournisseurs IA.** Sélection entre Groq (GroqCloud), OpenAI (ChatGPT), Anthropic (Claude) et Google (Gemini). Clés personnelles indépendantes et retrait individuel ou global. Les appels API peuvent être facturés. Un abonnement à une interface de chat ne garantit pas de crédits API.
-- **Conversation.** Aperçu local par défaut, envoi direct facultatif et relances sur sept thèmes. Les extraits privés exigent un accord spécifique. Changer de fournisseur efface le fil et rétablit le mode local.
-- **Documentation de l’assistant.** 47 passages, dont sept nouvelles synthèses sur les démarches en France. Le [registre Ameli](AMELI_V2_2.md) précise les sources retenues et les limites de réutilisation.
-- **Notifications.** Rappels et suggestions en session. Le [service de courriel](NOTIFICATIONS_V2_2.md) nécessite une instance équipée, un disque persistant et une tâche indépendante. Courriels indisponibles sur la démo et push reporté.
+- **Suivi de conception.** Enregistrez les résultats de vos tests LH et retrouvez-les sur le graphique et le calendrier. Les observations complètent les repères sans déplacer automatiquement les estimations d’ovulation.
+- **Navigation.** L’accueil met en avant le parcours actif. Les écrans partagent une identité visuelle commune et les outils de simulation restent accessibles séparément.
+- **Fournisseurs IA.** Choisissez Groq (GroqCloud), OpenAI (ChatGPT), Anthropic (Claude) ou Google (Gemini). Chaque service dispose de sa propre clé. Le panneau affiche les quotas communiqués par le fournisseur.
+- **Conversation.** L’aperçu local reste le mode par défaut. Activez l’envoi direct pour la session et posez des questions de relance sur sept thèmes. Les extraits privés exigent toujours un accord spécifique. Changer de fournisseur efface le fil et rétablit le mode local.
+- **Sources.** Le corpus passe de 40 à 47 passages avec sept synthèses sur les démarches en France. Des liens vers ameli.fr complètent les références institutionnelles.
+- **Notifications.** Choisissez le délai, l’heure, le fuseau et les heures de silence. Activez séparément les suggestions de préparation de vos rendez-vous.
 
-## Mise à niveau
+## Données et compatibilité
 
-Avant le changement de version, exporter le profil depuis **Mes données** et conserver cet export en lieu privé. La V2.2 lit les anciens exports. Les tests LH nécessitent le schéma 5. Conserver séparément le fichier antérieur pour un retour à la V2.1. Les clés personnelles, les documents de session, les conversations et les abonnements ne font pas partie de cet export.
+Conservez une copie privée de votre ancien export avant la mise à niveau. La V2.2 lit les exports précédents. Les profils avec tests LH utilisent le schéma 5. Gardez votre fichier V2.1 pour un éventuel retour à cette version. Les clés API, documents privés de session, conversations et abonnements sont exclus de l’export.
 
-## Avant diffusion
+## Validation et limites
 
-Identifier la révision testée, contrôler sa CI, puis le déploiement depuis main. Rejouer les scénarios hébergés, consigner les réserves et vérifier l’absence de clé serveur partagée. Ne créer le tag v2.2.0 qu’après validation du commit déployé. Contrôler ensuite le tag distant et sa CI. Ne pas publier ce paragraphe de préparation dans les notes GitHub.
+Les 1 648 tests locaux ont réussi. Sur 191 questions de recherche documentaire, les 174 classements historiques sont restés identiques et les 14 nouvelles questions ciblées ont retrouvé leurs passages attendus. Trois cas supplémentaires évaluent les limites de couverture. Ces mesures concernent la recherche documentaire.
+
+La recette hébergée a confirmé la persistance du journal LH, la lecture des six formats et la disparition des extraits privés après actualisation. Les appels IA et le transport SMTP ont été simulés pour cette recette. L’accès aux modèles et les coûts dépendent du compte API. Les rappels intégrés nécessitent une session ouverte. La démo ne propose ni courriel programmé ni notification push.
+
+[Code source de la version](https://github.com/learn-moore/NurtureAI/tree/v2.2.0) · [CI de la fusion](https://github.com/learn-moore/NurtureAI/actions/runs/50157584256) · [CI du tag](https://github.com/learn-moore/NurtureAI/actions/runs/50159651525)
