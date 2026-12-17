@@ -54,6 +54,14 @@ Sélectionnez une date marquée 📅 pour retrouver ses rendez-vous, puis ouvrez
 
 Sélectionnez les notes ou questions à reformuler et relisez l’aperçu. Après accord, le fournisseur choisi peut intervenir jusqu’à trois fois pour contrôler la demande, proposer des questions et vérifier leur fidélité aux champs sélectionnés. Relisez et corrigez la proposition avant de confirmer l’ajout. Les contrôles peuvent manquer un ajout injustifié.
 
+## Notifications et rappels
+
+Ouvrez **Notifications** dans la barre latérale. Sous **Rappels intégrés**, choisissez **Me rappeler** (par défaut **La veille**) et **Heure du rappel**. Le dépliant **Fuseau et heures de silence** permet de régler les plages sans notification. Seules les fiches datées à venir du parcours actif sont retenues. Gardez l’application ouverte. Marquez un rappel comme lu ou ouvrez le rendez-vous. Les suggestions de préparation s’activent séparément. Les réglages sont limités à la session.
+
+**Courriels** est disponible uniquement sur une instance équipée du service planifié. Vérifiez votre adresse avec le code reçu puis programmez les rappels. La validation du code annule les anciens rappels de cette adresse. Après actualisation, vérifiez à nouveau votre adresse pour mettre à jour ou supprimer une programmation antérieure. Le retrait reste possible même après perte du navigateur. Les notifications push ne sont pas proposées.
+
+[Configuration du service de courriel et étude du push](docs/NOTIFICATIONS_V2_2.md)
+
 ## Outils de simulation
 
 Les trois outils fonctionnent indépendamment du parcours. **Repères du cycle** permet de faire un calcul ponctuel. **Repères de grossesse** propose une estimation à partir des dernières règles ou de la DPA. **Ovulation et fenêtre fertile** présente les estimations sur un diagramme. Les saisies ne remplacent pas les repères enregistrés.

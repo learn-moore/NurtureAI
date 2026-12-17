@@ -1,6 +1,6 @@
 # Recette fonctionnelle V2.2
 
-**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lots A à D intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
+**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lots A à F intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
 
 ## Mode opératoire
 
@@ -28,10 +28,10 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | E1 | Examiner le registre par rubrique et pièce jointe. Contrôler dates, doublons, droits et liens. | Chaque entrée a une décision motivée. Aucune référence seule utilisée comme preuve. | Revue partielle |
 | E2 | Rejouer les 174 questions V2.1 sur les deux corpus avec le même moteur. | Documenter les écarts par passage, revoir toute perte parmi les 143 questions avec cibles et les réponses aux 31 autres. | Validé localement |
 | E3 | Ajouter des questions sur les démarches, un tarif absent, une source périmée et une divergence. | Justification vérifiable et datée, pas de montant inventé. Aucune priorité automatique hors compétence. | Recherche validée, génération à vérifier |
-| F1 | Créer un rendez-vous sans abonnement puis activer un seul canal sur une destination d’essai vérifiée. | Aucun envoi initial. Seul le canal choisi est programmé. Suggestions indépendantes. | À jouer |
-| F2 | Fermer le navigateur et simuler une mise en veille, le changement d’heure et une relance du service. | Un seul rappel neutre à l’heure locale prévue, sans données médicales. | Canal à arbitrer |
-| F3 | Déplacer puis annuler le rendez-vous, se désabonner hors session, restaurer le profil. | Ancienne échéance invalidée, aucune réactivation automatique, suppression distante vérifiable. | À jouer |
-| F4 | Simuler une panne, une adresse non vérifiée ou une permission push refusée si retenu. | État fidèle, reprise bornée, pas de fausse confirmation ni changement de canal. | À jouer |
+| F1 | Créer un rendez-vous sans abonnement puis activer un seul canal sur une destination d’essai vérifiée. | Aucun envoi initial. Seul le canal choisi est programmé. Suggestions indépendantes. | Contrôle local partiel |
+| F2 | Fermer le navigateur et simuler une mise en veille, le changement d’heure et une relance du service. | Un seul rappel neutre à l’heure locale prévue, sans données médicales. | Horloge et SMTP simulés |
+| F3 | Déplacer puis annuler le rendez-vous, se désabonner hors session, restaurer le profil. | Ancienne échéance invalidée, aucune réactivation automatique, suppression distante vérifiable. | Contrôle local partiel |
+| F4 | Simuler une panne, une adresse non vérifiée ou une permission push refusée si retenu. | État fidèle, reprise bornée, pas de fausse confirmation ni changement de canal. | Contrôle local partiel |
 | G1 | Rejouer la suite Python et les parcours V2.1, dont les 43 fiches et le rendez-vous cliquable. | Pas de régression bloquante. Sauvegarde confirmée avant rechargement. | À jouer |
 | G2 | Sur la démo, importer les six fichiers fictifs V2.1, activer Magnolia, vérifier l’aperçu puis actualiser. | Six lectures, deux documents admissibles, puis aucun extrait privé dans la même recherche. | À jouer |
 | G3 | Vérifier les notes, le guide, la CI, la démo et le plan de retour arrière avant tag, puis la CI du tag. | Commit publié identifié, preuves liées, décision et réserves consignées. | À jouer |
@@ -113,3 +113,9 @@ Exécuter `python -m laboratoires.essai_enrichissement_corpus --lot E` et ajoute
 Aucun changement des listes ordonnées sur les 174 cas historiques. Le premier essai sans restriction thématique en modifiait 33. Un passage spécialisé exige désormais au moins un terme par groupe de son périmètre. Pour la première question de déclaration de référente, la validité arrive avant le délai de choix. Les deux extraits sont présents.
 
 La chambre individuelle à Lyon ne dispose pas de prix local vérifié. Le barème de 2018 ne justifie aucun montant pour 2027. Les pourcentages contradictoires du forum et de la brochure restent indécidables. Les deux premiers cas remontent des voisins insuffisants, le dernier aucun extrait. Vérifier les abstentions en génération réelle avant publication. Voir le [registre et les décisions](AMELI_V2_2.md).
+
+## Lot F · Rappels et courriels
+
+Les 12 tests de `tests/test_notifications.py` couvrent la file SQLite temporaire, la vérification d’adresse et le retrait, les changements d’heure à Paris, le silence, les fiches sans date et archivées, la lecture, les déplacements, la révocation après restauration, la panne et l’expiration. Le transport SMTP est simulé. Le [guide technique](NOTIFICATIONS_V2_2.md) précise la procédure de qualification.
+
+Restent ouverts le contrôle mobile hébergé et la réception réelle sur une boîte autorisée depuis un service indépendant navigateur fermé. Vérifier également l’annulation depuis une nouvelle session. Le push est reporté. Aucun canal distant activé sur la démo.

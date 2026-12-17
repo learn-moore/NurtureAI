@@ -1,6 +1,7 @@
 import streamlit as st
 from datetime import date
 
+from nurtureai.interface.notifications import oublier
 from nurtureai.modeles import UserProfile, ConceptionJourney, PregnancyJourney
 from nurtureai.stockage.persistance import exporter_profil
 from nurtureai.suivi.calendrier import decaler_mois
@@ -232,6 +233,8 @@ def remplacer_profil_session(profil: UserProfile):
     effacer_reperes_grossesse()
     effacer_saisies_rendez_vous()
     effacer_session_assistant()
+    if not oublier():
+        st.session_state["notif_incident"] = True
     for cle in list(st.session_state):
         if cle.startswith(("lh_", "cycle_lh_", "modifier_lh_", "retirer_lh_", "supprimer_lh_")):
             del st.session_state[cle]
@@ -278,8 +281,11 @@ def effacer_profil_complet():
     if not st.session_state.get("confirmer_effacement_total", False):
         return
 
+    incident = not oublier()
     st.session_state.clear()
     initialiser_session()
+    if incident:
+        st.session_state["notif_incident"] = True
 
     st.session_state["message_effacement"] = (
         "Le profil et les saisies de cette session ont été effacés."
@@ -308,8 +314,11 @@ def finaliser_effacement_global():
     if etat_stockage.get("effacement") is not True:
         return
 
+    incident = not oublier()
     st.session_state.clear()
     initialiser_session()
+    if incident:
+        st.session_state["notif_incident"] = True
 
     st.session_state["message_effacement"] = (
         "La sauvegarde locale et les données de session ont été effacées."

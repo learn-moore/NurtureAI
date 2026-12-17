@@ -13,7 +13,7 @@
 | C · Fournisseurs | Intégré localement, essais simulés. Recette réelle ouverte | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
 | D · Conversation | Intégré localement, recette hébergée à prévoir | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
 | E · Ameli | 47 passages actifs, 191 questions rejouées. Inventaire partiel | Inventaire délimité, sources admissibles et évaluation comparative | E1–E3 |
-| F · Notifications | Canal et hébergement à arbitrer dès le départ | Rappels locaux et premier canal externe opérationnel | F1–F4 |
+| F · Notifications | Rappels intégrés en local, courriel autonome simulé, push reporté | Rappels locaux et premier canal externe opérationnel | F1–F4 |
 | G · Harmonisation et publication | Inventaire Git initial effectué | Nettoyage, migration, régression, documentation, CI et démo | G1–G5 |
 
 Conserver une seule matrice de recette. Commencer en parallèle du lot A l’inventaire documentaire et le choix d’hébergement des rappels. Aucune campagne supplémentaire sans défaut à reproduire.
@@ -45,7 +45,7 @@ Voir le [registre Ameli](AMELI_V2_2.md). Viser l’exhaustivité des référence
 
 ## F · Rappels et suggestions
 
-Proposition de départ : rappels intégrés plus courriel facultatif pour les rendez-vous saisis. Choix de l’horaire, du fuseau, du délai et des heures de silence. Suggestions de préparation séparées et désactivées par défaut. Préférer un contenu neutre tel que « Vous avez un rappel dans votre espace ». Aucun résultat de test, type de parcours ou détail médical sur l’écran verrouillé ou dans le courriel.
+[Décision et conditions de déploiement](NOTIFICATIONS_V2_2.md) · rappels intégrés plus courriel facultatif pour les rendez-vous saisis. Choix de l’horaire, du fuseau, du délai et des heures de silence. Suggestions de préparation séparées et désactivées par défaut. Préférer un contenu neutre tel que « Vous avez un rappel dans votre espace ». Aucun résultat de test, type de parcours ou détail médical sur l’écran verrouillé ou dans le courriel.
 
 La [mise en veille de Streamlit Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) et la conservation du profil dans le navigateur empêchent de compter sur la session pour un envoi à heure fixe. Un rappel externe exige un service planifié indépendant. Transmettre uniquement une référence opaque, une échéance, le canal et une destination vérifiée. Prévoir contrôle d’accès, consentement par canal, dédoublonnage, expiration, désabonnement et suppression distante. Une restauration ou un import ne réactive aucun abonnement. Prévoir une révocation même après perte du stockage local.
 

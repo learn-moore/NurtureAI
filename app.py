@@ -7,6 +7,7 @@ from datetime import (
     timezone,
 )
 from nurtureai.interface.identite import ICONE_SEMAINES, ICONE_OUTILS, configurer_identite, styles_ecrans
+from nurtureai.interface.notifications import afficher_notifications
 from nurtureai.interface.guide import afficher_guide
 from nurtureai.interface.cle_fournisseur import afficher_fournisseurs, synchroniser_cle_groq
 from nurtureai.interface.etat_session import (
@@ -215,6 +216,9 @@ with st.sidebar:
     synchroniser_cle_groq()
 
 page.run()
+
+with st.sidebar:
+    afficher_notifications()
 
 afficher_fournisseurs()
 

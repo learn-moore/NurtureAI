@@ -32,6 +32,12 @@ Dans **Mes rendez-vous**, choisissez **Nouveau rendez-vous** pour créer une fic
 
 **Préparer un rendez-vous.** Ouvrez une fiche enregistrée, sélectionnez les notes ou questions utiles et relisez l’aperçu. Après accord, le fournisseur choisi peut recevoir jusqu’à trois appels pour contrôler la demande, reformuler et vérifier la fidélité. Corrigez la proposition avant de confirmer l’ajout. La préparation manuelle et le téléchargement restent disponibles sans clé.
 
+### Notifications et rappels
+
+Ouvrez **Notifications** dans la barre latérale. Sous **Rappels intégrés**, choisissez **Me rappeler** (par défaut **La veille**) et **Heure du rappel**. Le dépliant **Fuseau et heures de silence** permet de régler les plages sans notification. Seules les fiches datées à venir du parcours actif sont retenues. Gardez l’application ouverte. Marquez un rappel comme lu ou ouvrez le rendez-vous. Les suggestions de préparation s’activent séparément. Les réglages sont limités à la session.
+
+**Courriels** est disponible uniquement sur une instance équipée du service planifié. Vérifiez votre adresse avec le code reçu puis programmez les rappels. La validation du code annule les anciens rappels de cette adresse. Après actualisation, vérifiez à nouveau votre adresse pour mettre à jour ou supprimer une programmation antérieure. Le retrait reste possible même après perte du navigateur. Les notifications push ne sont pas proposées.
+
 ### Poser une question
 
 Dans Assistant, posez une question générale sans donnée personnelle. Par défaut, **Aperçu local** attend votre accord après relecture. Activez **Envoi direct pour cette session** pour transmettre chaque nouvelle question par Entrée ou avec la flèche. Désactivez-le à tout moment. En direct, la question éventuellement reformulée, les extraits publics puis les affirmations à vérifier peuvent être transmis immédiatement.
