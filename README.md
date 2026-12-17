@@ -25,7 +25,7 @@ Sans parcours actif, l’accueil propose de commencer un projet de conception ou
 
 ### Mon suivi
 
-- **Conception.** Renseignez le début des dernières règles, la durée et la régularité du cycle. Examinez les estimations et le diagramme avant d’enregistrer vos repères.
+- **Conception.** Renseignez le début des dernières règles, la durée et la régularité du cycle. Examinez les estimations et le diagramme avant d’enregistrer vos repères. Le journal des tests LH permet de consulter les observations sur le diagramme et le calendrier sans déplacer les estimations. [Règles et limites](docs/TESTS_LH_V2_2.md).
 - **Grossesse.** Utilisez la date des dernières règles ou la date prévue d’accouchement (DPA). Pour dater à partir de la DPA, précisez la convention de terme utilisée, 40 ou 41 semaines d’aménorrhée (SA). La chronologie situe les étapes du suivi. Les estimations en semaines de grossesse (SG) sont distinguées des SA.
 
 ### Historique et reprise

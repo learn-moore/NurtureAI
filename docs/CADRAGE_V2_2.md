@@ -8,7 +8,7 @@
 
 | Lot | État au cadrage | Résultat attendu | Recette |
 | --- | --- | --- | --- |
-| A · Tests d’ovulation | Règles documentées, à valider | Journal, comparaison descriptive, graphique et sauvegarde | A1–A8 |
+| A · Tests d’ovulation | Intégré et testé en local, recette hébergée au lot G | Journal, comparaison descriptive, graphique et sauvegarde | A1–A8 |
 | B · Identité | Kit récupéré, intégration à valider | Accueil, navigation, chat puis autres écrans | B1–B2 |
 | C · Fournisseurs | Prototype OpenAI à réexaminer | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
 | D · Conversation | Dépend de C | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
@@ -20,7 +20,7 @@ Conserver une seule matrice de recette. Commencer en parallèle du lot A l’inv
 
 ## A · Observation et estimation
 
-Dans **Mon suivi → Conception**, enregistrer les résultats LH, les corriger et les comparer à la simulation facultative. Voir les [sources et règles détaillées](TESTS_LH_V2_2.md). La recommandation R28 de la HAS conduit à proposer un ajustement du commentaire et du graphique sans déplacer la date simulée ni les bornes de la fenêtre. La demande initiale de recalage numérique est laissée en suspens en l’absence de règle validée. Préserver le simulateur indépendant, les archives et la lecture du schéma 4.
+Dans **Mon suivi → Conception**, enregistrer les résultats LH, les corriger et les comparer à la simulation facultative. Voir les [sources et règles détaillées](TESTS_LH_V2_2.md). La recommandation R28 de la HAS conduit à proposer un ajustement du commentaire et du graphique sans déplacer la date simulée ni les bornes de la fenêtre. Le recalage numérique est écarté de cette implémentation en l’absence de règle validée. Préserver le simulateur indépendant, les archives et la lecture du schéma 4.
 
 ## B · Identité
 
@@ -60,12 +60,12 @@ Pour le push, vérifier d’abord la maîtrise de l’origine, du service worker
 
 ### Inventaire Git au 17 décembre 2026
 
-Les 18 branches locales et distantes concordent au contrôle. Conserver `main`, `v2-2` et `v2-fournisseur-openai` (un commit hors de main à examiner au lot C). Les 15 branches suivantes sont entièrement incluses dans `main` et dans le tag `v2.1.0`.
+Avant nettoyage, les 18 branches existaient en local et à distance. Au contrôle du lot A, seule `v2-2` a un commit local d’avance. Conserver `main`, `v2-2` et `v2-fournisseur-openai` (un commit hors de main à examiner au lot C). Les 15 branches suivantes sont entièrement incluses dans `main` et dans le tag `v2.1.0`.
 
 - Anciennes branches de travail : `atelier`, `v2-chat-natif`, `v2-corpus-sa-sg`, `v2-cycle`, `v2-modeles-groq`, `v2-navigation`, `v2-organisation`, `v2-readme`, `v2-reprise-parcours`, `v2-sources-assistant`, `v2-1-accueil`, `v2-1-assistant`, `v2-1-evolution`.
 - Branches de regroupement : `v2` et `v2-1`. Les tags restent les références des versions publiées.
 
-Commencer par les branches locales après actualisation et contrôle d’ascendance. Avant toute suppression distante, revérifier les têtes, protections, usages externes et demandes de fusion. Aucune référence de pull request annoncée par Git au contrôle, mais la liste via API GitHub a renvoyé 404. Ne pas déduire une absence de demandes ouvertes de cette réponse. Aucune suppression effectuée.
+Commencer par les branches locales après actualisation et contrôle d’ascendance. Avant toute suppression distante, revérifier les têtes, protections, usages externes et demandes de fusion. La [liste publique GitHub](https://github.com/learn-moore/NurtureAI/pulls) affiche zéro demande ouverte. Le contrôle sans suppression du script local a validé les 15 têtes. Nettoyage effectué par le porteur. Les références locales et de suivi restantes sont main, v2-2 et v2-fournisseur-openai.
 
 ## Décisions avant développement
 

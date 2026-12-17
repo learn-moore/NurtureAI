@@ -21,6 +21,7 @@ from nurtureai.suivi.timeline import construire_timeline, choisir_etape_a_mettre
 from nurtureai.suivi.evolution_semaines import BORNE_JOURS
 from nurtureai.suivi.fiches_hebdomadaires import charger_fiches_hebdomadaires, selectionner_fiche_semaine
 from ecrans import LIBELLES_PARCOURS, ecran_du_parcours, grossesse_active_du_profil
+from nurtureai.interface.lh import afficher_journal, comparer
 from nurtureai.interface.cycle import afficher_diagramme_cycle
 from nurtureai.interface.timeline import LIBELLES_POSITIONS, afficher_graphique_timeline
 
@@ -212,9 +213,19 @@ if parcours == "Projet de conception":
         and parcours_actif is not None
         and parcours_actif.type == "conception"
     ):
+        cycles = parcours_actif.journal_lh.cycles
+        choix_cycle = None
+        changement = cycles and suivi["dernieres_regles"] != cycles[-1].debut
+        if changement:
+            choix_cycle = st.radio(
+                "Le début des règles change. Que souhaitez-vous faire ?",
+                ["Corriger le cycle actuel", "Déclarer un nouveau cycle"],
+                index=None, key=f"cycle_lh_{parcours_actif.id}_{suivi['dernieres_regles']}",
+            )
+            st.caption("Les dates des tests sont conservées. Vérifiez ensuite les tests à rattacher.")
         if st.button(
             "Enregistrer les repères validés dans le parcours actif",
-            key="enregistrer_reperes_conception",
+            key="enregistrer_reperes_conception", disabled=bool(changement and not choix_cycle),
         ):
             regularites = {
                 "Régulier": "regular",
@@ -230,7 +241,9 @@ if parcours == "Projet de conception":
                     cycle_regularity=regularites[suivi["regularite_cycle"]], # type: ignore
                 )
 
-                nouveau_profil = profil.renseigner_reperes_actifs(reperes)
+                nouveau_profil = profil.renseigner_reperes_actifs(
+                    reperes, nouveau_cycle=choix_cycle == "Déclarer un nouveau cycle"
+                )
 
             except ValueError as erreur:
                 st.error(str(erreur))
@@ -249,6 +262,10 @@ if parcours == "Projet de conception":
         )
 
         modification_cycle.caption("Cette action remplace les champs du formulaire par les repères du parcours actif.")
+
+    if parcours_actif and parcours_actif.type == "conception":
+        profil_lh = st.session_state["profil"]
+        afficher_journal(next(p for p in profil_lh.journeys if p.id == profil_lh.active_journey_id))
 
     with st.expander("Réinitialiser la saisie conception"):
         confirmation_effacement = st.checkbox(
@@ -853,7 +870,9 @@ with encart_parcours:
                             )
                         if reperes_cycle.jour_dans_cycle_de_reference is None:
                             st.caption("Actualisez les repères si de nouvelles règles ont commencé.")
-                        afficher_diagramme_cycle(reperes_cycle)
+                        afficher_diagramme_cycle(reperes_cycle, tests_lh=journey.journal_lh.par_jour(actif=True))
+                        if st.session_state.get("conception_diagramme_simulation"):
+                            comparer(journey)
 
                 elif isinstance(reperes_actifs, PregnancyJourney):
                     dpa = reperes_actifs.estimated_due_date

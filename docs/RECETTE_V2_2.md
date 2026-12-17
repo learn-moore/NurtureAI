@@ -1,6 +1,6 @@
 # Recette fonctionnelle V2.2
 
-**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Aucun scénario fonctionnel V2.2 exécuté. La vérification du kit graphique ne valide pas son rendu dans l’application.
+**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lot A intégré localement. Les autres lots restent à jouer. La vérification du kit graphique ne valide pas son rendu dans l’application.
 
 ## Mode opératoire
 
@@ -8,14 +8,14 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 
 | ID | Manipulation | Résultat attendu | État |
 | --- | --- | --- | --- |
-| A1 | Démarrer un cycle de 28 jours le 1er juin. Comparer au simulateur, saisir un négatif puis un test invalide. | Repère initial au 14 juin conservé. Observations visibles, aucun jour exclu. | À jouer |
-| A2 | Cycle régulier de 28 jours à partir du 1er juin. Saisir des positifs les 12, 13 et 16 juin. | Les 12 et 13 dans la simulation, le 16 après. Trois observations, aucune ovulation affirmée. Le 14 et la période du 9 au 14 restent inchangés. | À jouer |
-| A3 | Tester deux horaires le même jour, double clic, date future, correction puis retrait du dernier positif. | Deux observations distinctes possibles, aucun doublon involontaire, date future refusée, estimation recalculée. | À jouer |
-| A4 | Restaurer un export V2.1, ajouter des tests, sauvegarder, recharger, exporter, réimporter puis changer de cycle et de parcours. | Tests conservés au bon endroit, pas de fuite vers un autre cycle, la grossesse, le simulateur ou le fournisseur IA. | À jouer |
-| A5 | Même cycle que A2, tester séparément les 8, 9, 14 et 15 juin. | Respectivement avant, pendant, pendant, après. Les bornes sont inclusives. | À jouer |
-| A6 | Saisir un positif sans J1, avec cycle irrégulier ou inconnu puis hors diagramme. Tester un cycle de 19 jours. | Journal disponible. Aucun rattachement forcé, aucune comparaison chiffrée. À 19 jours aucune fenêtre simulée. | À jouer |
-| A7 | Enregistrer un positif et un négatif le même jour. Corriger J1 puis déclarer un nouveau cycle. | Deux observations lisibles, dates réelles conservées, aucune migration silencieuse ni conclusion biologique. | À jouer |
-| A8 | Comparer journal, graphique, calendrier, texte accessible et simulateur. Vérifier les données transmises aux services simulés. | [Règles LH](TESTS_LH_V2_2.md) cohérentes, simulation indépendante, aucun test dans les envois IA ou les rappels. | À jouer |
+| A1 | Démarrer un cycle de 28 jours le 1er juin. Comparer au simulateur, saisir un négatif puis un test invalide. | Repère initial au 14 juin conservé. Observations visibles, aucun jour exclu. | Contrôle partiel |
+| A2 | Cycle régulier de 28 jours à partir du 1er juin. Saisir des positifs les 12, 13 et 16 juin. | Les 12 et 13 dans la simulation, le 16 après. Trois observations, aucune ovulation affirmée. Le 14 et la période du 9 au 14 restent inchangés. | Contrôle partiel |
+| A3 | Tester deux horaires le même jour, double clic, date future, correction puis retrait du dernier positif. | Deux observations distinctes possibles, aucun doublon involontaire, date future refusée, estimation recalculée. | Contrôle partiel |
+| A4 | Restaurer un export V2.1, ajouter des tests, sauvegarder, recharger, exporter, réimporter puis changer de cycle et de parcours. | Tests conservés au bon endroit, pas de fuite vers un autre cycle, la grossesse, le simulateur ou le fournisseur IA. | Contrôle partiel |
+| A5 | Même cycle que A2, tester séparément les 8, 9, 14 et 15 juin. | Respectivement avant, pendant, pendant, après. Les bornes sont inclusives. | Validé localement |
+| A6 | Saisir un positif sans J1, avec cycle irrégulier ou inconnu puis hors diagramme. Tester un cycle de 19 jours. | Journal disponible. Aucun rattachement forcé, aucune comparaison chiffrée. À 19 jours aucune fenêtre simulée. | Contrôle partiel |
+| A7 | Enregistrer un positif et un négatif le même jour. Corriger J1 puis déclarer un nouveau cycle. | Deux observations lisibles, dates réelles conservées, aucune migration silencieuse ni conclusion biologique. | Contrôle partiel |
+| A8 | Comparer journal, graphique, calendrier, texte accessible et simulateur. Vérifier les données transmises aux services simulés. | [Règles LH](TESTS_LH_V2_2.md) cohérentes, simulation indépendante, aucun test dans les envois IA ou les rappels. | Contrôle partiel |
 | B1 | Comparer les accueils vide, conception et grossesse à 320, 390 et 1440 px, barre ouverte et repliée. | Signature unique, aucun débordement, action principale et prochain événement accessibles. | À jouer |
 | B2 | Parcourir au clavier chat, calendrier, aide et documents. Tester zoom 200 %, images absentes et erreur. | Focus et libellés lisibles, pictogrammes non indispensables, alertes compréhensibles sans couleur. | À jouer |
 | C1 | Pour chaque fournisseur saisir une clé absente, refusée, valide, puis la retirer et actualiser. | Validation immédiate, statut explicite, aucune clé exposée dans les traces ou exports, isolation des clés. | À jouer |
@@ -45,3 +45,20 @@ Conserver une ligne par fournisseur et canal retenu dans le bilan. Distinguer si
 | Version testée | Preuves locales et hébergées | Réserves | Décision | Tag et CI |
 | --- | --- | --- | --- | --- |
 | À renseigner | À joindre | À examiner | Non prise | À vérifier |
+
+
+## Lot A · Contrôle local du 17 décembre 2026
+
+Branche v2-2, travail après `51d283b`. Suite complète de 1 599 tests réussis, dont neuf cas dans [test_lh.py](../tests/test_lh.py). Les contrôles couvrent les bornes, les résultats non positifs, les régularités, le changement de J1, les schémas 4 et 5, les entrées invalides et le parcours Streamlit de création, correction et suppression. A2 contrôlé sur les positions individuelles, séquence complète de trois positifs à rejouer.
+
+Chrome local, profil fictif initialement au schéma 4, J1 le 4 décembre. Positif saisi le 17, sauvegarde au schéma 5 puis restauration après actualisation. Carré bleu sur le diagramme et un test au calendrier. Simulation du 12 au 17 inchangée. À 390 px, diagramme de 358 px sans débordement horizontal constaté. Aucun appel IA. La sauvegarde du navigateur a été simulée dans AppTest et vérifiée séparément dans Chrome.
+
+À compléter en recette transversale : double clic réel, corrections de J1 et rattachement dans le navigateur, notifications futures, inspection des requêtes simulées et non-régression sur la démo. Le nettoyage G5 a été effectué par le porteur. Les trois branches attendues restent présentes localement et dans les références de suivi.
+
+### Régression de sauvegarde LH · 17 décembre 2026
+
+Sur un profil vierge, deux demandes de sauvegarde du parcours pouvaient se chevaucher et bloquer les modifications suivantes. Le premier essai sur profil déjà sauvegardé ne couvrait pas ce démarrage. Le composant attend maintenant le verrou et confirme la copie relue. Deux rendus proposant le même profil avec des horodatages différents ne provoquent plus un faux conflit.
+
+Contrôle Chrome local sur un parcours sans J1. Vérifier la confirmation dans le journal après chaque action, puis actualiser. Un test positif restauré, puis deux tests après ajout d’un négatif. Après suppression, un test restant. Après modification, résultat invalide restauré. Une modification concurrente simulée du stockage a été préservée avec avertissement. [Test automatisé du composant](../tests/test_ecritures_navigateur.py) avec Node et stockage simulé.
+
+Suite complète après correction : 1 600 tests réussis.

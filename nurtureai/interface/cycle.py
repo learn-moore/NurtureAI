@@ -5,7 +5,7 @@ from nurtureai.suivi.calculs import ReperesDiagrammeCycle, simuler_fenetre_ferti
 
 
 def afficher_diagramme_cycle(
-    reperes: ReperesDiagrammeCycle, *, simulation: bool = False
+    reperes: ReperesDiagrammeCycle, *, simulation: bool = False, tests_lh=None
 ) -> None:
     """Affiche les repères du cycle dans une figure polaire.
 
@@ -141,6 +141,24 @@ def afficher_diagramme_cycle(
                         f"(J{fenetre.jour_ovulation})<extra></extra>"
                     ),
                 )
+
+    points = []
+    for date_test, resultats in (tests_lh or {}).items():
+        decalage = (date_test - reperes.debut_regles_declare).days
+        if not simulation and 0 <= decalage < reperes.duree_cycle:
+            points.append(((decalage + 0.5) * 360 / reperes.duree_cycle,
+                           f"J{decalage + 1} · {date_test:%d/%m} · " + " / ".join(resultats)))
+    if points:
+        st.caption("Carré bleu · Tests LH déclarés")
+        figure.add_scatterpolar(
+            r=[0.49] * len(points), theta=[angle for angle, _ in points],
+            text=[texte for _, texte in points], mode="markers", name="Tests LH",
+            marker=dict(symbol="square", size=11, color="#154A82", line=dict(color="white", width=1)),
+            hovertemplate="%{text}<extra></extra>",
+        )
+        with st.expander("Tests LH du diagramme"):
+            for _, texte in points:
+                st.write(texte)
 
     graduations = sorted({reperes.duree_cycle * quart // 4 for quart in range(4)})
     figure.update_layout(

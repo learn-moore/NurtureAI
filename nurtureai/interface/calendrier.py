@@ -57,6 +57,7 @@ def afficher_grille_graphique(
     *,
     cle: str,
     aujourd_hui: date,
+    tests_lh=None,
 ) -> date | None:
     """Trace le mois et renvoie la date sélectionnée si elle contient des rendez-vous."""
     couleurs = []
@@ -81,11 +82,16 @@ def afficher_grille_graphique(
             if evenement is not None:
                 code_couleur = 1 if evenement.nature == "declared" else 2
                 info.append(evenement.libelle)
+            observations = (tests_lh or {}).get(jour)
+            if observations:
+                info.append("LH · " + " / ".join(observations))
             if nombre:
                 info.append(f"{nombre} rendez-vous")
                 cellules_rdv.append((colonne, ligne, jour, "<br>".join(info)))
             couleurs_semaine.append(code_couleur)
             libelles_semaine.append(f"{jour.day}<br>📅 {nombre}" if nombre else str(jour.day))
+            if observations:
+                libelles_semaine[-1] += f"<br>LH {len(observations)}"
             details_semaine.append("<br>".join(info))
 
         couleurs.append(couleurs_semaine)
@@ -142,7 +148,7 @@ def afficher_grille_graphique(
     figure.update_layout(
         shapes=list(reperes_temporels(grille, aujourd_hui)),
         clickmode="event+select",
-        height=42 + 47 * len(grille),
+        height=42 + (65 if tests_lh else 47) * len(grille),
         margin=dict(t=32, r=4, b=4, l=4),
         plot_bgcolor="rgba(0,0,0,0)",
     )
@@ -274,7 +280,11 @@ def afficher_calendrier(
                 for evenement in evenements_suivi
             }
 
-            if not fiches_mois and not evenements_suivi:
+            tests_lh = {
+                jour: valeurs for jour, valeurs in parcours_consulte.journal_lh.par_jour().items()
+                if (jour.year, jour.month) == (mois_consulte.year, mois_consulte.month)
+            }
+            if not fiches_mois and not evenements_suivi and not tests_lh:
                 st.info("Aucun événement pour ce mois et ce parcours.")
 
             noms_mois = (
@@ -306,7 +316,7 @@ def afficher_calendrier(
             version_selection = st.session_state.get("calendrier_version_selection", 0)
             jour_selectionne = afficher_grille_graphique(
                 grille, jours_semaine, evenements_par_jour, rendez_vous_par_jour,
-                aujourd_hui=aujourd_hui,
+                aujourd_hui=aujourd_hui, tests_lh=tests_lh,
                 cle=f"grille_calendrier_{vue}_{version_selection}",
             )
             emplacement_fiches = st.container() if jour_selectionne else None
@@ -326,12 +336,18 @@ def afficher_calendrier(
                             else str(jour.day)
                         )
 
+                        if jour in tests_lh:
+                            ligne[libelle] += " · LH " + " / ".join(tests_lh[jour])
                         evenement = evenements_par_jour.get(jour)
                         if evenement is not None:
                             ligne[libelle] += f" ; {evenement.libelle}"
 
                 lignes_grille.append(ligne)
 
+            if tests_lh:
+                with st.expander("LH · Tests d’ovulation du mois"):
+                    for jour, valeurs in tests_lh.items():
+                        st.write(f"{jour:%d/%m/%Y} · " + " / ".join(valeurs))
             with st.expander("Calendrier en texte"):
                 st.caption(f"Aujourd’hui à Paris · {aujourd_hui:%d/%m/%Y}. Les dates antérieures sont passées, les suivantes sont à venir.")
                 st.table(lignes_grille)

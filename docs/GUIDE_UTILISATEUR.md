@@ -6,6 +6,14 @@
 
 **Simuler.** Dans **Outils de simulation**, choisissez les repères du cycle, les repères de grossesse ou la fenêtre fertile. Ces calculs ne changent pas les dates du parcours.
 
+**Tests d’ovulation.** Avec un projet de conception actif, ouvrez **Mon suivi → Enregistrer un test**. Indiquez la date, éventuellement l’heure de Paris, puis le résultat lu selon la notice. Utilisez **Historique des tests** pour sélectionner, corriger ou retirer une observation.
+
+Après chaque ajout, modification ou suppression, attendez « Journal LH sauvegardé dans ce navigateur » avant de recharger la page. Si la sauvegarde reste non confirmée, exportez le profil en JSON avant toute actualisation et consultez **Mes données → Sauvegarde dans ce navigateur**.
+
+Un carré bleu regroupe les tests du jour sur le diagramme. Activez la simulation pour situer les positifs d’un cycle régulier par rapport à la période affichée. Dans le calendrier, LH indique le nombre de tests. Un résultat ne confirme pas une ovulation et ne change aucune estimation. [Consulter les limites des tests LH](https://www.has-sante.fr/jcms/p_3632767/fr/sante-sexuelle-et-reproductive-volet-1-fertilite-et-sante-globale-volet-2-infertilite-exploration-en-1ere-intention).
+
+Si vous changez le début des règles après avoir enregistré un cycle avec des tests, distinguez une correction d’un nouveau cycle. Pour un test à rattacher, ouvrez **Modifier**, vérifiez la date et cochez le rattachement au cycle. Le journal reste dans le profil et ses exports. Un export contenant un journal LH nécessite une version compatible avec le schéma 5.
+
 ### Bébé semaine par semaine
 
 Avec un parcours grossesse actif, ouvrez le guide depuis le menu pour parcourir les 43 fiches de 0 à 42 semaines d’aménorrhée (SA). Quand votre grossesse est datée, le guide s’ouvre sur la semaine estimée. Après avoir exploré une autre fiche, choisissez « Revenir à ma semaine ». La consultation libre ne modifie aucun repère. Les dessins ont des échelles différentes. Comparez les dimensions écrites.

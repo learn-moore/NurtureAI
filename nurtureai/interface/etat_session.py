@@ -232,6 +232,9 @@ def remplacer_profil_session(profil: UserProfile):
     effacer_reperes_grossesse()
     effacer_saisies_rendez_vous()
     effacer_session_assistant()
+    for cle in list(st.session_state):
+        if cle.startswith(("lh_", "cycle_lh_", "modifier_lh_", "retirer_lh_", "supprimer_lh_")):
+            del st.session_state[cle]
 
     st.session_state["profil"] = profil
     st.session_state["confirmer_fin_parcours"] = False
