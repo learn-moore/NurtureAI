@@ -1,4 +1,4 @@
-"""Rejouer les essais documentaires locaux sans clé ni appel à Groq."""
+"""Rejouer les essais documentaires locaux sans clé ni appel distant."""
 import argparse
 from pathlib import Path
 
@@ -7,7 +7,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m laboratoires", description=__doc__)
     commandes = parser.add_subparsers(dest="commande", required=True)
     for nom, aide in (("assistant", "Simuler la chaîne expérimentale avec audit groupé"),
-                      ("corpus", "Comparer la couverture avant et après le lot B")):
+                      ("corpus", "Comparer la couverture avant et après le lot E de la V2.2")):
         commande = commandes.add_parser(nom, help=aide)
         options = commande.add_mutually_exclusive_group()
         options.add_argument("--cas", help="Identifiant d’une question")
@@ -29,7 +29,7 @@ def main(argv=None):
     if args.commande == "corpus":
         from laboratoires import essai_enrichissement_corpus
 
-        return essai_enrichissement_corpus.main(["--lot", "B", *options])
+        return essai_enrichissement_corpus.main(["--lot", "E", *options])
 
     from laboratoires import essai_chaine_documentaire
 

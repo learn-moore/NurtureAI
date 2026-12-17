@@ -2,9 +2,9 @@
 
 **Suivre un projet de conception ou une grossesse, préparer ses rendez-vous et retrouver les sources d’une réponse.** Ce prototype pédagogique en français utilise Python 3.12 et Streamlit. Le suivi, les simulations, le calendrier et la consultation des fiches fonctionnent sans clé API.
 
-[Démo publique](https://nurture-ai.streamlit.app) · [Guide utilisateur](docs/GUIDE_UTILISATEUR.md) · [Assistant et RAG](#assistant-documentaire) · [Laboratoires](laboratoires/README.md) · [Recette V2.1](docs/RECETTE_V2_1.md)
+[Démo publique](https://nurture-ai.streamlit.app) · [Guide utilisateur](docs/GUIDE_UTILISATEUR.md) · [Assistant et RAG](#assistant-documentaire) · [Laboratoires](laboratoires/README.md) · [Recette V2.2](docs/RECETTE_V2_2.md) · [Nouveautés](docs/NOTES_V2_2.md)
 
-Ce document décrit **la V2.1 en préparation**. La démo suit la version publiée sur `main`. Pour la découvrir, utilisez un profil fictif. Les estimations ne confirment ni une ovulation ni une grossesse et ne constituent pas une méthode contraceptive. Pour une situation personnelle, adressez-vous à un professionnel de santé.
+Ce document décrit **la V2.2 en recette**. La démo suit la version publiée sur `main`. Pour la découvrir, utilisez un profil fictif. Les estimations ne confirment ni une ovulation ni une grossesse et ne constituent pas une méthode contraceptive. Pour une situation personnelle, adressez-vous à un professionnel de santé.
 
 ## Prise en main
 
@@ -14,6 +14,7 @@ Depuis la racine du dépôt, sur macOS ou Linux avec Python 3.12 installé, cré
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip check
 python -m streamlit run app.py
 ```
 
@@ -94,15 +95,17 @@ Contrôle local des urgences
     │  Normalisation du texte et expressions régulières
     │  Urgence explicite → message local, aucun envoi
     ▼
+Reprise éventuelle du sujet public ou demande de précision
+    ▼
 Recherche documentaire sur le serveur
     │  Corpus commun + passages privés activés
     │  Pondération lexicale et bonus de titre de 30 %
     │  Seuil de 25 % du meilleur score, 3 extraits maximum
     │  Aucun contexte utilisable → arrêt avant envoi
     ▼
-Aperçu et autorisation
+Mode local ou direct · accord ciblé si extrait privé
     │  Numérotation des phrases et présentation des extraits
-    │  Au clic, contrôle des messages, modèles, clé et quota
+    │  Avant envoi, contrôle des messages, modèles, clé et quota
     ▼
 Classification de l’intention · IA ①
     │  Question et consignes, sans les extraits
@@ -182,7 +185,7 @@ python -m laboratoires assistant --cas PART-1
 python -m laboratoires corpus
 ```
 
-La commande commune n’envoie rien au fournisseur choisi. Le laboratoire de simulation utilise des réponses prédéfinies. Les tests de l’application vérifient le parcours intégré. [Choisir un essai, relire une session ou retrouver les anciens comparatifs](laboratoires/README.md)
+La commande commune n’envoie rien au fournisseur choisi. La commande `corpus` compare les 40 passages de V2.1 aux 47 passages de V2.2 sur 191 questions. Le laboratoire de simulation utilise des réponses prédéfinies. Les tests de l’application vérifient le parcours intégré. [Choisir un essai, relire une session ou retrouver les anciens comparatifs](laboratoires/README.md)
 
 ## Organisation du dépôt
 
@@ -196,4 +199,8 @@ La commande commune n’envoie rien au fournisseur choisi. Le laboratoire de sim
 
 ## Versions et recettes
 
-La [recette V2.1](docs/RECETTE_V2_1.md) suit les lots A à G avant une publication unique sur `main`. Les [captures V2](docs/captures-v2/) et la [recette V2](docs/RECETTE_V2.md) décrivent la version précédente. [Recette V1](docs/RECETTE_V1.md) · [Captures V1](docs/captures-v1/)
+- **V2.2 en recette** · [Notes proposées](docs/NOTES_V2_2.md) · [Cadrage et kanban](docs/CADRAGE_V2_2.md) · [Recette](docs/RECETTE_V2_2.md)
+- **V2.1.0 publiée** · [Notes](docs/NOTES_V2_1.md) · [Recette](docs/RECETTE_V2_1.md)
+- **Archives** · [V2](docs/RECETTE_V2.md) · [Captures V2](docs/captures-v2/) · [V1](docs/RECETTE_V1.md) · [Captures V1](docs/captures-v1/)
+
+Les notes de travail dans `docs/local/`, les secrets, les bases de rappels et les environnements virtuels sont exclus du dépôt. Les documents publics utiles à l’installation sont accessibles depuis ce README.

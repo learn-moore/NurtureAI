@@ -1,6 +1,6 @@
 # Recette fonctionnelle V2.2
 
-**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lots A à F intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
+**Candidat V2.2, recette locale.** [Kanban](CADRAGE_V2_2.md) · [Notes de publication proposées](NOTES_V2_2.md). Les essais hébergés restent à effectuer sur le candidat déployé.
 
 ## Mode opératoire
 
@@ -32,11 +32,11 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | F2 | Fermer le navigateur et simuler une mise en veille, le changement d’heure et une relance du service. | Un seul rappel neutre à l’heure locale prévue, sans données médicales. | Horloge et SMTP simulés |
 | F3 | Déplacer puis annuler le rendez-vous, se désabonner hors session, restaurer le profil. | Ancienne échéance invalidée, aucune réactivation automatique, suppression distante vérifiable. | Contrôle local partiel |
 | F4 | Simuler une panne, une adresse non vérifiée ou une permission push refusée si retenu. | État fidèle, reprise bornée, pas de fausse confirmation ni changement de canal. | Contrôle local partiel |
-| G1 | Rejouer la suite Python et les parcours V2.1, dont les 43 fiches et le rendez-vous cliquable. | Pas de régression bloquante. Sauvegarde confirmée avant rechargement. | À jouer |
-| G2 | Sur la démo, importer les six fichiers fictifs V2.1, activer Magnolia, vérifier l’aperçu puis actualiser. | Six lectures, deux documents admissibles, puis aucun extrait privé dans la même recherche. | À jouer |
-| G3 | Vérifier les notes, le guide, la CI, la démo et le plan de retour arrière avant tag, puis la CI du tag. | Commit publié identifié, preuves liées, décision et réserves consignées. | À jouer |
-| G4 | Avant G1, contrôler le rangement depuis un clone propre, installer les dépendances, suivre le README, ouvrir les liens et exécuter les commandes de démonstration. | Chemins cohérents, ressources et licences présentes, pas de secrets, données privées ou artefacts inutiles suivis. | À jouer |
-| G5 | Refaire l’inventaire des branches et vérifier les usages et l’ascendance avant tout retrait. | Liste des décisions conservée, branches non fusionnées protégées, tags intacts et références locales et distantes contrôlées. | À jouer |
+| G1 | Rejouer la suite Python et les parcours V2.1, dont les 43 fiches et le rendez-vous cliquable. | Pas de régression bloquante. Sauvegarde confirmée avant rechargement. | Contrôles locaux |
+| G2 | Sur la démo, importer les six fichiers fictifs V2.1, activer Magnolia, vérifier l’aperçu puis actualiser. | Six lectures, deux documents admissibles, puis aucun extrait privé dans la même recherche. | Rejoué sur clone local, démo ouverte |
+| G3 | Vérifier les notes, le guide, la CI, la démo et le plan de retour arrière avant tag, puis la CI du tag. | Commit publié identifié, preuves liées, décision et réserves consignées. | Notes prêtes, publication en attente |
+| G4 | Avant G1, contrôler le rangement depuis un clone propre, installer les dépendances, suivre le README, ouvrir les liens et exécuter les commandes de démonstration. | Chemins cohérents, ressources et licences présentes, pas de secrets, données privées ou artefacts inutiles suivis. | Contrôlé localement |
+| G5 | Refaire l’inventaire des branches et vérifier les usages et l’ascendance avant tout retrait. | Liste des décisions conservée, branches non fusionnées protégées, tags intacts et références locales et distantes contrôlées. | Références contrôlées, aucun retrait |
 
 ## Décision de sortie
 
@@ -119,3 +119,21 @@ La chambre individuelle à Lyon ne dispose pas de prix local vérifié. Le barè
 Les 12 tests de `tests/test_notifications.py` couvrent la file SQLite temporaire, la vérification d’adresse et le retrait, les changements d’heure à Paris, le silence, les fiches sans date et archivées, la lecture, les déplacements, la révocation après restauration, la panne et l’expiration. Le transport SMTP est simulé. Le [guide technique](NOTIFICATIONS_V2_2.md) précise la procédure de qualification.
 
 Restent ouverts le contrôle mobile hébergé et la réception réelle sur une boîte autorisée depuis un service indépendant navigateur fermé. Vérifier également l’annulation depuis une nouvelle session. Le push est reporté. Aucun canal distant activé sur la démo.
+
+## Lot G · Recette transversale
+
+**Base du candidat** · `461a501` sur `v2-2`, plus les modifications du lot G. [CI du lot F](https://github.com/learn-moore/NurtureAI/actions/runs/50143506494). CI réussie pour le lot F. Le futur commit G doit obtenir son propre résultat.
+
+- **Bilan local.** 1 648 tests réussis en 209,38 secondes dans le clone après correction du délai de démarrage. Aucun appel IA ni courriel réel.
+- **Installation.** Clone local indépendant, Python 3.12 en environnement vierge, installation des dépendances et `pip check` réussis. Démarrage Streamlit sans secrets, contrôle de santé positif. Premier démarrage à froid au-delà du délai initial du test d’accueil. Délai du seul premier rendu porté à 20 secondes, sans changement des assertions.
+- **Laboratoires.** Simulation PART-1 sans réseau, comparaison du lot E sur 191 questions. La commande historique du lot B reste disponible séparément.
+- **Navigateur.** Chrome local, profil vierge, accueil à 1 440, 390 et 320 pixels sans débordement horizontal constaté. Le contrôle ne remplace pas un essai sur téléphone physique.
+- **Import multiple.** Les six fichiers de `tests/fixtures` sont lus. Markdown et XLS admis, DOCX, PDF, PPTX et XLSX sans passage admissible. Activer uniquement le premier extrait Markdown avec la provenance fictive. La question « Où se retrouvent les ateliers Azur du livret de grossesse ? » affiche Magnolia et impose un accord ciblé. Après actualisation, zéro document, zéro extrait actif et aucune mention de Magnolia à la même question. Aucun envoi IA.
+- **Rangement.** Quatre SVG identiques octet pour octet remplacés par leurs références au kit de 95 fichiers. L’aperçu autonome et les contrôles SVG utilisent ce kit. Conservation des illustrations, du thème actif, de la notice du kit, des corpus figés et des laboratoires historiques. Les exclusions des secrets, données locales, caches et fichiers de travail sont désormais partageables par Git. Vérification des chemins Markdown locaux et recherche ciblée de motifs de clés. Cela ne constitue pas un audit de confidentialité exhaustif.
+
+### Décision de publication et retour arrière
+
+1. Contrôler la CI du commit G, puis celle du commit de fusion et la révision effectivement déployée. Conserver le tag V2.1.0 et les exports antérieurs.
+2. Sur la démo, vérifier les parcours, le journal LH après actualisation, les rendez-vous, les rappels locaux et G2. Vérifier les changements de fournisseur et l’absence de clé serveur par défaut. Distinguer les essais API réels autorisés des simulations. Consigner les limites du courriel et du push.
+3. En cas de régression bloquante, suspendre le tag. Revenir au code stable via une annulation revue de la fusion sur une branche de correction, sans réécriture de main. Recontrôler CI, déploiement et lecture du profil V2.1. Ne pas écraser un profil de schéma 5 avec une ancienne version. Sauvegarder séparément les exports V2.2 avant toute restauration. Sur une instance équipée, suspendre aussi le planificateur et traiter les échéances en attente.
+4. Après décision favorable seulement, créer le tag sur le commit validé, contrôler sa cible et sa CI puis publier les notes. Inscrire les identifiants et résultats réels dans cette recette.

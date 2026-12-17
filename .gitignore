@@ -1,0 +1,31 @@
+# Environnement Python
+.venv/
+
+# Fichiers temporaires Python et pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets et réglages locaux
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.db-*
+*.log
+.streamlit/secrets.toml
+
+# Fichiers macOS
+.DS_Store
+
+# Dossier de cadrage
+/docs/local/
+CADRAGE_FONCTIONNEL_MVP.md
+DECISIONS.md
+CADRAGE_FONCTIONNEL_V2.md
+
+# Skills pour agents
+.agents/skills/nurtureai-project
+.agents/skills/developing-with-streamlit
+.claude/skills/developing-with-streamlit

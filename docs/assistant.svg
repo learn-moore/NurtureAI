@@ -64,8 +64,8 @@
 <g id="node4" class="node">
 <title>accord</title>
 <path fill="#e9f3fe" stroke="#a1bcd6" d="M488.17,-544.68C488.17,-544.68 291.25,-544.68 291.25,-544.68 285.25,-544.68 279.25,-538.68 279.25,-532.68 279.25,-532.68 279.25,-501.15 279.25,-501.15 279.25,-495.15 285.25,-489.15 291.25,-489.15 291.25,-489.15 488.17,-489.15 488.17,-489.15 494.17,-489.15 500.17,-495.15 500.17,-501.15 500.17,-501.15 500.17,-532.68 500.17,-532.68 500.17,-538.68 494.17,-544.68 488.17,-544.68"/>
-<text xml:space="preserve" text-anchor="middle" x="389.71" y="-524.64" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">04 &#160;&#160;Aperçu et accord explicite</text>
-<text xml:space="preserve" text-anchor="middle" x="389.71" y="-511.89" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Question, extraits et modèles vérifiés</text>
+<text xml:space="preserve" text-anchor="middle" x="389.71" y="-524.64" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">04 &#160;&#160;Mode local ou direct</text>
+<text xml:space="preserve" text-anchor="middle" x="389.71" y="-511.89" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Accord si extrait privé</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-499.14" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Clé disponible et quota vérifié</text>
 </g>
 <!-- rag&#45;&gt;accord -->

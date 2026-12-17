@@ -2,7 +2,7 @@
 
 ![Logo horizontal](../donnees/candidats/identite_v2_2/logos/nurtureai-horizontal-1200.png)
 
-Le [kit complet](../donnees/candidats/identite_v2_2/) contient 83 fichiers identiques aux originaux du dossier fourni, hors métadonnées Finder. Les 29 SVG et 52 PNG sont accompagnés de la notice et du [thème](../donnees/candidats/identite_v2_2/streamlit/.streamlit/config.toml). Les quatre SVG du prototype V2.1 sont identiques aux variantes correspondantes. Conserver leurs chemins pour reproduire les essais. Le [thème actif](../.streamlit/config.toml) reprend le kit. Le [module d’interface](../nurtureai/interface/identite.py) centralise les chemins et les styles.
+Le [kit complet](../donnees/candidats/identite_v2_2/) contient 83 fichiers identiques aux originaux du dossier fourni, hors métadonnées Finder. Les 29 SVG et 52 PNG sont accompagnés de la notice et du [thème](../donnees/candidats/identite_v2_2/streamlit/.streamlit/config.toml). Les quatre SVG du prototype V2.1 sont identiques aux variantes correspondantes. La prévisualisation réutilise directement les quatre fichiers du kit depuis le lot G. Le [thème actif](../.streamlit/config.toml) reprend le kit. Le [module d’interface](../nurtureai/interface/identite.py) centralise les chemins et les styles.
 
 ## Ajouts au kit
 

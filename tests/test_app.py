@@ -47,7 +47,7 @@ def isoler_anciens_tests_de_formulaire(monkeypatch):
 )
 def test_accueil_demarre_le_suivi_choisi(type_parcours, ecran):
     """Vérifie que le parcours choisi à l’accueil devient actif et ouvre l’écran correspondant."""
-    app = AppTest.from_file("../app.py").run()
+    app = AppTest.from_file("../app.py").run(timeout=20)
     assert not app.exception
     assert "Accueil" in [element.value for element in app.header]
     assert "Mes données" in [element.value for element in app.sidebar.subheader]

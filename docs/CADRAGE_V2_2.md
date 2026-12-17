@@ -1,4 +1,4 @@
-# NurtureAI V2.2 · Cadrage stratégique proposé
+# NurtureAI V2.2 · Cadrage stratégique
 
 17 décembre 2026 · Base stable [V2.1.0](https://github.com/learn-moore/NurtureAI/releases/tag/v2.1.0) · [Recette](RECETTE_V2_2.md)
 
@@ -6,15 +6,15 @@
 
 ## Kanban et ordre de livraison
 
-| Lot | État au cadrage | Résultat attendu | Recette |
+| Lot | État du lot | Résultat attendu | Recette |
 | --- | --- | --- | --- |
 | A · Tests d’ovulation | Intégré et testé en local, recette hébergée au lot G | Journal, comparaison descriptive, graphique et sauvegarde | A1–A8 |
 | B · Identité | Intégré en local. Rendu ordinateur et mobile émulé contrôlé. Validation hébergée au lot G | Accueil, navigation, chat puis autres écrans | B1–B2 |
 | C · Fournisseurs | Intégré localement, essais simulés. Recette réelle ouverte | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
 | D · Conversation | Intégré localement, recette hébergée à prévoir | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
 | E · Ameli | 47 passages actifs, 191 questions rejouées. Inventaire partiel | Inventaire délimité, sources admissibles et évaluation comparative | E1–E3 |
-| F · Notifications | Rappels intégrés en local, courriel autonome simulé, push reporté | Rappels locaux et premier canal externe opérationnel | F1–F4 |
-| G · Harmonisation et publication | Inventaire Git initial effectué | Nettoyage, migration, régression, documentation, CI et démo | G1–G5 |
+| F · Notifications | Rappels intégrés en local, courriel autonome simulé, push reporté | Rappels locaux et canal courriel à qualifier hors Cloud | F1–F4 |
+| G · Harmonisation et publication | Recette locale effectuée, validation distante ouverte | Nettoyage, migration, régression, documentation, CI et démo | G1–G5 |
 
 Conserver une seule matrice de recette. Commencer en parallèle du lot A l’inventaire documentaire et le choix d’hébergement des rappels. Aucune campagne supplémentaire sans défaut à reproduire.
 
@@ -58,15 +58,14 @@ Pour le push, vérifier d’abord la maîtrise de l’origine, du service worker
 3. Isoler les changements de rangement des changements fonctionnels. Rejouer installation propre, suite complète, commandes documentées, liens et démarrage Streamlit avant publication.
 4. Refaire le bilan Git ci-dessous. Séparer suppression locale et distante et conserver les tags de publication. Toute suppression reste une décision du porteur.
 
-### Inventaire Git au 17 décembre 2026
+### Bilan Git du lot G
 
-Avant nettoyage, les 18 branches existaient en local et à distance. Au contrôle du lot A, seule `v2-2` a un commit local d’avance. Conserver `main`, `v2-2` et `v2-fournisseur-openai` (un commit hors de main à examiner au lot C). Les 15 branches suivantes sont entièrement incluses dans `main` et dans le tag `v2.1.0`.
+Les 15 branches historiques intégrées ont été nettoyées par le porteur au lot A. Les trois branches distantes observées au lot G correspondent aux branches locales.
 
-- Anciennes branches de travail : `atelier`, `v2-chat-natif`, `v2-corpus-sa-sg`, `v2-cycle`, `v2-modeles-groq`, `v2-navigation`, `v2-organisation`, `v2-readme`, `v2-reprise-parcours`, `v2-sources-assistant`, `v2-1-accueil`, `v2-1-assistant`, `v2-1-evolution`.
-- Branches de regroupement : `v2` et `v2-1`. Les tags restent les références des versions publiées.
+| Branche | Tête avant lot G | Décision |
+| --- | --- | --- |
+| `main` | `bca8be6` | Conserver. Ancêtre du candidat avec neuf commits d’écart |
+| `v2-2` | `461a501` | Conserver pour la recette et la préparation de la fusion |
+| `v2-fournisseur-openai` | `7a60624` | Conserver. Un commit non fusionné, adapté au lot C sans intégration de son historique |
 
-Commencer par les branches locales après actualisation et contrôle d’ascendance. Avant toute suppression distante, revérifier les têtes, protections, usages externes et demandes de fusion. La [liste publique GitHub](https://github.com/learn-moore/NurtureAI/pulls) affiche zéro demande ouverte. Le contrôle sans suppression du script local a validé les 15 têtes. Nettoyage effectué par le porteur. Les références locales et de suivi restantes sont main, v2-2 et v2-fournisseur-openai.
-
-## Décisions avant développement
-
-Valider le premier lot et la présentation des observations LH, l’intégration graphique dès la V2.2, le mode direct avec protection des documents privés, le périmètre Ameli et le canal externe. Avant tout essai réel, définir le budget, les destinataires autorisés et les données fictives. Conserver au suivi les réserves cliniques et de réutilisation des comparatifs V2.1 ainsi que le risque d’actualisation avant fin de sauvegarde.
+Les tags v1.0.0, v2.0.0 et v2.1.0 sont conservés. Ne retirer aucune branche sans recontrôler l’ascendance, les demandes de fusion et les protections au moment de la décision. [Recette de publication](RECETTE_V2_2.md#lot-g--recette-transversale) · [Notes préparatoires](NOTES_V2_2.md)
