@@ -1,6 +1,7 @@
 """Bibliothèque de session. Les métadonnées locales ne font pas partie du contexte Groq."""
 import hashlib
 import json
+import logging
 import re
 import subprocess
 import sys
@@ -30,7 +31,9 @@ def blocs(extension, donnees):
         [sys.executable, "-m", "outils.lire_document_prive", extension],
         cwd=Path(__file__).resolve().parents[2], input=donnees, timeout=10,
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True,
-        env={"PYTHONUTF8": "1"},
+        # openpyxl peut charger NumPy même pour un autre format. Éviter
+        # les piles de threads BLAS sous la limite mémoire du lecteur.
+        env={"PYTHONUTF8": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"},
     )
     return json.loads(proc.stdout)
 
@@ -41,7 +44,12 @@ def analyser(nom, donnees):
         raise ValueError("Format non pris en charge, fichier vide ou supérieur à 5 Mo.")
     try:
         sections = blocs(extension, donnees)
-    except (ValueError, OSError, subprocess.SubprocessError):
+    except (ValueError, OSError, subprocess.SubprocessError) as erreur:
+        # Ne jamais journaliser la commande, les flux, le nom ou le texte.
+        logging.getLogger(__name__).warning(
+            "Lecture privée impossible (%s, %s, code=%s)",
+            extension, type(erreur).__name__, getattr(erreur, "returncode", None),
+        )
         raise ValueError("Lecture impossible. Vérifiez le format, la protection et la taille.") from None
     candidats = []
     exclus = 0

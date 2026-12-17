@@ -1020,11 +1020,13 @@ git diff --exit-code origin/v2-1 HEAD && git push origin main
 
 Relever le commit effectivement déployé. Avec des données fictives, vérifier le bandeau V2.1 dans « À propos », une restauration après rechargement, les restrictions du guide, un rendez-vous depuis le calendrier, le lot de six fichiers et la disparition des extraits après actualisation. Vérifier une réponse citée uniquement avec une configuration et un envoi autorisés pour cet environnement.
 
-| À renseigner après publication | Valeur |
+| Recette du 17 décembre 2026 | Valeur |
 | --- | --- |
-| Commit de fusion, date et URL | En attente |
-| Contrôle hébergé et incidents | En attente |
-| Décision de maintien ou retour arrière | En attente |
+| Commit de fusion sur main | [6888cf2](https://github.com/learn-moore/NurtureAI/commit/6888cf281ab1619434448028f5feccdbcdec0035), [CI réussie](https://github.com/learn-moore/NurtureAI/actions/runs/49942676863). [Démo](https://nurture-ai.streamlit.app) V2.1, SHA non affiché |
+| Contrôle hébergé et incidents | Guide absent sans parcours puis accessible en grossesse, comparatif et note à 25 SA, clic calendrier et ouverture de la fiche du 18 décembre. Profil et fiche restaurés après sauvegarde. Une actualisation précoce a perdu le premier parcours et un signal de concurrence a été observé. |
+| Groq | Clé personnelle exigée, vérifiée puis retirée. Réponse SA/SG avec deux affirmations citées et une source NLM. |
+| Incident bloquant | Six lectures impossibles, reproduit avec le Markdown seul. Rejouer après correctif et vérifier la disparition des extraits après actualisation. Codes du lecteur 70 (initialisation des dépendances) et 71 (mémoire au chargement). |
+| Décision de maintien ou retour arrière | Correctif proposé, recette à reprendre |
 | Tag de la version validée | En attente |
 
-Si la recette hébergée réussit, créer le tag annoté `v2.1.0` sur le commit de fusion vérifié et pousser ce seul tag. En cas de régression bloquante, confirmer le premier parent de la fusion et préparer une annulation avec `git revert -m 1 <commit-de-fusion>` sur une branche dédiée. Tester et faire valider le correctif avant de le publier. Ne pas réécrire l’historique de `main`.
+Si la recette hébergée réussit, créer le tag annoté `v2.1.0` sur le commit vérifié incluant les éventuels correctifs et pousser ce seul tag. En cas de régression bloquante, confirmer le premier parent de la fusion et préparer une annulation avec `git revert -m 1 <commit-de-fusion>` sur une branche dédiée. Tester et faire valider le correctif avant de le publier. Ne pas réécrire l’historique de `main`.

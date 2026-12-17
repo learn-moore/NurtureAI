@@ -1,5 +1,6 @@
 """V2X-11 et V2X-12 · Documents fictifs, sans accès réseau."""
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -15,9 +16,9 @@ QUESTION = "Que présente le livret de grossesse au sujet des ateliers Azur ?"
 FICHIER = ("confidentiel.md", (TEXTE + "\n\n" + AUTRE).encode(), "text/markdown")
 
 
-@pytest.mark.parametrize("ext", ["pdf", "docx", "pptx", "xlsx", "xls"])
+@pytest.mark.parametrize("ext", ["pdf", "docx", "pptx", "xlsx", "xls", "md"])
 def test_lecture_formats(ext):
-    nom = "document_prive" if ext == "xls" else "exemple_extraction"
+    nom = "document_prive" if ext in ("xls", "md") else "exemple_extraction"
     fichier = Path(__file__).parent / "fixtures" / f"{nom}.{ext}"
     extraits = blocs(ext, fichier.read_bytes())
     assert extraits and all(lieu and texte for lieu, texte in extraits)
@@ -161,3 +162,17 @@ La grossesse est mentionnée dans ce code à écarter.
     passage, = passages_actifs({"doc": doc})
     assert passage["content"] == "La rencontre Azur a lieu dans la salle Magnolia."
     assert "Atelier fictif" not in str(passage)
+
+def test_lecteur_limite_threads_et_protege_diagnostic(monkeypatch, caplog):
+    def echec(cmd, **kwargs):
+        assert kwargs["env"]["OPENBLAS_NUM_THREADS"] == kwargs["env"]["OMP_NUM_THREADS"] == "1"
+        assert "GROQ_API_KEY" not in kwargs["env"]
+        raise subprocess.CalledProcessError(-9, cmd, stderr=b"contenu confidentiel")
+
+    monkeypatch.setenv("GROQ_API_KEY", "cle-fictive")
+    monkeypatch.setattr(subprocess, "run", echec)
+    with pytest.raises(ValueError, match="Lecture impossible"):
+        analyser("identite.md", TEXTE.encode())
+    assert "code=-9" in caplog.text
+    for secret in ("identite", "confidentiel", TEXTE, "cle-fictive"):
+        assert secret not in caplog.text

@@ -12,7 +12,11 @@ def texte(bloc):
 
 
 def extraire(extension, donnees):
-    from outils.extraire_document_corpus import EXTRACTEURS
+    try:
+        from outils.extraire_document_corpus import EXTRACTEURS
+    except (ImportError, MemoryError, OSError, RuntimeError) as erreur:
+        # Statuts réservés au démarrage du lecteur, sans exposer de trace.
+        raise SystemExit(71 if isinstance(erreur, MemoryError) else 70) from None
 
     if extension == "md" and len(donnees.decode("utf-8-sig")) > 200_000:
         raise ValueError
