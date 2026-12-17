@@ -26,7 +26,7 @@ Choisissez un parcours et le mois à consulter. **Aujourd’hui** ramène au moi
 - Un cadre vert entoure la date du jour.
 - Une case sans trait ni cadre correspond à un jour à venir.
 
-Le fond violet indique un repère déclaré et le fond orange un repère estimé. Sélectionnez une date marquée 📅 pour afficher ses rendez-vous. Le nombre indique combien de fiches sont associées à cette date. Vous pouvez aussi ouvrir **Calendrier en texte** ou consulter la liste sous la grille.
+Le fond vert sauge indique un repère déclaré et le fond pêche un repère estimé. Sélectionnez une date marquée 📅 pour afficher ses rendez-vous. Le nombre indique combien de fiches sont associées à cette date. Vous pouvez aussi ouvrir **Calendrier en texte** ou consulter la liste sous la grille.
 
 Dans **Mes rendez-vous**, choisissez **Nouveau rendez-vous** pour créer une fiche. Les fiches sans date restent dans cette liste. Les archives se consultent en lecture seule.
 

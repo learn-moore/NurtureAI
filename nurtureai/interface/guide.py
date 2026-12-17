@@ -17,7 +17,7 @@ def rubriques_guide():
 
 
 def afficher_guide():
-    with st.sidebar.expander("Guide utilisateur"):
+    with st.sidebar.expander("Guide utilisateur", key="aide_guide"):
         rubriques = rubriques_guide()
         rubrique = st.selectbox("Rubrique d’aide", list(rubriques), key="guide_rubrique")
         st.markdown(rubriques[rubrique])

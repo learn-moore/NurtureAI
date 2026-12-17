@@ -1,0 +1,122 @@
+/* Le fond uni et les libellés restent lisibles si les images sont absentes. */
+[class*="st-key-bandeau_"] {
+    padding: 1.25rem 1.5rem;
+    border-radius: 1.2rem;
+    background: linear-gradient(98deg,#1F3D33 12%,#1F3D33F5 52%,#1F3D3344),
+                #1F3D33 url("MOTIF") right center/auto 100%;
+}
+[class*="st-key-bandeau_"] :is(h1,h2,h3) {
+    display:flex; align-items:center; gap:.9rem; color:#FBF6EF;
+    font: 500 clamp(1.55rem,3vw,2.1rem)/1.16 Georgia,serif;
+    letter-spacing:-.02em; padding:0;
+}
+[class*="st-key-bandeau_"] :is(h1,h2,h3)::before {
+    content:""; flex:none; width:2.6rem; height:2.6rem; border-radius:50%;
+    background: #FFFFFF19 var(--picto) center/61% no-repeat;
+}
+.st-key-bandeau_suivi {--picto:url("IMAGE_creme_suivi")}
+.st-key-bandeau_assistant {--picto:url("IMAGE_creme_assistant")}
+.st-key-bandeau_calendrier {--picto:url("IMAGE_creme_calendrier")}
+.st-key-bandeau_rendez-vous {--picto:url("IMAGE_creme_rendez-vous")}
+:is(.st-key-bandeau_outils,.st-key-bandeau_semaines) :is(h1,h2)::before {display:none}
+:is(.st-key-bandeau_outils,.st-key-bandeau_semaines) [data-heading-text] {display:flex;align-items:center;gap:.65rem}
+:is(.st-key-bandeau_outils,.st-key-bandeau_semaines) :is(h1,h2) [role="img"] {
+    flex:none; text-align:center; width:2.6rem; line-height:2.6rem;
+    color:#FBF6EF; background:#FFFFFF19; border-radius:50%; font-size:1.55rem;
+}
+
+.st-key-resume_parcours, .st-key-creation_rdv, .st-key-choix_outil,
+.st-key-journal_lh, .st-key-reglages_assistant, .st-key-filtres_calendrier,
+[data-testid="stForm"] {
+    padding:1.1rem; border:1px solid #D7E2D9; border-radius:1.05rem; background:#FFFCF8;
+}
+[class*="st-key-bandeau_"] [data-testid="stMarkdownContainer"],
+.st-key-resume_parcours [data-testid="stMarkdownContainer"] {margin:0}
+.st-key-resume_parcours [data-testid="stMarkdownContainer"] p {margin-bottom:.35rem}
+.st-key-resume_parcours strong {color:#1F3D33;font:600 1.28rem Georgia,serif}
+.st-key-resume_parcours a {background:#E4EFE7; width:fit-content; border-radius:.6rem}
+.st-key-resume_parcours {gap:.4rem}
+.st-key-resume_parcours a {color:#265943; font-weight:600}
+[data-testid="stMain"] [data-testid="stMetric"] {
+    padding:.9rem 1rem; background:#E4EFE7; color:#1F3D33; border-radius:1rem;
+}
+[data-testid="stMetricValue"] {font:600 clamp(1.32rem,3vw,1.75rem)/1.3 Georgia,serif}
+[data-testid="stMetricValue"] > div, [data-testid="stMetricLabel"] p {
+    white-space:normal; overflow-wrap:anywhere; color:#1F3D33;
+}
+.st-key-chiffres [data-testid="stMetric"] {height:100%}
+.st-key-chiffres[direction="row"] > [data-testid="stElementContainer"] {flex:1 1 13rem; min-width:0}
+.st-key-chiffres[direction="row"]:has(> :nth-child(4)) > [data-testid="stElementContainer"] {flex-basis:16rem}
+.st-key-chiffres[direction="row"] [data-testid="stMetricValue"] {font-size:1.35rem}
+.st-key-nav_mois > [data-testid="stElementContainer"] {flex:1; min-width:0}
+.st-key-nav_mois button {width:100%; min-height:3.75rem; padding:.25rem}
+.st-key-nav_mois [data-testid="stButton"] {width:100%}
+.st-key-nav_mois button p {line-height:1.2; white-space:normal}
+@media(min-width:650px){.st-key-nav_mois button {min-height:2.6rem}}
+.st-key-chiffres [data-testid="stMetricLabel"] {min-height:2.5rem}
+[data-testid="stMain"] [data-testid="stExpander"] details {
+    border:1px solid #CADACF; border-radius:.9rem; background:#FFFCF8;
+}
+[data-testid="stExpander"] summary {min-height:2.8rem; color:#1F3D33}
+[data-testid="stExpander"] summary p, [data-testid="stPageLink"] p {
+    white-space:normal; overflow-wrap:anywhere;
+}
+.st-key-choix_outil [role=radiogroup] {gap:.5rem}
+.st-key-choix_outil [role=radiogroup] label {
+    padding:.45rem .65rem; border:1px solid #CBDCD1; border-radius:.8rem; margin:0;
+}
+.st-key-choix_outil label:has(input:checked) {background:#DCEBE3; border-color:#357960}
+.st-key-choix_outil label:has(input:focus-visible) {outline:2px solid #1F3D33}
+.st-key-mois [data-testid="stMarkdownContainer"] p {font:1.4rem Georgia,serif;color:#1F3D33}
+.st-key-filtres_calendrier {gap:.8rem}
+.na-legende {display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; font-size:.9rem}
+.na-legende span {display:inline-flex; align-items:center; gap:.4rem}
+.na-legende i {width:.9rem; height:.9rem; border-radius:.25rem; border:1px solid #1F3D3344}
+[data-testid="stChatMessage"] {
+    border-radius:1rem; padding:1rem; background:#FFFCF8; border:1px solid #D7E2D9;
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    margin-left:auto; background:#DCEBE3; border-bottom-right-radius:.2rem;
+}
+[data-testid="stChatMessage"] [data-testid="stText"] {
+    font:inherit; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+[data-testid="stChatMessage"] [data-testid="stChatMessageContent"] {min-width:0}
+[data-testid="stChatMessage"] a {white-space:normal; overflow-wrap:anywhere}
+[class*="st-key-references_"] {padding:.8rem; border-radius:.8rem; background:#EBF3ED}
+[class*="st-key-fiche_rdv_visuelle_"] {--picto:url("IMAGE_vert_rendez-vous")}
+[data-testid="stChatMessageAvatarUser"] {background-color:#357960; color:white}
+[class*="st-key-fiche_rdv_visuelle_"] summary p::before,
+[class*="st-key-references_"] strong::before,
+[data-testid="stSidebar"] h3::before, .st-key-aide_urgence summary p::before,
+.st-key-aide_guide summary p::before,
+:is(.st-key-sauvegarde_profil,.st-key-export_profil,.st-key-import_profil,.st-key-effacer_profil) summary p::before {
+    content:""; display:inline-block; width:1.3rem; height:1.3rem;
+    margin-right:.45rem; vertical-align:middle; background:var(--picto) center/contain no-repeat;
+}
+[class*="st-key-references_"], .st-key-aide_guide {--picto:url("IMAGE_vert_sources")}
+[data-testid="stSidebar"] {--picto:url("IMAGE_vert_donnees")}
+[data-testid="stSidebar"] [class*="st-key-"][class*="_profil"] summary p {
+    display:flex; align-items:center;
+}
+[data-testid="stSidebar"] summary p::before {flex-shrink:0}
+.st-key-sauvegarde_profil {--picto:url("IMAGE_vert_sauvegarde")}
+.st-key-export_profil {--picto:url("IMAGE_vert_export")}
+.st-key-import_profil {--picto:url("IMAGE_vert_import")}
+.st-key-effacer_profil {--picto:url("IMAGE_vert_effacer")}
+.st-key-aide_urgence {--picto:url("IMAGE_vert_alerte")}
+@media (max-width:640px) {
+    [class*="st-key-bandeau_"] {padding:1rem; background-position:65% center}
+    [class*="st-key-bandeau_"] :is(h1,h2,h3) {gap:.55rem; font-size:1.48rem}
+    [class*="st-key-bandeau_"] :is(h1,h2,h3)::before {height:2rem;width:2rem}
+    :is(.st-key-bandeau_outils,.st-key-bandeau_semaines) :is(h1,h2) [role="img"] {width:2rem;line-height:2rem;font-size:1.25rem}
+    .st-key-chiffres [data-testid="stMetricLabel"] {min-height:auto}
+    .st-key-nav_mois button p {font-size:.82rem}
+    .st-key-nav_mois {gap:.4rem}
+    .st-key-nav_mois button {min-height:3.35rem}
+    .st-key-chiffres [data-testid="stMetric"] {padding:.7rem .85rem}
+    [data-testid="stChatMessage"], [class*="st-key-references_"], [data-testid="stForm"],
+    .st-key-filtres_calendrier, .st-key-reglages_assistant {padding:.7rem}
+    [data-testid="stChatMessage"] {flex-wrap:wrap}
+    .st-key-choix_outil [role=radiogroup] {flex-direction:column; align-items:stretch}
+}

@@ -12,10 +12,10 @@ LIBELLES_POSITIONS = {
 }
 
 COULEURS_POSITIONS = {
-    "upcoming": "#5457A6",
-    "current": "#167669",
-    "past": "#64748B",
-    "unknown": "#64748B",
+    "upcoming": "#9A542F",
+    "current": "#357960",
+    "past": "#64746B",
+    "unknown": "#64746B",
 }
 
 

@@ -6,7 +6,7 @@ from datetime import (
     datetime,
     timezone,
 )
-from nurtureai.interface.identite import configurer_identite
+from nurtureai.interface.identite import ICONE_SEMAINES, ICONE_OUTILS, configurer_identite, styles_ecrans
 from nurtureai.interface.guide import afficher_guide
 from nurtureai.interface.cle_groq import afficher_reglage_groq, synchroniser_cle_groq
 from nurtureai.interface.etat_session import (
@@ -30,12 +30,12 @@ from ecrans import LIBELLES_PARCOURS, grossesse_active_du_profil
 def afficher_pied_de_page() -> None:
     """Affiche les limites du prototype et l’accès à l’aide urgente."""
     st.divider()
-    afficher_a_propos()
     st.caption(
         "NurtureAI fournit des informations générales et des estimations. Il ne remplace pas un professionnel de santé."
     )
 
-    with st.expander("Besoin d’aide en urgence ?"):
+    afficher_a_propos()
+    with st.expander("Besoin d’aide en urgence ?", key="aide_urgence"):
         st.warning(MESSAGE_URGENCE)
         st.markdown(
             "[Consulter les numéros d’urgence sur Service Public]"
@@ -49,7 +49,7 @@ def navigation(acces_guide=False):
             st.Page("ecrans/accueil.py", title="Accueil", icon=":material/home:", default=True),
             st.Page("ecrans/mon_suivi.py", title="Mon suivi", icon=":material/monitor_heart:"),
             st.Page("ecrans/evolution.py", title="Bébé semaine par semaine", url_path="evolution",
-                    icon=":material/child_care:", visibility="visible" if acces_guide else "hidden"),
+                    icon=ICONE_SEMAINES, visibility="visible" if acces_guide else "hidden"),
             st.Page(
                 "ecrans/page_calendrier.py",
                 title="Calendrier", icon=":material/calendar_month:",
@@ -57,7 +57,7 @@ def navigation(acces_guide=False):
             ),
             st.Page("ecrans/page_assistant.py", title="Assistant", icon=":material/chat_bubble_outline:", url_path="assistant"),
             st.Page("ecrans/mes_rendez_vous.py", title="Mes rendez-vous", icon=":material/event_note:"),
-            st.Page("ecrans/outils_simulation.py", title="Outils de simulation", icon=":material/calculate:"),
+            st.Page("ecrans/outils_simulation.py", title="Outils de simulation", icon=ICONE_OUTILS),
         ],
     )
 
@@ -142,6 +142,7 @@ acces_guide = grossesse_active_du_profil(st.session_state["profil"]) is not None
 page = navigation(acces_guide)
 
 configurer_identite(page.title)
+styles_ecrans()
 
 transition = st.session_state.get("transition_en_attente")
 
@@ -221,7 +222,7 @@ afficher_guide()
 
 st.sidebar.subheader("Mes données")
 
-with st.sidebar.expander("Sauvegarde dans ce navigateur"):
+with st.sidebar.expander("Sauvegarde dans ce navigateur", key="sauvegarde_profil"):
     message_restauration = st.session_state.pop(
         "message_restauration_locale",
         None,
@@ -343,7 +344,7 @@ with st.sidebar.expander("Sauvegarde dans ce navigateur"):
         "L’effacement confirmé supprime la sauvegarde locale et toutes les données de session. Les fichiers JSON téléchargés restent sur votre appareil."
     )
 
-with st.sidebar.expander("Exporter mes données"):
+with st.sidebar.expander("Exporter mes données", key="export_profil"):
     # Textes explicatifs et bouton de téléchargement existants.
     st.write(
         "L’export contient vos parcours, leurs repères et toutes vos fiches de rendez-vous, y compris celles des parcours archivés."
@@ -364,7 +365,7 @@ with st.sidebar.expander("Exporter mes données"):
         on_click="ignore",
     )
 
-with st.sidebar.expander("Importer mes données"):
+with st.sidebar.expander("Importer mes données", key="import_profil"):
     # Sélection du fichier, aperçu et confirmation existants.
     message_import = st.session_state.pop("message_import", None)
 
@@ -453,7 +454,7 @@ with st.sidebar.expander("Importer mes données"):
                     args=(profil_importe,),
                 )
 
-with st.sidebar.expander("Effacer toutes mes données de session"):
+with st.sidebar.expander("Effacer toutes mes données de session", key="effacer_profil"):
     # Avertissement, confirmation et bouton existants.
     st.warning(
         "Cette action supprime le profil actuel, tous ses parcours, leurs repères et les saisies temporaires. " \

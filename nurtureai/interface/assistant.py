@@ -1,5 +1,6 @@
 import json
 import streamlit as st
+from nurtureai.interface.identite import avatar_assistant, titre_page
 
 from pathlib import Path
 from datetime import datetime, timezone
@@ -93,7 +94,7 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
 
 def afficher_assistant():
     """Affiche le choix du modèle, la conversation et le champ de saisie du chat."""
-    st.subheader("Assistant documentaire")
+    titre_page("Assistant documentaire", "assistant")
     st.caption(
         "Informations générales sur la conception et la grossesse. Cet assistant ne peut pas évaluer une situation médicale personnelle."
     )
@@ -102,22 +103,23 @@ def afficher_assistant():
         "L’envoi à Groq demande une confirmation distincte."
     )
 
-    afficher_bibliotheque()
-    dernier_modele = st.session_state.get("assistant_dernier_modele")
-    if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
-        st.session_state["assistant_modele"] = (
-            dernier_modele if dernier_modele in MODELES_GENERATION_GROQ else MODELE
-        )
+    with st.container(key="reglages_assistant"):
+        afficher_bibliotheque()
+        dernier_modele = st.session_state.get("assistant_dernier_modele")
+        if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
+            st.session_state["assistant_modele"] = (
+                dernier_modele if dernier_modele in MODELES_GENERATION_GROQ else MODELE
+            )
 
-    modele = st.selectbox(
-        "Modèle de génération chez Groq",
-        options=list(MODELES_GENERATION_GROQ),
-        format_func=MODELES_GENERATION_GROQ.__getitem__,
-        key="assistant_modele",
-        help="Qwen 3.8 est en préversion.",
-        on_change=effacer_apercu_assistant,
-    )
-    st.session_state["assistant_dernier_modele"] = modele
+        modele = st.selectbox(
+            "Modèle de génération chez Groq",
+            options=list(MODELES_GENERATION_GROQ),
+            format_func=MODELES_GENERATION_GROQ.__getitem__,
+            key="assistant_modele",
+            help="Qwen 3.8 est en préversion.",
+            on_change=effacer_apercu_assistant,
+        )
+        st.session_state["assistant_dernier_modele"] = modele
 
     echange = st.container()
     with st.container():
@@ -354,7 +356,7 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
     for numero, source in enumerate(sources, start=1):
         reponse = reponse.replace(f"[{source['id']}]", f"［{numero}］")
 
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=avatar_assistant()):
         if resultat["statut"] == "references_controlees":
             st.caption("Réponse générée à partir du corpus documentaire")
             if resultat.get("couverture") == "partielle":
@@ -370,7 +372,7 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
             st.text(f"Précision non confirmée · {manque}")
 
         if sources:
-            with st.container(border=True):
+            with st.container(key=f"references_{indice_echange}"):
                 st.markdown("**Sources documentaires**")
                 for numero, source in enumerate(sources, start=1):
                     if source["id"].startswith("prive_"):

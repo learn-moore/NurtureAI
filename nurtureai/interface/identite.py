@@ -5,6 +5,9 @@ from pathlib import Path
 
 import streamlit as st
 
+ICONE_OUTILS = ":material/calculate:"
+ICONE_SEMAINES = ":material/child_care:"
+ICONES_NATIVES = {"outils": ICONE_OUTILS, "semaines": ICONE_SEMAINES}
 KIT = Path(__file__).resolve().parents[2] / "donnees/candidats/identite_v2_2"
 
 
@@ -101,3 +104,29 @@ def titre_carte(icone: str, titre: str) -> None:
     image = image_svg(f"icones-interface/vert/{icone}.svg")
     pictogramme = f'<img alt="" src="{image}">' if image else ""
     st.html(f'<div class="na-titre" role="heading" aria-level="3">{pictogramme}{escape(titre)}</div>')
+
+
+def titre_page(titre: str, icone: str, niveau: str = "subheader") -> None:
+    """Conserve les titres natifs et leur niveau dans un bandeau commun."""
+    with st.container(key=f"bandeau_{icone}"):
+        if icone in ICONES_NATIVES:
+            titre = f"{ICONES_NATIVES[icone]} {titre}"
+        getattr(st, niveau)(titre, anchor=False)
+
+
+def avatar_assistant():
+    avatar = KIT / "icones-application/avatar-assistant-128.png"
+    return str(avatar) if avatar.is_file() else None
+
+
+def styles_ecrans() -> None:
+    """Les styles spécifiques sont limités aux conteneurs nommés de l’application."""
+    styles = (Path(__file__).with_name("identite.css")).read_text(encoding="utf-8")
+    styles = styles.replace("MOTIF", image_svg("motif/motif-bandeau.svg"))
+    for icone in ("suivi", "assistant", "calendrier", "rendez-vous", "sources",
+                  "donnees", "export", "alerte", "sauvegarde", "import", "effacer"):
+        for couleur in ("creme", "vert"):
+            jeton = f"IMAGE_{couleur}_{icone}"
+            if jeton in styles:
+                styles = styles.replace(jeton, image_svg(f"icones-interface/{couleur}/{icone}.svg"))
+    st.html(f"<style>{styles}</style>")

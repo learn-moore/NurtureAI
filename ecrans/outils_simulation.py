@@ -1,6 +1,7 @@
 from datetime import date
 
 import streamlit as st
+from nurtureai.interface.identite import titre_page
 
 from nurtureai.interface.cycle import afficher_diagramme_cycle
 from nurtureai.suivi.calculs import (
@@ -14,15 +15,16 @@ from nurtureai.suivi.calculs import (
 )
 
 
-st.header("Outils de simulation")
-st.caption("Les saisies de ces outils ne modifient pas votre parcours.")
+titre_page("Outils de simulation", "outils", niveau="header")
+with st.container(key="choix_outil"):
+    st.caption("Les saisies de ces outils ne modifient pas votre parcours.")
 
-outil = st.radio(
-    "Outil",
-    ["Repères du cycle", "Repères de grossesse", "Ovulation et fenêtre fertile"],
-    horizontal=True,
-    key="outil_simulation",
-)
+    outil = st.radio(
+        "Outil",
+        ["Repères du cycle", "Repères de grossesse", "Ovulation et fenêtre fertile"],
+        horizontal=True,
+        key="outil_simulation",
+    )
 aujourdhui = date.today()
 
 if outil == "Repères du cycle":

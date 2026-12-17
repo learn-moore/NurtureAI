@@ -1,6 +1,6 @@
 # Recette fonctionnelle V2.2
 
-**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lot A et première étape du lot B intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
+**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lots A et B intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
 
 ## Mode opératoire
 
@@ -70,3 +70,17 @@ Sur la branche v2-2 après `d55cd41`, 1 602 tests réussis, dont deux [contrôle
 Chrome local avec profils fictifs. Accueil sans parcours, conception à J13 et grossesse à 20 SA contrôlés sur ordinateur et en largeur mobile émulée. Logo horizontal et symbole compact, favicon et titre des pages contrôlés. Le titre de la fiche à 20 SA débordait à 320 px. Après correction il revient à la ligne. Ouverture de la fiche, accès au calendrier sans rendez-vous et reprise de suivi vérifiés. Les touches Espace et Entrée ont activé le bouton de reprise en émulation.
 
 À poursuivre sur les autres écrans, au clavier, à 200 % de zoom et sur la démo avant publication.
+
+### Lot B · Généralisation aux autres écrans
+
+Sur v2-2 après `f1afe91`, suite de 1 604 tests réussis. Les deux nouveaux tests vérifient les ressources, le repli sans avatar et la navigation entre six pages sans altérer le profil. Le pictogramme natif des fiches de rendez-vous modifiait leur libellé dans les tests. Il est désormais décoratif et les quatorze scénarios affectés passent de nouveau.
+
+Dans Chrome local, profils fictifs de conception et grossesse, contrôles à 1 200 et 320 px sur Mon suivi, Calendrier, Mes rendez-vous, Outils de simulation, Bébé semaine par semaine et Assistant. Aucune exception affichée ni débordement horizontal de la page constaté. Contrôles supplémentaires à 390 px pour le diagramme, le formulaire de rendez-vous et une urgence explicite traitée localement. Les libellés de changement de mois tronqués à 320 px reviennent à la ligne. Le bouton de création reste accessible en faisant défiler le formulaire.
+
+Le changement d’outil au clavier et le zoom CSS à 200 % ont été vérifiés dans la simulation. Une réponse fictive locale a servi à contrôler avatar, citation et références sur ordinateur et mobile, sans appel externe. L’accord d’envoi est inchangé. Poursuivre au lot G sur la démo, sur appareil physique et avec les autres parcours au clavier et au zoom.
+
+### Lot B · Cohérence des pictogrammes et pied de page
+
+Dans Chrome à 1 140 et 320 px, comparer la calculatrice du lien de navigation à celle du bandeau des outils. Le guide conserve le livre. Déplier la barre latérale et vérifier les quatre actions de Mes données, y compris les libellés sur deux lignes. Après le séparateur, vérifier dans l’ordre la mention des limites, « À propos de NurtureAI » puis « Besoin d’aide en urgence ? ». Contrôles effectués en local sur ordinateur et en émulation mobile.
+
+Le bandeau « Bébé semaine par semaine » et la navigation affichent tous deux l’icône native child_care. Contrôle du calendrier à 1 200 px dans Chrome après suppression de la hauteur imposée au bouton d’aide. Les deux libellés commencent à la même hauteur et les deux blocs mesurent 68 px. À 320 px, ils se placent l’un sous l’autre avec la même largeur. Les 200 tests ciblés de l’application, de l’identité et du guide hebdomadaire réussissent.

@@ -1,4 +1,5 @@
 import streamlit as st
+from nurtureai.interface.identite import ICONE_SEMAINES, titre_page
 from datetime import date
 from nurtureai.interface.etat_session import (
     effacer_reperes_grossesse,
@@ -113,7 +114,7 @@ if parcours == "Projet de conception":
             suivi["duree_cycle"] if suivi is not None else 28
         )
 
-    modification_cycle = st.popover("Modifier les repères du cycle")
+    modification_cycle = st.popover("Modifier les repères du cycle", icon=":material/edit_calendar:")
     with modification_cycle, st.form("formulaire_conception"):
         dernieres_regles = st.date_input(
             "Premier jour de vos dernières règles",
@@ -302,7 +303,7 @@ elif parcours == "Grossesse en cours":
             st.session_state[cle_date] = suivi_grossesse["date_reference"]
 
 
-        modification_datation = st.popover("Modifier les repères de datation")
+        modification_datation = st.popover("Modifier les repères de datation", icon=":material/edit_calendar:")
         with modification_datation:
             methode_datation = st.radio(
                 "Quel repère souhaitez-vous utiliser ?",
@@ -727,7 +728,7 @@ elif parcours == "Grossesse en cours":
             st.info("Le guide est réservé aux parcours grossesse actifs.")
         else:
             st.page_link("ecrans/evolution.py", label="Bébé semaine par semaine · Guide illustré de 0 à 42 SA",
-                         icon=":material/child_care:")
+                         icon=ICONE_SEMAINES)
             st.caption("Le guide utilise les repères enregistrés du parcours actif.")
 
             try:
@@ -804,7 +805,7 @@ elif parcours == "Grossesse en cours":
 commandes_parcours = st.container()
 
 with encart_parcours:
-    st.subheader("Mon parcours actif")
+    titre_page("Mon parcours actif", "suivi")
 
     profil = st.session_state["profil"]
 
@@ -839,12 +840,13 @@ with encart_parcours:
                     else "Grossesse en cours"
                 )
 
-                st.write("Parcours actif :", libelle)
-                st.write(
-                    "Suivi commencé le :",
-                    journey.start_date.strftime("%d/%m/%Y"),
-                )
-                st.page_link("ecrans/mes_rendez_vous.py", label="Ouvrir Mes rendez-vous")
+                with st.container(key="resume_parcours"):
+                    st.write(f"**{libelle}**")
+                    st.write(
+                        "Suivi commencé le",
+                        journey.start_date.strftime("%d/%m/%Y"),
+                    )
+                    st.page_link("ecrans/mes_rendez_vous.py", label="Ouvrir Mes rendez-vous")
 
                 reperes_actifs = journey.details
                 aujourd_hui = date.today()
@@ -859,12 +861,14 @@ with encart_parcours:
                     if reperes_cycle is None:
                         st.info("Renseignez le début des dernières règles pour afficher les repères du cycle.")
                     else:
-                        st.metric("Jour du cycle (suivi actif)", reperes_cycle.jour_cycle)
+                        with st.container(key="chiffres"):
+                            jour_col, date_col = st.columns(2)
+                        jour_col.metric("Jour du cycle (suivi actif)", reperes_cycle.jour_cycle)
                         prochaines_regles = reperes_cycle.prochaines_regles_estimees
                         if prochaines_regles is None:
                             st.caption("La date estimée dépasse la plage de dates disponible.")
                         else:
-                            st.metric(
+                            date_col.metric(
                                 "Prochaines règles estimées (suivi actif)",
                                 prochaines_regles.strftime("%d/%m/%Y"),
                             )
@@ -885,9 +889,9 @@ with encart_parcours:
                             reperes_actifs.last_period_date,
                             terme_reference_jours=reperes_actifs.term_reference_days,
                         )
+                    chiffres = st.container(key="chiffres", horizontal=True)
                     if dpa is not None:
-                        st.metric("DPA (suivi actif)", dpa.strftime("%d/%m/%Y"))
-
+                        chiffres.metric("DPA (suivi actif)", dpa.strftime("%d/%m/%Y"))
                     try:
                         jours_sa = calculer_jours_sa_timeline(reperes_actifs, aujourd_hui)
                     except ValueError as erreur:
@@ -895,17 +899,17 @@ with encart_parcours:
                     else:
                         if jours_sa is not None:
                             semaines, jours = divmod(jours_sa, 7)
-                            st.metric("Âge estimé (suivi actif)", f"{semaines} SA + {jours} jours")
+                            chiffres.metric("Âge estimé (suivi actif)", f"{semaines} SA + {jours} jours")
                             age_sg = convertir_sa_en_sg(semaines, jours)
                             if age_sg is not None:
-                                st.metric(
+                                chiffres.metric(
                                     "Semaines de grossesse estimées (suivi actif)",
                                     f"{age_sg[0]} SG + {age_sg[1]} jours",
                                 )
                             trimestre = determiner_trimestre(
                                 jours_sa, debut_deuxieme=14 * 7, debut_troisieme=28 * 7
                             )
-                            st.metric("Trimestre estimé (suivi actif)", trimestre)
+                            chiffres.metric("Trimestre estimé (suivi actif)", trimestre)
                             st.caption("Convention pédagogique : début des deuxième et troisième trimestres à 14 et 28 SA, selon l’ACOG.")
                             terme = reperes_actifs.term_reference_days
                             if terme is not None:

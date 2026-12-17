@@ -79,7 +79,7 @@ def afficher_etat_sauvegarde():
 
 def afficher_journal(parcours):
     journal = parcours.journal_lh
-    with st.container(border=True):
+    with st.container(key="journal_lh"):
         st.markdown("**Tests d’ovulation · LH**")
         st.caption("Reportez le résultat de votre test urinaire selon sa notice. "
                    "Les tests sont inclus dans la sauvegarde et l’export du profil.")

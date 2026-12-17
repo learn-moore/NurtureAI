@@ -21,9 +21,9 @@ def afficher_diagramme_cycle(
     figure = go.Figure()
     # Les bornes des secteurs sont des décalages depuis J1, convertis en degrés.
     segments = (
-        (0, 1, "Début des règles simulé (J1)" if simulation else "Début des règles déclaré (J1)", "#9F2B51"),
-        (1, dernier_jour_regles, "Jours de règles estimés", "#D98BA2"),
-        (dernier_jour_regles, reperes.duree_cycle, "Reste du cycle de référence", "#B8C2D3"),
+        (0, 1, "Début des règles simulé (J1)" if simulation else "Début des règles déclaré (J1)", "#95405A"),
+        (1, dernier_jour_regles, "Jours de règles estimés", "#F2A488"),
+        (dernier_jour_regles, reperes.duree_cycle, "Reste du cycle de référence", "#B9D7C8"),
     )
     for debut, fin, libelle, couleur in segments:
         if debut == fin:
@@ -54,7 +54,7 @@ def afficher_diagramme_cycle(
             mode="markers",
             name=f"Jour actuel (J{jour})",
             marker=dict(
-                symbol="circle", size=13, color="#17273B",
+                symbol="circle", size=13, color="#1F3D33",
                 line=dict(color="white", width=2),
             ),
             hovertemplate="%{fullData.name}<extra></extra>",
@@ -67,7 +67,7 @@ def afficher_diagramme_cycle(
             mode="markers",
             name=f"Prochaines règles estimées le {reperes.prochaines_regles_estimees:%d/%m/%Y}",
             marker=dict(
-                symbol="diamond", size=12, color="#9F2B51",
+                symbol="diamond", size=12, color="#95405A",
                 line=dict(color="white", width=2),
             ),
             hovertemplate="%{fullData.name}<extra></extra>",

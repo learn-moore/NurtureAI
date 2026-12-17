@@ -4,7 +4,7 @@ import streamlit as st
 
 from ecrans import LIBELLES_PARCOURS
 from nurtureai.interface.calendrier import date_paris
-from nurtureai.interface.identite import style_accueil, titre_carte
+from nurtureai.interface.identite import ICONE_SEMAINES, style_accueil, titre_carte
 from nurtureai.interface.etat_session import demarrer_nouveau_parcours
 from nurtureai.modeles import ConceptionJourney, Journey, PregnancyJourney
 from nurtureai.rendez_vous.fiches_rendez_vous import LIBELLES_TYPES as types_rdv
@@ -45,7 +45,7 @@ def afficher_resume_parcours(parcours: Journey, aujourd_hui: date) -> None:
             else:
                 if fiche is not None:
                     st.page_link("ecrans/evolution.py", label=f"{fiche['week_sa']} SA · {fiche['title']}",
-                                 icon=":material/child_care:")
+                                 icon=ICONE_SEMAINES)
 
 
 style_accueil()
