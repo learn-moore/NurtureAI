@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img">
+<title>À 32 SA, le bébé replié, les poumons en médaillon et une feuille A3</title>
+<defs>
+<radialGradient id="skin" cx=".35" cy=".35" r=".7">
+ <stop stop-color="#ffe4c8"/><stop offset=".52" stop-color="#f8c09f"/><stop offset=".87" stop-color="#e99c81"/><stop offset="1" stop-color="#c77c69"/>
+</radialGradient>
+<radialGradient id="peche" cx=".28" cy=".45" r=".78">
+ <stop stop-color="#ffe0bf"/><stop offset=".63" stop-color="#f2a488"/><stop offset="1" stop-color="#bb6d5f"/>
+</radialGradient>
+<radialGradient id="blush">
+ <stop stop-color="#d76f63" stop-opacity=".48"/><stop offset="1" stop-color="#d76f63" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="glow" x2="1" y2="1">
+ <stop stop-color="#fff5df"/><stop offset=".65" stop-color="#fce4cd"/><stop offset="1" stop-color="#efd6c6"/>
+</linearGradient>
+</defs>
+<rect width="800" height="360" rx="26" fill="#fbf6ef"/>
+<path d="M0 245 Q90 195 205 258 T440 263 T800 228 V334Q800 360 774 360H26Q0 360 0 334Z" fill="#dcebe3"/>
+<circle cx="192" cy="180" r="157" fill="url(#glow)" stroke="#fff" stroke-width="5"/>
+<circle cx="192" cy="180" r="147" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+<g stroke="#995749" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+<!-- Jambe et bras au second plan -->
+<path fill="url(#peche)" d="M224 259Q191 286 159 257L120 217L108 249Q106 263 93 258L80 245Q75 236 84 235L94 241L99 201C103 178 121 171 136 187L190 218Z"/>
+<path fill="url(#peche)" d="M245 149Q214 218 150 178Q126 161 141 143L152 137Q159 134 159 141L150 153Q160 164 176 163L210 146Z"/>
+<!-- Dos, abdomen et bassin -->
+<path fill="url(#skin)" d="M233 128C277 132 318 194 299 246C284 290 232 310 197 280Q176 259 191 232Q173 192 208 163L209 137Z"/>
+<path d="M266 157Q313 216 275 264" fill="none" stroke="#ffe0c5" opacity=".64" stroke-width="4"/>
+<!-- Profil -->
+<path fill="url(#skin)" d="M257 155C282 129 281 80 245 59C208 36 157 47 143 84Q137 99 143 110Q147 115 143 121L137 131Q136 136 147 136Q149 140 146 143Q147 146 151 146Q148 149 154 151Q157 151 158 156Q165 170 187 161Q200 157 216 146"/>
+<path fill="#86564a" opacity=".52" stroke="none" d="M146 79C170 36 244 37 268 88Q246 62 228 66L239 73Q218 64 198 61L207 66Q178 54 146 79"/>
+<g fill="none" stroke="#8e594c" opacity=".7" stroke-width="1.2">
+<path d="M144 82Q165 46 206 51M159 68Q198 39 230 58M188 49Q242 42 264 86M223 56Q259 66 267 97M235 65Q261 83 263 108"/>
+</g>
+<ellipse cx="176" cy="133" rx="26" ry="21" fill="url(#blush)" stroke="none"/>
+<path fill="none" d="M150 106Q157 100 165 104M151 115Q159 122 170 114M154 117L151 118M158 119L156 121M148 133l4 1M150 146l8 -2" stroke="#77433b"/>
+<path fill="url(#peche)" d="M217 124Q218 112 228 115C246 118 226 148 219 135"/>
+<path fill="none" d="M222 124Q227 115 231 124Q230 129 225 130M207 157Q220 161 228 156" stroke-width="1"/>
+<!-- Jambe fléchie et pied -->
+<path fill="url(#skin)" d="M266 253C273 279 230 306 199 282L155 242Q136 264 114 275L108 287Q101 299 92 289L80 267L76 254Q75 249 80 250L83 254Q84 246 89 250Q91 243 96 249L103 259L135 206Q145 191 166 204L226 232Q244 226 253 234"/>
+<path fill="none" d="M146 211Q155 206 163 212M151 235L158 239M104 260L98 265M90 254l3 5M84 258l3 4M109 276Q105 273 102 274" stroke-width="1"/>
+<path fill="none" d="M173 234Q205 271 228 269" stroke="#ffe5c7" stroke-width="6" opacity=".5"/>
+<!-- Bras replié et main -->
+<path fill="url(#skin)" d="M259 185Q256 164 238 165Q226 165 204 192L169 182L162 171Q153 162 142 164Q138 166 141 169Q134 170 138 174Q133 177 140 181Q136 184 144 187L158 192Q186 221 213 222Q238 223 257 199"/>
+<path fill="none" d="M141 169l11 4M138 174l12 4M140 181l9 2M155 175l6 8M168 184l-5 5M204 192l8 5" stroke-width="1.1"/>
+</g>
+<path d="M267 190Q312 162 342 128" stroke="#357960" stroke-width="2" fill="none" stroke-dasharray="4 5"/>
+<circle cx="267" cy="190" r="4" fill="#357960" stroke="white" stroke-width="2"/>
+<circle cx="387" cy="103" r="65" fill="#fffdf7" stroke="#357960" stroke-width="2"/>
+<g transform="translate(296.7 25.6) scale(.43)">
+<g transform="translate(210 0) scale(1 1)"><path d="M23 104C58 45 105 165 105 238Q105 269 68 257L30 246Q10 240 13 212Z" fill="url(#peche)" stroke="#a45549" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 118L54 168L62 217 M46 160L48 132 M54 169L82 183M58 195L37 217M60 207L77 225" fill="none" stroke="#357960" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(210 0) scale(-1 1)"><path d="M23 104C58 45 105 165 105 238Q105 269 68 257L30 246Q10 240 13 212Z" fill="url(#peche)" stroke="#a45549" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 118L54 168L62 217 M46 160L48 132 M54 169L82 183M58 195L37 217M60 207L77 225" fill="none" stroke="#357960" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M210 60V119" fill="none" stroke="#357960" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M204 68h12" fill="none" stroke="#95c9bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M204 78h12" fill="none" stroke="#95c9bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M204 88h12" fill="none" stroke="#95c9bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M204 98h12" fill="none" stroke="#95c9bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M204 108h12" fill="none" stroke="#95c9bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 280Q210 239 310 280" fill="none" stroke="#357960" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 300Q210 259 310 300" fill="none" stroke="#76ae9e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M477 52V309" stroke="#a9cbb9" stroke-width="2"/>
+<circle cx="633" cy="164" r="121" fill="#fffdf8"/>
+<path d="M525 88H709L741 120V241H525Z" fill="#dcebe3" stroke="#357960" stroke-width="2"/>
+<path d="M709 88V120H741" fill="#9bc1ad" stroke="#357960" stroke-width="2"/>
+<text x="633" y="181" font-family="sans-serif" font-size="46" text-anchor="middle" fill="#1f3d33">A3</text>
+<path d="M525 286V302M525 294H741M741 286V302" fill="none" stroke="#357960" stroke-width="2"/>
+</svg>

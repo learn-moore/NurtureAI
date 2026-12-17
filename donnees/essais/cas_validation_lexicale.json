@@ -1,0 +1,21 @@
+[
+  {"id": "VAL-01", "question": "Qui peut mener une consultation avant un projet de grossesse ?", "attendu": "conception_consultation_objectif"},
+  {"id": "VAL-02", "question": "Quels antécédents familiaux évoquer pour préparer les échanges avant une grossesse ?", "attendu": "conception_consultation_preparation"},
+  {"id": "VAL-03", "question": "Depuis quel jour compte-t-on les semaines d’aménorrhée ?", "attendu": "grossesse_definitions_sa_sg"},
+  {"id": "VAL-04", "question": "À quel rendez-vous le professionnel confirme-t-il la grossesse et en établit-il la datation ?", "attendu": "grossesse_premiere_consultation_objectif"},
+  {"id": "VAL-05", "question": "Quel guide de Santé publique France aborde l’alimentation et le bien-être pendant la grossesse ?", "attendu": "nutrition_guide_institutionnel"},
+  {"id": "VAL-06", "question": "Comment éviter le contact entre les aliments crus et ceux déjà préparés ?", "attendu": "nutrition_hygiene_preparation"},
+  {"id": "VAL-07", "question": "Où laisser décongeler des aliments surgelés selon le passage sur la réfrigération ?", "attendu": "nutrition_mise_au_froid_decongelation"},
+  {"id": "VAL-08", "question": "Quels gestes généraux de cuisson et de lavage sont mentionnés pour les œufs et les légumes crus ?", "attendu": "nutrition_cuisson_lavage"},
+  {"id": "VAL-09", "question": "Quel service gratuit propose des conseils à distance pour arrêter de fumer ?", "attendu": "habitudes_tabac_aide_distance"},
+  {"id": "VAL-10", "question": "Pour préparer une discussion sur ses médicaments, faut-il aussi mentionner les huiles essentielles ?", "attendu": "medicaments_preparer_discussion"},
+  {"id": "VAL-11", "question": "Dans quel carnet trouve-t-on la rubrique des signes d’alerte et à quelle page ?", "attendu": "alerte_carnet_maternite_ressource"},
+  {"id": "VAL-12", "question": "Une liste générale de signes d’alerte décrit-elle tous les symptômes possibles ?", "attendu": "alerte_limites_liste"},
+  {"id": "VAL-H01", "question": "Quel est le délai moyen pour obtenir une consultation avant une grossesse ?", "attendu": null},
+  {"id": "VAL-H02", "question": "Quel formulaire faut-il envoyer pour déclarer une grossesse après la première consultation ?", "attendu": null},
+  {"id": "VAL-H03", "question": "Quelle température à cœur faut-il atteindre pour la cuisson de la volaille pendant la grossesse ?", "attendu": null},
+  {"id": "VAL-H04", "question": "Pendant combien de semaines dure un accompagnement psychologique à l’arrêt du tabac ?", "attendu": null},
+  {"id": "VAL-H05", "question": "Quel remboursement est prévu pour un rendez-vous sur les médicaments avant une grossesse ?", "attendu": null},
+  {"id": "VAL-H06", "question": "Combien de pages compte l’intégralité du carnet de maternité ?", "attendu": null},
+  {"id": "VAL-H07", "question": "Comment retendre les cordes d’une guitare électrique ?", "attendu": null}
+]

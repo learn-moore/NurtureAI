@@ -77,6 +77,7 @@ def test_effacement_global_apres_succes_reinitialise_session(
 def test_remplacement_profil_efface_session_assistant(session_simulee):
     """Vérifie que le remplacement retire les états IA liés au profil et conserve les autres préférences."""
     session_simulee.update({
+        "assistant_documents": {"fictif": {"nom": "livret.md"}},
         "assistant_question": "Question personnelle fictive",
         "assistant_apercu": {"question": "Question fictive"},
         "assistant_autorisation": True,

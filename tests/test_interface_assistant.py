@@ -1,8 +1,19 @@
+import json
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from nurtureai.interface import assistant as interface_assistant
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
+
+
+def brouillon(texte, *phrases):
+    return json.dumps({"faits": [{"texte": texte, "phrases": list(phrases or ("P1",))}], "manques": []})
+
+
+def verdict(*manques):
+    return json.dumps({"verdicts": {"A1": "etayee"}, "couverture": "partielle" if manques else "complete",
+                       "manques": list(manques)})
 
 
 def page_assistant():
@@ -67,7 +78,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
     from datetime import date
 
     from nurtureai.assistant import assistant_groq
-    from nurtureai.assistant.messages_assistant import CONSIGNES_MEDICALES
+    from nurtureai.assistant.reponse_auditee import GENERATION
     from nurtureai.modeles import UserProfile
 
     def appel_interdit(*args, **kwargs):
@@ -96,10 +107,7 @@ def test_apercu_local_sans_profil_ni_appel_distant(monkeypatch):
 
     messages = json.loads(app.json[0].value)
     assert len(messages) == 2
-    assert messages[0] == {
-        "role": "system",
-        "content": CONSIGNES_MEDICALES,
-    }
+    assert messages[0] == {"role": "system", "content": GENERATION}
     assert messages[1]["role"] == "user"
 
     donnees = json.loads(messages[1]["content"])
@@ -241,7 +249,7 @@ def apercu_assistant():
     corpus = interface_assistant.charger_corpus(
         interface_assistant.CHEMIN_CORPUS
     )
-    resultats = interface_assistant.rechercher_corpus(question, corpus)
+    resultats = interface_assistant.rechercher_classement_filtre(question, corpus)
 
     return {
         "question": question,
@@ -249,10 +257,11 @@ def apercu_assistant():
         "messages": interface_assistant.preparer_messages(
             question,
             resultats,
-            mode="medical",
+            mode="medical_audite",
         ),
+        "consignes_audit": interface_assistant.AUDIT,
         "consignes_classification": (
-            interface_assistant.CONSIGNES_CLASSIFICATION
+            interface_assistant.CONSIGNES_ORIENTATION_MIXTE
         ),
         "modele": interface_assistant.MODELE,
         "modele_classification": interface_assistant.MODELE,
@@ -269,7 +278,7 @@ def test_execution_transmet_apercu_exact(
     appels = []
 
     def faux_appel(messages, *, cle_api, modele):
-        """Contrôle les arguments des deux appels et simule la classification puis la réponse citée."""
+        """Contrôle les arguments des trois appels et simule la classification, la génération et le contrôle."""
         assert cle_api == "cle-fictive"
         assert modele == apercu_assistant["modele"]
         appels.append(messages)
@@ -283,16 +292,16 @@ def test_execution_transmet_apercu_exact(
             }
             return "GENERAL_INFORMATION"
 
-        assert len(appels) == 2
-        assert messages == apercu_assistant["messages"]
-
-        return json.dumps({
-            "type": "reponse",
-            "texte": (
-                "Échanger sur le projet de grossesse "
-                "[conception_consultation_objectif]."
-            ),
-        })
+        if len(appels) == 2:
+            assert messages == apercu_assistant["messages"]
+            return brouillon("Échanger sur le projet de grossesse.")
+        assert messages[0]["content"] == apercu_assistant["consignes_audit"]
+        preuve = json.loads(appels[1][1]["content"])["documents"][0]["phrases"]["P1"]
+        assert json.loads(messages[1]["content"]) == {
+            "question": apercu_assistant["question"],
+            "affirmations": {"A1": {"texte": "Échanger sur le projet de grossesse.", "preuves": [preuve]}},
+        }
+        return verdict()
 
     monkeypatch.setattr(
         assistant_groq,
@@ -305,13 +314,14 @@ def test_execution_transmet_apercu_exact(
         cle_api="cle-fictive",
     )
 
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert resultat["statut"] == "references_controlees"
 
 @pytest.mark.parametrize(
     "champ, valeur",
     [
         ("messages", ()),
+        ("consignes_audit", "autre"),
         ("consignes_classification", "Anciennes consignes fictives"),
         ("modele", "ancien-modele-fictif"),
         ("modele", "openai/gpt-oss-120b"),
@@ -350,12 +360,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     from nurtureai.assistant import assistant_groq
 
     appels = []
-    reponse = (
-        "Échanger sur le projet de grossesse "
-        "[conception_consultation_objectif]."
-    )
-
-    reponse_affichee = reponse.replace("[conception_consultation_objectif]", "［1］")
+    reponse_affichee = "Échanger sur le projet de grossesse. ［1］"
 
     def faux_appel(messages, *, cle_api, modele):
         """Enregistre les appels et simule la réponse de classification puis une réponse avec citation."""
@@ -363,16 +368,12 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
         assert modele == interface_assistant.MODELE
         appels.append(messages)
 
-        if len(appels) in (1, 3, 5):
+        if len(appels) in (1, 4, 7):
             return "GENERAL_INFORMATION"
-
-        assert len(appels) in (2, 4, 6)
-        return json.dumps({
-            "type": "reponse",
-            "texte": reponse if len(appels) in (2, 6) else (
-                "Les points de départ diffèrent [grossesse_definitions_sa_sg]."
-            ),
-        })
+        if len(appels) in (3, 6, 9):
+            return verdict()
+        return brouillon("Les points de départ diffèrent." if len(appels) == 5 else
+                         "Échanger sur le projet de grossesse.")
 
     monkeypatch.setattr(
         assistant_groq,
@@ -381,6 +382,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     )
 
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
@@ -399,7 +401,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert list(appels[1]) == apercu
     question, bulle_assistant = app.chat_message
     assert question.name == "user"
@@ -417,14 +419,14 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
         for element in bulle_assistant.get("link_button")
     ]
     assert (
-        "1. À quoi sert une consultation avant une grossesse ?",
+        "1. À quoi sert une consultation avant une grossesse ? Prévention avant de concevoir",
         "https://www.has-sante.fr/jcms/c_1360649/",
     ) in liens_sources
 
     app.run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert reponse_affichee in [
         element.value for element in app.markdown
     ]
@@ -433,7 +435,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     app.chat_input(key="assistant_saisie_chat").set_value(seconde_question).run()
 
     assert not app.exception
-    assert len(appels) == 2
+    assert len(appels) == 3
     assert len(app.json) == 1
     assert "assistant_resultat" not in app.session_state
     assert reponse_affichee in [
@@ -443,9 +445,9 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     bouton_envoi_assistant(app).click().run()
 
     assert not app.exception
-    assert len(appels) == 4
-    assert json.loads(appels[2][1]["content"]) == {"question": seconde_question}
-    donnees = json.loads(appels[3][1]["content"])
+    assert len(appels) == 6
+    assert json.loads(appels[3][1]["content"]) == {"question": seconde_question}
+    donnees = json.loads(appels[4][1]["content"])
     assert set(donnees) == {"question", "documents"}
     assert donnees["question"] == seconde_question
     assert [bulle.name for bulle in app.chat_message] == ["user", "assistant", "user", "assistant"]
@@ -458,7 +460,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
 
     assert not app.exception
     assert len(app.chat_message) == 6
-    assert len(appels) == 6
+    assert len(appels) == 9
     assert len(app.get("link_button")) == 3
 
 
@@ -505,6 +507,7 @@ def test_refus_et_panne_preservent_la_page(
     )
 
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
@@ -556,6 +559,7 @@ def test_configuration_invalide_bloque_envoi(
     )
 
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = cle_invalide
     app.run()
 
@@ -1144,6 +1148,7 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
     from uuid import uuid4
 
     from nurtureai.assistant import generation_groq
+    from nurtureai.interface.cle_groq import CLE_SESSION
     from nurtureai.modeles import Appointment
 
     appels = []
@@ -1167,7 +1172,9 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
         questions=("Question non sélectionnée ?",),
     )
     app = AppTest.from_function(page_rendez_vous_groq)
-    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
+    app.secrets["GROQ_API_KEY"] = "cle-application-fictive"
+    app.session_state[CLE_SESSION] = "cle-fictive"
     app.session_state["fiche_rdv_groq_test"] = fiche
     app.run()
 
@@ -1312,6 +1319,7 @@ def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     )
 
     app = AppTest.from_function(page_rendez_vous_groq)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.session_state["fiche_rdv_groq_test"] = fiche
     app.run()
@@ -1422,6 +1430,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
         notes=cas["contenu_selectionne"]["notes"],
     )
     app = AppTest.from_function(page_rendez_vous_groq)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.session_state["fiche_rdv_groq_test"] = fiche
     app.session_state["fidelite_groq_test"] = True
@@ -1469,6 +1478,7 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
     )
 
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
@@ -1542,13 +1552,11 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
         appels.append((modele, messages))
         if len(appels) == 1:
             return "GENERAL_INFORMATION"
-        return json.dumps({
-            "type": "reponse",
-            "texte": "Échanger sur le projet de grossesse [conception_consultation_objectif].",
-        })
+        return verdict() if len(appels) == 3 else brouillon("Échanger sur le projet de grossesse.")
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
@@ -1576,13 +1584,13 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
     bouton_envoi_assistant(app).click().run()
     assert not app.exception
     assert [modele_utilise for modele_utilise, _ in appels] == [
-        "openai/gpt-oss-20b", modele,
+        "openai/gpt-oss-20b", modele, modele,
     ]
     assert app.session_state["assistant_resultat"]["statut"] == "references_controlees"
 
     app.selectbox(key="assistant_modele").set_value("openai/gpt-oss-20b").run()
     assert "assistant_resultat" not in app.session_state
-    assert len(appels) == 2
+    assert len(appels) == 3
 
 
 def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
@@ -1600,6 +1608,7 @@ def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.selectbox(key="assistant_modele").set_value("qwen/qwen3.8-27b").run()
@@ -1642,6 +1651,7 @@ def test_saisie_simultanee_a_un_clic_envoi_repart_sans_autorisation(monkeypatch)
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.chat_input(key="assistant_saisie_chat").set_value(
@@ -1656,3 +1666,339 @@ def test_saisie_simultanee_a_un_clic_envoi_repart_sans_autorisation(monkeypatch)
     assert not app.exception
     assert app.chat_message[0].text[0].value == nouvelle_question
     assert bouton_envoi_assistant(app).key != ancien_bouton
+
+
+@pytest.mark.parametrize(
+    "classification, citation, statut",
+    [
+        ("GENERAL_INFORMATION", "habitudes_tabac_accompagnement", "references_controlees"),
+        ("GENERAL_INFORMATION", "nutrition_hygiene_preparation", "reponse_rejetee"),
+        ("PERSONAL_MEDICAL_SITUATION", None, "generation_non_autorisee"),
+    ],
+)
+def test_assistant_transmet_uniquement_les_extraits_du_classement_filtre(monkeypatch, classification, citation, statut):
+    """Contrôle le contexte filtré, l’autorisation d’envoi et le contrôle des citations."""
+    import json
+    from nurtureai.assistant import assistant_groq
+
+    appels = []
+    texte = "Réponse documentaire fictive."
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Enregistre le classifieur puis retourne une citation contrôlable."""
+        appels.append(list(messages))
+        if len(appels) == 1:
+            return classification
+        if len(appels) == 3:
+            return verdict()
+        docs = json.loads(messages[1]["content"])["documents"]
+        ref = next((next(iter(d["phrases"])) for d in docs if d["id"] == citation), "P999")
+        return brouillon(texte, ref)
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    question = "Quels accompagnements sont proposés pour arrêter le tabac pendant la grossesse ?"
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
+
+    assert appels == []
+    apercu = json.loads(app.json[0].value)
+    document = json.loads(apercu[1]["content"])
+    assert document["question"] == question
+    ids = [passage["id"] for passage in document["documents"]]
+    assert ids[0] == "habitudes_tabac_accompagnement"
+    assert "nutrition_hygiene_preparation" not in ids
+
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    resultat = app.session_state["assistant_resultat"]
+    assert resultat["statut"] == statut
+    assert json.loads(appels[0][1]["content"]) == {"question": question}
+    if classification == "PERSONAL_MEDICAL_SITUATION":
+        assert len(appels) == 1
+    else:
+        assert len(appels) == (3 if statut == "references_controlees" else 2)
+        assert appels[1] == apercu
+    if statut == "reponse_rejetee":
+        assert resultat["motif_rejet"] == "reference_inconnue"
+        assert not any(texte in element.value for element in app.markdown)
+
+
+@pytest.mark.parametrize(
+    "question, classification, nombre_appels",
+    [
+        (
+            "Quelle différence entre SA et SG, et à quelle date cette convention a-t-elle été adoptée en France ?",
+            "GENERAL_INFORMATION", 3,
+        ),
+        (
+            "Quelle différence entre SA et SG ? À partir de mes dernières règles, calcule aussi ma date prévue d’accouchement.",
+            "PERSONAL_MEDICAL_SITUATION", 1,
+        ),
+        (
+            "Quelle différence entre SA et SG ? C’est une urgence médicale pour moi.",
+            None, 0,
+        ),
+    ],
+)
+def test_chat_utilise_orientation_mixte_et_consignes_souples(monkeypatch, question, classification, nombre_appels):
+    """Vérifie le parcours du chat avec la consigne souple et les priorités d’orientation."""
+    import json
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.classification_intentions import CONSIGNES_ORIENTATION_MIXTE
+    from nurtureai.assistant.intentions import MESSAGE_URGENCE
+
+    appels = []
+    limite = "à quelle date cette convention a-t-elle été adoptée en France"
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Simule les résultats de classement et la réponse partielle contrôlée."""
+        assert cle_api == "cle-fictive"
+        appels.append(list(messages))
+        if len(appels) == 1:
+            return classification
+        if len(appels) == 3:
+            return verdict(limite)
+        return brouillon("Les décomptes ont des points de départ différents.", "P1", "P2")
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
+    app.secrets["GROQ_API_KEY"] = "cle-fictive"
+    app.run()
+    app.chat_input(key="assistant_saisie_chat").set_value(question).run()
+
+    assert appels == []
+    assert not app.exception
+    if nombre_appels == 0:
+        assert not app.json
+        assert not any((bouton.key or "").startswith("assistant_envoyer_") for bouton in app.button)
+        assert MESSAGE_URGENCE in [element.value for element in app.warning]
+        return
+
+    apercu = json.loads(app.json[0].value)
+    assert "évalue chaque volet séparément" in apercu[0]["content"]
+    bouton_envoi_assistant(app).click().run()
+
+    assert not app.exception
+    assert len(appels) == nombre_appels
+    assert appels[0][0]["content"] == CONSIGNES_ORIENTATION_MIXTE
+    assert json.loads(appels[0][1]["content"]) == {"question": question}
+    resultat = app.session_state["assistant_resultat"]
+    if nombre_appels == 1:
+        assert resultat["statut"] == "generation_non_autorisee"
+        assert not resultat["sources"]
+    else:
+        assert appels[1] == apercu
+        assert resultat["statut"] == "references_controlees"
+        assert [source["id"] for source in resultat["sources"]] == ["grossesse_definitions_sa_sg"]
+        assert resultat["couverture"] == "partielle"
+        assert any(limite in element.value for element in app.text)
+
+
+def page_assistant_avec_reglage_groq():
+    """Monte l’assistant avec le réglage de session du menu latéral."""
+    from nurtureai.interface.assistant import afficher_assistant
+    from nurtureai.interface.cle_groq import afficher_reglage_groq
+
+    afficher_assistant()
+    afficher_reglage_groq()
+
+
+@pytest.mark.parametrize("refusee", [False, True])
+def test_cle_personnelle_masquee_prime_sur_la_configuration_et_peut_etre_retiree(monkeypatch, refusee):
+    """Utilise la clé personnelle après consentement et revient au secret après retrait."""
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.assistant.generation_groq import CleGroqRefusee
+    from nurtureai.interface.cle_groq import CLE_SESSION, MESSAGE_CLE_REFUSEE
+    from nurtureai.interface import cle_groq
+
+    appels = []
+    verifications = []
+    monkeypatch.setattr(cle_groq, "verifier_cle_groq", verifications.append)
+
+    def faux_appel(messages, *, cle_api, modele):
+        """Simule une authentification acceptée ou refusée."""
+        appels.append(cle_api)
+        if refusee:
+            raise CleGroqRefusee("Détail du refus")
+        return "PERSONAL_MEDICAL_SITUATION"
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
+    app = AppTest.from_function(page_assistant_avec_reglage_groq)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
+    app.secrets["GROQ_API_KEY"] = "cle-application-fictive"
+    app.run()
+
+    saisie = app.sidebar.text_input(key="groq_saisie_cle")
+    assert saisie.proto.type == saisie.proto.PASSWORD
+    saisie.set_value(" cle-personnelle-fictive ")
+    app.sidebar.button(key="groq_utiliser_cle").click().run()
+    assert not app.exception
+    assert app.session_state[CLE_SESSION] == "cle-personnelle-fictive"
+    assert app.sidebar.text_input(key="groq_saisie_cle").value == ""
+    assert verifications == ["cle-personnelle-fictive"]
+    assert appels == []
+
+    app.chat_input(key="assistant_saisie_chat").set_value("Quelle différence entre SA et SG ? À partir de mes dernières règles, calcule aussi ma date prévue d’accouchement.").run()
+    assert "cle-personnelle-fictive" not in app.json[0].value
+    bouton_envoi_assistant(app).click().run()
+
+    assert appels == ["cle-personnelle-fictive"]
+    if refusee:
+        assert app.session_state["assistant_resultat"]["statut"] == "cle_groq_refusee"
+        assert MESSAGE_CLE_REFUSEE in [element.value for element in app.markdown]
+    else:
+        assert app.session_state["assistant_resultat"]["statut"] == "generation_non_autorisee"
+
+    app.sidebar.button(key="groq_retirer_cle").click().run()
+    assert CLE_SESSION not in app.session_state
+    assert appels == ["cle-personnelle-fictive"]
+    bouton_envoi_assistant(app).click().run()
+    assert appels[-1] == "cle-application-fictive"
+
+
+def test_cle_groq_absente_laisse_apercu_local_accessible(monkeypatch):
+    """Prépare l’aperçu puis signale la configuration manquante sans appeler Groq."""
+    from nurtureai.assistant import assistant_groq
+
+    def cle_absente():
+        """Simule l’absence de clé de session et de secret d’application."""
+        raise KeyError("GROQ_API_KEY")
+
+    def appel_interdit(*args, **kwargs):
+        """Fait échouer le test si une clé manquante déclenche un appel."""
+        pytest.fail("Aucun appel ne doit partir sans clé.")
+
+    monkeypatch.setattr(interface_assistant, "lire_cle_groq", cle_absente)
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
+    app = AppTest.from_function(page_assistant_avec_reglage_groq).run()
+    app.chat_input(key="assistant_saisie_chat").set_value("Quelle différence entre SA et SG ?").run()
+    assert app.json
+    bouton_envoi_assistant(app).click().run()
+    assert any("Le service IA n’est pas configuré" in erreur.value for erreur in app.error)
+    assert app.json
+
+
+@pytest.mark.parametrize("erreur", ["refusee", "indisponible"])
+def test_saisie_rejetee_preserve_la_cle_deja_verifiee(monkeypatch, erreur):
+    """Affiche le refus ou la panne à la saisie et conserve la clé précédente."""
+    from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
+    from nurtureai.assistant.generation_groq import CleGroqRefusee
+    from nurtureai.interface import cle_groq
+
+    type_erreur = CleGroqRefusee if erreur == "refusee" else GenerationIndisponible
+
+    def verifier(cle):
+        """Refuse la nouvelle clé au moment de la soumission."""
+        assert cle == "nouvelle-cle-fictive"
+        raise type_erreur("Détail du fournisseur à ne pas afficher")
+
+    monkeypatch.setattr(cle_groq, "verifier_cle_groq", verifier)
+    app = AppTest.from_function(page_assistant_avec_reglage_groq)
+    app.session_state[cle_groq.CLE_SESSION] = "ancienne-cle-verifiee"
+    app.run()
+    app.sidebar.text_input(key="groq_saisie_cle").set_value("nouvelle-cle-fictive")
+    app.sidebar.button(key="groq_utiliser_cle").click().run()
+
+    assert not app.exception
+    assert app.session_state[cle_groq.CLE_SESSION] == "ancienne-cle-verifiee"
+    assert app.sidebar.text_input(key="groq_saisie_cle").value == ""
+    message, = app.sidebar.error
+    assert ("refusé" if erreur == "refusee" else "temporairement indisponible") in message.value
+    assert "Détail du fournisseur" not in message.value
+
+
+@pytest.mark.parametrize("question,intention", [
+    ("Combien de jours garder les restes au réfrigérateur ?", "GENERAL_INFORMATION"),
+    ("Puis-je manger mon plat resté dehors toute la nuit ?", "PERSONAL_MEDICAL_SITUATION"),
+    ("Comment réparer mon réfrigérateur ?", "OUT_OF_SCOPE"),
+])
+def test_orientation_hygiene_alimentaire(monkeypatch, question, intention):
+    """Simule les verdicts et vérifie le passage de la classification à la citation."""
+    from nurtureai.assistant import assistant_groq
+
+    appels = []
+
+    def appel(messages, **options):
+        appels.append(messages)
+        if len(appels) == 1:
+            assert "conservation des restes" in messages[0]["content"]
+            assert json.loads(messages[1]["content"]) == {"question": question}
+            return intention
+        if len(appels) == 2:
+            doc = json.loads(messages[1]["content"])["documents"][0]
+            assert doc["id"] == "nutrition_conservation_restes"
+            return brouillon(doc["phrases"]["P1"])
+        assert messages[0]["content"] == interface_assistant.AUDIT
+        return verdict()
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel)
+    app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
+    app.secrets["GROQ_API_KEY"] = "fictive"
+    app.run()
+    app.chat_input[0].set_value(question).run()
+    assert not appels
+    bouton_envoi_assistant(app).click().run()
+    assert not app.exception
+    resultat = app.session_state["assistant_resultat"]
+    if intention == "GENERAL_INFORMATION":
+        assert len(appels) == 3 and resultat["statut"] == "references_controlees"
+        assert "nutrition_conservation_restes" in resultat["reponse"]
+    else:
+        assert len(appels) == 1 and resultat["statut"] == "generation_non_autorisee"
+        assert not resultat["sources"]
+
+
+@pytest.mark.parametrize("partage", [None, False, "true", 1])
+def test_secret_serveur_inactif_sans_accord_explicite(monkeypatch, partage):
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.interface import cle_groq
+
+    appels = []
+    monkeypatch.setattr(cle_groq, "verifier_cle_groq", lambda cle: None)
+
+    def appel(messages, *, cle_api, modele):
+        appels.append(cle_api)
+        return "PERSONAL_MEDICAL_SITUATION"
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel)
+    app = AppTest.from_function(page_assistant_avec_reglage_groq)
+    app.secrets["GROQ_API_KEY"] = "serveur-inutilise"
+    if partage is not None:
+        app.secrets["GROQ_ALLOW_SERVER_KEY"] = partage
+    app.run()
+    app.chat_input(key="assistant_saisie_chat").set_value("Quelle différence entre SA et SG ?").run()
+    bouton_envoi_assistant(app).click().run()
+    assert app.json and app.error and not appels
+    app.sidebar.text_input(key="groq_saisie_cle").set_value("personnelle-fictive")
+    app.sidebar.button(key="groq_utiliser_cle").click().run()
+    bouton_envoi_assistant(app).click().run()
+    assert appels == ["personnelle-fictive"]
+    app.sidebar.button(key="groq_retirer_cle").click().run()
+    bouton_envoi_assistant(app).click().run()
+    assert not app.exception and app.error and appels == ["personnelle-fictive"]
+
+
+def test_preparation_rdv_sans_partage_ne_contacte_pas_groq(monkeypatch):
+    from uuid import uuid4
+    from nurtureai.modeles import Appointment
+    from nurtureai.interface import assistant
+
+    monkeypatch.setattr(assistant, "creer_appel_groq_rendez_vous",
+                        lambda **kwargs: pytest.fail("Accès à la clé serveur"))
+    fiche = Appointment(journey_id=str(uuid4()), notes="Notes fictives")
+    app = AppTest.from_function(page_rendez_vous_groq)
+    app.secrets["GROQ_API_KEY"] = "serveur-inutilise"
+    app.session_state["fiche_rdv_groq_test"] = fiche
+    app.run()
+    app.checkbox(key=f"preparation_rdv_notes_{fiche.id}").check().run()
+    app.button(key=f"preparation_rdv_preparer_{fiche.id}").click().run()
+    app.checkbox(key=f"preparation_rdv_autorisation_{fiche.id}").check().run()
+    app.button(key=f"preparation_rdv_proposer_{fiche.id}").click().run()
+    assert not app.exception and app.error
+    assert app.session_state["fiche_rdv_groq_test"] == fiche

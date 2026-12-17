@@ -7,10 +7,8 @@ from nurtureai.assistant.messages_assistant import preparer_messages
 from nurtureai.assistant.intentions import Intention, autoriser_generation_documentaire, ClassificationIndisponible, ClassificationInvalide, reperer_declaration_urgence
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, VERSION_MESSAGE_URGENCE, MESSAGE_SITUATION_PERSONNELLE, MESSAGE_HORS_PERIMETRE, MESSAGE_DEMANDE_INDETERMINEE
 from nurtureai.assistant.recherche_documentaire import rechercher_corpus
+from nurtureai.assistant.reponse_auditee import ReponseInvalide, repondre
 
-
-class ReponseInvalide(ValueError):
-    """Signale une réponse générée dont le format est invalide."""
 
 def lire_sortie_documentaire(sortie: str) -> dict:
     """Valide le format produit, sans évaluer sa justesse documentaire."""
@@ -66,6 +64,9 @@ def preparer_reponse(
             "sources": (),
         }
 
+    if mode == "medical_audite":
+        return repondre(messages, generer)
+
     reponse = generer(messages)
 
     if not isinstance(reponse, str) or not reponse.strip():
@@ -75,7 +76,7 @@ def preparer_reponse(
 
     donnees = json.loads(messages[1]["content"])
 
-    if mode == "medical":
+    if mode in {"medical", "medical_souple"}:
         sortie = lire_sortie_documentaire(reponse)
 
         if sortie["type"] == "information_insuffisante":
@@ -179,6 +180,7 @@ def traiter_demande(
     mode: str = "laboratoire",
     max_caracteres: int = 6000,
     urgence_signalee: bool = False,
+    rechercher: Callable[[str, tuple[dict, ...]], tuple[dict, ...]] | None = None,
 ) -> dict:
     """Traite le signalement d’urgence avant toute classification."""
     if type(urgence_signalee) is not bool:
@@ -228,7 +230,7 @@ def traiter_demande(
     resultats = ()
 
     if autoriser_generation_documentaire(intention):
-        resultats = rechercher_corpus(question, corpus)
+        resultats = (rechercher_corpus if rechercher is None else rechercher)(question, corpus)
 
     try:
         resultat = preparer_reponse_selon_intention(

@@ -1,8 +1,12 @@
+from collections.abc import Callable
 from functools import partial
 
 from nurtureai.assistant.assistant_documentaire import traiter_demande
-from nurtureai.assistant.classification_intentions import classer_demande_experimentale
+from nurtureai.assistant.quota_groq import reprise_audit_possible
+from nurtureai.assistant.reponse_auditee import ReponseInvalide
+from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION, classer_demande_experimentale
 from nurtureai.assistant.generation_groq import (
+    CleGroqRefusee,
     GenerationGroqInterrompue,
     ReponseGroqVide,
     RequeteGroqRefusee,
@@ -19,6 +23,8 @@ def traiter_demande_groq(
     modele_classification: str | None = None,
     urgence_signalee: bool = False,
     mode: str = "laboratoire",
+    consignes_classification: str = CONSIGNES_CLASSIFICATION,
+    rechercher: Callable[[str, tuple[dict, ...]], tuple[dict, ...]] | None = None,
 ) -> dict:
     """Relie la chaîne documentaire aux adaptateurs distants."""
     appel_distant = partial(
@@ -32,11 +38,14 @@ def traiter_demande_groq(
     def generer(messages):
         """Marque le passage à la génération documentaire avant d’appeler le modèle choisi."""
         nonlocal etape
-        etape = "generation_documentaire"
+        if etape == "audit_documentaire" and not reprise_audit_possible(modele):
+            raise ReponseInvalide("Quota insuffisant pour reprendre l’audit.")
+        etape = "generation_documentaire" if etape == "classification" else "audit_documentaire"
         return appel_distant(messages)
 
     classer = partial(
         classer_demande_experimentale,
+        consignes=consignes_classification,
         generer=partial(
             generer_reponse_groq,
             cle_api=cle_api,
@@ -52,7 +61,14 @@ def traiter_demande_groq(
             generer=generer,
             urgence_signalee=urgence_signalee,
             mode=mode,
+            rechercher=rechercher,
         )
+    except CleGroqRefusee:
+        return {
+            "statut": "cle_groq_refusee",
+            "reponse": "Groq a refusé la clé API.",
+            "sources": (),
+        }
     except RequeteGroqRefusee:
         return {
             "statut": "requete_refusee",

@@ -37,7 +37,8 @@ if parcours_rdv is None:
     st.info("Démarrez un parcours pour créer une fiche de rendez-vous.")
     st.page_link("ecrans/accueil.py", label="Démarrer un suivi depuis Accueil")
 else:
-    st.caption(f"Nouvelle fiche pour le parcours actif : {LIBELLES_PARCOURS[parcours_rdv.type]}.")
+    fiche_demandee = st.session_state.get("fiche_rdv_demandee")
+    fiche_mise_en_avant = st.container()
 
     if st.session_state.pop(f"vider_rdv_{parcours_rdv.id}", False):
         st.session_state[f"type_rdv_{parcours_rdv.id}"] = "other"
@@ -47,7 +48,11 @@ else:
         st.session_state[f"questions_rdv_{parcours_rdv.id}"] = ""
         st.success("Fiche ajoutée au profil.")
 
-    with st.form(f"nouveau_rdv_{parcours_rdv.id}"):
+    with st.container(border=True):
+        st.caption(f"Parcours actif · {LIBELLES_PARCOURS[parcours_rdv.type]}")
+        creation_rdv = st.popover("Nouveau rendez-vous", icon=":material/add:")
+
+    with creation_rdv, st.form(f"nouveau_rdv_{parcours_rdv.id}"):
         type_rdv = st.selectbox(
             "Type de rendez-vous",
             options=list(types_rdv),
@@ -104,7 +109,7 @@ else:
             )
             profil = profil.ajouter_rendez_vous(fiche)
         except ValueError as erreur:
-            st.error(str(erreur))
+            creation_rdv.error(str(erreur))
         else:
             st.session_state["profil"] = profil
             st.session_state[f"vider_rdv_{parcours_rdv.id}"] = True
@@ -133,9 +138,12 @@ else:
             else "Date à définir"
         )
 
-        with st.expander(
+        demandee = fiche.id == fiche_demandee
+        emplacement = fiche_mise_en_avant if demandee else st.container()
+        with emplacement, st.expander(
             f"Fiche {numero} : "
-            f"{types_rdv[fiche.appointment_type]} ({date_affichee})"
+            f"{types_rdv[fiche.appointment_type]} ({date_affichee})",
+            expanded=demandee,
         ):
             st.write(f"Type : {types_rdv[fiche.appointment_type]}")
             st.write(f"Date : {date_affichee}")

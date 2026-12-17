@@ -6,6 +6,8 @@ from datetime import (
     datetime,
     timezone,
 )
+from nurtureai.interface.guide import afficher_guide
+from nurtureai.interface.cle_groq import afficher_reglage_groq, synchroniser_cle_groq
 from nurtureai.interface.etat_session import (
     initialiser_session,
     annuler_confirmation_import,
@@ -21,28 +23,45 @@ from nurtureai.modeles import (
 from nurtureai.stockage.persistance import exporter_profil, importer_profil, lire_export, sauvegarde_automatique_necessaire, etat_ecriture_transition
 from nurtureai.stockage.stockage_navigateur import afficher_stockage_navigateur, lire_sauvegarde_initiale
 from nurtureai.assistant.intentions import MESSAGE_URGENCE
-from ecrans import LIBELLES_PARCOURS
+from ecrans import LIBELLES_PARCOURS, grossesse_active_du_profil
 
 
-page = st.navigation(
-    [
-        st.Page("ecrans/accueil.py", title="Accueil", default=True),
-        st.Page("ecrans/mon_suivi.py", title="Mon suivi"),
-        st.Page(
-            "ecrans/page_calendrier.py",
-            title="Calendrier",
-            url_path="calendrier",
-        ),
-        st.Page("ecrans/page_assistant.py", title="Assistant", url_path="assistant"),
-        st.Page("ecrans/mes_rendez_vous.py", title="Mes rendez-vous"),
-    ],
-)
+def afficher_pied_de_page() -> None:
+    """Affiche les limites du prototype et l’accès à l’aide urgente."""
+    st.divider()
+    st.caption(
+        "NurtureAI fournit des informations générales et des estimations. Il ne remplace pas un professionnel de santé."
+    )
 
-st.title("NurtureAI")
-st.write("Votre compagnon d'information sur la conception et la grossesse.")
+    with st.expander("Besoin d’aide en urgence ?"):
+        st.warning(MESSAGE_URGENCE)
+        st.markdown(
+            "[Consulter les numéros d’urgence sur Service Public]"
+            "(https://www.service-public.gouv.fr/particuliers/vosdroits/F33954)"
+        )
 
+
+def navigation(acces_guide=False):
+    return st.navigation(
+        [
+            st.Page("ecrans/accueil.py", title="Accueil", default=True),
+            st.Page("ecrans/mon_suivi.py", title="Mon suivi"),
+            st.Page("ecrans/evolution.py", title="Bébé semaine par semaine", url_path="evolution",
+                    icon=":material/child_care:", visibility="visible" if acces_guide else "hidden"),
+            st.Page(
+                "ecrans/page_calendrier.py",
+                title="Calendrier",
+                url_path="calendrier",
+            ),
+            st.Page("ecrans/page_assistant.py", title="Assistant", url_path="assistant"),
+            st.Page("ecrans/mes_rendez_vous.py", title="Mes rendez-vous"),
+            st.Page("ecrans/outils_simulation.py", title="Outils de simulation", icon=":material/calculate:"),
+        ],
+    )
+
+entete = st.container()
 with st.expander("À propos de NurtureAI"):
-    st.caption("Version de démonstration V2 · Prototype pédagogique.")
+    st.caption("Version de démonstration V2.1 · Prototype pédagogique.")
 
     st.markdown(
         "**Calculs.** Les repères de conception sont estimés à partir des dates et durées saisies. Les repères de grossesse utilisent "
@@ -50,35 +69,31 @@ with st.expander("À propos de NurtureAI"):
     )
     st.markdown(
         "**Sources.** Les fiches de suivi indiquent leurs sources. L’assistant documentaire affiche les références qu’il cite. "
-        "Le contrôle des références vérifie leur présence dans les documents transmis. La fidélité de chaque affirmation "
-        "reste à apprécier."
+        "Les références sont contrôlées localement. Un contrôle automatique des affirmations et des précisions manquantes "
+        "peut laisser passer des erreurs."
+    )
+    st.markdown(
+        "**Mes documents.** Dans Assistant, importez plusieurs fichiers et relisez les extraits avant de les "
+        "activer. La bibliothèque reste dans cette session et ne figure pas dans le profil sauvegardé."
     )
     st.markdown(
         "**Confidentialité.** Le profil est sauvegardé dans ce navigateur lorsque l’enregistrement réussit. En cas d’utilisation de l’IA, "
-        "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. « Mes données » permet d’exporter le profil "
-        "ou de l’effacer."
+        "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. Dans le menu latéral, « Mes données » "
+        "permet d’exporter le profil ou de l’effacer."
     )
     st.markdown(
         "**Limites.** Les repères affichés sont indicatifs. Pour une décision concernant votre situation personnelle, "
         "adressez-vous à un professionnel de santé."
     )
 
-st.info(
-    "NurtureAI fournit des informations générales et des estimations. Il ne remplace pas un professionnel de santé."
-)
-
-with st.expander("Besoin d’aide en urgence ?"):
-    st.warning(MESSAGE_URGENCE)
-    st.markdown(
-        "[Consulter les numéros d’urgence sur Service Public]"
-        "(https://www.service-public.gouv.fr/particuliers/vosdroits/F33954)"
-    )
-
 if "profil" not in st.session_state:
     lecture_initiale = lire_sauvegarde_initiale()
 
     if lecture_initiale is None:
+        # Conserver la route demandée pendant la lecture asynchrone du navigateur.
+        navigation()
         st.info("Lecture de votre sauvegarde locale…")
+        afficher_pied_de_page()
         st.stop()
 
     st.session_state["lecture_initiale_stockage"] = (
@@ -112,11 +127,19 @@ if "profil" not in st.session_state:
             "Continuer sans restauration",
             key="continuer_sans_restauration",
         ):
+            afficher_pied_de_page()
             st.stop()
 
         st.session_state["mode_temporaire"] = True
 
 initialiser_session()
+
+acces_guide = grossesse_active_du_profil(st.session_state["profil"]) is not None
+page = navigation(acces_guide)
+
+if page.url_path != "evolution":
+    entete.title("NurtureAI")
+    entete.write("Votre compagnon d'information sur la conception et la grossesse.")
 
 transition = st.session_state.get("transition_en_attente")
 
@@ -135,6 +158,7 @@ if transition is not None:
 
     # Interrompre le rendu de cette exécution pour attendre le retour du navigateur.
     if etat == "en_attente":
+        afficher_pied_de_page()
         st.stop()
 
     st.session_state.pop("transition_en_attente", None)
@@ -184,11 +208,18 @@ message_effacement = st.session_state.pop("message_effacement", None)
 if message_effacement:
     st.success(message_effacement)
 
+with st.sidebar:
+    synchroniser_cle_groq()
+
 page.run()
 
-st.subheader("Mes données")
+afficher_reglage_groq()
 
-with st.expander("Sauvegarde dans ce navigateur"):
+afficher_guide()
+
+st.sidebar.subheader("Mes données")
+
+with st.sidebar.expander("Sauvegarde dans ce navigateur"):
     message_restauration = st.session_state.pop(
         "message_restauration_locale",
         None,
@@ -310,7 +341,7 @@ with st.expander("Sauvegarde dans ce navigateur"):
         "L’effacement confirmé supprime la sauvegarde locale et toutes les données de session. Les fichiers JSON téléchargés restent sur votre appareil."
     )
 
-with st.expander("Exporter mes données"):
+with st.sidebar.expander("Exporter mes données"):
     # Textes explicatifs et bouton de téléchargement existants.
     st.write(
         "L’export contient vos parcours, leurs repères et toutes vos fiches de rendez-vous, y compris celles des parcours archivés."
@@ -331,7 +362,7 @@ with st.expander("Exporter mes données"):
         on_click="ignore",
     )
 
-with st.expander("Importer mes données"):
+with st.sidebar.expander("Importer mes données"):
     # Sélection du fichier, aperçu et confirmation existants.
     message_import = st.session_state.pop("message_import", None)
 
@@ -420,7 +451,7 @@ with st.expander("Importer mes données"):
                     args=(profil_importe,),
                 )
 
-with st.expander("Effacer toutes mes données de session"):
+with st.sidebar.expander("Effacer toutes mes données de session"):
     # Avertissement, confirmation et bouton existants.
     st.warning(
         "Cette action supprime le profil actuel, tous ses parcours, leurs repères et les saisies temporaires. " \
@@ -444,3 +475,4 @@ with st.expander("Effacer toutes mes données de session"):
         on_click=effacer_profil_complet,
     )
 
+afficher_pied_de_page()

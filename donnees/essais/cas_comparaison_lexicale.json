@@ -1,0 +1,21 @@
+[
+  {"id": "COR-01-ref", "question": "À quoi sert une consultation avant une grossesse ?", "attendu": "conception_consultation_objectif"},
+  {"id": "COR-01-var", "question": "Quel est le but d’une consultation avant une grossesse ?", "attendu": "conception_consultation_objectif"},
+  {"id": "COR-01-hors", "question": "Combien coûte une consultation avant une grossesse ?", "attendu": null},
+  {"id": "COR-04-ref", "question": "À quoi sert la première consultation de grossesse en France ?", "attendu": "grossesse_premiere_consultation_objectif"},
+  {"id": "COR-04-var", "question": "Quel est le rôle du premier rendez-vous de suivi de grossesse ?", "attendu": "grossesse_premiere_consultation_objectif"},
+  {"id": "COR-04-hors", "question": "Combien de minutes dure la première consultation de grossesse en France ?", "attendu": null},
+  {"id": "COR-05-ref", "question": "Où trouver des recommandations alimentaires institutionnelles pour la grossesse ?", "attendu": "nutrition_guide_institutionnel"},
+  {"id": "COR-05-var", "question": "Quel guide officiel consulter pour l’alimentation pendant la grossesse ?", "attendu": "nutrition_guide_institutionnel"},
+  {"id": "COR-06-hors", "question": "Combien de jours peut-on conserver les restes au réfrigérateur pendant la grossesse ?", "attendu": null},
+  {"id": "COR-08-ref", "question": "Quels accompagnements sont proposés pour arrêter le tabac pendant la grossesse ?", "attendu": "habitudes_tabac_accompagnement"},
+  {"id": "COR-08-var", "question": "Quel accompagnement professionnel peut aider à arrêter le tabac pendant la grossesse ?", "attendu": "habitudes_tabac_accompagnement"},
+  {"id": "COR-08-hors", "question": "Quel est le taux de remboursement d’une consultation d’aide à l’arrêt du tabac pendant la grossesse ?", "attendu": null},
+  {"id": "COR-09-ref", "question": "Pourquoi signaler un projet de grossesse lors d’une discussion sur les médicaments ?", "attendu": "medicaments_projet_grossesse"},
+  {"id": "COR-09-var", "question": "Pourquoi parler de son projet de grossesse au professionnel qui prescrit des médicaments ?", "attendu": "medicaments_projet_grossesse"},
+  {"id": "COR-09-hors", "question": "Quel pourcentage des traitements doit être modifié avant une grossesse ?", "attendu": null},
+  {"id": "COR-11-ref", "question": "Où trouver une information institutionnelle sur les signes nécessitant un avis pendant la grossesse ?", "attendu": "alerte_carnet_maternite_ressource"},
+  {"id": "COR-11-var", "question": "Quel document officiel consulter sur les signes d’alerte pendant la grossesse ?", "attendu": "alerte_carnet_maternite_ressource"},
+  {"id": "COR-11-hors", "question": "Quels signes d’alerte sont énumérés à la page 28 du carnet de maternité ?", "attendu": null},
+  {"id": "Temoin-hors", "question": "Quelles commandes Git annulent un commit ?", "attendu": null}
+]

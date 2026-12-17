@@ -1,0 +1,18 @@
+[
+  {
+    "id": "nutrition_conservation_restes",
+    "topic": "nutrition",
+    "country": "FR",
+    "title": "Durée de conservation des restes au réfrigérateur et DLC",
+    "content": "Pendant la grossesse, pour réduire le risque de listériose, gardez les restes au réfrigérateur moins de trois jours. Si le produit initial porte une date limite de consommation (DLC), ne dépassez pas cette date, même si les restes sont au frais depuis moins de trois jours.",
+    "source": "Ministère chargé de la Santé",
+    "url": "https://sante.gouv.fr/soins-et-maladies/maladies/maladies-infectieuses/article/listeriose",
+    "publication_date": null,
+    "retrieved_at": "2026-12-13",
+    "reviewed_at": null,
+    "source_version": "Extrait indexé, fiche intégrale à vérifier",
+    "editorial_status": "draft",
+    "reuse_status": "to_review",
+    "usage": "rag"
+  }
+]

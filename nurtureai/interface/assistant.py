@@ -5,17 +5,22 @@ from pathlib import Path
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from nurtureai.interface.documents_prives import afficher_bibliotheque, afficher_provenance, bibliotheque
+from nurtureai.assistant.documents_prives import passages_actifs, rechercher_avec_documents
+from nurtureai.interface.cle_groq import MESSAGE_CLE_REFUSEE, lire_cle_groq, afficher_attente, quotas_session
+from nurtureai.assistant.quota_groq import suivre_quota
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
 from nurtureai.assistant.messages_assistant import preparer_messages
-from nurtureai.assistant.recherche_documentaire import rechercher_corpus
-from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION
+from nurtureai.assistant.reponse_auditee import AUDIT
+from nurtureai.assistant.recherche_documentaire import rechercher_classement_filtre
+from nurtureai.assistant.classification_intentions import CONSIGNES_ORIENTATION_MIXTE
 from nurtureai.assistant.assistant_groq import traiter_demande_groq
 from nurtureai.rendez_vous.fiches_rendez_vous import PreparationRendezVousUrgente
 from nurtureai.assistant.messages_assistant import preparer_messages_rendez_vous
 from nurtureai.rendez_vous.preparation_rendez_vous import enregistrer_questions_relues, controler_et_proposer_questions
 from nurtureai.rendez_vous.securite_rendez_vous import preparer_controle_rendez_vous
-from nurtureai.assistant.generation_groq import creer_appel_groq_rendez_vous
+from nurtureai.assistant.generation_groq import CleGroqRefusee, creer_appel_groq_rendez_vous
 from nurtureai.rendez_vous.fidelite_rendez_vous import CONSIGNES_FIDELITE_RENDEZ_VOUS
 from nurtureai.rendez_vous.preparation_rendez_vous import controler_proposer_et_verifier_questions
 
@@ -35,6 +40,7 @@ MODELES_GENERATION_GROQ = {
 
 def effacer_apercu_assistant():
     """Invalide l’aperçu et son autorisation en conservant dans l’historique l’échange déjà traité."""
+    st.session_state.pop("assistant_envoi_termine", None)
     st.session_state.pop("assistant_apercu", None)
     resultat = st.session_state.pop("assistant_resultat", None)
     question = st.session_state.get("assistant_question_soumise")
@@ -50,18 +56,21 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
     La classification utilise le modèle fixe, puis la génération admissible utilise
     le modèle sélectionné. La confirmation d’envoi est gérée par l’appelant.
     """
+    prives = passages_actifs(bibliotheque()) if apercu.get("prives") else ()
+    if prives != apercu.get("prives", ()):
+        raise ValueError("La sélection privée a changé.")
+    resultats = (rechercher_avec_documents(apercu["question"], apercu["corpus"], prives)
+                 if prives else rechercher_classement_filtre(apercu["question"], apercu["corpus"]))
     messages_attendus = preparer_messages(
         apercu["question"],
-        rechercher_corpus(
-            apercu["question"],
-            apercu["corpus"],
-        ),
-        mode="medical",
+        resultats,
+        mode="medical_audite",
     )
 
     if (
-        messages_attendus != apercu["messages"]
-        or apercu["consignes_classification"] != CONSIGNES_CLASSIFICATION
+        not messages_attendus or messages_attendus != apercu["messages"]
+        or apercu.get("consignes_audit") != AUDIT
+        or apercu["consignes_classification"] != CONSIGNES_ORIENTATION_MIXTE
         or apercu.get("modele_classification") != MODELE
         or modele_selectionne not in MODELES_GENERATION_GROQ
         or apercu.get("modele") != modele_selectionne
@@ -76,7 +85,9 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
         cle_api=cle_api,
         modele=modele_selectionne,
         modele_classification=MODELE,
-        mode="medical",
+        mode="medical_audite",
+        rechercher=lambda _question, _corpus: resultats,
+        consignes_classification=CONSIGNES_ORIENTATION_MIXTE,
     )
 
 
@@ -91,6 +102,7 @@ def afficher_assistant():
         "L’envoi à Groq demande une confirmation distincte."
     )
 
+    afficher_bibliotheque()
     dernier_modele = st.session_state.get("assistant_dernier_modele")
     if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
         st.session_state["assistant_modele"] = (
@@ -155,11 +167,13 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     if renouveler_apercu:
         try:
             corpus = charger_corpus(CHEMIN_CORPUS)
-            resultats = rechercher_corpus(question, corpus)
+            prives = passages_actifs(bibliotheque())
+            resultats = (rechercher_avec_documents(question, corpus, prives)
+                         if prives else rechercher_classement_filtre(question, corpus))
             messages = preparer_messages(
                 question,
                 resultats,
-                mode="medical",
+                mode="medical_audite",
             )
         except ValueError:
             st.error("L’aperçu documentaire ne peut pas être préparé.")
@@ -175,7 +189,9 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             "question": question.strip(),
             "messages": messages,
             "corpus": corpus,
-            "consignes_classification": CONSIGNES_CLASSIFICATION,
+            "prives": prives,
+            "consignes_audit": AUDIT,
+            "consignes_classification": CONSIGNES_ORIENTATION_MIXTE,
             "modele": modele,
             "modele_classification": MODELE,
             "id_envoi": uuid4().hex,
@@ -190,11 +206,21 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         apercu["question"] != question.strip()
         or apercu.get("modele") != modele
         or apercu.get("modele_classification") != MODELE
+        or apercu.get("consignes_audit") != AUDIT
         or not apercu.get("id_envoi")
     ):
         effacer_apercu_assistant()
         return
 
+    ids_prives = []
+    if apercu.get("prives"):
+        documents = json.loads(apercu["messages"][1]["content"])["documents"]
+        ids_prives = [d["id"] for d in documents if d["id"].startswith("prive_")]
+    if ids_prives:
+        st.warning("Votre accord autorise aussi l’envoi à Groq des extraits privés ci-dessous. "
+                   "Le nom du fichier, son emplacement et la provenance saisie restent dans la session.")
+        for identifiant in ids_prives:
+            afficher_provenance(identifiant)
     with st.expander("Voir l’aperçu technique"):
         st.caption(
             "Documents proposés par la recherche locale. Leur présence ne garantit pas qu’ils répondent à la question. "
@@ -208,10 +234,15 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
                 language="text",
             )
 
+        with st.expander("Consignes du contrôle groupé"):
+            st.code(apercu["consignes_audit"], language="text")
+
         st.write(
             "Le traitement distant prévu utilise Groq. Un premier appel transmet les consignes de classification "
             "et votre question. Si la demande est autorisée, un second appel peut transmettre les consignes documentaires, "
-            "votre question et les passages présentés dans l’aperçu."
+            "votre question et les passages présentés dans l’aperçu. Le troisième appel éventuel "
+            "vérifie ensemble les affirmations produites et la couverture de votre question. "
+            "Les affirmations seront créées après votre accord. Le modèle de génération effectue aussi ce contrôle."
         )
         st.caption(
             "Le profil et les rendez-vous ne sont pas ajoutés automatiquement. Les informations personnelles que vous "
@@ -226,22 +257,29 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
 
     st.caption(
         "Ce bouton autorise l’envoi à Groq de cette question et, si elle est admissible, "
-        "des extraits du corpus affichés dans l’aperçu."
+        "des extraits du corpus affichés dans l’aperçu. Jusqu’à quatre appels, dont un contrôle "
+        "de la question, des affirmations générées et de leurs extraits justificatifs. "
+        "Si le format du contrôle est invalide ou incohérent, les mêmes données de contrôle "
+        "peuvent être envoyées une seconde fois selon le quota disponible."
     )
+    deja_traite = st.session_state.get("assistant_envoi_termine") == apercu["id_envoi"]
     envoyer = st.button(
         "Autoriser et envoyer à Groq",
         key=f"assistant_envoyer_{apercu['id_envoi']}",
+        disabled=deja_traite,
         type="primary",
     )
 
     # Le clic est lié à l’aperçu déjà affiché, identifié par sa clé de bouton.
-    if envoyer and not renouveler_apercu:
+    if afficher_attente(MODELE, modele):
+        envoyer = False
+    if envoyer and not deja_traite and not renouveler_apercu:
         st.session_state.pop("assistant_resultat", None)
 
         try:
-            cle = st.secrets["GROQ_API_KEY"]
+            cle = lire_cle_groq()
         except (FileNotFoundError, KeyError):
-            st.error("Le service IA n’est pas configuré.")
+            st.error("Le service IA n’est pas configuré. Ajoutez une clé dans « Clé Groq » dans le menu latéral.")
             return
 
         if not isinstance(cle, str) or not cle.strip():
@@ -249,12 +287,14 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             return
 
         try:
-            with st.spinner("Traitement en cours…"):
+            with suivre_quota(quotas_session()), st.spinner("Traitement en cours…"):
                 resultat = executer_apercu_assistant(
                     apercu,
                     cle_api=cle,
                     modele_selectionne=modele,
                 )
+                if ids_prives:
+                    resultat["contexte_prive"] = True
         except ValueError:
             st.error(
                 "La demande ne peut pas être envoyée. Saisissez à nouveau votre question pour réessayer."
@@ -264,13 +304,39 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         # Rattacher la réponse seulement à l’aperçu qui a déclenché l’envoi.
         if st.session_state.get("assistant_apercu") is not apercu:
             return
+        if afficher_attente(MODELE, modele):
+            return
         st.session_state["assistant_resultat"] = resultat
+        if resultat["statut"] in {"references_controlees", "information_insuffisante"}:
+            st.session_state["assistant_envoi_termine"] = apercu["id_envoi"]
 
     resultat = st.session_state.get("assistant_resultat")
     if resultat is None:
         return
 
     afficher_reponse_assistant(resultat, len(historique))
+    if resultat["statut"] in {"references_controlees", "information_insuffisante"}:
+        afficher_retour(apercu["id_envoi"])
+
+
+def afficher_retour(identifiant):
+    """Recueillir un seul retour facultatif par échange, limité à deux choix prédéfinis."""
+    if st.session_state.get("assistant_retour_effectue") == identifiant:
+        st.caption("Retour enregistré pour cette session.")
+        return
+    with st.expander("Réponse incomplète ?"):
+        st.caption("Facultatif. Seuls le thème et le motif sont comptés dans cette session. Aucun envoi.")
+        with st.form(f"assistant_retour_{identifiant}"):
+            theme = st.selectbox("Thème", ("Conception", "Grossesse", "Alimentation", "Autre"), index=None)
+            motif = st.selectbox("Motif", ("Question oubliée", "Précision manquante", "Source peu adaptée"), index=None)
+            if st.form_submit_button("Signaler une réponse incomplète"):
+                if not theme or not motif:
+                    st.warning("Choisissez un thème et un motif.")
+                else:
+                    retours = st.session_state.setdefault("assistant_retours", {})
+                    retours[theme, motif] = retours.get((theme, motif), 0) + 1
+                    st.session_state["assistant_retour_effectue"] = identifiant
+                    st.rerun()
 
 
 def afficher_question_assistant(question: str):
@@ -283,20 +349,34 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
     """Affiche la réponse ou son statut, puis les sources numérotées dans un bloc séparé."""
     sources = resultat["sources"]
     reponse = resultat["reponse"]
+    if resultat["statut"] == "cle_groq_refusee":
+        reponse = MESSAGE_CLE_REFUSEE
     for numero, source in enumerate(sources, start=1):
         reponse = reponse.replace(f"[{source['id']}]", f"［{numero}］")
 
     with st.chat_message("assistant"):
         if resultat["statut"] == "references_controlees":
             st.caption("Réponse générée à partir du corpus documentaire")
+            if resultat.get("couverture") == "partielle":
+                st.info("Réponse partielle. Certaines précisions n’ont pas pu être confirmées.")
         else:
             st.caption(f"Statut : {resultat['statut']}")
-        st.markdown(reponse, unsafe_allow_html=False)
+        if resultat.get("contexte_prive"):
+            st.text(reponse)
+        else:
+            st.markdown(reponse, unsafe_allow_html=False)
+
+        for manque in resultat.get("manques", ()):
+            st.text(f"Précision non confirmée · {manque}")
 
         if sources:
             with st.container(border=True):
                 st.markdown("**Sources documentaires**")
                 for numero, source in enumerate(sources, start=1):
+                    if source["id"].startswith("prive_"):
+                        st.markdown(f"**{numero}. Document privé · contenu non vérifié par NurtureAI**")
+                        afficher_provenance(source["id"])
+                        continue
                     st.link_button(
                         f"{numero}. {source['title']}",
                         source["url"],
@@ -310,7 +390,8 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
                     st.caption(attribution)
                     if "reuse_notice" in source:
                         st.caption(source["reuse_notice"])
-                st.caption("Les liens permettent de vérifier les affirmations de la réponse.")
+                if any(s["url"] for s in sources):
+                    st.caption("Les liens permettent de vérifier les affirmations de la réponse.")
 
 
 def effacer_apercu_rendez_vous(identifiant):
@@ -502,6 +583,8 @@ def afficher_preparation_rendez_vous(
 
     cle_resultat = f"preparation_rdv_resultat_{fiche.id}"
 
+    if activer_groq and afficher_attente(apercu["modele"]):
+        proposer = False
     if proposer and autorisation:
         st.session_state.pop(cle_resultat, None)
 
@@ -512,9 +595,9 @@ def afficher_preparation_rendez_vous(
 
         if activer_groq:
             try:
-                cle = st.secrets["GROQ_API_KEY"]
+                cle = lire_cle_groq()
             except (FileNotFoundError, KeyError):
-                st.error("Le service de préparation IA n’est pas configuré.")
+                st.error("Le service de préparation IA n’est pas configuré. Ajoutez une clé dans « Clé Groq » dans le menu latéral.")
                 return None
 
             if not isinstance(cle, str) or not cle.strip():
@@ -524,6 +607,7 @@ def afficher_preparation_rendez_vous(
             appel = creer_appel_groq_rendez_vous(
                 cle_api=cle,
                 modele=apercu["modele"],
+                signaler_refus_cle=True,
             )
             controler = appel
             generer = appel
@@ -550,23 +634,29 @@ def afficher_preparation_rendez_vous(
                 "inclure_questions": apercu["inclure_questions"],
             }
 
-            if verifier_proposition:
-                resultat = controler_proposer_et_verifier_questions(
-                    apercu["fiche"],
-                    verifier_fidelite=verifier_fidelite, # type: ignore
-                    **options,
-                )
-            else:
-                resultat = controler_et_proposer_questions(
-                    apercu["fiche"],
-                    **options,
-                )
+            with suivre_quota(quotas_session() if activer_groq else None):
+                if verifier_proposition:
+                    resultat = controler_proposer_et_verifier_questions(
+                        apercu["fiche"],
+                        verifier_fidelite=verifier_fidelite, # type: ignore
+                        **options,
+                    )
+                else:
+                    resultat = controler_et_proposer_questions(
+                        apercu["fiche"],
+                        **options,
+                    )
+        except CleGroqRefusee:
+            st.error(MESSAGE_CLE_REFUSEE)
+            return None
         except ValueError:
             st.error("Préparez un nouvel aperçu avant de réessayer.")
             return None
 
         if st.session_state.get(cle_apercu) is not apercu:
             return None
+        if activer_groq:
+            afficher_attente(apercu["modele"])
         st.session_state[cle_resultat] = resultat
 
     resultat = st.session_state.get(cle_resultat)

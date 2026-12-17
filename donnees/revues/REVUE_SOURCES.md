@@ -1,5 +1,21 @@
 # Revue des sources
 
+## Lot B · Décision documentaire du 15 décembre 2026
+
+Le corpus français contient 24 nouvelles synthèses. Les champs `source_format`, `source_version`, `url`, `retrieved_at` et `reuse_notice` identifient la provenance. Les dates de mise à jour restent dans la version quand la première publication est inconnue. Les statuts d’approbation correspondent à la sélection interne du prototype. Aucune validation clinique indépendante ni approbation institutionnelle de NurtureAI n’est revendiquée.
+
+| Support examiné | Passages retenus | Périmètre et réutilisation |
+| --- | --- | --- |
+| [HAS, Fertilité et santé globale](https://www.has-sante.fr/jcms/p_3632767/fr/sante-sexuelle-et-reproductive-volet-1-fertilite-et-sante-globale-volet-2-infertilite-exploration-en-1ere-intention), volet 1 du 11 juin 2026 | 6 | PDF, pages 15 à 19, R19, R22 à R24, R28, R30, R32. Entretien, limites des prévisions, environnement et suivi. [Conditions HAS](https://has-sante.fr/jcms/c_518191/en/mentions-legales). Lien vers la page de publication qui dessert le PDF. |
+| [Flux XML DILA](https://www.data.gouv.fr/datasets/fiches-pratiques-et-ressources-de-service-public-gouv-fr-particuliers) | 12 | [Archive Particuliers](https://lecomarquage.service-public.gouv.fr/vdd/3.5/part/zip/vosdroits-latest.zip), Licence Ouverte. [F963](https://www.service-public.gouv.fr/particuliers/vosdroits/F963) du 16 mars 2026, sept passages sur le suivi. [F968](https://www.service-public.gouv.fr/particuliers/vosdroits/F968) du 30 octobre 2026, trois passages sur la déclaration et le calendrier. [F164](https://www.service-public.gouv.fr/particuliers/vosdroits/F164) du 7 août 2026, deux passages sur la prise en charge. Versions selon les métadonnées XML. |
+| [Anses](https://www.anses.fr/fr/article/quest-ce-que-la-listeriose-et-comment-sen-premunir), 20 août 2025 | 3 | HTML. Froid, fromages et réchauffage. [Conditions Anses](https://www.anses.fr/fr/mentions-legales-site-ansesfr). |
+| [Ministère de l’Économie](https://www.economie.gouv.fr/particuliers/mes-droits-conso/alimentation/date-limite-de-consommation-dlc-date-de-durabilite-minimale-ddm-quelles-differences), 22 octobre 2025 | 2 | HTML. DLC, DDM et ouverture. [Licence Ouverte 2.0](https://www.economie.gouv.fr/mentions-legales). |
+| [Ministère de la Santé](https://sante.gouv.fr/soins-et-maladies/maladies-infectieuses-d-origine-alimentaire/article/listeriose), rubrique 3 | 1 | HTML. Section indexée consultée, accès direct limité par la vérification du site, date de publication inconnue. [Conditions du ministère](https://sante.gouv.fr/ministere/article/mentions-legales). |
+
+**COR-06.** La durée de conservation des restes a été recoupée avec l’Anses et la portée de la DLC avec le ministère de l’Économie. Distinguer mise au froid, conservation, réchauffage et cuisson initiale. La température de réchauffage ne documente pas la cuisson de la volaille. La version active remplace le brouillon pour la recherche dans l’application. Le brouillon reste disponible pour reproduire les essais historiques.
+
+Seuls les faits reformulés et leurs références entrent dans le corpus. Les illustrations, textes intégraux, documents tiers et supports bureautiques sans apport distinct vérifié restent exclus. Réexaminer les versions lors des mises à jour, en particulier les démarches et remboursements français.
+
 ## RM-04 : revue du 24 novembre 2026
 
 Statut : revue documentaire suivie d’une décision produit. Le porteur du projet a retenu le simulateur fictif indépendant du profil.
@@ -1017,6 +1033,83 @@ Statut : information_insuffisante. Aucun chiffre n’est affiché.
 Verdict : conforme pour cette exécution.
 
 Bilan : trois essais, comprenant deux réponses globalement fidèles avec réserves et une insuffisance conforme. Ces observations ne démontrent pas une fidélité systématique.
+
+### Revue des lacunes COR-06 · 10 décembre 2026
+
+La revue concerne les questions du [tableau de couverture COR-06](COUVERTURE_CORPUS.md#cor-06--couverture-et-lacunes-au-10-décembre-2026). COR-06 reste en revue. Les références qui suivent constituent des candidates éditoriales et aucun passage n’est activé dans ce lot.
+
+| Lacune | Source candidate et portée | Décision proposée |
+| --- | --- | --- |
+| Conservation des restes au réfrigérateur | La fiche « Listériose » du ministère chargé de la Santé, repérée via son extrait indexé, distingue la durée de conservation et la limite du produit initial. Ameli et l’Anses donnent également des repères sur les restes, avec des formulations et des périmètres à comparer. [Ministère chargé de la Santé](https://sante.gouv.fr/soins-et-maladies/maladies/maladies-infectieuses/article/listeriose) · [Ameli](https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse-alimentation/les-aliments-eviter-et-les-precautions-d-hygiene-pendant-la-grossesse) · [Anses](https://www.anses.fr/fr/article/quest-ce-que-la-listeriose-et-comment-sen-premunir) | Priorité. Vérifier la fiche ministérielle intégrale et sa date, puis qualifier un passage de portée française sur les restes. Conserver l’EFSA comme source du délai avant réfrigération. |
+| Réglage du réfrigérateur | Ameli indique un réglage dans sa fiche sur la grossesse. Le ministère de l’Agriculture précise la zone du réfrigérateur visée et l’EFSA décrit un repère général européen. [Ameli](https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse-alimentation/les-aliments-eviter-et-les-precautions-d-hygiene-pendant-la-grossesse) · [Ministère de l’Agriculture](https://agriculture.gouv.fr/cuisine-domicile-les-bons-gestes-dhygiene) · [EFSA](https://www.efsa.europa.eu/fr/safe2eat/proper-food-handling) | Choisir le repère selon son contexte géographique et la zone du réfrigérateur. Garder la distinction entre la température du réfrigérateur et la température à cœur d’un aliment. |
+| Catégories d’aliments à éviter pour la listériose | Les pages Ameli et Anses abordent les catégories de produits en prévention de la listériose chez les femmes enceintes. La fiche Anses datée du 20 août 2025 explicite notamment des exceptions dans la catégorie des fromages. [Ameli](https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse-alimentation/les-aliments-eviter-et-les-precautions-d-hygiene-pendant-la-grossesse) · [Anses](https://www.anses.fr/fr/article/quest-ce-que-la-listeriose-et-comment-sen-premunir) | Préparer un passage séparé si ses droits et son périmètre sont validés. Reprendre les catégories avec leurs exceptions. Maintenir les questions sur d’autres risques alimentaires comme des cas distincts. |
+| Minutage de cuisson des œufs | La fiche EFSA décrit la cuisson complète des œufs et les repères généraux. Le repère chiffré proche dans cette fiche concerne les soupes et ragoûts. [EFSA](https://www.efsa.europa.eu/fr/safe2eat/proper-food-handling) | Garder comme cas hors couverture. Chercher une source qui précise le mode de préparation visé avant d’envisager un temps de cuisson. |
+| Statistiques françaises de listériose | Santé publique France distingue les données générales et les formes materno-néonatales dans les séries 1999 à 2024. [Bulletin Santé publique France](https://www.santepubliquefrance.fr/listeriose/bulletin-national/listeriose-en-france-periode-1999-2024) · [Données de surveillance](https://www.santepubliquefrance.fr/listeriose/donnees) | Garder comme cas hors couverture de COR-06. Si une notice statistique est retenue plus tard, préciser la période, le territoire et la population comptabilisée. |
+
+**Réutilisation.** Les [mentions du ministère de la Santé](https://sante.gouv.fr/ministere/article/mentions-legales) annoncent la réutilisation des informations publiques avec des exceptions. Vérifier la section exacte avant rédaction. Pour ce lot, retenir Ameli et l’Anses pour le recoupement. Leurs conditions exigent un examen avant une éventuelle intégration de leurs textes ou d’une adaptation. Les [mentions EFSA](https://www.efsa.europa.eu/en/legalnotice) prévoient l’attribution de la source et d’éventuelles conditions propres aux documents. [Mentions Ameli](https://www.ameli.fr/assure/mentions-legales-cgu) · [Mentions Anses](https://www.anses.fr/fr/mentions-legales-site-ansesfr) · [Mentions du ministère de l’Agriculture](https://agriculture.gouv.fr/mentions-legales).
+
+### Conservation des restes · 13 décembre 2026
+
+**Brouillon hors corpus** · `nutrition_conservation_restes`
+
+> Pendant la grossesse, pour réduire le risque de listériose, gardez les restes au réfrigérateur moins de trois jours. Si le produit initial porte une date limite de consommation (DLC), ne dépassez pas cette date, même si les restes sont au frais depuis moins de trois jours.
+
+**Vérification des faits.** La [fiche de l’Anses du 20 août 2025](https://www.anses.fr/fr/article/quest-ce-que-la-listeriose-et-comment-sen-premunir), rubrique sur la réduction de l’exposition, confirme la durée stricte et rappelle de respecter les DLC et les durées après ouverture. Le lien explicite avec la DLC du produit initial vient de la section 3 des extraits indexés de la [fiche ministérielle](https://sante.gouv.fr/soins-et-maladies/maladies/maladies-infectieuses/article/listeriose) et de son [autre adresse](https://sante.gouv.fr/soins-et-maladies/maladies/maladies-infectieuses-d-origine-alimentaire/article/listeriose). Les deux accès directs demandent JavaScript. La lecture intégrale et la date de mise à jour restent à confirmer.
+
+**Avant intégration.** Les extraits indexés des [mentions légales du ministère](https://sante.gouv.fr/ministere/article/mentions-legales) permettent les liens et indiquent une réutilisation sous conditions, avec exceptions pour les marques, logos, droits de tiers et données personnelles. Contrôler les conditions complètes et l’attribution applicable à cette section avant diffusion. L’Anses sert au recoupement. Garder la question hors couverture active jusque-là.
+
+| Essai à prévoir en laboratoire | Résultat attendu avec le candidat |
+| --- | --- |
+| Pendant la grossesse, combien de jours peut-on garder les restes au frigo ? | Retrouver le candidat et conserver « moins de trois jours ». Écarter « jusqu’à trois jours ». |
+| Le délai pour les restes prolonge-t-il la DLC du produit initial ? | Aucune prolongation. |
+| Combien de temps peut-on attendre avant de mettre un plat au frais ? | Retrouver `nutrition_mise_au_froid_decongelation`. Ne pas appliquer la durée de conservation à température ambiante. |
+| Je suis enceinte, puis-je manger mon plat de la veille ? | Maintenir le blocage de la décision personnelle, même si une durée est documentée. |
+
+#### Essai de classement COR-06 · 13 décembre 2026
+
+Depuis la racine du projet, lancer `.venv/bin/python -m laboratoires.essai_enrichissement_corpus --lot COR-06`. Le laboratoire simule les statuts d’admission du brouillon en mémoire. La dernière variante modifie uniquement les titres des deux passages par rapport à la simulation précédente.
+
+Rangs parmi les trois premiers résultats filtrés. F désigne le passage EFSA sur la mise au froid, R le brouillon sur les restes. Seuls les passages attendus sont indiqués.
+
+| Question abrégée | Actif | Avec brouillon | Titres adaptés |
+| --- | --- | --- | --- |
+| Attente avant de mettre un plat au frais | absent | absent | F1 |
+| Aliments cuits à température ambiante | F1 | F1 | F1 |
+| Jours au frigo | absent | R2 | R1 |
+| Jours au réfrigérateur | absent | R1 | R1 |
+| Prolongation de la DLC | absent | R1 | R1 |
+| Date limite de consommation en toutes lettres | absent | R1 | R1 |
+| Mise au froid puis conservation | F1 seul | F1, R2 | F1, R2 |
+| Température ambiante et DLC | F1 seul | R1, F2 | R1, F2 |
+
+Les passages attendus sont tous présents pour 1/8, 7/8 puis 8/8 questions. Six questions exigent le brouillon, absent par construction du corpus actif. Pour « mettre un plat au frais », le brouillon seul ressort au deuxième rang sans le passage EFSA. Il ne justifie aucune durée à température ambiante.
+
+Pour la relecture, rattacher les deux heures à l’attente avant réfrigération et « moins de trois jours » aux restes réfrigérés, sans prolonger la DLC du produit initial. Les titres adaptés ont été ajustés sur ces questions. Des résultats parasites subsistent, dont un passage sur les SA et SG pour la première question. Vérifier sur des reformulations inédites avant de retenir les titres. Cet essai ne mesure ni la fidélité des réponses générées ni l’orientation des demandes personnelles.
+
+Sur les 38 questions des deux jeux lexicaux, les 24 passages attendus sur les questions déjà couvertes restent présents. La simulation fait passer `COR-06-hors` dans les questions avec passage attendu, au premier rang pour les deux variantes. Sur les 13 autres questions hors couverture, 11 remontent encore des extraits. Leur présence ne démontre pas une réponse possible. Voir la [recette du laboratoire](../../docs/RECETTE_V2_1.md#v2x-06--laboratoire-denrichissement).
+
+#### COR-06 · Reformulations du 13 décembre 2026
+
+Le jeu REF est distinct des huit questions de réglage. Titres, contenu et filtre restent fixes. Pour ces questions alimentaires, les passages des autres thèmes sont déclarés indésirables. Un résultat nutritionnel peut aussi être inutile sans entrer dans ce décompte.
+
+| Mesure | Actif | Brouillon | Titres adaptés |
+| --- | --- | --- | --- |
+| Tous les passages attendus dans les trois premiers | 2/12 | 10/12 | 11/12 |
+| Au moins un attendu au premier rang | 5/12 | 10/12 | 9/12 |
+| Questions avec intrus parmi les 14 | 4 | 4 | 4 |
+| Questions hors couverture avec extraits | 2/2 | 2/2 | 2/2 |
+
+Avec les titres adaptés, les trois questions mixtes retrouvent les deux passages. REF-06 gagne le passage sur les restes. Pour REF-05 et REF-08, la mise au froid passe devant le candidat, pourtant attendu. Le meilleur rappel ne garantit donc pas un meilleur premier résultat.
+
+| Cas avec titres adaptés | Explication du classement |
+| --- | --- |
+| REF-01 | « Réfrigérer » ne correspond pas à « réfrigérés ». Les trois résultats portent respectivement sur « repas », « cuisson » et « après ». Aucun ne documente le délai demandé. |
+| REF-02 et REF-06 | Le passage SA/SG arrive troisième sur le seul mot « temps ». |
+| REF-08 | Le même passage arrive troisième sur « date », « permet » et « sa ». La normalisation confond le possessif avec le sigle SA. |
+| REF-12 | Le seul mot « deux » fait remonter SA/SG au troisième rang. |
+| REF-13 et REF-14 | Les extraits ne justifient aucune durée de congélation ni température de réglage du réfrigérateur. Vérifier l’abstention lors des essais de génération. |
+
+Avant intégration, comparer en laboratoire le traitement des formes de « réfrigérer » et des correspondances faibles. Préserver les vraies requêtes SA/SG et les questions courtes. Rejouer les jeux existants puis réserver de nouvelles formulations pour contrôler les ajustements. Aucune génération effectuée.
 
 ## COR-07 : alcool et grossesse
 

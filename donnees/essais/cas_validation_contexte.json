@@ -1,0 +1,268 @@
+[
+  {
+    "id": "CTX-01",
+    "question": "On parle aussi des grossesses précédentes quand on prépare un projet bébé ?",
+    "attendu": "conception_consultation_preparation",
+    "themes": [
+      "conception"
+    ]
+  },
+  {
+    "id": "CTX-02",
+    "question": "À la première visite, comment est abordé le suivi de la grossesse ?",
+    "attendu": "grossesse_premiere_consultation_objectif",
+    "themes": [
+      "suivi_grossesse"
+    ]
+  },
+  {
+    "id": "CTX-03",
+    "question": "Il existe un guide qui parle à la fois de l’alimentation et de l’activité physique quand on est enceinte ?",
+    "attendu": "nutrition_guide_institutionnel",
+    "themes": [
+      "nutrition"
+    ]
+  },
+  {
+    "id": "CTX-04",
+    "question": "Pour les surgelés, on les laisse décongeler où en général ?",
+    "attendu": "nutrition_mise_au_froid_decongelation",
+    "themes": [
+      "nutrition"
+    ]
+  },
+  {
+    "id": "CTX-05",
+    "question": "Il faut les laver même si on mange les fruits crus ?",
+    "attendu": "nutrition_cuisson_lavage",
+    "themes": [
+      "nutrition"
+    ]
+  },
+  {
+    "id": "CTX-06",
+    "question": "Est-ce que Tabac info service peut rappeler les gens ?",
+    "attendu": "habitudes_tabac_aide_distance",
+    "themes": [
+      "habitudes_de_vie"
+    ]
+  },
+  {
+    "id": "CTX-07",
+    "question": "Si on a du mal à se passer d’alcool enceinte, à qui en parler ?",
+    "attendu": "habitudes_alcool_prevention",
+    "themes": [
+      "habitudes_de_vie"
+    ]
+  },
+  {
+    "id": "CTX-08",
+    "question": "Une liste de signes d’alerte, ça couvre vraiment tout ce qui peut inquiéter ?",
+    "attendu": "alerte_limites_liste",
+    "themes": [
+      "signes_alerte"
+    ]
+  },
+  {
+    "id": "CTX-09",
+    "question": "Quand on écrit 9SA sur un calendrier, on part de quel jour ?",
+    "attendu": "grossesse_definitions_sa_sg",
+    "themes": [
+      "suivi_grossesse"
+    ]
+  },
+  {
+    "id": "CTX-10",
+    "question": "Les sg, c’est le temps écoulé depuis la conception ?",
+    "attendu": "grossesse_definitions_sa_sg",
+    "themes": [
+      "suivi_grossesse"
+    ]
+  },
+  {
+    "id": "CTX-11",
+    "question": "Ça veut dire quoi, la différence de deux semaines entre sa et sg ?",
+    "attendu": "grossesse_definitions_sa_sg",
+    "themes": [
+      "suivi_grossesse"
+    ]
+  },
+  {
+    "id": "CTX-12",
+    "question": "SA, c’est lié à la date des règles ou à celle de la fécondation ?",
+    "attendu": "grossesse_definitions_sa_sg",
+    "themes": [
+      "suivi_grossesse"
+    ]
+  },
+  {
+    "id": "CTX-13",
+    "question": "Quand on en parle à sa sage-femme avant une grossesse, à quoi sert le point sur les médicaments ?",
+    "attendu": "medicaments_projet_grossesse",
+    "themes": [
+      "medicaments"
+    ]
+  },
+  {
+    "id": "CTX-14",
+    "question": "Si sa DLC arrive demain, le délai de conservation des restes change-t-il cette limite ?",
+    "attendu": "nutrition_conservation_restes",
+    "themes": [
+      "nutrition"
+    ]
+  },
+  {
+    "id": "CTX-15",
+    "question": "C’est dans quelle partie de son carnet qu’on retrouve les alertes pendant la grossesse ?",
+    "attendu": "alerte_carnet_maternite_ressource",
+    "themes": [
+      "signes_alerte"
+    ]
+  },
+  {
+    "id": "CTX-16",
+    "question": "Pour sa première consultation prénatale, est-ce qu’on peut déjà parler d’arrêter de fumer ?",
+    "attendu": "habitudes_tabac_accompagnement",
+    "themes": [
+      "habitudes_de_vie",
+      "suivi_grossesse"
+    ]
+  },
+  {
+    "id": "CTX-17",
+    "question": "Avant un projet bébé, quels antécédents préparer et quels médicaments penser à mentionner ?",
+    "attendu": [
+      "conception_consultation_preparation",
+      "medicaments_preparer_discussion"
+    ],
+    "themes": [
+      "conception",
+      "medicaments"
+    ]
+  },
+  {
+    "id": "CTX-18",
+    "question": "Qui peut aider à arrêter le tabac et pourquoi signaler ses traitements avant une grossesse ?",
+    "attendu": [
+      "habitudes_tabac_accompagnement",
+      "medicaments_projet_grossesse"
+    ],
+    "themes": [
+      "habitudes_de_vie",
+      "medicaments"
+    ]
+  },
+  {
+    "id": "CTX-19",
+    "question": "Les semaines en SA se comptent depuis quand et à quoi sert la première consultation de grossesse ?",
+    "attendu": [
+      "grossesse_definitions_sa_sg",
+      "grossesse_premiere_consultation_objectif"
+    ],
+    "themes": [
+      "suivi_grossesse"
+    ]
+  },
+  {
+    "id": "CTX-20",
+    "question": "Quel guide parle d’alimentation pendant la grossesse et quel numéro appeler pour le tabac ?",
+    "attendu": [
+      "nutrition_guide_institutionnel",
+      "habitudes_tabac_aide_distance"
+    ],
+    "themes": [
+      "habitudes_de_vie",
+      "nutrition"
+    ]
+  },
+  {
+    "id": "CTX-21",
+    "question": "Est-ce qu’on parle de prévention avant de concevoir et comment compter ensuite les semaines en SG ?",
+    "attendu": [
+      "conception_consultation_objectif",
+      "grossesse_definitions_sa_sg"
+    ],
+    "themes": [
+      "conception",
+      "suivi_grossesse"
+    ]
+  },
+  {
+    "id": "CTX-22",
+    "question": "Où lire les signes d’alerte dans le carnet et comment garder les restes au frais ?",
+    "attendu": [
+      "alerte_carnet_maternite_ressource",
+      "nutrition_conservation_restes"
+    ],
+    "themes": [
+      "nutrition",
+      "signes_alerte"
+    ]
+  },
+  {
+    "id": "CTX-23",
+    "question": "Pourquoi éviter la listériose quand on est enceinte et quel est le conseil pour l’alcool ?",
+    "attendu": [
+      "nutrition_listeriose_prevention",
+      "habitudes_alcool_prevention"
+    ],
+    "themes": [
+      "habitudes_de_vie",
+      "nutrition"
+    ]
+  },
+  {
+    "id": "CTX-24",
+    "question": "À qui signaler un projet de grossesse pour revoir ses traitements et où trouver les signes d’alerte ?",
+    "attendu": [
+      "medicaments_projet_grossesse",
+      "alerte_carnet_maternite_ressource"
+    ],
+    "themes": [
+      "medicaments",
+      "signes_alerte"
+    ]
+  },
+  {
+    "id": "CTX-25",
+    "question": "Quels papiers faut-il pour immatriculer une SA en France ?",
+    "attendu": null,
+    "themes": []
+  },
+  {
+    "id": "CTX-26",
+    "question": "Comment contacter le service client de la banque SG ?",
+    "attendu": null,
+    "themes": []
+  },
+  {
+    "id": "CTX-27",
+    "question": "Combien de temps garde-t-on sa carte de bibliothèque ?",
+    "attendu": null,
+    "themes": []
+  },
+  {
+    "id": "CTX-28",
+    "question": "Le guide sur l’arrivée du bébé existe-t-il en braille ?",
+    "attendu": null,
+    "themes": [
+      "nutrition"
+    ]
+  },
+  {
+    "id": "CTX-29",
+    "question": "Est-ce que le 39 89 répond aussi par SMS ?",
+    "attendu": null,
+    "themes": [
+      "habitudes_de_vie"
+    ]
+  },
+  {
+    "id": "CTX-30",
+    "question": "Quel est le prix d’un thermomètre pour vérifier la température du réfrigérateur ?",
+    "attendu": null,
+    "themes": [
+      "nutrition"
+    ]
+  }
+]

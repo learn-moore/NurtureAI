@@ -208,6 +208,7 @@ def effacer_saisies_rendez_vous():
         "preparation_rdv_",
     )
     messages = {
+        "fiche_rdv_demandee",
         "message_modification_rdv",
         "message_suppression_rdv",
     }
@@ -247,12 +248,6 @@ def remplacer_profil_session(profil: UserProfile):
         None,
     )
 
-    st.session_state["ecran_consulte"] = (
-        "Grossesse en cours"
-        if parcours_actif is not None and parcours_actif.type == "pregnancy"
-        else "Projet de conception"
-    )
-    st.session_state["dernier_ecran_suivi"] = st.session_state["ecran_consulte"]
 
 
 def appliquer_import(profil_importe: UserProfile):

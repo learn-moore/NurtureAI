@@ -1,0 +1,289 @@
+{
+  "P01": [
+    [
+      "Quel courrier mentionne le lieu et la date du bilan ?",
+      "Quel courrier mentionne le lieu et la date du bilan"
+    ],
+    [
+      "Je cherche le lieu et la date du bilan ?",
+      "Je cherche le lieu",
+      "la date du bilan"
+    ]
+  ],
+  "P02": [
+    [
+      "Comment confirmer que le tarif et la durée de la visite sont à jour ?",
+      "Comment confirmer que le tarif et la durée de la visite sont à jour"
+    ],
+    [
+      "Pouvez-vous me donner le tarif et la durée de la visite ?",
+      "Pouvez-vous me donner le tarif",
+      "la durée de la visite"
+    ]
+  ],
+  "P03": [
+    [
+      "Où inscrire les coordonnées et le numéro de dossier de la patiente ?",
+      "Où inscrire les coordonnées et le numéro de dossier de la patiente"
+    ],
+    [
+      "Il me faut les coordonnées et le numéro de dossier de la patiente.",
+      "Il me faut les coordonnées",
+      "le numéro de dossier de la patiente."
+    ]
+  ],
+  "P04": [
+    [
+      "Est-ce que les dates et les horaires des cours changent ensemble ?",
+      "Est-ce que les dates et les horaires des cours changent ensemble"
+    ],
+    [
+      "Quelles sont les dates et les horaires des cours ?",
+      "Quelles sont les dates",
+      "les horaires des cours"
+    ]
+  ],
+  "P05": [
+    [
+      "Sur quelle page figurent le prix et les conditions du test ?",
+      "Sur quelle page figurent le prix et les conditions du test"
+    ],
+    [
+      "Pour le test, le prix et les conditions, s’il vous plaît ?",
+      "Pour le test, le prix",
+      "les conditions, s’il vous plaît"
+    ]
+  ],
+  "P06": [
+    [
+      "Quel lien existe entre le sommeil et la fréquence des réveils ?",
+      "Quel lien existe entre le sommeil et la fréquence des réveils"
+    ],
+    [
+      "Je voudrais des conseils sur le sommeil et la fréquence des réveils à surveiller.",
+      "Je voudrais des conseils sur le sommeil",
+      "la fréquence des réveils à surveiller."
+    ]
+  ],
+  "P07": [
+    [
+      "Dois-je joindre le formulaire et les pièces dans un seul envoi ?",
+      "Dois-je joindre le formulaire et les pièces dans un seul envoi"
+    ],
+    [
+      "J’aimerais recevoir le formulaire et les pièces à joindre à l’envoi.",
+      "J’aimerais recevoir le formulaire",
+      "les pièces à joindre à l’envoi."
+    ]
+  ],
+  "P08": [
+    [
+      "Quel document regroupe les étapes et les délais du dépistage ?",
+      "Quel document regroupe les étapes et les délais du dépistage"
+    ],
+    [
+      "Un résumé des étapes et les délais du dépistage ?",
+      "Un résumé des étapes",
+      "les délais du dépistage"
+    ]
+  ],
+  "P09": [
+    [
+      "Quel tableau compare la durée et le coût des consultations ?",
+      "Quel tableau compare la durée et le coût des consultations"
+    ],
+    [
+      "Pour les consultations, la durée et le coût, si possible ?",
+      "Pour les consultations, la durée",
+      "le coût, si possible"
+    ]
+  ],
+  "P10": [
+    [
+      "Le livret décrit-il les signes et les symptômes dans le même chapitre ?",
+      "Le livret décrit-il les signes et les symptômes dans le même chapitre"
+    ],
+    [
+      "Quels signes faut-il noter et quels symptômes sont décrits dans le livret ?",
+      "Quels signes faut-il noter",
+      "quels symptômes sont décrits dans le livret"
+    ]
+  ],
+  "P11": [
+    [
+      "La visite à domicile, c’est quand exactement ?",
+      "La visite à domicile, c’est quand exactement"
+    ],
+    [
+      "La visite à domicile, c’est quand et ça coûte combien exactement ?",
+      "La visite à domicile, c’est quand",
+      "ça coûte combien exactement"
+    ]
+  ],
+  "P12": [
+    [
+      "On appelle qui pour changer la date de la visite ?",
+      "On appelle qui pour changer la date de la visite"
+    ],
+    [
+      "On appelle qui et on change comment la date de la visite ?",
+      "On appelle qui",
+      "on change comment la date de la visite"
+    ]
+  ],
+  "P13": [
+    [
+      "C’est où le bureau qui reçoit les dossiers le matin ?",
+      "C’est où le bureau qui reçoit les dossiers le matin"
+    ],
+    [
+      "C’est où le bureau et il reçoit les dossiers à quelle heure le matin ?",
+      "C’est où le bureau",
+      "il reçoit les dossiers à quelle heure le matin"
+    ]
+  ],
+  "P14": [
+    [
+      "Tu sais combien de temps dure le cours du soir ?",
+      "Tu sais combien de temps dure le cours du soir"
+    ],
+    [
+      "Tu sais combien de temps dure le cours du soir et s’il faut réserver ?",
+      "Tu sais combien de temps dure le cours du soir",
+      "s’il faut réserver"
+    ]
+  ],
+  "P15": [
+    [
+      "Je me demande comment se déroule le suivi après la sortie.",
+      "Je me demande comment se déroule le suivi après la sortie."
+    ],
+    [
+      "Je me demande comment se déroule le suivi et qui appeler après la sortie.",
+      "Je me demande comment se déroule le suivi",
+      "qui appeler après la sortie."
+    ]
+  ],
+  "P16": [
+    [
+      "Où lire « Comment préparer la visite ? » dans le guide ?",
+      "Où lire « Comment préparer la visite ? » dans le guide"
+    ],
+    [
+      "Où lire le guide ? Et comment préparer la visite ?",
+      "Où lire le guide",
+      "comment préparer la visite"
+    ]
+  ],
+  "P17": [
+    [
+      "Le titre « Qui appeler et quand ? » a-t-il changé ?",
+      "Le titre « Qui appeler et quand ? » a-t-il changé"
+    ],
+    [
+      "Qui appeler et quand signaler le changement ?",
+      "Qui appeler",
+      "quand signaler le changement"
+    ]
+  ],
+  "P18": [
+    [
+      "Dans quel dépliant est-il précisé où et quand déposer la demande ?",
+      "Dans quel dépliant est-il précisé où et quand déposer la demande"
+    ],
+    [
+      "Où et quand déposer la demande de dépliant ?",
+      "Où",
+      "quand déposer la demande de dépliant"
+    ]
+  ],
+  "P19": [
+    [
+      "J’ai reçu le dossier ; je voudrais savoir comment le transmettre.",
+      "J’ai reçu le dossier ; je voudrais savoir comment le transmettre."
+    ],
+    [
+      "Qui reçoit le dossier ; je voudrais savoir comment le transmettre.",
+      "Qui reçoit le dossier",
+      "je voudrais savoir comment le transmettre."
+    ]
+  ],
+  "P20": [
+    [
+      "La séance est annulée ; pourriez-vous me dire quand elle sera remplacée ?",
+      "La séance est annulée ; pourriez-vous me dire quand elle sera remplacée"
+    ],
+    [
+      "Pourquoi la séance est-elle annulée ; pourriez-vous me dire quand elle sera remplacée ?",
+      "Pourquoi la séance est-elle annulée",
+      "pourriez-vous me dire quand elle sera remplacée"
+    ]
+  ],
+  "P21": [
+    [
+      "Où saisir le nom et l’adresse du cabinet et comment valider ?",
+      "Où saisir le nom et l’adresse du cabinet",
+      "comment valider"
+    ],
+    [
+      "Quel est le nom et l’adresse du cabinet et comment valider ?",
+      "Quel est le nom",
+      "l’adresse du cabinet",
+      "comment valider"
+    ]
+  ],
+  "P22": [
+    [
+      "Quel planning contient les dates et les lieux ? Qui le diffuse ?",
+      "Quel planning contient les dates et les lieux",
+      "Qui le diffuse"
+    ],
+    [
+      "Quelles sont les dates et les lieux ? Qui diffuse le planning ?",
+      "Quelles sont les dates",
+      "les lieux",
+      "Qui diffuse le planning"
+    ]
+  ],
+  "P23": [
+    [
+      "Quelle fiche indique le tarif et la durée ? Qui la signe ? Où la remettre ?",
+      "Quelle fiche indique le tarif et la durée",
+      "Qui la signe",
+      "Où la remettre"
+    ],
+    [
+      "Quel est le tarif et la durée ? Qui signe la fiche ? Où la remettre ?",
+      "Quel est le tarif",
+      "la durée",
+      "Qui signe la fiche",
+      "Où la remettre"
+    ]
+  ],
+  "P24": [
+    [
+      "Quand réserver la salle et qui confirme le lieu et l’heure ensemble ?",
+      "Quand réserver la salle",
+      "qui confirme le lieu et l’heure ensemble"
+    ],
+    [
+      "Quand réserver la salle et qui confirme le lieu et à quelle heure venir ?",
+      "Quand réserver la salle",
+      "qui confirme le lieu",
+      "à quelle heure venir"
+    ]
+  ],
+  "P25": [
+    [
+      "Comment joindre le centre ? Quel document comporte son adresse et ses horaires ?",
+      "Comment joindre le centre",
+      "Quel document comporte son adresse et ses horaires"
+    ],
+    [
+      "Comment joindre le centre ? Son adresse et ses horaires aussi ?",
+      "Comment joindre le centre",
+      "Son adresse",
+      "ses horaires aussi"
+    ]
+  ]
+}

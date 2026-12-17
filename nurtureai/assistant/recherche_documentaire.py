@@ -1,5 +1,7 @@
 import re
 import unicodedata
+from collections import Counter
+from math import log1p
 
 from nurtureai.assistant.corpus_documentaire import THEMES_CORPUS, valider_corpus
 
@@ -9,6 +11,12 @@ MOTS_IGNORES = frozenset({
     "l", "la", "le", "les",
     "un", "une",
     "et",
+})
+
+MOTS_LIAISON_PONDERATION = frozenset({
+    "avant", "avec", "cette", "ce", "ces", "dans", "depuis", "elle", "elles",
+    "en", "entre", "est", "ete", "il", "ils", "mes", "mon", "par", "pour",
+    "que", "quel", "quelle", "quelles", "quels", "qui", "se", "sur", "t", "tu",
 })
 
 def extraire_mots(texte: str) -> set[str]:
@@ -108,3 +116,55 @@ def rechercher_corpus(
         limite=limite,
     )
 
+
+TERMES_INSTITUTIONNELS = frozenset({
+    "officiel", "officielle", "officiels", "officielles",
+    "institutionnel", "institutionnelle", "institutionnels", "institutionnelles",
+})
+
+
+def ponderer_resultats_lexicaux(
+    resultats: tuple[dict, ...], *, question: str, seuil_relatif: float = 0.25,
+) -> tuple[dict, ...]:
+    """Favorise les termes distinctifs et filtre les correspondances faibles du laboratoire."""
+    recherche_institutionnelle = bool(extraire_mots_recherche(question) & TERMES_INSTITUTIONNELS)
+    candidats = []
+    for resultat in resultats:
+        passage = resultat["passage"]
+        titre = extraire_mots_recherche(passage.get("title", ""))
+        mots = set(resultat["mots_communs"]) - MOTS_LIAISON_PONDERATION
+        if recherche_institutionnelle:
+            mots -= TERMES_INSTITUTIONNELS
+            if titre & TERMES_INSTITUTIONNELS:
+                titre.add("institutionnel")
+                mots.add("institutionnel")
+            elif extraire_mots_recherche(passage["content"]) & TERMES_INSTITUTIONNELS:
+                mots.add("institutionnel")
+        candidats.append((resultat, titre, tuple(sorted(mots))))
+
+    frequences = Counter(mot for _, _, mots in candidats for mot in mots)
+    poids = {
+        mot: log1p((len(resultats) - frequence + 0.5) / (frequence + 0.5))
+        for mot, frequence in frequences.items()
+    }
+    reclassement = []
+    for resultat, titre, mots in candidats:
+        if not mots:
+            continue
+        score = sum(
+            poids[mot] * (1.3 if mot in titre else 1)
+            for mot in mots
+        )
+        reclassement.append({**resultat, "score": score, "mots_communs": mots})
+
+    if not reclassement:
+        return ()
+    seuil = seuil_relatif * max(resultat["score"] for resultat in reclassement)
+    retenus = (resultat for resultat in reclassement if resultat["score"] >= seuil)
+    return tuple(sorted(retenus, key=lambda resultat: resultat["score"], reverse=True))
+
+
+def rechercher_classement_filtre(question: str, corpus: tuple[dict, ...]) -> tuple[dict, ...]:
+    """Sélectionne les trois premiers passages admissibles du classement filtré."""
+    candidats = rechercher_corpus(question, corpus, limite=max(1, len(corpus)))
+    return ponderer_resultats_lexicaux(candidats, question=question)[:3]
