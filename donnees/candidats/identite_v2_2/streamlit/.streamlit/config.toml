@@ -1,0 +1,8 @@
+# Thème NurtureAI, à placer dans .streamlit/config.toml à la racine du dépôt
+[theme]
+base = "light"
+primaryColor = "#357960"
+backgroundColor = "#FBF6EF"
+secondaryBackgroundColor = "#DCEBE3"
+textColor = "#1F2D28"
+font = "sans serif"

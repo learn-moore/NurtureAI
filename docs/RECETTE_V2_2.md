@@ -1,0 +1,41 @@
+# Recette fonctionnelle V2.2
+
+**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Aucun scénario fonctionnel V2.2 exécuté. La vérification du kit graphique ne valide pas son rendu dans l’application.
+
+## Mode opératoire
+
+Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utiliser une horloge contrôlée et des fournisseurs simulés, puis des comptes d’essai autorisés pour les contrôles externes. Pour chaque exécution, relever date, commit, environnement, navigateur ou modèle, résultat observé, preuve expurgée et anomalie. Un cas non joué reste ouvert. Rejouer les cas touchés après correction.
+
+| ID | Manipulation | Résultat attendu | État |
+| --- | --- | --- | --- |
+| A1 | Démarrer un cycle de 28 jours le 1er juin. Comparer au simulateur, saisir un négatif puis un test invalide. | Repère initial au 14 juin conservé. Observations visibles, aucun jour exclu. | À jouer |
+| A2 | Saisir un positif le 12 juin puis le 13, puis un second épisode distinct. | Repère initial lisible, ajustement conforme à la règle éditoriale validée, aucun décalage quotidien ni confirmation d’ovulation. Ambiguïté signalée. | Règle à valider |
+| A3 | Tester deux horaires le même jour, double clic, date future, correction puis retrait du dernier positif. | Deux observations distinctes possibles, aucun doublon involontaire, date future refusée, estimation recalculée. | À jouer |
+| A4 | Restaurer un export V2.1, ajouter des tests, sauvegarder, recharger, exporter, réimporter puis changer de cycle et de parcours. | Tests conservés au bon endroit, pas de fuite vers un autre cycle, la grossesse, le simulateur ou le fournisseur IA. | À jouer |
+| B1 | Comparer les accueils vide, conception et grossesse à 320, 390 et 1440 px, barre ouverte et repliée. | Signature unique, aucun débordement, action principale et prochain événement accessibles. | À jouer |
+| B2 | Parcourir au clavier chat, calendrier, aide et documents. Tester zoom 200 %, images absentes et erreur. | Focus et libellés lisibles, pictogrammes non indispensables, alertes compréhensibles sans couleur. | À jouer |
+| C1 | Pour chaque fournisseur saisir une clé absente, refusée, valide, puis la retirer et actualiser. | Validation immédiate, statut explicite, aucune clé exposée dans les traces ou exports, isolation des clés. | À jouer |
+| C2 | Simuler quota, délai dépassé, modèle indisponible, citation inventée et réponse mal formée. | Erreurs distinctes, aucune bascule de fournisseur, aucune affirmation sans preuve, essais bornés. | À jouer |
+| C3 | Rejouer T01 à T04 et P10A puis préparer une fiche fictive avec chaque adaptateur. | Comparer aux [cas V2.1](RECETTE_V2_1.md#cinq-cas-groq-réels-sur-le-candidat). Tracer séparément qualité, abstentions, appels, délai et coût. | À jouer |
+| D1 | Choisir le mode local puis direct. Envoyer une question par Entrée et provoquer un rafraîchissement de composant. | Zéro envoi en local. En direct, un seul traitement par message sans bouton supplémentaire. | À jouer |
+| D2 | Demander la définition des SA puis « Et en SG ? ». Effacer la conversation et répéter la relance. | Sujet repris puis clarification après effacement. Sources attribuées au bon tour. | À jouer |
+| D3 | Tester une urgence explicite, une demande personnelle et une question hors couverture. | Urgence sans réseau, demande personnelle sans conseil individuel, abstention si preuves absentes. | À jouer |
+| D4 | Activer un extrait fictif, refuser sa transmission, changer de fournisseur puis retirer le document. | Aucun extrait refusé dans les requêtes. Ancien historique isolé, mode local restauré et contexte privé retiré. | À jouer |
+| E1 | Examiner le registre par rubrique et pièce jointe. Contrôler dates, doublons, droits et liens. | Chaque entrée a une décision motivée. Aucune référence seule utilisée comme preuve. | À jouer |
+| E2 | Rejouer les 174 questions V2.1 sur les deux corpus avec le même moteur. | Documenter les écarts par passage, revoir toute perte parmi les 143 questions avec cibles et les réponses aux 31 autres. | À jouer |
+| E3 | Ajouter des questions sur les démarches, un tarif absent, une source périmée et une divergence. | Justification vérifiable et datée, pas de montant inventé. Aucune priorité automatique hors compétence. | À jouer |
+| F1 | Créer un rendez-vous sans abonnement puis activer un seul canal sur une destination d’essai vérifiée. | Aucun envoi initial. Seul le canal choisi est programmé. Suggestions indépendantes. | À jouer |
+| F2 | Fermer le navigateur et simuler une mise en veille, le changement d’heure et une relance du service. | Un seul rappel neutre à l’heure locale prévue, sans données médicales. | Canal à arbitrer |
+| F3 | Déplacer puis annuler le rendez-vous, se désabonner hors session, restaurer le profil. | Ancienne échéance invalidée, aucune réactivation automatique, suppression distante vérifiable. | À jouer |
+| F4 | Simuler une panne, une adresse non vérifiée ou une permission push refusée si retenu. | État fidèle, reprise bornée, pas de fausse confirmation ni changement de canal. | À jouer |
+| G1 | Rejouer la suite Python et les parcours V2.1, dont les 43 fiches et le rendez-vous cliquable. | Pas de régression bloquante. Sauvegarde confirmée avant rechargement. | À jouer |
+| G2 | Sur la démo, importer les six fichiers fictifs V2.1, activer Magnolia, vérifier l’aperçu puis actualiser. | Six lectures, deux documents admissibles, puis aucun extrait privé dans la même recherche. | À jouer |
+| G3 | Vérifier les notes, le guide, la CI, la démo et le plan de retour arrière avant tag, puis la CI du tag. | Commit publié identifié, preuves liées, décision et réserves consignées. | À jouer |
+
+## Décision de sortie
+
+Conserver une ligne par fournisseur et canal retenu dans le bilan. Distinguer simulation et essai réel. Bloquer la sortie en cas de perte de données, transmission non autorisée, urgence explicite envoyée, rappel adressé au mauvais destinataire ou conseil individuel injustifié. Tout report de périmètre doit être explicite.
+
+| Version testée | Preuves locales et hébergées | Réserves | Décision | Tag et CI |
+| --- | --- | --- | --- | --- |
+| À renseigner | À joindre | À examiner | Non prise | À vérifier |

@@ -1,0 +1,15 @@
+NurtureAI : kit d'identité visuelle
+
+logos/                  Logo horizontal (clair, fond sombre, monochrome) et symbole, en SVG et PNG
+icones-application/     Icône d'application, favicon, avatar de l'assistant, icône maskable
+icones-interface/       8 icônes de l'application (vert et crème) en SVG, PNG 128 et 256 pour le vert
+motif/                  Motif de feuilles : tuile, bandeau et fond d'écran
+streamlit/.streamlit/   config.toml du thème (couleurs et police sans serif)
+
+Palette : vert pousse #357960, vert profond #1F3D33, sauge #DCEBE3, pêche #F2A488, crème #FBF6EF
+Texte du logo : Fraunces 600 (licence OFL), converti en tracés vectoriels dans les SVG.
+
+Utilisation dans Streamlit
+1. Dans app.py, par exemple : st.set_page_config(page_icon="icones-application/favicon.svg") puis
+   st.logo("logos/nurtureai-horizontal.svg", icon_image="logos/nurtureai-symbole.svg").
+   Si votre version de Streamlit refuse le SVG pour page_icon, utiliser le PNG correspondant.
