@@ -68,7 +68,7 @@ def afficher_evolution(serie, jours_sa=None):
     if jours_sa is not None and actuelle is None:
         st.info("Le repère enregistré dépasse la fin du guide. Exploration libre.")
     elif actuelle:
-        st.caption(f"Repère estimé du parcours · {semaine} SA + {jours_sa % 7} j")
+        st.caption(f"Repère estimé du parcours · {semaine} SA + {jours_sa % 7} j") # type: ignore
     sa = navigation(serie, semaine, jours_sa)
     if actuelle and sa != semaine:
         st.button(f"Revenir à ma semaine · {semaine} SA", icon=":material/today:",
@@ -99,6 +99,8 @@ def afficher_evolution(serie, jours_sa=None):
             droite.write(f"{objet['dimension'].capitalize()} · {dimension(objet['mm'])}")
             if sa in (19, 20):
                 st.info("À 20 SA, la mesure inclut les jambes. La différence avec 19 SA ne représente pas la croissance en sept jours.")
+            if sa in (24, 25):
+                st.info("L’écart entre 24 et 25 SA figure dans la source. Il ne permet pas de déduire la croissance de votre bébé en une semaine.")
             st.caption("Les dessins ne sont pas à la même échelle. Seules les dimensions indiquées sont comparées.")
         elif sa < 6:
             st.caption("Pas de comparaison de taille retenue à ce stade.")

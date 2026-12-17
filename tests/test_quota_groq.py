@@ -60,6 +60,7 @@ def test_quota_assistant_avec_client_groq_reel_et_transport_simule(monkeypatch):
 
     monkeypatch.setattr(groq, "Groq", construire)
     app = AppTest.from_function(page)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "fictive"
     app.run()
     app.chat_input[0].set_value("Quelle différence entre SA et SG ?").run()
@@ -120,6 +121,7 @@ def test_double_clic_sur_un_apercu_deja_traite(monkeypatch):
 
     monkeypatch.setattr(assistant, "executer_apercu_assistant", traiter)
     app = AppTest.from_function(page)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "fictive"
     app.run()
     for _ in range(2):
@@ -144,6 +146,7 @@ def test_pause_commune_protege_la_preparation_rdv(monkeypatch):
 
     fiche = Appointment(journey_id=str(uuid4()), notes="Notes fictives")
     app = AppTest.from_function(page_rdv)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "fictive"
     app.session_state["fiche"] = fiche
     app.session_state["groq_quotas"] = {MODELE: {"date": 1, "reprise": quota.time() + 180}}

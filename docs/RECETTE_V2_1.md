@@ -1,6 +1,6 @@
 # Recette de NurtureAI V2.1
 
-## Pilotage au 16 décembre 2026
+## Pilotage au 17 décembre 2026
 
 Une seule publication V2.1 sur `main` après validation. Les lots A à G organisent le travail restant. Les résultats historiques ci-dessous gardent leurs intitulés et leurs dates. Les anciennes propositions de campagnes ou de vérificateurs indépendants sont closes. Une recette fonctionnelle par lot suffit, complétée par les tests de sécurité et de non-régression.
 
@@ -979,11 +979,20 @@ Exécution autorisée via `executer_apercu_assistant`, avec le corpus public act
 
 **Incidents.** Les quatre premiers cas ont chacun demandé trois appels. Pour P10A, le premier essai a rencontré la limite de quota et le deuxième une interruption de génération. Aucune réponse partielle issue de ces incidents n’a été affichée. Après reprise manuelle, le troisième essai a produit l’abstention attendue sans audit. Au total, 18 appels tentés, reprises comprises. Ces essais ne garantissent pas la répétabilité des générations.
 
+### Préparation du 17 décembre 2026
+
+Le [workflow GitHub Actions de `f72130b`](https://github.com/learn-moore/NurtureAI/actions/runs/49924209232) a réussi sur `v2-1`. Il précède les changements ci-dessous.
+
+- **Lot D.** Décision du porteur de conserver les 43 fiches, leurs illustrations et les 36 comparatifs visibles de 6 à 41 SA. L’accès reste réservé aux grossesses actives. Les fiches 24 et 25 SA expliquent l’écart présent dans la source. La décision d’affichage ne vaut ni validation clinique ni autorisation de réutilisation.
+- **Groq.** Sur la démo, la clé partagée est désactivée par défaut. Sans clé personnelle, la recherche et les aperçus restent disponibles. Contrôler que l’assistant et la préparation IA des rendez-vous ne font aucun appel en présence de `GROQ_API_KEY` seule. Après ajout puis retrait d’une clé personnelle fictive, le même blocage doit s’appliquer. Seul un partage explicitement activé sur une autre instance permet le recours au secret serveur.
+
+**Résultat local du 17 décembre.** 1 588 tests réussis, avec fournisseur simulé. Présence des 36 objets contrôlée dans les 43 fiches. Les tests de non-partage couvrent un secret serveur déjà présent, le retrait de la clé personnelle et les options absente, fausse ou mal typée. Le contrôle des 123 liens locaux de la documentation et du cadrage n’a relevé aucune cible manquante. La configuration de la démo hébergée reste à vérifier.
+
 ### Avant la bascule
 
 - Relire les [limites de la série illustrée](../donnees/revues/EVOLUTION_SEMAINES.md#origine-et-limites). Confirmer la base de réutilisation des longueurs et la cohérence des repères avant diffusion. La validation graphique et les tests techniques ne valent pas validation clinique.
-- Décider si la démo conserve un secret Groq serveur ou repose sur les clés personnelles. Contrôler la configuration de l’hébergement et la présence de `xlrd` et `markdown-it-py` dans les dépendances. Aucun secret dans Git.
-- Pousser le lot G sur `v2-1`, relever son identifiant et attendre le succès de la CI **sur cet identifiant**. Vérifier un état de travail propre, puis actualiser les références. Si `main` a divergé ou si le candidat change, refaire les contrôles concernés.
+- Dans les secrets Streamlit de la démo publique, laisser `GROQ_ALLOW_SERVER_KEY` absent ou à `false`. Contrôler la configuration de l’hébergement et la présence de `xlrd` et `markdown-it-py` dans les dépendances. Aucun secret dans Git.
+- Pousser les derniers ajustements du lot G sur `v2-1`, relever son identifiant et attendre le succès de la CI **sur cet identifiant**. Vérifier un état de travail propre, puis actualiser les références. Si `main` a divergé ou si le candidat change, refaire les contrôles concernés.
 
 ```bash
 git fetch origin --tags

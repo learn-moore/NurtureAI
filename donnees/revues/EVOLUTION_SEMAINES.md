@@ -24,6 +24,8 @@ Les six schémas vectoriels originaux sont des supports de relecture. La [planch
 
 Les six modèles validés ont été conservés. La [planche de relecture des 43 fiches](../../docs/serie-semaines.png) inclut les 37 nouveaux dessins. Les premières fiches présentent le calendrier, la rencontre possible des cellules, les divisions et les premières étapes de développement. Les 36 comparatifs couvrent 6 à 41 SA. À 42 SA, le calendrier matérialise la fin du guide. Les médaillons à 13, 26, 32 et 39 SA permettent de regarder un détail sans remplacer la vue d’ensemble.
 
+**Décision d’affichage du 17 décembre 2026.** Les 43 fiches et les 36 comparatifs restent visibles pour une grossesse active. Un rappel sur les fiches 24 et 25 SA explique la discontinuité de la série. Les fichiers d’illustration et les valeurs sont inchangés.
+
 **Avant publication.** Les proportions, formes et positions sont schématiques. La vérification technique et documentaire ne constitue pas une validation anatomique par un spécialiste. Les droits relatifs aux données de longueur restent à vérifier avant diffusion.
 
 ## Comment lire les semaines

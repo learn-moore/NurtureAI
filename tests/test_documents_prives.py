@@ -40,6 +40,7 @@ def page():
 
 def ouvrir():
     app = AppTest.from_function(page, default_timeout=20)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "fictive"
     return app.run()
 

@@ -130,7 +130,9 @@ L’analyse se fait sur le serveur, sans clé Groq. Un passage activé peut figu
 
 ## Clé Groq
 
-Créez une clé depuis [API Keys](https://console.groq.com/keys). Dans le menu **Clé Groq**, collez-la dans le champ masqué puis choisissez **Vérifier et utiliser**. Cette vérification contacte Groq. Une clé personnelle active est prioritaire sur le secret serveur facultatif `GROQ_API_KEY` de `.streamlit/secrets.toml`. Ne versionnez jamais ce fichier.
+Créez une clé depuis [API Keys](https://console.groq.com/keys). Dans le menu **Clé Groq**, collez-la dans le champ masqué puis choisissez **Vérifier et utiliser**. Cette vérification contacte Groq. La démo utilise une clé personnelle pour les envois de l’assistant et la préparation IA des rendez-vous. Les aperçus et les fonctions de suivi restent disponibles sans clé.
+
+**Configuration du déploiement.** Le partage est désactivé par défaut. La présence de `GROQ_API_KEY` seule ne suffit pas. Pour la démo publique, laissez `GROQ_ALLOW_SERVER_KEY` absent ou à `false`. Sur une instance où le partage est voulu, renseignez les deux entrées à la racine des secrets Streamlit et utilisez le booléen TOML `GROQ_ALLOW_SERVER_KEY = true`. La clé personnelle reste prioritaire. Ne versionnez jamais `.streamlit/secrets.toml`. Les scripts de laboratoire exécutés directement ont leur propre configuration.
 
 La mémorisation facultative conserve la clé sans chiffrement dans le navigateur. **Retirer ma clé** la retire de NurtureAI. Pour la révoquer, utilisez la console Groq. En cas de quota atteint, consultez le délai affiché avant de réessayer. [Mode d’emploi complet](docs/GUIDE_UTILISATEUR.md#obtenir-une-clé-groq)
 

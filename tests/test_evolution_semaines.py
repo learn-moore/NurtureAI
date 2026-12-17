@@ -88,6 +88,10 @@ def test_43_illustrations_et_navigation():
         assert not app.exception and len(app.get("image")) == 1
         assert image["caption"] in [c.value for c in app.caption]
         assert bool(app.metric) == (6 <= sa <= 41)
+        if 6 <= sa <= 41:
+            objet = serie["fiches"][sa]["measure"]["comparison"]["object"]
+            assert any(objet in m.value for m in app.markdown)
+        assert any("24 et 25 SA" in message.value for message in app.info) == (sa in (24, 25))
 
 
 @pytest.mark.parametrize("champ,valeur", [("file", "../autre.svg"), ("file", "sa-6.svg"), ("caption", "")])
@@ -181,6 +185,8 @@ def test_guide_dans_application(cas, attendue, monkeypatch):
         assert any("dépasse" in x.value for x in app.info)
     select().set_value(15).run()
     assert select().value == 15
+    assert app.metric[0].value == "≈ 10 cm"
+    assert any("Un dessous de verre carré" in m.value for m in app.markdown)
     retour = [b for b in app.button if b.label.startswith("Revenir à ma semaine")]
     assert bool(retour) == bool(attendue)
     if retour:

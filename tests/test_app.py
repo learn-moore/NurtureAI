@@ -3417,6 +3417,7 @@ def test_assistant_integre_conserve_et_efface_reponse(monkeypatch, fiche_pour_ed
     )
 
     app = app_mon_suivi()
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     assert not app.exception
@@ -3545,6 +3546,7 @@ def test_quota_rendez_vous_preserve_edition_manuelle(
 
     profil, fiche = fiche_pour_edition
     app = app_mon_suivi()
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.session_state["profil"] = profil

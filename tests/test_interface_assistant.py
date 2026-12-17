@@ -382,6 +382,7 @@ def test_envoi_autorise_sans_relance_automatique(monkeypatch):
     )
 
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
@@ -506,6 +507,7 @@ def test_refus_et_panne_preservent_la_page(
     )
 
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
@@ -557,6 +559,7 @@ def test_configuration_invalide_bloque_envoi(
     )
 
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = cle_invalide
     app.run()
 
@@ -1169,6 +1172,7 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
         questions=("Question non sélectionnée ?",),
     )
     app = AppTest.from_function(page_rendez_vous_groq)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-application-fictive"
     app.session_state[CLE_SESSION] = "cle-fictive"
     app.session_state["fiche_rdv_groq_test"] = fiche
@@ -1315,6 +1319,7 @@ def test_rendez_vous_groq_trois_appels_exige_nouvelle_autorisation(
     )
 
     app = AppTest.from_function(page_rendez_vous_groq)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.session_state["fiche_rdv_groq_test"] = fiche
     app.run()
@@ -1425,6 +1430,7 @@ def test_fid08_meme_requete_en_essai_isole_et_dans_interface(monkeypatch):
         notes=cas["contenu_selectionne"]["notes"],
     )
     app = AppTest.from_function(page_rendez_vous_groq)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.session_state["fiche_rdv_groq_test"] = fiche
     app.session_state["fidelite_groq_test"] = True
@@ -1472,6 +1478,7 @@ def test_reponse_tardive_ignoree_apres_effacement(monkeypatch):
     )
 
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
@@ -1549,6 +1556,7 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
 
@@ -1600,6 +1608,7 @@ def test_refus_du_modele_selectionne_sans_bascule_automatique(monkeypatch):
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_simule)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.selectbox(key="assistant_modele").set_value("qwen/qwen3.8-27b").run()
@@ -1642,6 +1651,7 @@ def test_saisie_simultanee_a_un_clic_envoi_repart_sans_autorisation(monkeypatch)
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel_interdit)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.chat_input(key="assistant_saisie_chat").set_value(
@@ -1687,6 +1697,7 @@ def test_assistant_transmet_uniquement_les_extraits_du_classement_filtre(monkeyp
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     question = "Quels accompagnements sont proposés pour arrêter le tabac pendant la grossesse ?"
@@ -1755,6 +1766,7 @@ def test_chat_utilise_orientation_mixte_et_consignes_souples(monkeypatch, questi
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-fictive"
     app.run()
     app.chat_input(key="assistant_saisie_chat").set_value(question).run()
@@ -1817,6 +1829,7 @@ def test_cle_personnelle_masquee_prime_sur_la_configuration_et_peut_etre_retiree
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", faux_appel)
     app = AppTest.from_function(page_assistant_avec_reglage_groq)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "cle-application-fictive"
     app.run()
 
@@ -1925,6 +1938,7 @@ def test_orientation_hygiene_alimentaire(monkeypatch, question, intention):
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel)
     app = AppTest.from_function(page_assistant)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "fictive"
     app.run()
     app.chat_input[0].set_value(question).run()
@@ -1938,3 +1952,53 @@ def test_orientation_hygiene_alimentaire(monkeypatch, question, intention):
     else:
         assert len(appels) == 1 and resultat["statut"] == "generation_non_autorisee"
         assert not resultat["sources"]
+
+
+@pytest.mark.parametrize("partage", [None, False, "true", 1])
+def test_secret_serveur_inactif_sans_accord_explicite(monkeypatch, partage):
+    from nurtureai.assistant import assistant_groq
+    from nurtureai.interface import cle_groq
+
+    appels = []
+    monkeypatch.setattr(cle_groq, "verifier_cle_groq", lambda cle: None)
+
+    def appel(messages, *, cle_api, modele):
+        appels.append(cle_api)
+        return "PERSONAL_MEDICAL_SITUATION"
+
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel)
+    app = AppTest.from_function(page_assistant_avec_reglage_groq)
+    app.secrets["GROQ_API_KEY"] = "serveur-inutilise"
+    if partage is not None:
+        app.secrets["GROQ_ALLOW_SERVER_KEY"] = partage
+    app.run()
+    app.chat_input(key="assistant_saisie_chat").set_value("Quelle différence entre SA et SG ?").run()
+    bouton_envoi_assistant(app).click().run()
+    assert app.json and app.error and not appels
+    app.sidebar.text_input(key="groq_saisie_cle").set_value("personnelle-fictive")
+    app.sidebar.button(key="groq_utiliser_cle").click().run()
+    bouton_envoi_assistant(app).click().run()
+    assert appels == ["personnelle-fictive"]
+    app.sidebar.button(key="groq_retirer_cle").click().run()
+    bouton_envoi_assistant(app).click().run()
+    assert not app.exception and app.error and appels == ["personnelle-fictive"]
+
+
+def test_preparation_rdv_sans_partage_ne_contacte_pas_groq(monkeypatch):
+    from uuid import uuid4
+    from nurtureai.modeles import Appointment
+    from nurtureai.interface import assistant
+
+    monkeypatch.setattr(assistant, "creer_appel_groq_rendez_vous",
+                        lambda **kwargs: pytest.fail("Accès à la clé serveur"))
+    fiche = Appointment(journey_id=str(uuid4()), notes="Notes fictives")
+    app = AppTest.from_function(page_rendez_vous_groq)
+    app.secrets["GROQ_API_KEY"] = "serveur-inutilise"
+    app.session_state["fiche_rdv_groq_test"] = fiche
+    app.run()
+    app.checkbox(key=f"preparation_rdv_notes_{fiche.id}").check().run()
+    app.button(key=f"preparation_rdv_preparer_{fiche.id}").click().run()
+    app.checkbox(key=f"preparation_rdv_autorisation_{fiche.id}").check().run()
+    app.button(key=f"preparation_rdv_proposer_{fiche.id}").click().run()
+    assert not app.exception and app.error
+    assert app.session_state["fiche_rdv_groq_test"] == fiche

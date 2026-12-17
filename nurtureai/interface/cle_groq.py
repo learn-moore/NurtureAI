@@ -19,11 +19,21 @@ CLE_ORIGINE = "groq_origine_cle"
 MESSAGE_CLE_REFUSEE = "Groq a refusé la clé API. Vérifiez-la dans « Clé Groq » dans le menu latéral."
 
 
+def partage_groq_autorise():
+    """Seul le booléen TOML true active le recours à la clé du serveur."""
+    try:
+        return st.secrets.get("GROQ_ALLOW_SERVER_KEY", False) is True
+    except FileNotFoundError:
+        return False
+
+
 def lire_cle_groq():
-    """Utilise la clé personnelle en priorité, puis le secret configuré pour l’application."""
+    """Lit le secret serveur uniquement si le partage a été activé explicitement."""
     cle_personnelle = st.session_state.get(CLE_SESSION)
     if cle_personnelle:
         return cle_personnelle
+    if not partage_groq_autorise():
+        raise KeyError("Clé Groq personnelle requise")
     return st.secrets["GROQ_API_KEY"]
 
 
@@ -107,8 +117,10 @@ def afficher_reglage_groq() -> None:
             st.success("Clé personnelle vérifiée et active pour cette session.")
             if st.session_state.get(CLE_ORIGINE) == "navigateur" and CLE_OPERATION not in st.session_state:
                 st.caption("Clé mémorisée sur ce navigateur.")
+        elif partage_groq_autorise():
+            st.caption("Une clé serveur peut être utilisée si elle est configurée. Votre clé personnelle reste prioritaire.")
         else:
-            st.caption("La configuration de l’application est utilisée lorsqu’elle est disponible.")
+            st.caption("Une clé personnelle est nécessaire pour les envois à Groq. Le suivi et les aperçus restent accessibles sans clé.")
         if st.session_state.get(CLE_SESSION) or st.session_state.get("groq_retrait_a_reessayer"):
             st.button("Retirer ma clé", key="groq_retirer_cle", on_click=retirer_cle_groq)
 

@@ -16,6 +16,10 @@ Le bleu désigne le traitement par l’application Streamlit. Le vert indique le
 6. L’audit utilise le modèle de génération sélectionné. Il reçoit la question initiale et chaque affirmation avec ses propres phrases justificatives. Il contrôle la fidélité, les demandes oubliées et les relations entre éléments. Un audit mal formé, incomplet ou dont la couverture contredit les manques peut être repris une seule fois à données identiques. La limite est de quatre appels par envoi. Un rejet valide, une panne ou un quota épuisé ne déclenchent aucune reprise. Si le second contrôle échoue, le brouillon reste masqué.
 7. L’application reconstruit les citations à partir des sources retenues. Elle signale une réponse partielle si un fait a été écarté ou si une précision reste sans preuve. Si rien ne peut être retenu, elle s’abstient sans citation. L’audit par le même modèle reste faillible. Le retour facultatif compte les motifs et les thèmes en session, sans transmettre la question.
 
+## Clé utilisée pour les envois
+
+L’assistant et la préparation IA des rendez-vous utilisent le [même réglage](../nurtureai/interface/cle_groq.py). Une clé personnelle active est prioritaire. Sans elle, les envois restent bloqués par défaut, même si le serveur contient déjà `GROQ_API_KEY`. Seul le booléen TOML `GROQ_ALLOW_SERVER_KEY = true` autorise le partage. La démo publique conserve la valeur par défaut. Une clé refusée ne déclenche aucun nouvel essai avec une autre clé.
+
 ## Architecture de la recherche et des contrôles
 
 | Étape | Traitement dans la version intégrée | Code |

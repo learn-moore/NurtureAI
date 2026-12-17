@@ -32,6 +32,7 @@ def envoyer(monkeypatch, cas, generation, audit):
 
     monkeypatch.setattr(assistant_groq, "generer_reponse_groq", appel)
     app = AppTest.from_function(page)
+    app.secrets["GROQ_ALLOW_SERVER_KEY"] = True
     app.secrets["GROQ_API_KEY"] = "fictive"
     app.run()
     q = next(q for k, q, *_ in questions() if k == cas)

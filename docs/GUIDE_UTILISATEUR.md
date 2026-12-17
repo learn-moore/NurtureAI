@@ -46,7 +46,7 @@ La bibliothèque est propre à la session Streamlit. Elle disparaît lors d’un
 2. Choisissez **Create API Key**, nommez la clé (par exemple « NurtureAI ») et copiez-la dès son affichage.
 3. Revenez dans le menu latéral de NurtureAI. Ouvrez **Clé Groq**, collez la clé dans le champ masqué puis choisissez **Vérifier et utiliser**.
 
-La vérification contacte Groq. Attendez la confirmation « Clé personnelle vérifiée et active pour cette session ». Si la clé est refusée, vérifiez dans la console qu’elle est encore active et recopiez-la en entier. La clé personnelle sert à l’assistant et à la préparation assistée des rendez-vous. La configuration de la démo peut aussi fournir une clé. Les fonctions de suivi restent accessibles sans clé personnelle.
+La vérification contacte Groq. Attendez la confirmation « Clé personnelle vérifiée et active pour cette session ». Si la clé est refusée, vérifiez dans la console qu’elle est encore active et recopiez-la en entier. La clé personnelle sert à l’assistant et à la préparation assistée des rendez-vous. Sur la démo publique, après retrait de votre clé, les envois à Groq restent bloqués tant que vous n’en ajoutez pas une autre. Le suivi, les aperçus et la préparation manuelle restent accessibles sans clé.
 
 Laissez **Mémoriser sur ce navigateur** décoché sur un appareil partagé. Si vous cochez cette option, la clé est enregistrée sans chiffrement sur ce navigateur. **Retirer ma clé** la retire de NurtureAI. Pour la révoquer chez Groq, utilisez la console. Ne la collez jamais dans une question ou un document. Si elle a été partagée par erreur, révoquez-la et créez-en une autre.
 
