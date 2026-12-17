@@ -9,7 +9,7 @@
 | Lot | État au cadrage | Résultat attendu | Recette |
 | --- | --- | --- | --- |
 | A · Tests d’ovulation | Intégré et testé en local, recette hébergée au lot G | Journal, comparaison descriptive, graphique et sauvegarde | A1–A8 |
-| B · Identité | Kit récupéré, intégration à valider | Accueil, navigation, chat puis autres écrans | B1–B2 |
+| B · Identité | Thème, logos, navigation et trois états d’accueil intégrés en local. Chat et autres écrans à poursuivre | Accueil, navigation, chat puis autres écrans | B1–B2 |
 | C · Fournisseurs | Prototype OpenAI à réexaminer | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
 | D · Conversation | Dépend de C | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
 | E · Ameli | Registre amorcé | Inventaire délimité, sources admissibles et évaluation comparative | E1–E3 |

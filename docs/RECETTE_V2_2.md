@@ -1,6 +1,6 @@
 # Recette fonctionnelle V2.2
 
-**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lot A intégré localement. Les autres lots restent à jouer. La vérification du kit graphique ne valide pas son rendu dans l’application.
+**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lot A et première étape du lot B intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
 
 ## Mode opératoire
 
@@ -16,8 +16,8 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | A6 | Saisir un positif sans J1, avec cycle irrégulier ou inconnu puis hors diagramme. Tester un cycle de 19 jours. | Journal disponible. Aucun rattachement forcé, aucune comparaison chiffrée. À 19 jours aucune fenêtre simulée. | Contrôle partiel |
 | A7 | Enregistrer un positif et un négatif le même jour. Corriger J1 puis déclarer un nouveau cycle. | Deux observations lisibles, dates réelles conservées, aucune migration silencieuse ni conclusion biologique. | Contrôle partiel |
 | A8 | Comparer journal, graphique, calendrier, texte accessible et simulateur. Vérifier les données transmises aux services simulés. | [Règles LH](TESTS_LH_V2_2.md) cohérentes, simulation indépendante, aucun test dans les envois IA ou les rappels. | Contrôle partiel |
-| B1 | Comparer les accueils vide, conception et grossesse à 320, 390 et 1440 px, barre ouverte et repliée. | Signature unique, aucun débordement, action principale et prochain événement accessibles. | À jouer |
-| B2 | Parcourir au clavier chat, calendrier, aide et documents. Tester zoom 200 %, images absentes et erreur. | Focus et libellés lisibles, pictogrammes non indispensables, alertes compréhensibles sans couleur. | À jouer |
+| B1 | Comparer les accueils vide, conception et grossesse à 320, 390 et 1440 px, barre ouverte et repliée. | Signature unique, aucun débordement, action principale et prochain événement accessibles. | Contrôle partiel |
+| B2 | Parcourir au clavier chat, calendrier, aide et documents. Tester zoom 200 %, images absentes et erreur. | Focus et libellés lisibles, pictogrammes non indispensables, alertes compréhensibles sans couleur. | Contrôle partiel |
 | C1 | Pour chaque fournisseur saisir une clé absente, refusée, valide, puis la retirer et actualiser. | Validation immédiate, statut explicite, aucune clé exposée dans les traces ou exports, isolation des clés. | À jouer |
 | C2 | Simuler quota, délai dépassé, modèle indisponible, citation inventée et réponse mal formée. | Erreurs distinctes, aucune bascule de fournisseur, aucune affirmation sans preuve, essais bornés. | À jouer |
 | C3 | Rejouer T01 à T04 et P10A puis préparer une fiche fictive avec chaque adaptateur. | Comparer aux [cas V2.1](RECETTE_V2_1.md#cinq-cas-groq-réels-sur-le-candidat). Tracer séparément qualité, abstentions, appels, délai et coût. | À jouer |
@@ -62,3 +62,11 @@ Sur un profil vierge, deux demandes de sauvegarde du parcours pouvaient se cheva
 Contrôle Chrome local sur un parcours sans J1. Vérifier la confirmation dans le journal après chaque action, puis actualiser. Un test positif restauré, puis deux tests après ajout d’un négatif. Après suppression, un test restant. Après modification, résultat invalide restauré. Une modification concurrente simulée du stockage a été préservée avec avertissement. [Test automatisé du composant](../tests/test_ecritures_navigateur.py) avec Node et stockage simulé.
 
 Suite complète après correction : 1 600 tests réussis.
+
+## Lot B · Thème, navigation et accueil
+
+Sur la branche v2-2 après `d55cd41`, 1 602 tests réussis, dont deux [contrôles de l’identité](../tests/test_identite.py). Vérification de la configuration du thème, des fichiers utilisés et du repli sans kit.
+
+Chrome local avec profils fictifs. Accueil sans parcours, conception à J13 et grossesse à 20 SA contrôlés sur ordinateur et en largeur mobile émulée. Logo horizontal et symbole compact, favicon et titre des pages contrôlés. Le titre de la fiche à 20 SA débordait à 320 px. Après correction il revient à la ligne. Ouverture de la fiche, accès au calendrier sans rendez-vous et reprise de suivi vérifiés. Les touches Espace et Entrée ont activé le bouton de reprise en émulation.
+
+À poursuivre sur les autres écrans, au clavier, à 200 % de zoom et sur la démo avant publication.

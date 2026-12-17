@@ -1,0 +1,8 @@
+# Thème NurtureAI
+[theme]
+base = "light"
+primaryColor = "#357960"
+backgroundColor = "#FBF6EF"
+secondaryBackgroundColor = "#DCEBE3"
+textColor = "#1F2D28"
+font = "sans serif"

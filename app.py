@@ -6,6 +6,7 @@ from datetime import (
     datetime,
     timezone,
 )
+from nurtureai.interface.identite import configurer_identite
 from nurtureai.interface.guide import afficher_guide
 from nurtureai.interface.cle_groq import afficher_reglage_groq, synchroniser_cle_groq
 from nurtureai.interface.etat_session import (
@@ -29,6 +30,7 @@ from ecrans import LIBELLES_PARCOURS, grossesse_active_du_profil
 def afficher_pied_de_page() -> None:
     """Affiche les limites du prototype et l’accès à l’aide urgente."""
     st.divider()
+    afficher_a_propos()
     st.caption(
         "NurtureAI fournit des informations générales et des estimations. Il ne remplace pas un professionnel de santé."
     )
@@ -44,47 +46,49 @@ def afficher_pied_de_page() -> None:
 def navigation(acces_guide=False):
     return st.navigation(
         [
-            st.Page("ecrans/accueil.py", title="Accueil", default=True),
-            st.Page("ecrans/mon_suivi.py", title="Mon suivi"),
+            st.Page("ecrans/accueil.py", title="Accueil", icon=":material/home:", default=True),
+            st.Page("ecrans/mon_suivi.py", title="Mon suivi", icon=":material/monitor_heart:"),
             st.Page("ecrans/evolution.py", title="Bébé semaine par semaine", url_path="evolution",
                     icon=":material/child_care:", visibility="visible" if acces_guide else "hidden"),
             st.Page(
                 "ecrans/page_calendrier.py",
-                title="Calendrier",
+                title="Calendrier", icon=":material/calendar_month:",
                 url_path="calendrier",
             ),
-            st.Page("ecrans/page_assistant.py", title="Assistant", url_path="assistant"),
-            st.Page("ecrans/mes_rendez_vous.py", title="Mes rendez-vous"),
+            st.Page("ecrans/page_assistant.py", title="Assistant", icon=":material/chat_bubble_outline:", url_path="assistant"),
+            st.Page("ecrans/mes_rendez_vous.py", title="Mes rendez-vous", icon=":material/event_note:"),
             st.Page("ecrans/outils_simulation.py", title="Outils de simulation", icon=":material/calculate:"),
         ],
     )
 
-entete = st.container()
-with st.expander("À propos de NurtureAI"):
-    st.caption("Version de démonstration V2.1 · Prototype pédagogique.")
 
-    st.markdown(
-        "**Calculs.** Les repères de conception sont estimés à partir des dates et durées saisies. Les repères de grossesse utilisent "
-        "la date des dernières règles ou la date prévue d’accouchement, selon la méthode choisie."
-    )
-    st.markdown(
-        "**Sources.** Les fiches de suivi indiquent leurs sources. L’assistant documentaire affiche les références qu’il cite. "
-        "Les références sont contrôlées localement. Un contrôle automatique des affirmations et des précisions manquantes "
-        "peut laisser passer des erreurs."
-    )
-    st.markdown(
-        "**Mes documents.** Dans Assistant, importez plusieurs fichiers et relisez les extraits avant de les "
-        "activer. La bibliothèque reste dans cette session et ne figure pas dans le profil sauvegardé."
-    )
-    st.markdown(
-        "**Confidentialité.** Le profil est sauvegardé dans ce navigateur lorsque l’enregistrement réussit. En cas d’utilisation de l’IA, "
-        "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. Dans le menu latéral, « Mes données » "
-        "permet d’exporter le profil ou de l’effacer."
-    )
-    st.markdown(
-        "**Limites.** Les repères affichés sont indicatifs. Pour une décision concernant votre situation personnelle, "
-        "adressez-vous à un professionnel de santé."
-    )
+def afficher_a_propos() -> None:
+    with st.expander("À propos de NurtureAI"):
+        st.caption("V2.2 en développement · Prototype pédagogique.")
+
+        st.markdown(
+            "**Calculs.** Les repères de conception sont estimés à partir des dates et durées saisies. Les repères de grossesse utilisent "
+            "la date des dernières règles ou la date prévue d’accouchement, selon la méthode choisie."
+        )
+        st.markdown(
+            "**Sources.** Les fiches de suivi indiquent leurs sources. L’assistant documentaire affiche les références qu’il cite. "
+            "Les références sont contrôlées localement. Un contrôle automatique des affirmations et des précisions manquantes "
+            "peut laisser passer des erreurs."
+        )
+        st.markdown(
+            "**Mes documents.** Dans Assistant, importez plusieurs fichiers et relisez les extraits avant de les "
+            "activer. La bibliothèque reste dans cette session et ne figure pas dans le profil sauvegardé."
+        )
+        st.markdown(
+            "**Confidentialité.** Le profil est sauvegardé dans ce navigateur lorsque l’enregistrement réussit. En cas d’utilisation de l’IA, "
+            "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. Dans le menu latéral, « Mes données » "
+            "permet d’exporter le profil ou de l’effacer."
+        )
+        st.markdown(
+            "**Limites.** Les repères affichés sont indicatifs. Pour une décision concernant votre situation personnelle, "
+            "adressez-vous à un professionnel de santé."
+        )
+
 
 if "profil" not in st.session_state:
     lecture_initiale = lire_sauvegarde_initiale()
@@ -137,9 +141,7 @@ initialiser_session()
 acces_guide = grossesse_active_du_profil(st.session_state["profil"]) is not None
 page = navigation(acces_guide)
 
-if page.url_path != "evolution":
-    entete.title("NurtureAI")
-    entete.write("Votre compagnon d'information sur la conception et la grossesse.")
+configurer_identite(page.title)
 
 transition = st.session_state.get("transition_en_attente")
 

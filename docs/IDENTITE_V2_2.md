@@ -1,8 +1,8 @@
-# Identité NurtureAI · Proposition V2.2
+# Identité NurtureAI · Intégration V2.2
 
 ![Logo horizontal](../donnees/candidats/identite_v2_2/logos/nurtureai-horizontal-1200.png)
 
-Le [kit complet](../donnees/candidats/identite_v2_2/) contient 83 fichiers identiques aux originaux du dossier fourni, hors métadonnées Finder. Les 29 SVG et 52 PNG sont accompagnés de la notice et du [thème](../donnees/candidats/identite_v2_2/streamlit/.streamlit/config.toml). Les quatre SVG du prototype V2.1 sont identiques aux variantes correspondantes. Conserver leurs chemins pour reproduire les essais. Aucun changement de thème actif à ce stade.
+Le [kit complet](../donnees/candidats/identite_v2_2/) contient 83 fichiers identiques aux originaux du dossier fourni, hors métadonnées Finder. Les 29 SVG et 52 PNG sont accompagnés de la notice et du [thème](../donnees/candidats/identite_v2_2/streamlit/.streamlit/config.toml). Les quatre SVG du prototype V2.1 sont identiques aux variantes correspondantes. Conserver leurs chemins pour reproduire les essais. Le [thème actif](../.streamlit/config.toml) reprend le kit. Le [module d’interface](../nurtureai/interface/identite.py) centralise les chemins et les styles.
 
 ## Affectation des ressources
 
@@ -23,7 +23,13 @@ Le [kit complet](../donnees/candidats/identite_v2_2/) contient 83 fichiers ident
 
 ![Bandeau végétal](../donnees/candidats/identite_v2_2/motif/motif-bandeau-1152.png)
 
-## Intégration proposée
+## Première étape intégrée
+
+Le logo horizontal accompagne la navigation ouverte. Le symbole compact reste visible lorsque la barre est repliée. Le favicon PNG 32 et le titre suivent la page courante. Quatre icônes du kit complètent les liens natifs de suivi, calendrier, assistant et rendez-vous. La sélection visuelle repose sur les attributs de Streamlit. Vérifier ces sélecteurs après une mise à jour. Si les images manquent, les libellés, les commandes et les icônes natives restent disponibles.
+
+Le bandeau végétal sert aussi au parcours actif, avec un dégradé pour conserver la lisibilité. La couleur pêche met en évidence la reprise du suivi. Le prochain rendez-vous, ou à défaut le calendrier, suit le bandeau. La présentation de l’application rejoint le pied de page. La navigation vers le guide reste réservée au parcours grossesse actif.
+
+## Plan de généralisation
 
 1. Tester en développement la section `[theme]` dans `.streamlit/config.toml`, sans toucher aux secrets. Fond crème #FBF6EF, surfaces sauge #DCEBE3, texte #1F2D28, police sans serif. Le texte courant atteint respectivement 13,34 et 11,63 de contraste. Le vert #357960 atteint 4,82 sur crème et 4,20 sur sauge. Sur sauge, préférer le vert profond #1F3D33 pour les petits libellés. Pêche #F2A488 réservé aux accents décoratifs.
 2. Centraliser les chemins dans un module d’interface. Utiliser la configuration de page existante, puis le logo de navigation. Charger uniquement les variantes visibles. Conserver le rendu natif des messages d’urgence.
