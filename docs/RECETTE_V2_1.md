@@ -2,17 +2,17 @@
 
 ## Pilotage au 17 décembre 2026
 
-Une seule publication V2.1 sur `main` après validation. Les lots A à G organisent le travail restant. Les résultats historiques ci-dessous gardent leurs intitulés et leurs dates. Les anciennes propositions de campagnes ou de vérificateurs indépendants sont closes. Une recette fonctionnelle par lot suffit, complétée par les tests de sécurité et de non-régression.
+**V2.1 clôturée le 17 décembre 2026.** Les lots A à G sont terminés. Le tag annoté [v2.1.0](https://github.com/learn-moore/NurtureAI/tree/v2.1.0) pointe sur le correctif `c5f0753` validé sur la démo. [CI du tag réussie](https://github.com/learn-moore/NurtureAI/actions/runs/49946198000). Les résultats intermédiaires et procédures de publication sont conservés à titre historique. Voir le [bilan hébergé](#contrôle-hébergé-et-retour-arrière) et les [notes de publication](NOTES_V2_1.md).
 
 | Lot | État | Critère de sortie |
 | --- | --- | --- |
 | A · Assistant documentaire | Intégré et validé localement le 15 décembre 2026, cinq essais Groq réels. | [Flux intégré](ASSISTANT_V2_1.md) vérifié dans l’application. Préserver consentement, protections et citations. T01/T03 complets, T02/T04 partiels, P10A sans conclusion injustifiée. Tester les pannes et les demandes personnelles. |
 | B · Corpus | 40 passages dont COR-06 actif | Ajouts relus et traçables, couverture avant et après vérifiée. |
-| C · Documents privés | Intégré sur la branche | V2X-11 et V2X-12. Contrôle en session, fournisseur simulé. |
+| C · Documents privés | Validé sur la démo après correction | Six formats lus, activation et disparition de l’extrait vérifiées. |
 | D · Semaines de grossesse | [43 fiches intégrées](../donnees/revues/EVOLUTION_SEMAINES.md), accès réservé à une grossesse active | Bornes validées, semaines illustrées et sourcées, comparaisons et navigation contrôlées. |
 | E · Ergonomie et aide | Repères et aide vérifiés dans Chrome, y compris à 320 px. | Calendrier, aide et écrans avec et sans parcours vérifiés sur mobile et ordinateur. |
 | F · Documentation et laboratoires | [README](../README.md), [schéma](ASSISTANT_V2_1.md) et [commande locale](../laboratoires/README.md) intégrés | V2X-22. Les deux vues RAG et le lien des laboratoires figurent dans le README rendu sur GitHub. |
-| G · Intégration et publication | [Recette locale effectuée](#recette-intégrée-et-publication) | Réserves de diffusion, CI du dernier commit, décision de publication et contrôle hébergé. |
+| G · Intégration et publication | Clôturé | [Recette intégrée](#recette-intégrée-et-publication), démo et CI du tag vérifiées. |
 
 ### A · Recette consolidée de l’assistant du 15 décembre 2026
 
@@ -943,9 +943,9 @@ Conserver ce contrôle en laboratoire. Comparer à règles constantes une vérif
 
 ## Recette intégrée et publication
 
-### Lot G · 16 décembre 2026
+### Lot G · État historique du 16 décembre 2026
 
-**Décision proposée.** Recette technique locale concluante. La publication sur `main` reste en attente de la revue des réserves et de l’accord du porteur. Aucun tag créé. Les contrôles hébergés restent à faire après la mise en ligne.
+**Proposition initiale, remplacée par le bilan hébergé.** Recette technique locale concluante. La publication sur `main` reste en attente de la revue des réserves et de l’accord du porteur. Aucun tag créé. Les contrôles hébergés restent à faire après la mise en ligne.
 
 | Contrôle | Résultat et périmètre |
 | --- | --- |
@@ -1025,8 +1025,9 @@ Relever le commit effectivement déployé. Avec des données fictives, vérifier
 | Commit de fusion sur main | [6888cf2](https://github.com/learn-moore/NurtureAI/commit/6888cf281ab1619434448028f5feccdbcdec0035), [CI réussie](https://github.com/learn-moore/NurtureAI/actions/runs/49942676863). [Démo](https://nurture-ai.streamlit.app) V2.1, SHA non affiché |
 | Contrôle hébergé et incidents | Guide absent sans parcours puis accessible en grossesse, comparatif et note à 25 SA, clic calendrier et ouverture de la fiche du 18 décembre. Profil et fiche restaurés après sauvegarde. Une actualisation précoce a perdu le premier parcours et un signal de concurrence a été observé. |
 | Groq | Clé personnelle exigée, vérifiée puis retirée. Réponse SA/SG avec deux affirmations citées et une source NLM. |
-| Incident bloquant | Six lectures impossibles, reproduit avec le Markdown seul. Rejouer après correctif et vérifier la disparition des extraits après actualisation. Codes du lecteur 70 (initialisation des dépendances) et 71 (mémoire au chargement). |
-| Décision de maintien ou retour arrière | Correctif proposé, recette à reprendre |
-| Tag de la version validée | En attente |
+| Incident résolu | Six échecs de lecture sur la fusion. Après [correction](https://github.com/learn-moore/NurtureAI/commit/c5f075344958fab456ec51a863e6568757e5eb9d) et [CI sur main](https://github.com/learn-moore/NurtureAI/actions/runs/49945414979), les six fichiers ont été lus ensemble. Deux extraits Markdown et un XLS proposés. PDF, DOCX, PPTX et XLSX écartés pour contenu sans extrait admissible. |
+| Isolation de session | Un extrait activé sur deux documents. « Magnolia » présent dans l’aperçu local. Après actualisation, zéro document, zéro extrait actif et aucune mention de « Magnolia » pour la même question. Aucun envoi à Groq pendant ce contrôle. |
+| Décision de maintien ou retour arrière | Maintien de la V2.1 corrigée. Les réserves cliniques et de réutilisation du lot D restent ouvertes. |
+| Tag de la version validée | [v2.1.0](https://github.com/learn-moore/NurtureAI/tree/v2.1.0) local et distant, commit `c5f075344958fab456ec51a863e6568757e5eb9d`. [CI du tag réussie](https://github.com/learn-moore/NurtureAI/actions/runs/49946198000). |
 
-Si la recette hébergée réussit, créer le tag annoté `v2.1.0` sur le commit vérifié incluant les éventuels correctifs et pousser ce seul tag. En cas de régression bloquante, confirmer le premier parent de la fusion et préparer une annulation avec `git revert -m 1 <commit-de-fusion>` sur une branche dédiée. Tester et faire valider le correctif avant de le publier. Ne pas réécrire l’historique de `main`.
+En cas de régression bloquante, confirmer le premier parent de la fusion et préparer une annulation avec `git revert -m 1 <commit-de-fusion>` sur une branche dédiée. Tester et faire valider le correctif avant de le publier. Ne pas réécrire l’historique de `main`.
