@@ -2,7 +2,7 @@
 
 **Clôture du 17 décembre 2026** · [v2.2.0](https://github.com/learn-moore/NurtureAI/tree/v2.2.0) · [Recette](RECETTE_V2_2.md) · [Notes GitHub](NOTES_V2_2.md)
 
-Les sept lots ont été intégrés dans une version unique sur `main`. Les reports ci-dessous délimitent le périmètre validé. La création de la release GitHub est une opération distincte.
+Les sept lots ont été intégrés dans une version unique sur `main`. Les reports ci-dessous délimitent le périmètre validé. La [release GitHub](https://github.com/learn-moore/NurtureAI/releases/tag/v2.2.0) est publiée. [Bilan et suites proposées](BILAN_V2_2.md)
 
 ## Kanban de clôture
 

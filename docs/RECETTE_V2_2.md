@@ -40,7 +40,7 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 
 ## Décision de sortie
 
-**Version acceptée avec réserves pour le périmètre décrit ci-dessous.** Le tag annoté [v2.2.0](https://github.com/learn-moore/NurtureAI/tree/v2.2.0) (objet `a283e868e8510ba8143b4c52f928b68852fa2111`) pointe sur `ac08f2a1f1f8a12a52e6364f352dab28ca9105c3`, identique à la tête distante de main au contrôle. [CI de fusion](https://github.com/learn-moore/NurtureAI/actions/runs/50157584256) et [CI du tag](https://github.com/learn-moore/NurtureAI/actions/runs/50159651525) réussies. Les notes de publication sont prêtes. La publication de la release GitHub reste distincte.
+**Version acceptée avec réserves pour le périmètre décrit ci-dessous.** Le tag annoté [v2.2.0](https://github.com/learn-moore/NurtureAI/tree/v2.2.0) (objet `a283e868e8510ba8143b4c52f928b68852fa2111`) pointe sur `ac08f2a1f1f8a12a52e6364f352dab28ca9105c3`, identique à la tête distante de main au contrôle. [CI de fusion](https://github.com/learn-moore/NurtureAI/actions/runs/50157584256) et [CI du tag](https://github.com/learn-moore/NurtureAI/actions/runs/50159651525) réussies. La [release GitHub v2.2.0](https://github.com/learn-moore/NurtureAI/releases/tag/v2.2.0) a été publiée le 17 décembre 2026, hors brouillon et préversion. [Bilan et dette technique](BILAN_V2_2.md)
 
 ### Recette hébergée
 
