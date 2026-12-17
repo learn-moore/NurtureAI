@@ -9,9 +9,13 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | ID | Manipulation | Résultat attendu | État |
 | --- | --- | --- | --- |
 | A1 | Démarrer un cycle de 28 jours le 1er juin. Comparer au simulateur, saisir un négatif puis un test invalide. | Repère initial au 14 juin conservé. Observations visibles, aucun jour exclu. | À jouer |
-| A2 | Saisir un positif le 12 juin puis le 13, puis un second épisode distinct. | Repère initial lisible, ajustement conforme à la règle éditoriale validée, aucun décalage quotidien ni confirmation d’ovulation. Ambiguïté signalée. | Règle à valider |
+| A2 | Cycle régulier de 28 jours à partir du 1er juin. Saisir des positifs les 12, 13 et 16 juin. | Les 12 et 13 dans la simulation, le 16 après. Trois observations, aucune ovulation affirmée. Le 14 et la période du 9 au 14 restent inchangés. | À jouer |
 | A3 | Tester deux horaires le même jour, double clic, date future, correction puis retrait du dernier positif. | Deux observations distinctes possibles, aucun doublon involontaire, date future refusée, estimation recalculée. | À jouer |
 | A4 | Restaurer un export V2.1, ajouter des tests, sauvegarder, recharger, exporter, réimporter puis changer de cycle et de parcours. | Tests conservés au bon endroit, pas de fuite vers un autre cycle, la grossesse, le simulateur ou le fournisseur IA. | À jouer |
+| A5 | Même cycle que A2, tester séparément les 8, 9, 14 et 15 juin. | Respectivement avant, pendant, pendant, après. Les bornes sont inclusives. | À jouer |
+| A6 | Saisir un positif sans J1, avec cycle irrégulier ou inconnu puis hors diagramme. Tester un cycle de 19 jours. | Journal disponible. Aucun rattachement forcé, aucune comparaison chiffrée. À 19 jours aucune fenêtre simulée. | À jouer |
+| A7 | Enregistrer un positif et un négatif le même jour. Corriger J1 puis déclarer un nouveau cycle. | Deux observations lisibles, dates réelles conservées, aucune migration silencieuse ni conclusion biologique. | À jouer |
+| A8 | Comparer journal, graphique, calendrier, texte accessible et simulateur. Vérifier les données transmises aux services simulés. | [Règles LH](TESTS_LH_V2_2.md) cohérentes, simulation indépendante, aucun test dans les envois IA ou les rappels. | À jouer |
 | B1 | Comparer les accueils vide, conception et grossesse à 320, 390 et 1440 px, barre ouverte et repliée. | Signature unique, aucun débordement, action principale et prochain événement accessibles. | À jouer |
 | B2 | Parcourir au clavier chat, calendrier, aide et documents. Tester zoom 200 %, images absentes et erreur. | Focus et libellés lisibles, pictogrammes non indispensables, alertes compréhensibles sans couleur. | À jouer |
 | C1 | Pour chaque fournisseur saisir une clé absente, refusée, valide, puis la retirer et actualiser. | Validation immédiate, statut explicite, aucune clé exposée dans les traces ou exports, isolation des clés. | À jouer |
@@ -31,6 +35,8 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | G1 | Rejouer la suite Python et les parcours V2.1, dont les 43 fiches et le rendez-vous cliquable. | Pas de régression bloquante. Sauvegarde confirmée avant rechargement. | À jouer |
 | G2 | Sur la démo, importer les six fichiers fictifs V2.1, activer Magnolia, vérifier l’aperçu puis actualiser. | Six lectures, deux documents admissibles, puis aucun extrait privé dans la même recherche. | À jouer |
 | G3 | Vérifier les notes, le guide, la CI, la démo et le plan de retour arrière avant tag, puis la CI du tag. | Commit publié identifié, preuves liées, décision et réserves consignées. | À jouer |
+| G4 | Avant G1, contrôler le rangement depuis un clone propre, installer les dépendances, suivre le README, ouvrir les liens et exécuter les commandes de démonstration. | Chemins cohérents, ressources et licences présentes, pas de secrets, données privées ou artefacts inutiles suivis. | À jouer |
+| G5 | Refaire l’inventaire des branches et vérifier les usages et l’ascendance avant tout retrait. | Liste des décisions conservée, branches non fusionnées protégées, tags intacts et références locales et distantes contrôlées. | À jouer |
 
 ## Décision de sortie
 

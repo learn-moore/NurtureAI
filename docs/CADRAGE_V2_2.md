@@ -2,30 +2,25 @@
 
 17 décembre 2026 · Base stable [V2.1.0](https://github.com/learn-moore/NurtureAI/releases/tag/v2.1.0) · [Recette](RECETTE_V2_2.md)
 
-**Objectif.** Permettre de corriger un repère de conception avec une observation, de poursuivre une conversation sans confirmation répétitive et de choisir comment recevoir des rappels. L’identité visuelle accompagne ces usages dès la V2.2. Une seule publication est envisagée après validation des lots. Les arbitrages ci-dessous restent ouverts.
+**Objectif.** Permettre de situer un test LH par rapport aux repères du cycle, de poursuivre une conversation sans confirmation répétitive et de choisir comment recevoir des rappels. L’identité visuelle accompagne ces usages dès la V2.2. Une seule publication est envisagée après validation des lots. Les arbitrages ci-dessous restent ouverts.
 
 ## Kanban et ordre de livraison
 
 | Lot | État au cadrage | Résultat attendu | Recette |
 | --- | --- | --- | --- |
-| A · Tests d’ovulation | Premier développement proposé | Observation, repère ajusté, graphique et sauvegarde | A1–A4 |
+| A · Tests d’ovulation | Règles documentées, à valider | Journal, comparaison descriptive, graphique et sauvegarde | A1–A8 |
 | B · Identité | Kit récupéré, intégration à valider | Accueil, navigation, chat puis autres écrans | B1–B2 |
 | C · Fournisseurs | Prototype OpenAI à réexaminer | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
 | D · Conversation | Dépend de C | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
 | E · Ameli | Registre amorcé | Inventaire délimité, sources admissibles et évaluation comparative | E1–E3 |
 | F · Notifications | Canal et hébergement à arbitrer dès le départ | Rappels locaux et premier canal externe opérationnel | F1–F4 |
-| G · Publication | Recette préparée | Migration, régression, documentation, CI et démo | G1–G3 |
+| G · Harmonisation et publication | Inventaire Git initial effectué | Nettoyage, migration, régression, documentation, CI et démo | G1–G5 |
 
 Conserver une seule matrice de recette. Commencer en parallèle du lot A l’inventaire documentaire et le choix d’hébergement des rappels. Aucune campagne supplémentaire sans défaut à reproduire.
 
 ## A · Observation et estimation
 
-Dans **Mon suivi → Conception**, ajouter « Enregistrer un test » à côté du graphique. Saisie courte de la date, de l’heure facultative et du résultat LH urinaire positif, négatif, invalide ou incertain. Lister les tests par cycle avec modification et suppression. Permettre plusieurs tests le même jour. Distinguer une répétition réelle d’un double enregistrement. Ne pas interpréter une photo, une intensité de bande ou une mesure hormonale différente.
-
-- Conserver le calcul initial de `nurtureai/suivi/calculs.py` et le simulateur indépendant. Afficher le repère calendrier et l’observation sur deux lignes légendées. Sans observation pertinente, le résultat V2.1 reste inchangé.
-- Un premier positif du cycle signale une hausse de LH. La [FDA](https://www.fda.gov/medical-devices/home-use-tests/ovulation-urine-test) indique un décalage habituel d’environ un à un jour et demi entre la hausse et l’ovulation. Le moment du test ne date pas le début de la hausse. Proposition à relire avant activation numérique : mettre en évidence une ovulation possible à proximité du positif, avec un intervalle indicatif et une explication. Éviter une heure précise, une ovulation confirmée ou une fenêtre contraceptive. Ne pas réduire automatiquement la période fertile.
-- Des positifs consécutifs ne décalent pas le repère chaque jour. En présence de plusieurs épisodes distincts ou de discordance importante, afficher les observations et l’incertitude sans imposer une nouvelle date. Un négatif ne supprime aucun jour fertile. Fixer la règle de regroupement et les bornes sur source relue avant de coder le calcul. Recalculer après correction, suppression ou changement de cycle.
-- Rattacher les événements au parcours et au cycle. Prévoir un export versionné compatible en lecture avec le schéma 4 et les versions déjà acceptées. Exclure les tests des requêtes IA et notifications par défaut. Ne pas modifier le parcours grossesse ou les archives lors d’un nouveau cycle.
+Dans **Mon suivi → Conception**, enregistrer les résultats LH, les corriger et les comparer à la simulation facultative. Voir les [sources et règles détaillées](TESTS_LH_V2_2.md). La recommandation R28 de la HAS conduit à proposer un ajustement du commentaire et du graphique sans déplacer la date simulée ni les bornes de la fenêtre. La demande initiale de recalage numérique est laissée en suspens en l’absence de règle validée. Préserver le simulateur indépendant, les archives et la lecture du schéma 4.
 
 ## B · Identité
 
@@ -55,6 +50,22 @@ Proposition de départ : rappels intégrés plus courriel facultatif pour les re
 La [mise en veille de Streamlit Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) et la conservation du profil dans le navigateur empêchent de compter sur la session pour un envoi à heure fixe. Un rappel externe exige un service planifié indépendant. Transmettre uniquement une référence opaque, une échéance, le canal et une destination vérifiée. Prévoir contrôle d’accès, consentement par canal, dédoublonnage, expiration, désabonnement et suppression distante. Une restauration ou un import ne réactive aucun abonnement. Prévoir une révocation même après perte du stockage local.
 
 Pour le push, vérifier d’abord la maîtrise de l’origine, du service worker, des permissions et des abonnements sur ordinateur et mobile. Si le courriel est retenu seul, inscrire le push au suivi ultérieur. Sans service externe, afficher clairement que les rappels intégrés nécessitent l’ouverture de l’application. Ne pas déclarer le canal externe livré dans ce cas.
+
+## G · Nettoyage et harmonisation avant publication
+
+1. Inventorier code actif, documentation, laboratoires, prototypes, ressources graphiques, données et fichiers générés. Pour chaque doublon, conserver une source de référence et vérifier les usages, liens, licences et chemins de déploiement avant retrait. Préserver les preuves historiques utiles et les migrations.
+2. Harmoniser noms de fichiers, conventions de code, commandes, navigation du README, guides et numéros de version. Distinguer documents locaux et publics. Vérifier les exclusions Git et l’absence de secrets ou de données personnelles dans les livrables.
+3. Isoler les changements de rangement des changements fonctionnels. Rejouer installation propre, suite complète, commandes documentées, liens et démarrage Streamlit avant publication.
+4. Refaire le bilan Git ci-dessous. Séparer suppression locale et distante et conserver les tags de publication. Toute suppression reste une décision du porteur.
+
+### Inventaire Git au 17 décembre 2026
+
+Les 18 branches locales et distantes concordent au contrôle. Conserver `main`, `v2-2` et `v2-fournisseur-openai` (un commit hors de main à examiner au lot C). Les 15 branches suivantes sont entièrement incluses dans `main` et dans le tag `v2.1.0`.
+
+- Anciennes branches de travail : `atelier`, `v2-chat-natif`, `v2-corpus-sa-sg`, `v2-cycle`, `v2-modeles-groq`, `v2-navigation`, `v2-organisation`, `v2-readme`, `v2-reprise-parcours`, `v2-sources-assistant`, `v2-1-accueil`, `v2-1-assistant`, `v2-1-evolution`.
+- Branches de regroupement : `v2` et `v2-1`. Les tags restent les références des versions publiées.
+
+Commencer par les branches locales après actualisation et contrôle d’ascendance. Avant toute suppression distante, revérifier les têtes, protections, usages externes et demandes de fusion. Aucune référence de pull request annoncée par Git au contrôle, mais la liste via API GitHub a renvoyé 404. Ne pas déduire une absence de demandes ouvertes de cette réponse. Aucune suppression effectuée.
 
 ## Décisions avant développement
 
