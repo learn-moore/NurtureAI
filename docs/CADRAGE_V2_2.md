@@ -10,8 +10,8 @@
 | --- | --- | --- | --- |
 | A · Tests d’ovulation | Intégré et testé en local, recette hébergée au lot G | Journal, comparaison descriptive, graphique et sauvegarde | A1–A8 |
 | B · Identité | Intégré en local. Rendu ordinateur et mobile émulé contrôlé. Validation hébergée au lot G | Accueil, navigation, chat puis autres écrans | B1–B2 |
-| C · Fournisseurs | Prototype OpenAI à réexaminer | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
-| D · Conversation | Dépend de C | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
+| C · Fournisseurs | Intégré localement, essais simulés. Recette réelle ouverte | Groq, OpenAI, Anthropic et Google Gemini dans un réglage commun | C1–C3 |
+| D · Conversation | Prochain lot | Envoi direct, relances et maîtrise des données transmises | D1–D4 |
 | E · Ameli | Registre amorcé | Inventaire délimité, sources admissibles et évaluation comparative | E1–E3 |
 | F · Notifications | Canal et hébergement à arbitrer dès le départ | Rappels locaux et premier canal externe opérationnel | F1–F4 |
 | G · Harmonisation et publication | Inventaire Git initial effectué | Nettoyage, migration, régression, documentation, CI et démo | G1–G5 |
@@ -30,7 +30,7 @@ Suivre la [planche et le plan d’intégration](IDENTITE_V2_2.md). Valider d’a
 
 Remplacer « Clé Groq » par « Fournisseurs IA ». Un fournisseur actif, quatre clés personnelles indépendantes et masquées. Vérifier la clé à la saisie et distinguer accès refusé, quota, indisponibilité et modèle incompatible. Session par défaut, retrait individuel ou global. Ne pas étendre silencieusement la mémorisation locale. Aucune clé dans les exports, journaux, messages ou dépôts.
 
-Examiner le prototype OpenAI `7a60624` avant réemploi. Isoler les adaptateurs derrière un contrat commun pour intention, génération, audit et préparation de rendez-vous. Valider chaque modèle sur ce contrat avec délais, coût et erreurs maîtrisés. Garder les contrôles de citations et les urgences locales communs. Aucun transfert automatique vers un autre fournisseur. Sans clé, conserver le suivi et la recherche locale.
+Le prototype OpenAI `7a60624` a été repris pour Responses, la limite de sortie, le refus des réponses incomplètes et la désactivation du stockage. Le transport HTTP utilise httpx et rejoint la chaîne auditée actuelle. Isoler les adaptateurs derrière un contrat commun pour intention, génération, audit et préparation de rendez-vous. Valider chaque modèle sur ce contrat avec délais, coût et erreurs maîtrisés. Garder les contrôles de citations et les urgences locales communs. Aucun transfert automatique vers un autre fournisseur. Sans clé, conserver le suivi et la recherche locale.
 
 ## D · Conversation
 

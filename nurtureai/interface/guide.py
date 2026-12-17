@@ -4,7 +4,7 @@ from pathlib import Path
 import streamlit as st
 
 GUIDE = Path(__file__).resolve().parents[2] / "docs" / "GUIDE_UTILISATEUR.md"
-RUBRIQUE_GROQ = "Obtenir une clé Groq"
+RUBRIQUE_GROQ = "Obtenir une clé Groq (GroqCloud)"
 
 
 def rubriques_guide():

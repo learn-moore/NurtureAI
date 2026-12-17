@@ -85,7 +85,7 @@ def test_lot_mixte_isolation_accord_citation_retrait(monkeypatch):
     app.chat_input[0].set_value(QUESTION).run()
     assert not appels and not app.exception
     assert "confidentiel.md" in str([t.value for t in app.text])
-    cliquer(app, "Autoriser et envoyer à Groq")
+    cliquer(app, "Autoriser et envoyer à Groq (GroqCloud)")
     assert len(appels) == 3
     assert all(t not in str(appels) for t in ("confidentiel.md", "Atelier fictif", "Lilas"))
     assert app.session_state["assistant_resultat"]["sources"][0]["id"].startswith("prive_")

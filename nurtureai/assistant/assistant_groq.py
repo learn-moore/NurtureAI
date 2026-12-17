@@ -2,6 +2,7 @@ from collections.abc import Callable
 from functools import partial
 
 from nurtureai.assistant.assistant_documentaire import traiter_demande
+from nurtureai.assistant.fournisseurs import generer as generer_service
 from nurtureai.assistant.quota_groq import reprise_audit_possible
 from nurtureai.assistant.reponse_auditee import ReponseInvalide
 from nurtureai.assistant.classification_intentions import CONSIGNES_CLASSIFICATION, classer_demande_experimentale
@@ -14,21 +15,23 @@ from nurtureai.assistant.generation_groq import (
 )
 
 
-def traiter_demande_groq(
+def traiter_demande_fournisseur(
     question: str,
     corpus: tuple[dict, ...],
     *,
     cle_api: str,
     modele: str,
     modele_classification: str | None = None,
+    fournisseur: str = "Groq",
     urgence_signalee: bool = False,
     mode: str = "laboratoire",
     consignes_classification: str = CONSIGNES_CLASSIFICATION,
     rechercher: Callable[[str, tuple[dict, ...]], tuple[dict, ...]] | None = None,
 ) -> dict:
     """Relie la chaîne documentaire aux adaptateurs distants."""
+    adaptateur = generer_reponse_groq if fournisseur == "Groq" else partial(generer_service, fournisseur)
     appel_distant = partial(
-        generer_reponse_groq,
+        adaptateur,
         cle_api=cle_api,
         modele=modele,
     )
@@ -47,7 +50,7 @@ def traiter_demande_groq(
         classer_demande_experimentale,
         consignes=consignes_classification,
         generer=partial(
-            generer_reponse_groq,
+            adaptateur,
             cle_api=cle_api,
             modele=modele if modele_classification is None else modele_classification,
         ),
@@ -65,8 +68,8 @@ def traiter_demande_groq(
         )
     except CleGroqRefusee:
         return {
-            "statut": "cle_groq_refusee",
-            "reponse": "Groq a refusé la clé API.",
+            "statut": "cle_groq_refusee" if fournisseur == "Groq" else "cle_refusee",
+            "reponse": f"{fournisseur} a refusé la clé API.",
             "sources": (),
         }
     except RequeteGroqRefusee:
@@ -95,3 +98,7 @@ def traiter_demande_groq(
             ),
             "sources": (),
         }
+
+
+# Les laboratoires historiques utilisent Groq par défaut.
+traiter_demande_groq = traiter_demande_fournisseur

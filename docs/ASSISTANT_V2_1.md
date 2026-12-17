@@ -18,7 +18,7 @@ Le bleu désigne le traitement par l’application Streamlit. Le vert indique le
 
 ## Clé utilisée pour les envois
 
-L’assistant et la préparation IA des rendez-vous utilisent le [même réglage](../nurtureai/interface/cle_groq.py). Une clé personnelle active est prioritaire. Sans elle, les envois restent bloqués par défaut, même si le serveur contient déjà `GROQ_API_KEY`. Seul le booléen TOML `GROQ_ALLOW_SERVER_KEY = true` autorise le partage. La démo publique conserve la valeur par défaut. Une clé refusée ne déclenche aucun nouvel essai avec une autre clé.
+L’assistant et la préparation IA des rendez-vous utilisent le [même réglage](../nurtureai/interface/cle_fournisseur.py). Une clé personnelle active est prioritaire. Sans elle, les envois restent bloqués par défaut, même si le serveur contient déjà `GROQ_API_KEY`. Seul le booléen TOML `GROQ_ALLOW_SERVER_KEY = true` autorise le partage. La démo publique conserve la valeur par défaut. Une clé refusée ne déclenche aucun nouvel essai avec une autre clé.
 
 ## Architecture de la recherche et des contrôles
 

@@ -1,3 +1,6 @@
+from functools import partial
+from nurtureai.assistant.fournisseurs import LIBELLES, SERVICES, generer as appeler_service, ErreurService
+from nurtureai.interface.cle_fournisseur import fournisseur
 import json
 import streamlit as st
 from nurtureai.interface.identite import avatar_assistant, titre_page
@@ -8,7 +11,7 @@ from uuid import uuid4
 
 from nurtureai.interface.documents_prives import afficher_bibliotheque, afficher_provenance, bibliotheque
 from nurtureai.assistant.documents_prives import passages_actifs, rechercher_avec_documents
-from nurtureai.interface.cle_groq import MESSAGE_CLE_REFUSEE, lire_cle_groq, afficher_attente, quotas_session
+from nurtureai.interface.cle_fournisseur import MESSAGE_CLE_REFUSEE, lire_cle_groq, afficher_attente, quotas_session
 from nurtureai.assistant.quota_groq import suivre_quota
 from nurtureai.assistant.corpus_documentaire import charger_corpus
 from nurtureai.assistant.intentions import MESSAGE_URGENCE, reperer_declaration_urgence
@@ -16,12 +19,14 @@ from nurtureai.assistant.messages_assistant import preparer_messages
 from nurtureai.assistant.reponse_auditee import AUDIT
 from nurtureai.assistant.recherche_documentaire import rechercher_classement_filtre
 from nurtureai.assistant.classification_intentions import CONSIGNES_ORIENTATION_MIXTE
-from nurtureai.assistant.assistant_groq import traiter_demande_groq
+from nurtureai.assistant.assistant_groq import traiter_demande_fournisseur
 from nurtureai.rendez_vous.fiches_rendez_vous import PreparationRendezVousUrgente
 from nurtureai.assistant.messages_assistant import preparer_messages_rendez_vous
 from nurtureai.rendez_vous.preparation_rendez_vous import enregistrer_questions_relues, controler_et_proposer_questions
 from nurtureai.rendez_vous.securite_rendez_vous import preparer_controle_rendez_vous
-from nurtureai.assistant.generation_groq import CleGroqRefusee, creer_appel_groq_rendez_vous
+from nurtureai.assistant.generation_groq import (
+    CleGroqRefusee, GenerationGroqInterrompue, ReponseGroqVide, creer_appel_groq_rendez_vous,
+)
 from nurtureai.rendez_vous.fidelite_rendez_vous import CONSIGNES_FIDELITE_RENDEZ_VOUS
 from nurtureai.rendez_vous.preparation_rendez_vous import controler_proposer_et_verifier_questions
 
@@ -31,12 +36,18 @@ CHEMIN_CORPUS = (
     / "donnees" / "application"
     / "corpus_medical.json"
 )
-MODELE = "openai/gpt-oss-20b"
-MODELES_GENERATION_GROQ = {
-    MODELE: "GPT-OSS 20B",
-    "openai/gpt-oss-120b": "GPT-OSS 120B",
-    "qwen/qwen3.8-27b": "Qwen 3.8 27B (préversion)",
-}
+MODELE = SERVICES["Groq"].principal
+MODELES_GENERATION_GROQ = SERVICES["Groq"].modeles
+
+
+def lire_cle_active():
+    if fournisseur() == "Groq":
+        return lire_cle_groq()
+    return st.session_state[fournisseur().lower() + "_cle_personnelle"]
+
+
+def conditions():
+    return f"[Conditions de traitement des données par {LIBELLES[fournisseur()]}]({SERVICES[fournisseur()].conditions})"
 
 
 def effacer_apercu_assistant():
@@ -72,20 +83,22 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
         not messages_attendus or messages_attendus != apercu["messages"]
         or apercu.get("consignes_audit") != AUDIT
         or apercu["consignes_classification"] != CONSIGNES_ORIENTATION_MIXTE
-        or apercu.get("modele_classification") != MODELE
-        or modele_selectionne not in MODELES_GENERATION_GROQ
+        or apercu.get("fournisseur", "Groq") != fournisseur()
+        or apercu.get("modele_classification") != SERVICES[fournisseur()].principal
+        or modele_selectionne not in SERVICES[fournisseur()].modeles
         or apercu.get("modele") != modele_selectionne
     ):
         raise ValueError(
             "L’aperçu ne correspond plus à la configuration courante."
         )
 
-    return traiter_demande_groq(
+    return traiter_demande_fournisseur(
         apercu["question"],
         apercu["corpus"],
         cle_api=cle_api,
         modele=modele_selectionne,
-        modele_classification=MODELE,
+        fournisseur=fournisseur(),
+        modele_classification=SERVICES[fournisseur()].principal,
         mode="medical_audite",
         rechercher=lambda _question, _corpus: resultats,
         consignes_classification=CONSIGNES_ORIENTATION_MIXTE,
@@ -100,23 +113,23 @@ def afficher_assistant():
     )
     st.caption(
         "Saisissez une question fictive pour préparer un aperçu local. "
-        "L’envoi à Groq demande une confirmation distincte."
+        f"L’envoi à {LIBELLES[fournisseur()]} demande une confirmation distincte."
     )
 
     with st.container(key="reglages_assistant"):
         afficher_bibliotheque()
         dernier_modele = st.session_state.get("assistant_dernier_modele")
-        if st.session_state.get("assistant_modele") not in MODELES_GENERATION_GROQ:
+        if st.session_state.get("assistant_modele") not in SERVICES[fournisseur()].modeles:
             st.session_state["assistant_modele"] = (
-                dernier_modele if dernier_modele in MODELES_GENERATION_GROQ else MODELE
+                dernier_modele if dernier_modele in SERVICES[fournisseur()].modeles else SERVICES[fournisseur()].principal
             )
 
         modele = st.selectbox(
-            "Modèle de génération chez Groq",
-            options=list(MODELES_GENERATION_GROQ),
-            format_func=MODELES_GENERATION_GROQ.__getitem__,
+            f"Modèle de génération chez {LIBELLES[fournisseur()]}",
+            options=list(SERVICES[fournisseur()].modeles),
+            format_func=SERVICES[fournisseur()].modeles.__getitem__,
             key="assistant_modele",
-            help="Qwen 3.8 est en préversion.",
+            help="Qwen 3.8 est en préversion." if fournisseur() == "Groq" else None,
             on_change=effacer_apercu_assistant,
         )
         st.session_state["assistant_dernier_modele"] = modele
@@ -133,7 +146,7 @@ def afficher_assistant():
         afficher_echange_assistant(
             saisie,
             modele,
-            modele_modifie=dernier_modele in MODELES_GENERATION_GROQ and modele != dernier_modele,
+            modele_modifie=dernier_modele in SERVICES[fournisseur()].modeles and modele != dernier_modele,
         )
 
 
@@ -194,8 +207,9 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             "prives": prives,
             "consignes_audit": AUDIT,
             "consignes_classification": CONSIGNES_ORIENTATION_MIXTE,
+            "fournisseur": fournisseur(),
             "modele": modele,
-            "modele_classification": MODELE,
+            "modele_classification": SERVICES[fournisseur()].principal,
             "id_envoi": uuid4().hex,
         }
 
@@ -207,7 +221,8 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     if (
         apercu["question"] != question.strip()
         or apercu.get("modele") != modele
-        or apercu.get("modele_classification") != MODELE
+        or apercu.get("fournisseur", "Groq") != fournisseur()
+        or apercu.get("modele_classification") != SERVICES[fournisseur()].principal
         or apercu.get("consignes_audit") != AUDIT
         or not apercu.get("id_envoi")
     ):
@@ -219,7 +234,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         documents = json.loads(apercu["messages"][1]["content"])["documents"]
         ids_prives = [d["id"] for d in documents if d["id"].startswith("prive_")]
     if ids_prives:
-        st.warning("Votre accord autorise aussi l’envoi à Groq des extraits privés ci-dessous. "
+        st.warning(f"Votre accord autorise aussi l’envoi à {LIBELLES[fournisseur()]} des extraits privés ci-dessous. "
                    "Le nom du fichier, son emplacement et la provenance saisie restent dans la session.")
         for identifiant in ids_prives:
             afficher_provenance(identifiant)
@@ -240,7 +255,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             st.code(apercu["consignes_audit"], language="text")
 
         st.write(
-            "Le traitement distant prévu utilise Groq. Un premier appel transmet les consignes de classification "
+            f"Le traitement distant prévu utilise {LIBELLES[fournisseur()]}. Un premier appel transmet les consignes de classification "
             "et votre question. Si la demande est autorisée, un second appel peut transmettre les consignes documentaires, "
             "votre question et les passages présentés dans l’aperçu. Le troisième appel éventuel "
             "vérifie ensemble les affirmations produites et la couverture de votre question. "
@@ -250,15 +265,13 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
             "Le profil et les rendez-vous ne sont pas ajoutés automatiquement. Les informations personnelles que vous "
             "écrivez dans la question feraient partie de l’envoi."
         )
-        st.markdown(
-            "[Conditions de traitement des données par Groq](https://console.groq.com/docs/your-data)"
-        )
+        st.markdown(conditions())
 
-        st.caption(f"Classification · {apercu['modele_classification']} via Groq.")
-        st.caption(f"Génération documentaire · {apercu['modele']} via Groq.")
+        st.caption(f"Classification · {apercu['modele_classification']} via {LIBELLES[fournisseur()]}.")
+        st.caption(f"Génération documentaire · {apercu['modele']} via {LIBELLES[fournisseur()]}.")
 
     st.caption(
-        "Ce bouton autorise l’envoi à Groq de cette question et, si elle est admissible, "
+        f"Ce bouton autorise l’envoi à {LIBELLES[fournisseur()]} de cette question et, si elle est admissible, "
         "des extraits du corpus affichés dans l’aperçu. Jusqu’à quatre appels, dont un contrôle "
         "de la question, des affirmations générées et de leurs extraits justificatifs. "
         "Si le format du contrôle est invalide ou incohérent, les mêmes données de contrôle "
@@ -266,22 +279,22 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     )
     deja_traite = st.session_state.get("assistant_envoi_termine") == apercu["id_envoi"]
     envoyer = st.button(
-        "Autoriser et envoyer à Groq",
+        f"Autoriser et envoyer à {LIBELLES[fournisseur()]}",
         key=f"assistant_envoyer_{apercu['id_envoi']}",
         disabled=deja_traite,
         type="primary",
     )
 
     # Le clic est lié à l’aperçu déjà affiché, identifié par sa clé de bouton.
-    if afficher_attente(MODELE, modele):
+    if afficher_attente(SERVICES[fournisseur()].principal, modele):
         envoyer = False
     if envoyer and not deja_traite and not renouveler_apercu:
         st.session_state.pop("assistant_resultat", None)
 
         try:
-            cle = lire_cle_groq()
+            cle = lire_cle_active()
         except (FileNotFoundError, KeyError):
-            st.error("Le service IA n’est pas configuré. Ajoutez une clé dans « Clé Groq » dans le menu latéral.")
+            st.error("Le service IA n’est pas configuré. Ajoutez une clé dans « Fournisseurs IA » dans le menu latéral.")
             return
 
         if not isinstance(cle, str) or not cle.strip():
@@ -297,6 +310,9 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
                 )
                 if ids_prives:
                     resultat["contexte_prive"] = True
+        except ErreurService as exc:
+            st.error(str(exc))
+            return None
         except ValueError:
             st.error(
                 "La demande ne peut pas être envoyée. Saisissez à nouveau votre question pour réessayer."
@@ -306,7 +322,7 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         # Rattacher la réponse seulement à l’aperçu qui a déclenché l’envoi.
         if st.session_state.get("assistant_apercu") is not apercu:
             return
-        if afficher_attente(MODELE, modele):
+        if afficher_attente(SERVICES[fournisseur()].principal, modele):
             return
         st.session_state["assistant_resultat"] = resultat
         if resultat["statut"] in {"references_controlees", "information_insuffisante"}:
@@ -351,8 +367,8 @@ def afficher_reponse_assistant(resultat: dict, indice_echange: int):
     """Affiche la réponse ou son statut, puis les sources numérotées dans un bloc séparé."""
     sources = resultat["sources"]
     reponse = resultat["reponse"]
-    if resultat["statut"] == "cle_groq_refusee":
-        reponse = MESSAGE_CLE_REFUSEE
+    if resultat["statut"] in {"cle_groq_refusee", "cle_refusee"}:
+        reponse = MESSAGE_CLE_REFUSEE.replace("Groq (GroqCloud)", LIBELLES[fournisseur()])
     for numero, source in enumerate(sources, start=1):
         reponse = reponse.replace(f"[{source['id']}]", f"［{numero}］")
 
@@ -422,7 +438,7 @@ def afficher_preparation_rendez_vous(
 ):
     """Gère l’aperçu, l’autorisation, la proposition et la relecture d’une fiche.
 
-    Utilise les fonctions simulées fournies ou branche Groq selon la configuration.
+    Utilise les fonctions simulées fournies ou branche le fournisseur choisi.
     Renvoie un profil mis à jour si la relecture aboutit à un ajout confirmé.
     """
     cle_apercu = f"preparation_rdv_apercu_{fiche.id}"
@@ -439,7 +455,8 @@ def afficher_preparation_rendez_vous(
     if apercu is not None and (
         apercu["fiche"] != fiche
         or "messages_controle" not in apercu
-        or apercu.get("modele") != MODELE
+        or apercu.get("fournisseur", "Groq") != fournisseur()
+        or apercu.get("modele") != SERVICES[fournisseur()].principal
         or apercu.get("simuler_fidelite", False) != simuler_fidelite
         or apercu.get("activer_groq") != activer_groq
         or apercu.get("fidelite_groq", False) != fidelite_groq
@@ -502,7 +519,8 @@ def afficher_preparation_rendez_vous(
             "messages_controle": messages_controle,
             "inclure_notes": inclure_notes,
             "inclure_questions": inclure_questions,
-            "modele": MODELE,
+            "fournisseur": fournisseur(),
+            "modele": SERVICES[fournisseur()].principal,
             "simuler_fidelite": simuler_fidelite,
             "activer_groq": activer_groq,
             "fidelite_groq": fidelite_groq,
@@ -527,7 +545,7 @@ def afficher_preparation_rendez_vous(
     st.caption("Second appel éventuel : reformulation.")
     st.json(list(apercu["messages"]))
 
-    st.caption(f"Fournisseur : Groq. Modèle : {apercu['modele']}.")
+    st.caption(f"Fournisseur : {LIBELLES[fournisseur()]}. Modèle : {apercu['modele']}.")
     st.write(
         "Un premier appel transmet les consignes de contrôle et les champs sélectionnés. Si le contrôle autorise la préparation, "
         "un second appel transmet les consignes de reformulation et ces mêmes champs."
@@ -536,12 +554,10 @@ def afficher_preparation_rendez_vous(
         "Les notes et questions sélectionnées peuvent contenir des données personnelles. Les autres champs de la fiche et "
         "le reste du profil ne sont pas ajoutés."
     )
-    st.markdown(
-        "[Conditions de traitement des données par Groq](https://console.groq.com/docs/your-data)"
-    )
+    st.markdown(conditions())
 
     libelle_autorisation = (
-        "J’autorise ces envois à Groq, jusqu’à deux appels par clic de proposition."
+        f"J’autorise ces envois à {LIBELLES[fournisseur()]}, jusqu’à deux appels par clic de proposition."
     )
 
     if simuler_fidelite:
@@ -554,12 +570,12 @@ def afficher_preparation_rendez_vous(
 
     if fidelite_groq:
         st.caption(
-            "Si la reformulation produit une proposition valide, un troisième appel transmet à Groq les champs sélectionnés "
+            f"Si la reformulation produit une proposition valide, un troisième appel transmet à {LIBELLES[fournisseur()]} les champs sélectionnés "
             "et les questions générées pour vérifier leur fidélité. Ces questions n’existent pas encore au moment de l’aperçu."
         )
         st.code(apercu["consignes_fidelite"], language="text")
         libelle_autorisation = (
-            "J’autorise ces envois à Groq, jusqu’à trois appels par clic de proposition."
+            f"J’autorise ces envois à {LIBELLES[fournisseur()]}, jusqu’à trois appels par clic de proposition."
         )
 
     autorisation = st.checkbox(
@@ -597,9 +613,9 @@ def afficher_preparation_rendez_vous(
 
         if activer_groq:
             try:
-                cle = lire_cle_groq()
+                cle = lire_cle_active()
             except (FileNotFoundError, KeyError):
-                st.error("Le service de préparation IA n’est pas configuré. Ajoutez une clé dans « Clé Groq » dans le menu latéral.")
+                st.error("Le service de préparation IA n’est pas configuré. Ajoutez une clé dans « Fournisseurs IA » dans le menu latéral.")
                 return None
 
             if not isinstance(cle, str) or not cle.strip():
@@ -610,6 +626,8 @@ def afficher_preparation_rendez_vous(
                 cle_api=cle,
                 modele=apercu["modele"],
                 signaler_refus_cle=True,
+            ) if fournisseur() == "Groq" else partial(
+                appeler_service, fournisseur(), cle_api=cle, modele=apercu["modele"]
             )
             controler = appel
             generer = appel
@@ -648,8 +666,14 @@ def afficher_preparation_rendez_vous(
                         apercu["fiche"],
                         **options,
                     )
+        except (GenerationGroqInterrompue, ReponseGroqVide):
+            st.error("Réponse vide ou interrompue. Aucune proposition conservée.")
+            return None
         except CleGroqRefusee:
-            st.error(MESSAGE_CLE_REFUSEE)
+            st.error(MESSAGE_CLE_REFUSEE.replace("Groq (GroqCloud)", LIBELLES[fournisseur()]))
+            return None
+        except ErreurService as exc:
+            st.error(str(exc))
             return None
         except ValueError:
             st.error("Préparez un nouvel aperçu avant de réessayer.")

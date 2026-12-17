@@ -1,6 +1,6 @@
 # NurtureAI 🌱
 
-**Suivre un projet de conception ou une grossesse, préparer ses rendez-vous et retrouver les sources d’une réponse.** Ce prototype pédagogique en français utilise Python 3.12 et Streamlit. Le suivi, les simulations, le calendrier et la consultation des fiches fonctionnent sans clé Groq.
+**Suivre un projet de conception ou une grossesse, préparer ses rendez-vous et retrouver les sources d’une réponse.** Ce prototype pédagogique en français utilise Python 3.12 et Streamlit. Le suivi, les simulations, le calendrier et la consultation des fiches fonctionnent sans clé API.
 
 [Démo publique](https://nurture-ai.streamlit.app) · [Guide utilisateur](docs/GUIDE_UTILISATEUR.md) · [Assistant et RAG](#assistant-documentaire) · [Laboratoires](laboratoires/README.md) · [Recette V2.1](docs/RECETTE_V2_1.md)
 
@@ -52,7 +52,7 @@ Sélectionnez une date marquée 📅 pour retrouver ses rendez-vous, puis ouvrez
 
 ### Préparation assistée
 
-Sélectionnez les notes ou questions à reformuler et relisez l’aperçu. Après accord, Groq peut intervenir jusqu’à trois fois pour contrôler la demande, proposer des questions et vérifier leur fidélité aux champs sélectionnés. Relisez et corrigez la proposition avant de confirmer l’ajout. Les contrôles peuvent manquer un ajout injustifié.
+Sélectionnez les notes ou questions à reformuler et relisez l’aperçu. Après accord, le fournisseur choisi peut intervenir jusqu’à trois fois pour contrôler la demande, proposer des questions et vérifier leur fidélité aux champs sélectionnés. Relisez et corrigez la proposition avant de confirmer l’ajout. Les contrôles peuvent manquer un ajout injustifié.
 
 ## Outils de simulation
 
@@ -60,19 +60,19 @@ Les trois outils fonctionnent indépendamment du parcours. **Repères du cycle**
 
 ## Assistant documentaire
 
-Posez une question générale, par exemple « Quelle différence entre SA et SG ? ». Vérifiez les extraits et le modèle proposés avant de choisir **Autoriser et envoyer à Groq**. Ne saisissez ni identité, ni dossier médical, ni clé dans la question.
+Posez une question générale, par exemple « Quelle différence entre SA et SG ? ». Vérifiez les extraits et le modèle proposés avant de choisir **Autoriser et envoyer** pour le fournisseur affiché. Ne saisissez ni identité, ni dossier médical, ni clé dans la question.
 
 ### Architecture RAG et flux de réponse
 
 La génération augmentée par recherche documentaire (RAG) fournit au modèle des passages sélectionnés pour la question. La recherche lexicale se fait sur le serveur Streamlit. L’utilisateur peut examiner les sources avant tout envoi de la question.
 
-![Le serveur filtre les extraits, puis Groq classe la question, produit des faits et vérifie leurs preuves après accord. Le serveur reconstruit les citations ou s’abstient.](docs/assistant.svg)
+![Le serveur filtre les extraits, puis le fournisseur choisi classe la question, produit des faits et vérifie leurs preuves après accord. Le serveur reconstruit les citations ou s’abstient.](docs/assistant.svg)
 
 [Agrandir le schéma](docs/assistant.svg) · [Architecture détaillée et code](docs/ASSISTANT_V2_1.md) · [Source Graphviz](docs/assistant.dot)
 
 ### Architecture technique du RAG
 
-Dans l’application, **la recherche précède la classification** pour que vous puissiez lire les extraits avant d’autoriser le premier appel à Groq. Le diagramme suit une question admissible. Les sorties anticipées sont indiquées à droite des étapes concernées.
+Dans l’application, **la recherche précède la classification** pour que vous puissiez lire les extraits avant d’autoriser le premier appel au fournisseur choisi. Le diagramme suit une question admissible. Les sorties anticipées sont indiquées à droite des étapes concernées.
 
 ```text
 Question utilisateur
@@ -92,12 +92,12 @@ Aperçu et autorisation
     │  Numérotation des phrases et présentation des extraits
     │  Au clic, contrôle des messages, modèles, clé et quota
     ▼
-Classification de l’intention · Groq ①
+Classification de l’intention · IA ①
     │  Question et consignes, sans les extraits
     │  Urgence → message de sécurité
     │  Demande personnelle ou hors cadre → arrêt
     ▼
-Génération LLM souple et structurée · Groq ②
+Génération LLM souple et structurée · IA ②
     │  Question et extraits approuvés
     │  JSON → faits, identifiants de phrases et manques
     ▼
@@ -106,7 +106,7 @@ Validation locale des citations
     │  Référence inconnue → brouillon bloqué
     │  Aucun fait → abstention sans audit
     ▼
-Vérification sémantique groupée · Groq ③
+Vérification sémantique groupée · IA ③
     │  Chaque fait est confronté à ses phrases justificatives
     │  La couverture est évaluée sur la question originale
     │  Audit mal formé ou incohérent → une reprise possible ④
@@ -126,15 +126,24 @@ Une référence reconnue ne garantit pas la justesse de la réponse. Consultez l
 
 Dans **Assistant → Mes documents**, importez jusqu’à huit fichiers de 5 Mo chacun (PDF avec texte, DOCX, PPTX, XLS, XLSX ou Markdown UTF-8). Renseignez leur provenance, relisez les passages proposés et activez uniquement ceux que vous souhaitez utiliser. La sélection est modifiable et chaque document peut être retiré.
 
-L’analyse se fait sur le serveur, sans clé Groq. Un passage activé peut figurer dans l’aperçu transmis après accord. La bibliothèque est limitée à la session et ne rejoint ni le corpus commun ni l’export du profil. Gardez vos originaux. [Extraction et limites des formats](docs/ASSISTANT_V2_1.md#extraction-pour-la-revue-documentaire)
+L’analyse se fait sur le serveur, sans clé API. Un passage activé peut figurer dans l’aperçu transmis après accord. La bibliothèque est limitée à la session et ne rejoint ni le corpus commun ni l’export du profil. Gardez vos originaux. [Extraction et limites des formats](docs/ASSISTANT_V2_1.md#extraction-pour-la-revue-documentaire)
 
-## Clé Groq
+## Fournisseurs IA
 
-Créez une clé depuis [API Keys](https://console.groq.com/keys). Dans le menu **Clé Groq**, collez-la dans le champ masqué puis choisissez **Vérifier et utiliser**. Cette vérification contacte Groq. La démo utilise une clé personnelle pour les envois de l’assistant et la préparation IA des rendez-vous. Les aperçus et les fonctions de suivi restent disponibles sans clé.
+Dans **Fournisseurs IA**, choisissez un service, saisissez sa clé masquée et cliquez sur **Vérifier et utiliser**. Le serveur consulte le catalogue du fournisseur sans envoyer de question. Les clés sont indépendantes et exclues du profil. Le changement de fournisseur efface les échanges et les aperçus. Aucune bascule automatique en cas d’erreur. [Gestion et retrait des clés](docs/GUIDE_UTILISATEUR.md#choisir-un-fournisseur-ia)
+
+| Service | Modèles, principal en premier | API |
+| --- | --- | --- |
+| Groq (GroqCloud) | GPT-OSS 20B, GPT-OSS 120B, Qwen 3.8 27B | [Chat Completions](https://console.groq.com/docs/models) |
+| OpenAI (ChatGPT) | GPT-5.4 mini, GPT-5.5 | [Responses](https://developers.openai.com/api/docs/models/gpt-5.4-mini) avec `store=false` |
+| Anthropic (Claude) | Claude Haiku 4.5, Claude Sonnet 4.6 | [Messages](https://platform.claude.com/docs/en/api/messages/create) |
+| Google (Gemini) | Gemini 3.1 Flash-Lite, Gemini 3.5 Flash-Lite | [generateContent](https://ai.google.dev/api/generate-content) |
+
+Le modèle principal assure la classification et la préparation des rendez-vous. Les essais simulés vérifient les échanges techniques. La qualité et le coût des réponses réelles restent à mesurer.
 
 **Configuration du déploiement.** Le partage est désactivé par défaut. La présence de `GROQ_API_KEY` seule ne suffit pas. Pour la démo publique, laissez `GROQ_ALLOW_SERVER_KEY` absent ou à `false`. Sur une instance où le partage est voulu, renseignez les deux entrées à la racine des secrets Streamlit et utilisez le booléen TOML `GROQ_ALLOW_SERVER_KEY = true`. La clé personnelle reste prioritaire. Ne versionnez jamais `.streamlit/secrets.toml`. Les scripts de laboratoire exécutés directement ont leur propre configuration.
 
-La mémorisation facultative conserve la clé sans chiffrement dans le navigateur. **Retirer ma clé** la retire de NurtureAI. Pour la révoquer, utilisez la console Groq. En cas de quota atteint, consultez le délai affiché avant de réessayer. [Mode d’emploi complet](docs/GUIDE_UTILISATEUR.md#obtenir-une-clé-groq)
+Pour Groq uniquement, la mémorisation facultative conserve la clé sans chiffrement dans le navigateur. **Retirer ma clé** la retire de NurtureAI. Pour la révoquer, utilisez la console Groq. En cas de quota atteint, consultez le délai affiché avant de réessayer. [Mode d’emploi complet](docs/GUIDE_UTILISATEUR.md#obtenir-une-clé-groq-groqcloud)
 
 ## Mes données et confidentialité
 
@@ -145,7 +154,7 @@ La mémorisation facultative conserve la clé sans chiffrement dans le navigateu
 | Exporter et importer | Téléchargez le profil JSON avant de changer d’appareil. L’import validé remplace le profil de session sans fusion. Si son identifiant change, sauvegardez manuellement après import. |
 | Effacer | L’effacement de session conserve la sauvegarde locale. L’effacement des deux demande confirmation. Les fichiers déjà téléchargés restent sur l’appareil. |
 
-En cas de conflit entre onglets, exportez vos modifications avant de recharger. Les données du navigateur et les exports ne sont pas chiffrés par NurtureAI. Le serveur Streamlit traite les données nécessaires à la session. Le profil complet n’est pas automatiquement transmis à Groq.
+En cas de conflit entre onglets, exportez vos modifications avant de recharger. Les données du navigateur et les exports ne sont pas chiffrés par NurtureAI. Le serveur Streamlit traite les données nécessaires à la session. Le profil complet n’est pas automatiquement transmis au fournisseur choisi.
 
 ## Aide intégrée
 
@@ -161,7 +170,7 @@ python -m laboratoires assistant --cas PART-1
 python -m laboratoires corpus
 ```
 
-La commande commune n’envoie rien à Groq. Le laboratoire de simulation utilise des réponses prédéfinies. Les tests de l’application vérifient le parcours intégré. [Choisir un essai, relire une session ou retrouver les anciens comparatifs](laboratoires/README.md)
+La commande commune n’envoie rien au fournisseur choisi. Le laboratoire de simulation utilise des réponses prédéfinies. Les tests de l’application vérifient le parcours intégré. [Choisir un essai, relire une session ou retrouver les anciens comparatifs](laboratoires/README.md)
 
 ## Organisation du dépôt
 

@@ -30,35 +30,42 @@ Le fond vert sauge indique un repère déclaré et le fond pêche un repère est
 
 Dans **Mes rendez-vous**, choisissez **Nouveau rendez-vous** pour créer une fiche. Les fiches sans date restent dans cette liste. Les archives se consultent en lecture seule.
 
-**Préparer un rendez-vous.** Ouvrez une fiche enregistrée, sélectionnez les notes ou questions utiles et relisez l’aperçu. Après accord, Groq peut recevoir jusqu’à trois appels pour contrôler la demande, reformuler et vérifier la fidélité. Corrigez la proposition avant de confirmer l’ajout. La préparation manuelle et le téléchargement restent disponibles sans clé.
+**Préparer un rendez-vous.** Ouvrez une fiche enregistrée, sélectionnez les notes ou questions utiles et relisez l’aperçu. Après accord, le fournisseur choisi peut recevoir jusqu’à trois appels pour contrôler la demande, reformuler et vérifier la fidélité. Corrigez la proposition avant de confirmer l’ajout. La préparation manuelle et le téléchargement restent disponibles sans clé.
 
 ### Poser une question
 
-Dans Assistant, posez une question générale sans donnée personnelle. Lisez les extraits de l’aperçu avant d’autoriser l’envoi à Groq. Votre accord couvre jusqu’à quatre appels à Groq pour orienter la question, générer la réponse puis vérifier les affirmations et les demandes oubliées. Le quatrième appel éventuel répète uniquement le contrôle sur les mêmes données si son format est invalide ou incohérent et que le quota le permet. Une réponse partielle indique les limites du contrôle. Vous pouvez signaler une réponse incomplète en choisissant un thème et un motif. Ce retour reste dans la session. Consultez les sources et adressez-vous à un professionnel pour votre situation personnelle.
+Dans Assistant, posez une question générale sans donnée personnelle. Lisez les extraits de l’aperçu avant d’autoriser l’envoi au fournisseur choisi. Votre accord couvre jusqu’à quatre appels au fournisseur choisi pour orienter la question, générer la réponse puis vérifier les affirmations et les demandes oubliées. Le quatrième appel éventuel répète uniquement le contrôle sur les mêmes données si son format est invalide ou incohérent et que le quota le permet. Une réponse partielle indique les limites du contrôle. Vous pouvez signaler une réponse incomplète en choisissant un thème et un motif. Ce retour reste dans la session. Consultez les sources et adressez-vous à un professionnel pour votre situation personnelle.
 
 ### Utiliser mes documents dans l’assistant
 
 1. Ouvrez **Assistant → Mes documents**. Déposez jusqu’à huit fichiers de 5 Mo chacun. Les formats acceptés sont PDF avec texte, DOCX, PPTX, XLSX, XLS et Markdown UTF-8. Utilisez des documents généraux dont vous connaissez la provenance et les droits. Évitez les dossiers médicaux individuels.
 2. Lisez les passages proposés. L’analyse par mots-clés écarte certains contenus hors sujet ou sensibles. Elle peut aussi manquer des passages utiles. Vérifiez le contexte, les chiffres, la date et l’absence de données personnelles.
-3. Renseignez la provenance, cochez les extraits utiles et choisissez **Valider la sélection**. Posez ensuite votre question. L’import et la relecture fonctionnent sans clé Groq.
-4. Si la recherche retient un extrait privé, vérifiez son contenu avant d’autoriser l’envoi à Groq. Les sources de la réponse permettent de retrouver le passage dans votre fichier.
-5. Pour désactiver un extrait, décochez-le puis validez. **Retirer le document** efface tous ses passages de la bibliothèque. Les données déjà transmises à Groq ne peuvent pas être rappelées.
+3. Renseignez la provenance, cochez les extraits utiles et choisissez **Valider la sélection**. Posez ensuite votre question. L’import et la relecture fonctionnent sans clé API.
+4. Si la recherche retient un extrait privé, vérifiez son contenu avant d’autoriser l’envoi au fournisseur choisi. Les sources de la réponse permettent de retrouver le passage dans votre fichier.
+5. Pour désactiver un extrait, décochez-le puis validez. **Retirer le document** efface tous ses passages de la bibliothèque. Les données déjà transmises au fournisseur choisi ne peuvent pas être rappelées.
 
 Dans les documents Markdown, les titres et les numéros de ligne permettent de retrouver les passages. Les blocs de code sont écartés. Pour Excel, vérifiez les valeurs enregistrées dans le fichier, car les formules ne sont pas recalculées.
 
 La bibliothèque est propre à la session Streamlit. Elle disparaît lors d’une nouvelle session ou du remplacement du profil. Gardez vos originaux. Les sauvegardes et exports du profil ne contiennent pas cette bibliothèque.
 
-### Obtenir une clé Groq
+### Choisir un fournisseur IA
+
+1. Dans **Fournisseurs IA**, choisissez le service utilisé pour l’assistant et les rendez-vous. Créez une clé personnelle dans la console [Groq (GroqCloud)](https://console.groq.com/keys), [OpenAI (ChatGPT)](https://platform.openai.com/api-keys), [Anthropic (Claude)](https://platform.claude.com/settings/keys) ou [Google (Gemini)](https://aistudio.google.com/apikey). Vérifiez les conditions de traitement des données et la facturation de votre compte.
+2. Collez la clé dans le champ masqué du fournisseur correspondant et choisissez **Vérifier et utiliser**. Seul ce service reçoit la demande de vérification du catalogue. Cette vérification ne garantit ni le crédit disponible ni la réussite de la génération. Si le remplacement échoue, l’ancienne clé vérifiée reste disponible.
+3. Vérifiez le nom du destinataire dans l’aperçu. Chaque envoi exige votre accord. Changer de fournisseur efface la conversation et les aperçus, mais conserve les clés et la bibliothèque de session. Relisez les extraits privés avant tout nouvel accord. Une erreur ne déclenche aucun transfert vers un autre service.
+4. Utilisez **Retirer ma clé** ou **Retirer toutes mes clés**. Le retrait global efface aussi les échanges. Les clés personnelles restent en session jusqu’au retrait ou au rechargement, sauf mémorisation facultative pour Groq. Pour révoquer une clé, utilisez la console du fournisseur.
+
+### Obtenir une clé Groq (GroqCloud)
 
 1. Ouvrez [API Keys dans la console Groq](https://console.groq.com/keys). Connectez-vous ou créez un compte.
 2. Choisissez **Create API Key**, nommez la clé (par exemple « NurtureAI ») et copiez-la dès son affichage.
-3. Revenez dans le menu latéral de NurtureAI. Ouvrez **Clé Groq**, collez la clé dans le champ masqué puis choisissez **Vérifier et utiliser**.
+3. Revenez dans le menu latéral de NurtureAI. Ouvrez **Fournisseurs IA → Groq (GroqCloud)**, collez la clé dans le champ masqué puis choisissez **Vérifier et utiliser**.
 
-La vérification contacte Groq. Attendez la confirmation « Clé personnelle vérifiée et active pour cette session ». Si la clé est refusée, vérifiez dans la console qu’elle est encore active et recopiez-la en entier. La clé personnelle sert à l’assistant et à la préparation assistée des rendez-vous. Sur la démo publique, après retrait de votre clé, les envois à Groq restent bloqués tant que vous n’en ajoutez pas une autre. Le suivi, les aperçus et la préparation manuelle restent accessibles sans clé.
+La vérification contacte Groq. Attendez la confirmation « Clé personnelle vérifiée et active pour cette session ». Si la clé est refusée, vérifiez dans la console qu’elle est encore active et recopiez-la en entier. La clé personnelle sert à l’assistant et à la préparation assistée des rendez-vous. Sur la démo publique, après retrait de votre clé, les envois au fournisseur choisi restent bloqués tant que vous n’en ajoutez pas une autre. Le suivi, les aperçus et la préparation manuelle restent accessibles sans clé.
 
 Laissez **Mémoriser sur ce navigateur** décoché sur un appareil partagé. Si vous cochez cette option, la clé est enregistrée sans chiffrement sur ce navigateur. **Retirer ma clé** la retire de NurtureAI. Pour la révoquer chez Groq, utilisez la console. Ne la collez jamais dans une question ou un document. Si elle a été partagée par erreur, révoquez-la et créez-en une autre.
 
-En cas de quota atteint, consultez le délai dans **Clé Groq** puis réessayez manuellement après ce délai. [Guide officiel Groq](https://console.groq.com/docs/quickstart)
+En cas de quota atteint, consultez le délai dans **Fournisseurs IA → Groq (GroqCloud)** puis réessayez manuellement après ce délai. [Guide officiel Groq](https://console.groq.com/docs/quickstart)
 
 ### Conserver ses données
 
@@ -66,3 +73,21 @@ Le profil est lié au navigateur. Vérifiez la sauvegarde dans **Mes données** 
 
 
 L’import JSON remplace le profil de session sans fusionner les parcours. Vérifiez l’aperçu et le statut de sauvegarde après remplacement. L’effacement de la session seule conserve la sauvegarde du navigateur. Les exports téléchargés restent sur votre appareil. Conservez-les dans un emplacement privé, car ils ne sont pas chiffrés par NurtureAI.
+
+### Obtenir une clé OpenAI (ChatGPT)
+
+1. Connectez-vous à [la console OpenAI (ChatGPT)](https://platform.openai.com/api-keys).
+2. Sélectionnez le projet API puis **Create new secret key**. Vérifiez la facturation API séparément de votre abonnement ChatGPT.
+3. Copiez la clé dès sa création. Dans **Fournisseurs IA**, choisissez **OpenAI (ChatGPT)**, collez-la dans le champ masqué puis cliquez sur **Vérifier et utiliser**. Si le secret est masqué et perdu, créez une nouvelle clé et révoquez l’ancienne.
+
+### Obtenir une clé Anthropic (Claude)
+
+1. Connectez-vous à [la console Anthropic (Claude)](https://platform.claude.com/settings/keys).
+2. Choisissez votre espace de travail, puis **Create Key**. Nommez la clé et vérifiez les crédits API.
+3. Copiez la clé dès sa création. Dans **Fournisseurs IA**, choisissez **Anthropic (Claude)**, collez-la dans le champ masqué puis cliquez sur **Vérifier et utiliser**. Si le secret est masqué et perdu, créez une nouvelle clé et révoquez l’ancienne.
+
+### Obtenir une clé Google (Gemini)
+
+1. Connectez-vous à [la console Google (Gemini)](https://aistudio.google.com/apikey).
+2. Cliquez sur **Create API key** et sélectionnez ou créez le projet Google Cloud associé.
+3. Copiez la clé dès sa création. Dans **Fournisseurs IA**, choisissez **Google (Gemini)**, collez-la dans le champ masqué puis cliquez sur **Vérifier et utiliser**. Si le secret est masqué et perdu, créez une nouvelle clé et révoquez l’ancienne.

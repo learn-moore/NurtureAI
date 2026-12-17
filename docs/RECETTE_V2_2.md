@@ -1,6 +1,6 @@
 # Recette fonctionnelle V2.2
 
-**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lots A et B intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
+**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lots A, B et C intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
 
 ## Mode opératoire
 
@@ -18,9 +18,9 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | A8 | Comparer journal, graphique, calendrier, texte accessible et simulateur. Vérifier les données transmises aux services simulés. | [Règles LH](TESTS_LH_V2_2.md) cohérentes, simulation indépendante, aucun test dans les envois IA ou les rappels. | Contrôle partiel |
 | B1 | Comparer les accueils vide, conception et grossesse à 320, 390 et 1440 px, barre ouverte et repliée. | Signature unique, aucun débordement, action principale et prochain événement accessibles. | Contrôle partiel |
 | B2 | Parcourir au clavier chat, calendrier, aide et documents. Tester zoom 200 %, images absentes et erreur. | Focus et libellés lisibles, pictogrammes non indispensables, alertes compréhensibles sans couleur. | Contrôle partiel |
-| C1 | Pour chaque fournisseur saisir une clé absente, refusée, valide, puis la retirer et actualiser. | Validation immédiate, statut explicite, aucune clé exposée dans les traces ou exports, isolation des clés. | À jouer |
-| C2 | Simuler quota, délai dépassé, modèle indisponible, citation inventée et réponse mal formée. | Erreurs distinctes, aucune bascule de fournisseur, aucune affirmation sans preuve, essais bornés. | À jouer |
-| C3 | Rejouer T01 à T04 et P10A puis préparer une fiche fictive avec chaque adaptateur. | Comparer aux [cas V2.1](RECETTE_V2_1.md#cinq-cas-groq-réels-sur-le-candidat). Tracer séparément qualité, abstentions, appels, délai et coût. | À jouer |
+| C1 | Pour chaque fournisseur saisir une clé absente, refusée, valide, puis la retirer et actualiser. | Validation immédiate, statut explicite, aucune clé exposée dans les traces ou exports, isolation des clés. | Contrôle partiel |
+| C2 | Simuler quota, délai dépassé, modèle indisponible, citation inventée et réponse mal formée. | Erreurs distinctes, aucune bascule de fournisseur, aucune affirmation sans preuve, essais bornés. | Contrôle partiel |
+| C3 | Rejouer T01 à T04 et P10A puis préparer une fiche fictive avec chaque adaptateur. | Comparer aux [cas V2.1](RECETTE_V2_1.md#cinq-cas-groq-réels-sur-le-candidat). Tracer séparément qualité, abstentions, appels, délai et coût. | Contrôle partiel |
 | D1 | Choisir le mode local puis direct. Envoyer une question par Entrée et provoquer un rafraîchissement de composant. | Zéro envoi en local. En direct, un seul traitement par message sans bouton supplémentaire. | À jouer |
 | D2 | Demander la définition des SA puis « Et en SG ? ». Effacer la conversation et répéter la relance. | Sujet repris puis clarification après effacement. Sources attribuées au bon tour. | À jouer |
 | D3 | Tester une urgence explicite, une demande personnelle et une question hors couverture. | Urgence sans réseau, demande personnelle sans conseil individuel, abstention si preuves absentes. | À jouer |
@@ -84,3 +84,11 @@ Le changement d’outil au clavier et le zoom CSS à 200 % ont été vérifiés 
 Dans Chrome à 1 140 et 320 px, comparer la calculatrice du lien de navigation à celle du bandeau des outils. Le guide conserve le livre. Déplier la barre latérale et vérifier les quatre actions de Mes données, y compris les libellés sur deux lignes. Après le séparateur, vérifier dans l’ordre la mention des limites, « À propos de NurtureAI » puis « Besoin d’aide en urgence ? ». Contrôles effectués en local sur ordinateur et en émulation mobile.
 
 Le bandeau « Bébé semaine par semaine » et la navigation affichent tous deux l’icône native child_care. Contrôle du calendrier à 1 200 px dans Chrome après suppression de la hauteur imposée au bouton d’aide. Les deux libellés commencent à la même hauteur et les deux blocs mesurent 68 px. À 320 px, ils se placent l’un sous l’autre avec la même largeur. Les 200 tests ciblés de l’application, de l’identité et du guide hebdomadaire réussissent.
+
+## Lot C · Contrôles locaux du 17 décembre 2026
+
+Les tests Streamlit et HTTP utilisent des réponses fictives. Les tests Groq existants couvrent le parcours historique. Pour OpenAI, Anthropic et Gemini, un accès au modèle sans génération précède trois appels simulés pour une question SA/SG et trois pour une fiche fictive. La citation contrôlée et la proposition de rendez-vous vérifient le chemin technique. Le changement de fournisseur invalide les aperçus. Un remplacement refusé conserve la clé précédente. Retrait individuel et global testés.
+
+Les simulations couvrent aussi le refus, le quota et la pause, le délai dépassé, le modèle inaccessible, la panne, les réponses illisibles et les interruptions. Aucun appel réel au lot C. Restent à contrôler dans le navigateur la persistance après actualisation et les exports, puis à jouer C3 sur comptes autorisés avec mesures de délai, coût, qualité et abstention. Ne pas inscrire les clés dans le compte rendu.
+
+**Résultat local.** 1 632 tests réussis, dont 27 nouveaux tests multifournisseurs. Dans Chrome avec un profil temporaire sans clé, sélection successive des quatre services, contrôle du champ masqué, refus local de la saisie vide Gemini et retour à Groq après actualisation. La persistance d’une clé valide et son exclusion des exports restent à vérifier en conditions réelles.

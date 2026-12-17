@@ -8,7 +8,7 @@ from datetime import (
 )
 from nurtureai.interface.identite import ICONE_SEMAINES, ICONE_OUTILS, configurer_identite, styles_ecrans
 from nurtureai.interface.guide import afficher_guide
-from nurtureai.interface.cle_groq import afficher_reglage_groq, synchroniser_cle_groq
+from nurtureai.interface.cle_fournisseur import afficher_fournisseurs, synchroniser_cle_groq
 from nurtureai.interface.etat_session import (
     initialiser_session,
     annuler_confirmation_import,
@@ -81,7 +81,7 @@ def afficher_a_propos() -> None:
         )
         st.markdown(
             "**Confidentialité.** Le profil est sauvegardé dans ce navigateur lorsque l’enregistrement réussit. En cas d’utilisation de l’IA, "
-            "l’aperçu présente les données qui peuvent être transmises à Groq après autorisation. Dans le menu latéral, « Mes données » "
+            "l’aperçu présente les données qui peuvent être transmises au fournisseur choisi après autorisation. Dans le menu latéral, « Mes données » "
             "permet d’exporter le profil ou de l’effacer."
         )
         st.markdown(
@@ -216,7 +216,7 @@ with st.sidebar:
 
 page.run()
 
-afficher_reglage_groq()
+afficher_fournisseurs()
 
 afficher_guide()
 

@@ -31,6 +31,8 @@ def enregistrer(modele, entetes, *, limite=False):
     for unite in ("requests", "tokens"):
         for champ in ("limit", "remaining"):
             valeur = entetes.get(f"x-ratelimit-{champ}-{unite}", "")
+            if not valeur:
+                valeur = entetes.get(f"anthropic-ratelimit-{unite}-{champ}", "")
             if isinstance(valeur, str) and valeur.isdecimal() and len(valeur) <= 15:
                 releve[f"{champ}_{unite}"] = int(valeur)
     if limite:
