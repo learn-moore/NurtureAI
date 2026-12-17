@@ -109,7 +109,7 @@ def test_identite_limitee_a_apercu_et_focus_32_sa():
     from nurtureai.interface.evolution_semaines import IDENTITE
 
     for nom in ("sources", "suivi", "motif-bandeau", "nurtureai-horizontal-fond-sombre"):
-        svg = ElementTree.parse(IDENTITE / f"{nom}.svg").getroot()
+        svg = ElementTree.parse(IDENTITE[nom]).getroot()
         assert svg.attrib["viewBox"]
         assert not svg.findall(".//{*}script")
     app = AppTest.from_file("../nurtureai/interface/evolution_semaines.py").run()

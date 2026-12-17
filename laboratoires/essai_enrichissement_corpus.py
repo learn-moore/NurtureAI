@@ -155,9 +155,17 @@ def cas_lot_b():
             yield "Ajouts" if attendu else "Sans preuve", f"{cible}-{i}", question, attendu
 
 
-def mesurer_lot_b(avant, apres):
+def cas_lot_e():
+    yield from cas_lot_b()
+    for cible, questions in lire("essais/recette_lot_e.json").items():
+        for i, question in enumerate(questions, 1):
+            attendu = [] if cible == "sans_preuve" else [cible]
+            yield "Ameli" if attendu else "Sans preuve", f"E-{cible}-{i}", question, attendu
+
+
+def mesurer_lot_b(avant, apres, cas=cas_lot_b):
     """Mesurer la présence des preuves dans le contexte réellement sérialisable."""
-    for groupe, ident, question, cibles in cas_lot_b():
+    for groupe, ident, question, cibles in cas():
         rangs = []
         for base in (avant, apres):
             contexte = construire_contexte(rechercher_classement_filtre(question, base))
@@ -168,12 +176,13 @@ def mesurer_lot_b(avant, apres):
 
 
 def afficher_lot_b(options, avant):
-    apres = charger_corpus(DONNEES / "application/corpus_medical.json")
-    lignes = [r for r in mesurer_lot_b(avant, apres) if not options.cas or options.cas == r["id"]]
+    lot_e = options.lot == ["E"]
+    apres = charger_corpus(DONNEES / ("application/corpus_medical.json" if lot_e else "essais/corpus_avant_lot_e.json"))
+    lignes = [r for r in mesurer_lot_b(avant, apres, cas_lot_e if lot_e else cas_lot_b) if not options.cas or options.cas == r["id"]]
     if not lignes:
-        raise SystemExit("Cas inconnu dans le lot B")
-    print(f"Lot B · Contexte documentaire · {len(avant)} puis {len(apres)} passages")
-    for groupe in ("Historique", "Ajouts", "Sans preuve"):
+        raise SystemExit(f"Cas inconnu dans le lot {options.lot[0]}")
+    print(f"Lot {options.lot[0]} · Contexte documentaire · {len(avant)} puis {len(apres)} passages")
+    for groupe in ("Historique", "Ajouts", "Ameli", "Sans preuve"):
         cas = [r for r in lignes if r["groupe"] == groupe]
         if not cas:
             continue
@@ -206,12 +215,16 @@ def afficher_lot_b(options, avant):
 def main(argv=None):
     lots = lire("essais/cas_enrichissement_corpus.json")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lot", choices=[*lots, 'B'], action="append", help="B pour la recette consolidée, simulations historiques par défaut")
+    parser.add_argument("--lot", choices=[*lots, 'B', 'E'], action="append", help="B ou E pour les recettes consolidées, simulations historiques par défaut")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--details", action="store_true", help="Afficher tous les classements par question")
     mode.add_argument("--cas", help="Examiner une seule question par son identifiant")
     options = parser.parse_args(argv)
     historique = charger_corpus(DONNEES / "essais/corpus_avant_lot_b.json")
+    if options.lot and "E" in options.lot:
+        if len(options.lot) != 1:
+            parser.error("Exécuter le lot E séparément.")
+        return afficher_lot_b(options, charger_corpus(DONNEES / "essais/corpus_avant_lot_e.json"))
     if options.lot and "B" in options.lot:
         if len(options.lot) != 1:
             parser.error("Exécuter le lot B séparément des simulations.")

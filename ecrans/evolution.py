@@ -2,6 +2,7 @@
 from datetime import date
 
 import streamlit as st
+from nurtureai.interface.identite import titre_page
 
 from ecrans import grossesse_active_du_profil
 from nurtureai.interface.evolution_semaines import afficher_evolution
@@ -14,7 +15,7 @@ if actif is None:
     st.switch_page("ecrans/accueil.py")
     st.stop()
 
-st.title("Bébé semaine par semaine")
+titre_page("Bébé semaine par semaine", "semaines", niveau="title")
 jours = None
 if isinstance(actif.details, PregnancyJourney):
     try:

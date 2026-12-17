@@ -33,7 +33,7 @@ def test_delai_absent_ou_invalide(valeur):
 
 def page():
     from nurtureai.interface.assistant import afficher_assistant
-    from nurtureai.interface.cle_groq import afficher_reglage_groq
+    from nurtureai.interface.cle_fournisseur import afficher_reglage_groq
 
     afficher_assistant()
     afficher_reglage_groq()
@@ -66,13 +66,13 @@ def test_quota_assistant_avec_client_groq_reel_et_transport_simule(monkeypatch):
     app.chat_input[0].set_value("Quelle différence entre SA et SG ?").run()
 
     def envoyer():
-        next(b for b in app.button if b.label == "Autoriser et envoyer à Groq").click().run()
+        next(b for b in app.button if b.label == "Autoriser et envoyer à Groq (GroqCloud)").click().run()
         assert not app.exception
 
     envoyer()
     assert len(appels) == 1
     assert any("14 min 24 s" in w.value for w in app.warning)
-    assert any("0 sur 100" in m.value for m in app.sidebar.markdown)
+    assert any("| 100 | 100 | 0 |" in m.value for m in app.sidebar.markdown)
     assert "confidentiel" not in str(app.session_state["groq_quotas"])
     envoyer()
     assert len(appels) == 1
@@ -81,7 +81,7 @@ def test_quota_assistant_avec_client_groq_reel_et_transport_simule(monkeypatch):
     assert len(appels) == 1
     envoyer()
     assert len(appels) == 2
-    assert any("450 sur 500" in m.value for m in app.sidebar.markdown)
+    assert any("| 500 | 50 | 450 |" in m.value for m in app.sidebar.markdown)
     assert not any("Limite Groq" in w.value for w in app.warning)
 
 
@@ -95,9 +95,9 @@ def test_aucun_client_pendant_pause(monkeypatch):
 
 
 def test_retrait_et_changement_de_cle_effacent_le_releve(monkeypatch):
-    from nurtureai.interface import cle_groq
+    from nurtureai.interface import cle_fournisseur
 
-    monkeypatch.setattr(cle_groq, "verifier_cle_groq", lambda cle: None)
+    monkeypatch.setattr(cle_fournisseur, "verifier_cle_groq", lambda cle: None)
     app = AppTest.from_function(page)
     app.session_state["groq_quotas"] = {"m": {"date": 1, "remaining_tokens": 8}}
     app.run()
@@ -127,7 +127,7 @@ def test_double_clic_sur_un_apercu_deja_traite(monkeypatch):
     for _ in range(2):
         app.chat_input[0].set_value("Quelle différence entre SA et SG ?").run()
         for clic in range(2):
-            next(b for b in app.button if b.label == "Autoriser et envoyer à Groq").click().run()
+            next(b for b in app.button if b.label == "Autoriser et envoyer à Groq (GroqCloud)").click().run()
             assert not app.exception
     assert len(set(appels)) == len(appels) == 2
 

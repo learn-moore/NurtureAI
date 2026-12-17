@@ -64,8 +64,8 @@
 <g id="node4" class="node">
 <title>accord</title>
 <path fill="#e9f3fe" stroke="#a1bcd6" d="M488.17,-544.68C488.17,-544.68 291.25,-544.68 291.25,-544.68 285.25,-544.68 279.25,-538.68 279.25,-532.68 279.25,-532.68 279.25,-501.15 279.25,-501.15 279.25,-495.15 285.25,-489.15 291.25,-489.15 291.25,-489.15 488.17,-489.15 488.17,-489.15 494.17,-489.15 500.17,-495.15 500.17,-501.15 500.17,-501.15 500.17,-532.68 500.17,-532.68 500.17,-538.68 494.17,-544.68 488.17,-544.68"/>
-<text xml:space="preserve" text-anchor="middle" x="389.71" y="-524.64" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">04 &#160;&#160;Aperçu et accord explicite</text>
-<text xml:space="preserve" text-anchor="middle" x="389.71" y="-511.89" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Question, extraits et modèles vérifiés</text>
+<text xml:space="preserve" text-anchor="middle" x="389.71" y="-524.64" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">04 &#160;&#160;Mode local ou direct</text>
+<text xml:space="preserve" text-anchor="middle" x="389.71" y="-511.89" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Accord si extrait privé</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-499.14" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Clé disponible et quota vérifié</text>
 </g>
 <!-- rag&#45;&gt;accord -->
@@ -91,7 +91,7 @@
 <g id="node5" class="node">
 <title>classer</title>
 <path fill="#ccefe7" stroke="#4fad98" d="M476.92,-449.9C476.92,-449.9 302.5,-449.9 302.5,-449.9 296.5,-449.9 290.5,-443.9 290.5,-437.9 290.5,-437.9 290.5,-406.37 290.5,-406.37 290.5,-400.37 296.5,-394.37 302.5,-394.37 302.5,-394.37 476.92,-394.37 476.92,-394.37 482.92,-394.37 488.92,-400.37 488.92,-406.37 488.92,-406.37 488.92,-437.9 488.92,-437.9 488.92,-443.9 482.92,-449.9 476.92,-449.9"/>
-<text xml:space="preserve" text-anchor="middle" x="389.71" y="-429.86" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">05 &#160;&#160;Groq &#160;&#160;/ &#160;&#160;Classer la question</text>
+<text xml:space="preserve" text-anchor="middle" x="389.71" y="-429.86" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">05 &#160;&#160;IA &#160;&#160;/ &#160;&#160;Classer la question</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-417.11" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Question seule avec consignes</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-404.36" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Validation locale de l’intention</text>
 </g>
@@ -120,7 +120,7 @@
 <g id="node6" class="node">
 <title>generer</title>
 <path fill="#ccefe7" stroke="#4fad98" d="M499.42,-355.12C499.42,-355.12 280,-355.12 280,-355.12 274,-355.12 268,-349.12 268,-343.12 268,-343.12 268,-311.59 268,-311.59 268,-305.59 274,-299.59 280,-299.59 280,-299.59 499.42,-299.59 499.42,-299.59 505.42,-299.59 511.42,-305.59 511.42,-311.59 511.42,-311.59 511.42,-343.12 511.42,-343.12 511.42,-349.12 505.42,-355.12 499.42,-355.12"/>
-<text xml:space="preserve" text-anchor="middle" x="389.71" y="-335.08" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">06 &#160;&#160;Groq &#160;&#160;/ &#160;&#160;Générer</text>
+<text xml:space="preserve" text-anchor="middle" x="389.71" y="-335.08" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">06 &#160;&#160;IA &#160;&#160;/ &#160;&#160;Générer</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-322.33" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Question et extraits autorisés</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-309.58" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Faits, identifiants de phrases et manques</text>
 </g>
@@ -163,7 +163,7 @@
 <g id="node8" class="node">
 <title>audit</title>
 <path fill="#ccefe7" stroke="#4fad98" d="M512.55,-175.81C512.55,-175.81 266.88,-175.81 266.88,-175.81 260.88,-175.81 254.88,-169.81 254.88,-163.81 254.88,-163.81 254.88,-106.78 254.88,-106.78 254.88,-100.78 260.88,-94.78 266.88,-94.78 266.88,-94.78 512.55,-94.78 512.55,-94.78 518.55,-94.78 524.55,-100.78 524.55,-106.78 524.55,-106.78 524.55,-163.81 524.55,-163.81 524.55,-169.81 518.55,-175.81 512.55,-175.81"/>
-<text xml:space="preserve" text-anchor="middle" x="389.71" y="-155.77" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">08 &#160;&#160;Groq &#160;&#160;/ &#160;&#160;Audit groupé</text>
+<text xml:space="preserve" text-anchor="middle" x="389.71" y="-155.77" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">08 &#160;&#160;IA &#160;&#160;/ &#160;&#160;Audit groupé</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-143.02" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Question, affirmations et preuves</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-130.27" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Fidélité et couverture des demandes</text>
 <text xml:space="preserve" text-anchor="middle" x="389.71" y="-117.52" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#112f48">Une reprise si verdict mal formé ou incohérent</text>

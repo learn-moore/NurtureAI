@@ -1,10 +1,18 @@
 # Assistant documentaire de NurtureAI
 
-![Flux de la question à la réponse avec les arrêts locaux, les appels Groq et l’audit groupé](assistant.svg)
+![Flux de la question à la réponse avec les arrêts locaux, les appels distants et l’audit groupé](assistant.svg)
 
-Le bleu désigne le traitement par l’application Streamlit. Le vert indique les appels à Groq autorisés. Les cadres roses montrent les sorties de sécurité. [Agrandir le schéma](assistant.svg) · [Source Graphviz](assistant.dot) · [Guide utilisateur](GUIDE_UTILISATEUR.md)
+Le bleu désigne le traitement par l’application Streamlit. Le vert indique les appels autorisés au fournisseur choisi. Les cadres roses montrent les sorties de sécurité. [Agrandir le schéma](assistant.svg) · [Source Graphviz](assistant.dot) · [Guide utilisateur](GUIDE_UTILISATEUR.md)
 
 [Voir le flux technique vertical dans le README](../README.md#architecture-technique-du-rag)
+
+## Évolutions V2.2
+
+Le [chat](../nurtureai/interface/assistant.py) contrôle les urgences avant de résoudre une [relance locale](../nurtureai/assistant/conversation.py). Le dernier échange public vérifié peut fournir un thème prédéfini. Une référence ambiguë demande une précision. La recherche combine le corpus de 47 passages et les extraits privés activés. Les règles de sélection sont décrites dans le [registre Ameli](AMELI_V2_2.md).
+
+Le mode local exige une confirmation par aperçu. Le mode direct autorise le traitement de la nouvelle saisie, sauf si la recherche propose des extraits privés. Les exclure prépare un aperçu public à confirmer. Un changement de fournisseur efface le fil et désactive l’envoi direct.
+
+Les [réglages](../nurtureai/interface/cle_fournisseur.py) associent chaque clé au service choisi. Les [adaptateurs](../nurtureai/assistant/fournisseurs.py) desservent Groq, OpenAI, Anthropic et Gemini. La classification utilise le modèle principal, la génération et l’audit utilisent le modèle sélectionné. Les étapes de contrôle et les limites du nombre d’appels restent communes. [Comparaison et limites de la recette](RECETTE_V2_2.md).
 
 ## Fonctionnement sur la branche V2.1
 
@@ -18,7 +26,7 @@ Le bleu désigne le traitement par l’application Streamlit. Le vert indique le
 
 ## Clé utilisée pour les envois
 
-L’assistant et la préparation IA des rendez-vous utilisent le [même réglage](../nurtureai/interface/cle_groq.py). Une clé personnelle active est prioritaire. Sans elle, les envois restent bloqués par défaut, même si le serveur contient déjà `GROQ_API_KEY`. Seul le booléen TOML `GROQ_ALLOW_SERVER_KEY = true` autorise le partage. La démo publique conserve la valeur par défaut. Une clé refusée ne déclenche aucun nouvel essai avec une autre clé.
+L’assistant et la préparation IA des rendez-vous utilisent le [même réglage](../nurtureai/interface/cle_fournisseur.py). Une clé personnelle active est prioritaire. Sans elle, les envois restent bloqués par défaut, même si le serveur contient déjà `GROQ_API_KEY`. Seul le booléen TOML `GROQ_ALLOW_SERVER_KEY = true` autorise le partage. La démo publique conserve la valeur par défaut. Une clé refusée ne déclenche aucun nouvel essai avec une autre clé.
 
 ## Architecture de la recherche et des contrôles
 

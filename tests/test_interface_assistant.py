@@ -29,7 +29,7 @@ def bouton_envoi_assistant(app):
     """Retrouve le bouton qui autorise et déclenche l’envoi à Groq."""
     return next(
         bouton for bouton in app.button
-        if bouton.label == "Autoriser et envoyer à Groq"
+        if bouton.label == "Autoriser et envoyer à Groq (GroqCloud)"
     )
 
 
@@ -1148,7 +1148,7 @@ def test_rendez_vous_groq_transmet_apercus_apres_clic(
     from uuid import uuid4
 
     from nurtureai.assistant import generation_groq
-    from nurtureai.interface.cle_groq import CLE_SESSION
+    from nurtureai.interface.cle_fournisseur import CLE_SESSION
     from nurtureai.modeles import Appointment
 
     appels = []
@@ -1576,8 +1576,8 @@ def test_changer_modele_invalide_le_consentement_et_oriente_la_generation(
     assert bouton_envoi_assistant(app).key != ancien_bouton
     assert appels == []
     libelles = [element.value for element in app.caption]
-    assert "Classification · openai/gpt-oss-20b via Groq." in libelles
-    assert f"Génération documentaire · {modele} via Groq." in libelles
+    assert "Classification · openai/gpt-oss-20b via Groq (GroqCloud)." in libelles
+    assert f"Génération documentaire · {modele} via Groq (GroqCloud)." in libelles
 
     assert appels == []
 
@@ -1802,7 +1802,7 @@ def test_chat_utilise_orientation_mixte_et_consignes_souples(monkeypatch, questi
 def page_assistant_avec_reglage_groq():
     """Monte l’assistant avec le réglage de session du menu latéral."""
     from nurtureai.interface.assistant import afficher_assistant
-    from nurtureai.interface.cle_groq import afficher_reglage_groq
+    from nurtureai.interface.cle_fournisseur import afficher_reglage_groq
 
     afficher_assistant()
     afficher_reglage_groq()
@@ -1813,12 +1813,12 @@ def test_cle_personnelle_masquee_prime_sur_la_configuration_et_peut_etre_retiree
     """Utilise la clé personnelle après consentement et revient au secret après retrait."""
     from nurtureai.assistant import assistant_groq
     from nurtureai.assistant.generation_groq import CleGroqRefusee
-    from nurtureai.interface.cle_groq import CLE_SESSION, MESSAGE_CLE_REFUSEE
-    from nurtureai.interface import cle_groq
+    from nurtureai.interface.cle_fournisseur import CLE_SESSION, MESSAGE_CLE_REFUSEE
+    from nurtureai.interface import cle_fournisseur
 
     appels = []
     verifications = []
-    monkeypatch.setattr(cle_groq, "verifier_cle_groq", verifications.append)
+    monkeypatch.setattr(cle_fournisseur, "verifier_cle_groq", verifications.append)
 
     def faux_appel(messages, *, cle_api, modele):
         """Simule une authentification acceptée ou refusée."""
@@ -1888,7 +1888,7 @@ def test_saisie_rejetee_preserve_la_cle_deja_verifiee(monkeypatch, erreur):
     """Affiche le refus ou la panne à la saisie et conserve la clé précédente."""
     from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
     from nurtureai.assistant.generation_groq import CleGroqRefusee
-    from nurtureai.interface import cle_groq
+    from nurtureai.interface import cle_fournisseur
 
     type_erreur = CleGroqRefusee if erreur == "refusee" else GenerationIndisponible
 
@@ -1897,15 +1897,15 @@ def test_saisie_rejetee_preserve_la_cle_deja_verifiee(monkeypatch, erreur):
         assert cle == "nouvelle-cle-fictive"
         raise type_erreur("Détail du fournisseur à ne pas afficher")
 
-    monkeypatch.setattr(cle_groq, "verifier_cle_groq", verifier)
+    monkeypatch.setattr(cle_fournisseur, "verifier_cle_groq", verifier)
     app = AppTest.from_function(page_assistant_avec_reglage_groq)
-    app.session_state[cle_groq.CLE_SESSION] = "ancienne-cle-verifiee"
+    app.session_state[cle_fournisseur.CLE_SESSION] = "ancienne-cle-verifiee"
     app.run()
     app.sidebar.text_input(key="groq_saisie_cle").set_value("nouvelle-cle-fictive")
     app.sidebar.button(key="groq_utiliser_cle").click().run()
 
     assert not app.exception
-    assert app.session_state[cle_groq.CLE_SESSION] == "ancienne-cle-verifiee"
+    assert app.session_state[cle_fournisseur.CLE_SESSION] == "ancienne-cle-verifiee"
     assert app.sidebar.text_input(key="groq_saisie_cle").value == ""
     message, = app.sidebar.error
     assert ("refusé" if erreur == "refusee" else "temporairement indisponible") in message.value
@@ -1957,10 +1957,10 @@ def test_orientation_hygiene_alimentaire(monkeypatch, question, intention):
 @pytest.mark.parametrize("partage", [None, False, "true", 1])
 def test_secret_serveur_inactif_sans_accord_explicite(monkeypatch, partage):
     from nurtureai.assistant import assistant_groq
-    from nurtureai.interface import cle_groq
+    from nurtureai.interface import cle_fournisseur
 
     appels = []
-    monkeypatch.setattr(cle_groq, "verifier_cle_groq", lambda cle: None)
+    monkeypatch.setattr(cle_fournisseur, "verifier_cle_groq", lambda cle: None)
 
     def appel(messages, *, cle_api, modele):
         appels.append(cle_api)

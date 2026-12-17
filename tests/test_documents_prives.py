@@ -85,7 +85,7 @@ def test_lot_mixte_isolation_accord_citation_retrait(monkeypatch):
     app.chat_input[0].set_value(QUESTION).run()
     assert not appels and not app.exception
     assert "confidentiel.md" in str([t.value for t in app.text])
-    cliquer(app, "Autoriser et envoyer à Groq")
+    cliquer(app, "Autoriser et envoyer à Groq (GroqCloud)")
     assert len(appels) == 3
     assert all(t not in str(appels) for t in ("confidentiel.md", "Atelier fictif", "Lilas"))
     assert app.session_state["assistant_resultat"]["sources"][0]["id"].startswith("prive_")
@@ -176,3 +176,23 @@ def test_lecteur_limite_threads_et_protege_diagnostic(monkeypatch, caplog):
     assert "code=-9" in caplog.text
     for secret in ("identite", "confidentiel", TEXTE, "cle-fictive"):
         assert secret not in caplog.text
+
+
+def test_direct_exclusion(monkeypatch):
+    appels = []
+    def simuler(messages, **options):
+        appels.append(messages)
+        return "PERSONAL_MEDICAL_SITUATION"
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", simuler)
+    app = ouvrir()
+    app.file_uploader[0].set_value([FICHIER]).run()
+    app.checkbox[0].check()
+    app.text_input[0].set_value("Atelier fictif")
+    cliquer(app, "Valider la sélection")
+    app.toggle(key="assistant_direct").set_value(True).run()
+    app.chat_input[0].set_value(QUESTION).run()
+    assert not appels
+    cliquer(app, "Exclure ces extraits")
+    assert not appels and TEXTE not in str(app.session_state["assistant_apercu"]["messages"])
+    cliquer(app, "Autoriser et envoyer à Groq (GroqCloud)")
+    assert len(appels) == 1 and TEXTE not in str(appels)

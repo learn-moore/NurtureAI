@@ -1,3 +1,4 @@
+from nurtureai.suivi.lh import CycleLH, JournalLH, ObservationLH
 import json
 from dataclasses import asdict
 from datetime import date, datetime, timezone
@@ -13,12 +14,18 @@ def convertir_date(valeur):
     raise TypeError(f"Type non pris en charge pour l'export : {type(valeur).__name__}")
 
 def exporter_profil(profil: UserProfile) -> str:
-    """Sérialise le profil en JSON au schéma 4 avec un horodatage d’export en UTC."""
+    """Sérialise le profil en JSON au schéma 5 si un journal LH existe, sinon 4."""
     donnees = {
         "schema_version": 4,
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "profil": asdict(profil),
     }
+
+    if any(j.journal_lh != JournalLH() for j in profil.journeys):
+        donnees["schema_version"] = 5
+    else:
+        for parcours in donnees["profil"]["journeys"]:
+            del parcours["journal_lh"]
 
     for fiche in donnees["profil"]["appointments"]:
         if fiche["copied_from_id"] is None:
@@ -91,7 +98,7 @@ def lire_export(texte: str) -> dict:
 
     version = donnees.get("schema_version")
 
-    if type(version) is not int or version not in (1, 2, 3, 4):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5):
         raise ValueError("Version d’export non prise en charge.")
 
     if not isinstance(donnees.get("profil"), dict):
@@ -240,6 +247,20 @@ def lire_identifiant(valeur: object, nom_champ: str) -> str:
     return valeur
 
 
+def lire_journal_lh(objet):
+    if not isinstance(objet, dict) or set(objet) != {"cycles", "tests"}:
+        raise ValueError("Journal LH invalide.")
+    for nom, champs in (("cycles", {"debut", "id"}), ("tests", {"id", "jour", "resultat", "heure", "cycle_id"})):
+        if not isinstance(objet[nom], list) or any(
+            not isinstance(item, dict) or set(item) != champs for item in objet[nom]
+        ):
+            raise ValueError("Structure du journal LH invalide.")
+    return JournalLH(
+        cycles=tuple(CycleLH(lire_date(c["debut"], "debut"), c["id"]) for c in objet["cycles"]),
+        tests=tuple(ObservationLH(**{**t, "jour": lire_date(t["jour"], "jour")}) for t in objet["tests"]),
+    )
+
+
 def lire_parcours(donnees: object, *, version: int = 4) -> Journey:
     """Reconstruit un parcours en interprétant les champs de filiation selon le schéma de l’export."""
     if not isinstance(donnees, dict):
@@ -253,6 +274,9 @@ def lire_parcours(donnees: object, *, version: int = 4) -> Journey:
         "end_date",
         "details",
     }
+
+    if version >= 5:
+        champs_attendus.add("journal_lh")
 
     # Le schéma 4 ajoute la filiation. Les versions antérieures laissent ces champs absents.
     if version >= 4:
@@ -290,6 +314,7 @@ def lire_parcours(donnees: object, *, version: int = 4) -> Journey:
             obligatoire=False,
         ),
         details=details,
+        journal_lh=lire_journal_lh(donnees["journal_lh"]) if version >= 5 else JournalLH(),
         resumed_from_id=origine,
         resume_note=donnees.get("resume_note"),
     )

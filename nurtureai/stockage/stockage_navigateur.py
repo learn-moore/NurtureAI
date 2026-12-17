@@ -57,7 +57,7 @@ _composant_stockage = st.components.v2.component( # type: ignore
                 return true;
             }
 
-            async function modifierSousVerrou(action) {
+            async function modifierSousVerrou(action, ecriture = false) {
                 if (!navigator.locks?.request) {
                     const erreur = (
                         "La protection entre onglets est indisponible. Aucune modification du stockage n’a été effectuée. Vous pouvez exporter votre profil en JSON."
@@ -67,26 +67,39 @@ _composant_stockage = st.components.v2.component( # type: ignore
                     return;
                 }
 
-                await navigator.locks.request(
-                    "nurtureai:verrou:" + cle,
-                    { ifAvailable: true },
-                    (verrou) => {
-                        if (!verrou) {
-                            const erreur = (
-                                "Une autre opération utilise la sauvegarde. Réessayez dans un instant."
-                            );
-                            message.textContent = erreur;
-                            setStateValue("erreur_operation", erreur);
-                            return;
+                // Plusieurs rendus Streamlit peuvent demander la même écriture.
+                // Attendre le verrou, puis vérifier la version sous ce verrou.
+                await navigator.locks.request("nurtureai:verrou:" + cle, () => {
+                    if (ecriture && data.lecture_reussie) {
+                        const actuel = localStorage.getItem(cle);
+                        if (actuel && actuel !== texteReference) {
+                            // Le champ exported_at change à chaque rendu Python.
+                            // Une copie déjà identique n'a pas à être réécrite.
+                            let copie;
+                            try {
+                                copie = JSON.parse(actuel);
+                            } catch {
+                                // Une copie illisible reste un conflit de version.
+                            }
+                            const cible = JSON.parse(data.json_exemple);
+                            if (copie?.schema_version === cible.schema_version &&
+                                JSON.stringify(copie.profil) === JSON.stringify(cible.profil)) {
+                                confirmer(actuel);
+                                return;
+                            }
                         }
-
-                        if (!verifierVersionLocale()) {
-                            return;
-                        }
-
+                    }
+                    if (verifierVersionLocale()) {
                         action();
                     }
-                );
+                });
+            }
+
+            function confirmer(texte) {
+                texteReference = texte;
+                setStateValue("texte", texte);
+                setStateValue("erreur_operation", null);
+                message.textContent = "Profil enregistré dans ce navigateur.";
             }
 
             confirmation.checked = false;
@@ -112,12 +125,11 @@ _composant_stockage = st.components.v2.component( # type: ignore
                         const texte = data.json_exemple;
 
                         localStorage.setItem(cle, texte);
-                        texteReference = texte;
-
-                        setStateValue("texte", texte);
-                        setStateValue("erreur_operation", null);
-                        message.textContent = "Profil enregistré dans ce navigateur.";
-                    });
+                        if (localStorage.getItem(cle) !== texte) {
+                            throw new Error("Échec de la relecture du profil.");
+                        }
+                        confirmer(texte);
+                    }, true);
                 } catch (erreur) {
                     message.textContent = "Enregistrement du profil impossible.";
                     setStateValue(

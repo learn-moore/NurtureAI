@@ -48,13 +48,13 @@ def afficher_document(cle, doc):
             st.caption("Cochez les extraits relus dont vous connaissez la provenance et le droit "
                        "d’utilisation. Décochez ceux à retirer de la recherche, puis enregistrez.")
             if st.form_submit_button("Valider la sélection", icon=":material/check:"):
-                if any(choix) and not origine.strip():
+                if any(choix) and not origine.strip(): # type: ignore
                     st.error("Indiquez la provenance avant de valider les extraits.")
                 else:
-                    if origine.strip() == doc["origine"] and choix == [e["actif"] for e in extraits]:
+                    if origine.strip() == doc["origine"] and choix == [e["actif"] for e in extraits]: # type: ignore
                         st.info("Aucune modification de la sélection.")
                     else:
-                        doc["origine"] = origine.strip()
+                        doc["origine"] = origine.strip() # type: ignore
                         for extrait, actif in zip(extraits, choix, strict=True):
                             extrait["actif"] = actif
                         actualiser_recherche()
@@ -72,7 +72,7 @@ def afficher_bibliotheque():
     with st.expander("Mes documents", icon=":material/folder_open:", key="assistant_dossier"):
         st.caption(f"Documents en session · {len(docs)}/8     Extraits actifs · {len(actifs)}")
         st.caption("Bibliothèque privée de cette session, exclue des sauvegardes. Une actualisation "
-                   "du navigateur peut la vider. Le serveur Streamlit extrait le texte sans appel à Groq. "
+                   "du navigateur peut la vider. Le serveur Streamlit extrait le texte sans appel au fournisseur IA. "
                    "Utilisez des documents généraux sans données personnelles ou médicales individuelles.")
         st.caption("PDF texte, Word DOCX, PowerPoint PPTX, Excel XLSX ou XLS et Markdown UTF-8. "
                    "8 documents, 5 Mo chacun. La sélection par mots-clés ne garantit ni la fiabilité "

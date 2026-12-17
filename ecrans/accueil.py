@@ -3,6 +3,8 @@ from datetime import date
 import streamlit as st
 
 from ecrans import LIBELLES_PARCOURS
+from nurtureai.interface.calendrier import date_paris
+from nurtureai.interface.identite import ICONE_SEMAINES, style_accueil, titre_carte
 from nurtureai.interface.etat_session import demarrer_nouveau_parcours
 from nurtureai.modeles import ConceptionJourney, Journey, PregnancyJourney
 from nurtureai.rendez_vous.fiches_rendez_vous import LIBELLES_TYPES as types_rdv
@@ -19,6 +21,9 @@ def afficher_resume_parcours(parcours: Journey, aujourd_hui: date) -> None:
         if details.last_period_date is None:
             st.write("Renseignez le début de vos dernières règles depuis Mon suivi.")
         else:
+            jour = (aujourd_hui - details.last_period_date).days + 1
+            if jour > 0:
+                st.html(f'<div class="na-repere">Jour {jour} du cycle</div>')
             st.write(f"Dernières règles enregistrées le {details.last_period_date:%d/%m/%Y}.")
         st.caption(f"Durée moyenne du cycle renseignée : {details.average_cycle_length} jours.")
     elif isinstance(details, PregnancyJourney):
@@ -40,10 +45,10 @@ def afficher_resume_parcours(parcours: Journey, aujourd_hui: date) -> None:
             else:
                 if fiche is not None:
                     st.page_link("ecrans/evolution.py", label=f"{fiche['week_sa']} SA · {fiche['title']}",
-                                 icon=":material/child_care:")
+                                 icon=ICONE_SEMAINES)
 
 
-st.header("Accueil")
+style_accueil()
 
 profil = st.session_state["profil"]
 parcours_actif = next(
@@ -52,26 +57,30 @@ parcours_actif = next(
 )
 
 if parcours_actif is None:
-    st.subheader("Bienvenue")
-    st.write("Choisissez le parcours qui vous accompagne aujourd’hui.")
+    with st.container(key="bienvenue"):
+        st.header("Accueil", anchor=False)
+        st.subheader("Bienvenue", anchor=False)
+        st.write("Que souhaitez-vous suivre aujourd’hui ?")
 
     conception, grossesse = st.columns(2)
-    with conception, st.container(border=True):
-        st.write("Retrouvez vos repères de cycle et préparez vos rendez-vous.")
+    with conception, st.container(key="choix_conception"):
+        titre_carte("suivi", "Conception")
+        st.write("Suivez votre cycle, notez vos tests LH et retrouvez vos repères.")
         if st.button(
             "Démarrer le suivi conception",
             key="accueil_demarrer_conception",
-            icon=":material/calendar_month:",
+            width="stretch", type="primary",
         ):
             demarrer_nouveau_parcours("conception")
             st.switch_page("ecrans/mon_suivi.py")
 
-    with grossesse, st.container(border=True):
-        st.write("Consultez les étapes de la grossesse et préparez vos rendez-vous.")
+    with grossesse, st.container(key="choix_grossesse"):
+        titre_carte("calendrier", "Grossesse")
+        st.write("Explorez les semaines de grossesse et préparez vos rendez-vous.")
         if st.button(
             "Démarrer le suivi grossesse",
             key="accueil_demarrer_pregnancy",
-            icon=":material/timeline:",
+            width="stretch", type="primary",
         ):
             demarrer_nouveau_parcours("pregnancy")
             st.switch_page("ecrans/mon_suivi.py")
@@ -84,10 +93,10 @@ if parcours_actif is None:
         )
 
 else:
-    aujourd_hui = date.today()
-    with st.container(border=True):
-        st.caption("Mon parcours actif")
-        st.subheader(LIBELLES_PARCOURS[parcours_actif.type])
+    aujourd_hui = date_paris()
+    with st.container(key="parcours"):
+        st.header("Accueil", anchor=False)
+        st.subheader(LIBELLES_PARCOURS[parcours_actif.type], anchor=False)
         afficher_resume_parcours(parcours_actif, aujourd_hui)
         if st.button(
             "Reprendre mon suivi",
@@ -108,8 +117,8 @@ else:
         default=None,
     )
     if prochain_rdv is not None:
-        with st.container(border=True):
-            st.subheader("Prochain rendez-vous")
+        with st.container(key="prochain"):
+            titre_carte("rendez-vous", "Prochain rendez-vous")
             st.write(f"{prochain_rdv.date:%d/%m/%Y} · {types_rdv[prochain_rdv.appointment_type]}")
             if st.button(
                 "Ouvrir la fiche du prochain rendez-vous",
@@ -118,3 +127,8 @@ else:
             ):
                 st.session_state["fiche_rdv_demandee"] = prochain_rdv.id
                 st.switch_page("ecrans/mes_rendez_vous.py")
+
+    else:
+        with st.container(key="prochain"):
+            titre_carte("calendrier", "Mon calendrier")
+            st.page_link("ecrans/page_calendrier.py", label="Voir les repères du mois", icon=":material/arrow_forward:")

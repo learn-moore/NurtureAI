@@ -19,9 +19,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-        
+
       - name: Installer les dépendances
         run: python -m pip install -r requirements.txt
+
+      - name: Vérifier les dépendances et les démonstrations locales
+        run: |
+          python -m pip check
+          python -m laboratoires assistant --cas PART-1
+          python -m laboratoires corpus
 
       - name: Exécuter les tests
         run: python -m pytest

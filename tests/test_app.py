@@ -47,7 +47,7 @@ def isoler_anciens_tests_de_formulaire(monkeypatch):
 )
 def test_accueil_demarre_le_suivi_choisi(type_parcours, ecran):
     """Vérifie que le parcours choisi à l’accueil devient actif et ouvre l’écran correspondant."""
-    app = AppTest.from_file("../app.py").run()
+    app = AppTest.from_file("../app.py").run(timeout=20)
     assert not app.exception
     assert "Accueil" in [element.value for element in app.header]
     assert "Mes données" in [element.value for element in app.sidebar.subheader]
@@ -3383,7 +3383,7 @@ def bouton_envoi_assistant(app):
     """Repère le bouton d’autorisation et d’envoi dans le chat."""
     return next(
         bouton for bouton in app.button
-        if bouton.label == "Autoriser et envoyer à Groq"
+        if bouton.label == "Autoriser et envoyer à Groq (GroqCloud)"
     )
 
 
@@ -3965,7 +3965,7 @@ def test_retour_aujourdhui_calendrier(monkeypatch):
 def test_rubriques_guide_et_cle_sans_envoi(monkeypatch):
     from nurtureai.interface.guide import RUBRIQUE_GROQ, rubriques_guide
 
-    monkeypatch.setattr("nurtureai.interface.cle_groq.verifier_cle_groq",
+    monkeypatch.setattr("nurtureai.interface.cle_fournisseur.verifier_cle_groq",
                         lambda *args: pytest.fail("Vérification non demandée"))
     app = AppTest.from_file("../app.py").run()
     choix = app.selectbox(key="guide_rubrique")

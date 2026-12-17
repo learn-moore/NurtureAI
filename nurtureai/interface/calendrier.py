@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 import plotly.graph_objects as go
 import streamlit as st
+from nurtureai.interface.identite import titre_page
 
 from nurtureai.suivi.calendrier import (
     EvenementCalendrier,
@@ -57,6 +58,7 @@ def afficher_grille_graphique(
     *,
     cle: str,
     aujourd_hui: date,
+    tests_lh=None,
 ) -> date | None:
     """Trace le mois et renvoie la date sélectionnée si elle contient des rendez-vous."""
     couleurs = []
@@ -81,11 +83,16 @@ def afficher_grille_graphique(
             if evenement is not None:
                 code_couleur = 1 if evenement.nature == "declared" else 2
                 info.append(evenement.libelle)
+            observations = (tests_lh or {}).get(jour)
+            if observations:
+                info.append("LH · " + " / ".join(observations))
             if nombre:
                 info.append(f"{nombre} rendez-vous")
                 cellules_rdv.append((colonne, ligne, jour, "<br>".join(info)))
             couleurs_semaine.append(code_couleur)
             libelles_semaine.append(f"{jour.day}<br>📅 {nombre}" if nombre else str(jour.day))
+            if observations:
+                libelles_semaine[-1] += f"<br>LH {len(observations)}"
             details_semaine.append("<br>".join(info))
 
         couleurs.append(couleurs_semaine)
@@ -99,10 +106,10 @@ def afficher_grille_graphique(
             z=couleurs,
             zmin=0,
             zmax=2,
-            colorscale=[(0, "#EAF0F7"), (0.5, "#DBC9F3"), (1, "#FFD8BA")],
+            colorscale=[(0, "#F1EFE9"), (0.5, "#B8DBCB"), (1, "#F9CBB8")],
             text=libelles,
             texttemplate="%{text}",
-            textfont=dict(color="#17273B", size=13),
+            textfont=dict(color="#1F3D33", size=13),
             customdata=details,
             hovertemplate="%{customdata}<extra></extra>",
             hoverongaps=False,
@@ -142,18 +149,23 @@ def afficher_grille_graphique(
     figure.update_layout(
         shapes=list(reperes_temporels(grille, aujourd_hui)),
         clickmode="event+select",
-        height=42 + 47 * len(grille),
+        height=42 + (65 if tests_lh else 47) * len(grille),
         margin=dict(t=32, r=4, b=4, l=4),
         plot_bgcolor="rgba(0,0,0,0)",
     )
     st.html(f"""
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:.9rem">
           <span><span aria-hidden="true" style="color:#58687D">━</span> Passé</span>
-          <strong style="border:2px solid #008879;border-radius:6px;padding:2px 6px">
+          <strong style="border:2px solid #00695C;border-radius:6px;padding:2px 6px">
             Aujourd’hui · {aujourd_hui:%d/%m/%Y} (Paris)</strong>
           <span>À venir · sans marque</span>
         </div>""")
-    st.caption("🟣 Repère déclaré · 🟠 Repère estimé · 📅 Rendez-vous saisis")
+    st.html("""
+        <div class="na-legende">
+          <span><i style="background:#B8DBCB"></i>Repère déclaré</span>
+          <span><i style="background:#F9CBB8"></i>Repère estimé</span>
+          <span>📅 Rendez-vous saisis</span>
+        </div>""")
     if cellules_rdv:
         st.caption("Sélectionnez un jour marqué 📅 pour afficher ses fiches.")
     selection = st.plotly_chart(
@@ -178,7 +190,7 @@ def afficher_calendrier(
 
     Une demande issue de l’historique présélectionne l’archive et son mois de fin.
     """
-    st.subheader("Calendrier du parcours")
+    titre_page("Calendrier du parcours", "calendrier")
     archive_demandee = st.session_state.pop("calendrier_archive_demandee", None)
 
     if not profil_calendrier.journeys:
@@ -203,36 +215,38 @@ def afficher_calendrier(
             choix_initial = ids_calendrier.index(archive.id)
             mois_initial = archive.end_date or mois_initial
 
-        id_consulte = st.selectbox(
-            "Parcours à consulter",
-            options=ids_calendrier,
-            index=choix_initial,
-            format_func=lambda identifiant: (
-                f"{libelles_parcours[parcours_calendrier[identifiant].type]} "
-                f"du {parcours_calendrier[identifiant].start_date:%d/%m/%Y} "
-                f"({'En cours' if parcours_calendrier[identifiant].status == 'active' else 'Terminé'})"
-            ),
-            key="calendrier_parcours",
-        )
+        with st.container(key="filtres_calendrier"):
+            parcours_col, mois_col = st.columns([3, 2], vertical_alignment="bottom")
+            id_consulte = parcours_col.selectbox(
+                "Parcours à consulter",
+                options=ids_calendrier,
+                index=choix_initial,
+                format_func=lambda identifiant: (
+                    f"{libelles_parcours[parcours_calendrier[identifiant].type]} "
+                    f"du {parcours_calendrier[identifiant].start_date:%d/%m/%Y} "
+                    f"({'En cours' if parcours_calendrier[identifiant].status == 'active' else 'Terminé'})"
+                ),
+                key="calendrier_parcours",
+            )
 
-        mois_consulte = st.date_input(
-            "Date du mois à consulter",
-            value=mois_initial,
-            min_value=date.min,
-            max_value=date.max,
-            format="DD/MM/YYYY",
-            help="Tous les rendez-vous du mois choisi sont affichés.",
-            key="calendrier_mois",
-        )
+            mois_consulte = mois_col.date_input(
+                "Date du mois à consulter",
+                value=mois_initial,
+                min_value=date.min,
+                max_value=date.max,
+                format="DD/MM/YYYY",
+                help="Tous les rendez-vous du mois choisi sont affichés.",
+                key="calendrier_mois",
+            )
 
-        with st.container(horizontal=True, vertical_alignment="center"):
-            st.button("Mois précédent", key="calendrier_precedent",
-                      disabled=mois_consulte is None or (mois_consulte.year, mois_consulte.month) == (1, 1),
-                      on_click=changer_mois_calendrier, args=(-1,))
-            st.button("Aujourd’hui", key="calendrier_aujourdhui", on_click=revenir_aujourdhui)
-            st.button("Mois suivant", key="calendrier_suivant",
-                      disabled=mois_consulte is None or (mois_consulte.year, mois_consulte.month) == (9999, 12),
-                      on_click=changer_mois_calendrier, args=(1,))
+            with st.container(horizontal=True, vertical_alignment="center", key="nav_mois"):
+                st.button("Mois précédent", wrap=True, width="stretch", key="calendrier_precedent",
+                          disabled=mois_consulte is None or (mois_consulte.year, mois_consulte.month) == (1, 1),
+                          on_click=changer_mois_calendrier, args=(-1,))
+                st.button("Aujourd’hui", wrap=True, width="stretch", type="primary", key="calendrier_aujourdhui", on_click=revenir_aujourdhui)
+                st.button("Mois suivant", wrap=True, width="stretch", key="calendrier_suivant",
+                          disabled=mois_consulte is None or (mois_consulte.year, mois_consulte.month) == (9999, 12),
+                          on_click=changer_mois_calendrier, args=(1,))
 
         st.caption(
             "Rendez-vous saisis et repères de conception et de grossesse. Les fiches sans date restent dans Mes rendez-vous ou dans l’historique. "
@@ -274,7 +288,11 @@ def afficher_calendrier(
                 for evenement in evenements_suivi
             }
 
-            if not fiches_mois and not evenements_suivi:
+            tests_lh = {
+                jour: valeurs for jour, valeurs in parcours_consulte.journal_lh.par_jour().items()
+                if (jour.year, jour.month) == (mois_consulte.year, mois_consulte.month)
+            }
+            if not fiches_mois and not evenements_suivi and not tests_lh:
                 st.info("Aucun événement pour ce mois et ce parcours.")
 
             noms_mois = (
@@ -282,10 +300,11 @@ def afficher_calendrier(
                 "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
             )
 
-            st.write(
-                f"**{noms_mois[mois_consulte.month - 1]} "
-                f"{mois_consulte.year}**"
-            )
+            with st.container(key="mois"):
+                st.write(
+                    f"**{noms_mois[mois_consulte.month - 1]} "
+                    f"{mois_consulte.year}**"
+                )
 
             rendez_vous_par_jour = {}
 
@@ -306,7 +325,7 @@ def afficher_calendrier(
             version_selection = st.session_state.get("calendrier_version_selection", 0)
             jour_selectionne = afficher_grille_graphique(
                 grille, jours_semaine, evenements_par_jour, rendez_vous_par_jour,
-                aujourd_hui=aujourd_hui,
+                aujourd_hui=aujourd_hui, tests_lh=tests_lh,
                 cle=f"grille_calendrier_{vue}_{version_selection}",
             )
             emplacement_fiches = st.container() if jour_selectionne else None
@@ -326,12 +345,18 @@ def afficher_calendrier(
                             else str(jour.day)
                         )
 
+                        if jour in tests_lh:
+                            ligne[libelle] += " · LH " + " / ".join(tests_lh[jour])
                         evenement = evenements_par_jour.get(jour)
                         if evenement is not None:
                             ligne[libelle] += f" ; {evenement.libelle}"
 
                 lignes_grille.append(ligne)
 
+            if tests_lh:
+                with st.expander("LH · Tests d’ovulation du mois"):
+                    for jour, valeurs in tests_lh.items():
+                        st.write(f"{jour:%d/%m/%Y} · " + " / ".join(valeurs))
             with st.expander("Calendrier en texte"):
                 st.caption(f"Aujourd’hui à Paris · {aujourd_hui:%d/%m/%Y}. Les dates antérieures sont passées, les suivantes sont à venir.")
                 st.table(lignes_grille)

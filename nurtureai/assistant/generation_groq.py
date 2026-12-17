@@ -1,4 +1,4 @@
-from groq import APIConnectionError, APIStatusError, Groq
+from groq import APITimeoutError, APIConnectionError, APIStatusError, Groq
 
 from nurtureai.assistant import quota_groq
 from nurtureai.assistant.assistant_documentaire import GenerationIndisponible
@@ -29,6 +29,10 @@ class ReponseGroqVide(ValueError):
     """Signale une absence de réponse textuelle exploitable."""
 
 
+class VerificationGroqImpossible(GenerationIndisponible):
+    """Motif local affichable sans détail du fournisseur."""
+
+
 def verifier_cle_groq(cle_api: str) -> None:
     """Vérifie que Groq autorise la lecture des modèles, sans lancer de génération."""
     if not isinstance(cle_api, str) or not cle_api.strip():
@@ -36,8 +40,14 @@ def verifier_cle_groq(cle_api: str) -> None:
 
     try:
         with Groq(api_key=cle_api, timeout=5.0, max_retries=0) as client:
-            client.models.list()
+            catalogue = client.models.list()
+            if catalogue is not None and not any(m.id == "openai/gpt-oss-20b" for m in catalogue.data):
+                raise VerificationGroqImpossible("Le modèle de classification Groq est inaccessible.")
+    except APITimeoutError:
+        raise VerificationGroqImpossible("Délai de vérification Groq dépassé.") from None
     except APIStatusError as erreur:
+        if erreur.status_code == 429:
+            raise VerificationGroqImpossible("Quota Groq atteint. Réessayez plus tard.") from None
         if erreur.status_code in (401, 403):
             raise CleGroqRefusee("Groq a refusé la clé ou ses droits d’accès.") from None
         raise GenerationIndisponible("La vérification de la clé Groq est indisponible.") from None

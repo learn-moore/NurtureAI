@@ -14,7 +14,8 @@ def test_simuler_un_cas(capsys):
 def test_comparer_corpus_actif(capsys):
     main(["corpus"])
     sortie = capsys.readouterr().out
-    assert "Lot B" in sortie and "Sans preuve" in sortie
+    assert "Lot E" in sortie and "Sans preuve" in sortie
+    assert "Ameli · 14 questions" in sortie and "14/14" in sortie
 
 
 @pytest.mark.parametrize("commande", ["assistant", "corpus", "relecture"])

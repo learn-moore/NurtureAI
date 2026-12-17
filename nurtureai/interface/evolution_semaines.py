@@ -3,13 +3,19 @@ from base64 import b64encode
 
 import streamlit as st
 
+from nurtureai.interface.identite import KIT
 from nurtureai.suivi.evolution_semaines import ILLUSTRATIONS, charger_serie_candidate, situer_semaine
 
-IDENTITE = ILLUSTRATIONS.parent / "identite"
+IDENTITE = {
+    "sources": KIT / "icones-interface/vert/sources.svg",
+    "suivi": KIT / "icones-interface/vert/suivi.svg",
+    "motif-bandeau": KIT / "motif/motif-bandeau.svg",
+    "nurtureai-horizontal-fond-sombre": KIT / "logos/nurtureai-horizontal-fond-sombre.svg",
+}
 
 
 def _svg(nom):
-    contenu = (IDENTITE / f"{nom}.svg").read_bytes()
+    contenu = IDENTITE[nom].read_bytes()
     return "data:image/svg+xml;base64," + b64encode(contenu).decode("ascii")
 
 

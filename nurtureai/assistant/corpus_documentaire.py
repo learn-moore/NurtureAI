@@ -71,6 +71,20 @@ def valider_passage(passage: dict) -> None:
                     f"Le champ {champ} doit contenir du texte."
                 )
 
+    if "scope_terms" in passage:
+        termes = passage["scope_terms"]
+        if not isinstance(termes, list) or not termes or not all(
+            isinstance(g, list) and g and all(isinstance(t, str) and t.isalnum() for t in g)
+            for g in termes
+        ):
+            raise ValueError("Termes de périmètre invalides.")
+    if "ameli_url" in passage:
+        lien = passage["ameli_url"]
+        if not isinstance(lien, str) or not lien.startswith("https://www.ameli.fr/assure/") or any(
+            c.isspace() or c in ".?#" for c in lien.split("/assure/", 1)[1]
+        ):
+            raise ValueError("Page Ameli invalide.")
+
     if passage["topic"] not in THEMES_CORPUS:
         raise ValueError("Thème topic non pris en charge.")
 

@@ -8,11 +8,13 @@ Depuis la racine du dépôt, activez [l’environnement Python](../README.md#pri
 | --- | --- | --- |
 | La chaîne expérimentale rejoue-t-elle les cas attendus ? | `python -m laboratoires assistant` | Six questions fictives et des incidents simulés, avec vérification groupée |
 | Pourquoi une réponse est-elle partielle ? | `python -m laboratoires assistant --cas PART-1` | Détail du cas SA/SG et absence de date d’adoption |
-| Quels passages l’enrichissement a-t-il ajoutés ou perdus ? | `python -m laboratoires corpus` | Comparaison du corpus de référence et du corpus actif du lot B |
+| Quels passages l’enrichissement a-t-il ajoutés ou perdus ? | `python -m laboratoires corpus` | Lot E V2.2, 40 puis 47 passages sur 191 questions |
 | Quels passages remontent pour chaque question ? | `python -m laboratoires corpus --details` | Classement avant et après, avec identifiants pour cibler ensuite `--cas` |
 | Que contenait une ancienne session de paires ? | `python -m laboratoires relecture --session "$SESSION"` | Relecture des sorties déjà enregistrées, arrêt au premier résultat absent |
 
 Pour la dernière commande, définissez `SESSION` avec le chemin du répertoire d’essai existant, conservé hors du dépôt. Sans ce répertoire, utilisez les tests de relecture avec données fictives. Les autres commandes ne dépendent d’aucune session antérieure.
+
+La comparaison historique du lot B reste accessible avec `python -m laboratoires.essai_enrichissement_corpus --lot B`. Elle utilise les deux corpus figés de 16 puis 40 passages.
 
 ## Interpréter le résultat
 

@@ -6,7 +6,7 @@
 
 Cette maquette présente la direction visuelle. La prévisualisation Streamlit conserve ses composants natifs de sélection, de mesure et de consultation des sources. Les [43 dessins](serie-semaines.png) reprennent le fond crème et sauge des six modèles validés. Les détails de profil et de posture évoluent selon la période. Le comparatif est regroupé sur un fond sauge dans la prévisualisation. [Comparer les six fiches](echantillon-semaines.png).
 
-Le kit fourni dans `NurtureAI_identite_visuelle` reste intact. Quatre SVG ont été copiés dans [le dossier de travail du lot D](../donnees/candidats/identite/). Le prototype se limite à la prévisualisation indépendante.
+Le kit fourni dans `NurtureAI_identite_visuelle` reste intact. Les quatre SVG du prototype V2.1 sont désormais lus dans le [kit commun](../donnees/candidats/identite_v2_2/). Le prototype se limite à la prévisualisation indépendante.
 
 | Élément du kit | Usage proposé |
 | --- | --- |

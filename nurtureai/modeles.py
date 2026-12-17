@@ -1,3 +1,4 @@
+from nurtureai.suivi.lh import JournalLH
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timezone
 from typing import Literal
@@ -80,9 +81,18 @@ class Journey:
     details: ConceptionJourney | PregnancyJourney | None = None
     resumed_from_id: str | None = None
     resume_note: str | None = None
+    journal_lh: JournalLH = field(default_factory=JournalLH)
 
     def __post_init__(self):
         """Valide la cohérence du statut, des dates, des repères et des champs de reprise."""
+        if self.journal_lh != JournalLH():
+            if self.type != "conception":
+                raise ValueError("Le journal LH est réservé à la conception.")
+            debut = self.details.last_period_date if isinstance(self.details, ConceptionJourney) else None
+            cycles = self.journal_lh.cycles
+            if (cycles[-1].debut if cycles else None) != debut:
+                raise ValueError("Les repères et le cycle LH ne correspondent pas.")
+
         if self.resumed_from_id is not None and (
             not isinstance(self.resumed_from_id, str)
             or not self.resumed_from_id.strip()
@@ -142,7 +152,7 @@ class Journey:
             end_date=end_date,
         )
 
-    def renseigner_reperes(self, details: ConceptionJourney | PregnancyJourney,) -> "Journey":
+    def renseigner_reperes(self, details: ConceptionJourney | PregnancyJourney, *, nouveau_cycle=False) -> "Journey":
         """Renvoie une copie du parcours actif avec les repères fournis."""
         if self.status != "active":
             raise ValueError(
@@ -152,7 +162,12 @@ class Journey:
         if details is None:
             raise ValueError("Les repères sont requis.")
 
-        return replace(self, details=details)
+        journal = self.journal_lh
+        if isinstance(details, ConceptionJourney) and journal != JournalLH():
+            if details.last_period_date is None:
+                raise ValueError("Conservez le début du cycle pour le journal LH.")
+            journal = journal.definir_debut(details.last_period_date, nouveau_cycle)
+        return replace(self, details=details, journal_lh=journal)
 
 @dataclass(frozen=True)
 class UserProfile:
@@ -470,13 +485,13 @@ class UserProfile:
             date_transition,
         )
 
-    def renseigner_reperes_actifs(self, details: ConceptionJourney | PregnancyJourney,) -> "UserProfile":
+    def renseigner_reperes_actifs(self, details: ConceptionJourney | PregnancyJourney, *, nouveau_cycle=False) -> "UserProfile":
         """Renvoie un profil avec les repères mis à jour sur son seul parcours actif."""
         if self.active_journey_id is None:
             raise ValueError("Aucun parcours actif à renseigner.")
 
         parcours_mis_a_jour = tuple(
-            parcours.renseigner_reperes(details)
+            parcours.renseigner_reperes(details, nouveau_cycle=nouveau_cycle)
             if parcours.id == self.active_journey_id
             else parcours
             for parcours in self.journeys

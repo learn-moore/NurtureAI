@@ -1,4 +1,5 @@
 import streamlit as st
+from nurtureai.interface.identite import titre_page
 from datetime import date, datetime, timezone
 from nurtureai.modeles import Appointment, THEMES_RENDEZ_VOUS
 from nurtureai.rendez_vous.fiches_rendez_vous import exporter_fiche_texte, LIBELLES_TYPES as types_rdv, LIBELLES_THEMES as libelles_themes_rdv
@@ -6,7 +7,7 @@ from nurtureai.interface.assistant import afficher_preparation_rendez_vous
 from ecrans import LIBELLES_PARCOURS
 
 
-st.subheader("Mes rendez-vous")
+titre_page("Mes rendez-vous", "rendez-vous")
 
 message_modification = st.session_state.pop(
     "message_modification_rdv",
@@ -48,9 +49,12 @@ else:
         st.session_state[f"questions_rdv_{parcours_rdv.id}"] = ""
         st.success("Fiche ajoutée au profil.")
 
-    with st.container(border=True):
+    with st.container(
+        key="creation_rdv", horizontal=True, vertical_alignment="center",
+        horizontal_alignment="distribute",
+    ):
         st.caption(f"Parcours actif · {LIBELLES_PARCOURS[parcours_rdv.type]}")
-        creation_rdv = st.popover("Nouveau rendez-vous", icon=":material/add:")
+        creation_rdv = st.popover("Nouveau rendez-vous", type="primary", icon=":material/add:")
 
     with creation_rdv, st.form(f"nouveau_rdv_{parcours_rdv.id}"):
         type_rdv = st.selectbox(
@@ -71,6 +75,7 @@ else:
         themes_rdv = st.multiselect(
             "Thèmes à aborder",
             options=THEMES_RENDEZ_VOUS,
+            placeholder="Choisir des thèmes",
             format_func=lambda valeur: libelles_themes_rdv[valeur],
             help="Facultatif. Vous pouvez sélectionner plusieurs thèmes.",
             key=f"themes_rdv_{parcours_rdv.id}",
@@ -143,7 +148,7 @@ else:
         with emplacement, st.expander(
             f"Fiche {numero} : "
             f"{types_rdv[fiche.appointment_type]} ({date_affichee})",
-            expanded=demandee,
+            expanded=demandee, key=f"fiche_rdv_visuelle_{fiche.id}",
         ):
             st.write(f"Type : {types_rdv[fiche.appointment_type]}")
             st.write(f"Date : {date_affichee}")
@@ -221,6 +226,7 @@ else:
                     themes_modifies = st.multiselect(
                         "Thèmes",
                         options=THEMES_RENDEZ_VOUS,
+                        placeholder="Choisir des thèmes",
                         default=list(fiche.topics),
                         format_func=lambda valeur: libelles_themes_rdv[valeur],
                         key=f"themes_{cle_edition}",
