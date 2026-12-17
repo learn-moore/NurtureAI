@@ -60,7 +60,9 @@ Les trois outils fonctionnent indépendamment du parcours. **Repères du cycle**
 
 ## Assistant documentaire
 
-Posez une question générale, par exemple « Quelle différence entre SA et SG ? ». Vérifiez les extraits et le modèle proposés avant de choisir **Autoriser et envoyer** pour le fournisseur affiché. Ne saisissez ni identité, ni dossier médical, ni clé dans la question.
+Posez une question générale, par exemple « Quelle différence entre SA et SG ? ». En **Aperçu local** (par défaut), vérifiez les extraits et le modèle avant de choisir **Autoriser et envoyer**. Activez **Envoi direct pour cette session** pour envoyer les prochaines questions avec Entrée. Les extraits privés suspendent toujours cette action. Autorisez les passages affichés ou choisissez **Exclure ces extraits** pour préparer un aperçu public à confirmer.
+
+Une relance comme « Et en SG ? » peut reprendre le thème du dernier échange public vérifié. Seul un thème prédéfini est repris. La reformulation est affichée dans le chat. **Nouvelle conversation** efface les échanges et conserve les réglages. Changer de fournisseur rétablit le mode local. Ne saisissez ni identité, ni dossier médical, ni clé dans la question.
 
 ### Architecture RAG et flux de réponse
 
@@ -72,7 +74,7 @@ La génération augmentée par recherche documentaire (RAG) fournit au modèle d
 
 ### Architecture technique du RAG
 
-Dans l’application, **la recherche précède la classification** pour que vous puissiez lire les extraits avant d’autoriser le premier appel au fournisseur choisi. Le diagramme suit une question admissible. Les sorties anticipées sont indiquées à droite des étapes concernées.
+Dans l’application, **la recherche précède la classification** et permet de suspendre tout envoi si des extraits privés sont retenus. Le diagramme suit une question admissible. Les sorties anticipées sont indiquées à droite des étapes concernées.
 
 ```text
 Question utilisateur

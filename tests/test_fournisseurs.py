@@ -181,3 +181,34 @@ def test_tableau_quotas_et_modeles():
     assert titre in tableau and all(n in tableau for n in api.LIBELLES.values())
     app.toggle(key="ia_afficher_cles").set_value(False).run()
     assert not any(titre in m.value for m in app.sidebar.markdown)
+
+
+def test_conversation_directe(monkeypatch):
+    from nurtureai.assistant import assistant_groq
+    appels = []
+    def simuler(messages, **options):
+        appels.append(messages)
+        return ("GENERAL_INFORMATION",
+                json.dumps({"faits": [{"texte": "Texte fictif.", "phrases": ["P1"]}], "manques": []}),
+                json.dumps({"verdicts": {"A1": "etayee"}, "couverture": "complete", "manques": []})
+                )[(len(appels)-1) % 3]
+    monkeypatch.setattr(assistant_groq, "generer_reponse_groq", simuler)
+    app = AppTest.from_function(page)
+    app.session_state["groq_cle_personnelle"] = "fictive"
+    app.run()
+    app.chat_input[0].set_value("Que signifient les SA ?").run()
+    app.toggle(key="assistant_direct").set_value(True).run()
+    assert not appels
+    app.chat_input[0].set_value("Que signifient les SA ? Exemple fictif Zéphyr").run()
+    app.run()
+    assert len(appels) == 3 and not app.exception
+    app.chat_input[0].set_value("Et en SG ?").run()
+    assert len(appels) == 6 and "Zéphyr" not in str(appels[3:])
+    assert "SA et SG" in appels[3][1]["content"]
+    next(b for b in app.button if b.label == "Nouvelle conversation").click().run()
+    app.chat_input[0].set_value("Et en SG ?").run()
+    assert app.info and len(appels) == 6
+    app.chat_input[0].set_value("C’est une urgence médicale pour moi.").run()
+    assert app.warning and len(appels) == 6
+    app.radio(key="ia_fournisseur").set_value("Gemini").run()
+    assert not app.toggle(key="assistant_direct").value and not app.exception

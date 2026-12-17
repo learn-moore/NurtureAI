@@ -1,6 +1,6 @@
 # Recette fonctionnelle V2.2
 
-**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lots A, B et C intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
+**État initial au 17 décembre 2026.** [Cadrage proposé](CADRAGE_V2_2.md). Lots A à D intégrés localement. La vérification du kit graphique ne valide pas son rendu dans l’application.
 
 ## Mode opératoire
 
@@ -21,10 +21,10 @@ Partir d’une session vide et d’une copie fictive exportée par V2.1.0. Utili
 | C1 | Pour chaque fournisseur saisir une clé absente, refusée, valide, puis la retirer et actualiser. | Validation immédiate, statut explicite, aucune clé exposée dans les traces ou exports, isolation des clés. | Contrôle partiel |
 | C2 | Simuler quota, délai dépassé, modèle indisponible, citation inventée et réponse mal formée. | Erreurs distinctes, aucune bascule de fournisseur, aucune affirmation sans preuve, essais bornés. | Contrôle partiel |
 | C3 | Rejouer T01 à T04 et P10A puis préparer une fiche fictive avec chaque adaptateur. | Comparer aux [cas V2.1](RECETTE_V2_1.md#cinq-cas-groq-réels-sur-le-candidat). Tracer séparément qualité, abstentions, appels, délai et coût. | Contrôle partiel |
-| D1 | Choisir le mode local puis direct. Envoyer une question par Entrée et provoquer un rafraîchissement de composant. | Zéro envoi en local. En direct, un seul traitement par message sans bouton supplémentaire. | À jouer |
-| D2 | Demander la définition des SA puis « Et en SG ? ». Effacer la conversation et répéter la relance. | Sujet repris puis clarification après effacement. Sources attribuées au bon tour. | À jouer |
-| D3 | Tester une urgence explicite, une demande personnelle et une question hors couverture. | Urgence sans réseau, demande personnelle sans conseil individuel, abstention si preuves absentes. | À jouer |
-| D4 | Activer un extrait fictif, refuser sa transmission, changer de fournisseur puis retirer le document. | Aucun extrait refusé dans les requêtes. Ancien historique isolé, mode local restauré et contexte privé retiré. | À jouer |
+| D1 | Choisir le mode local puis direct. Envoyer une question par Entrée et provoquer un rafraîchissement de composant. | Zéro envoi en local. En direct, un seul traitement par message sans bouton supplémentaire. | Contrôle local simulé |
+| D2 | Demander la définition des SA puis « Et en SG ? ». Effacer la conversation et répéter la relance. | Sujet repris puis clarification après effacement. Sources attribuées au bon tour. | Contrôle local simulé |
+| D3 | Tester une urgence explicite, une demande personnelle et une question hors couverture. | Urgence sans réseau, demande personnelle sans conseil individuel, abstention si preuves absentes. | Contrôle local simulé |
+| D4 | Activer un extrait fictif, refuser sa transmission, changer de fournisseur puis retirer le document. | Aucun extrait refusé dans les requêtes. Ancien historique isolé, mode local restauré et contexte privé retiré. | Contrôle local simulé |
 | E1 | Examiner le registre par rubrique et pièce jointe. Contrôler dates, doublons, droits et liens. | Chaque entrée a une décision motivée. Aucune référence seule utilisée comme preuve. | À jouer |
 | E2 | Rejouer les 174 questions V2.1 sur les deux corpus avec le même moteur. | Documenter les écarts par passage, revoir toute perte parmi les 143 questions avec cibles et les réponses aux 31 autres. | À jouer |
 | E3 | Ajouter des questions sur les démarches, un tarif absent, une source périmée et une divergence. | Justification vérifiable et datée, pas de montant inventé. Aucune priorité automatique hors compétence. | À jouer |
@@ -92,3 +92,7 @@ Les tests Streamlit et HTTP utilisent des réponses fictives. Les tests Groq exi
 Les simulations couvrent aussi le refus, le quota et la pause, le délai dépassé, le modèle inaccessible, la panne, les réponses illisibles et les interruptions. Aucun appel réel au lot C. Restent à contrôler dans le navigateur la persistance après actualisation et les exports, puis à jouer C3 sur comptes autorisés avec mesures de délai, coût, qualité et abstention. Ne pas inscrire les clés dans le compte rendu.
 
 **Résultat local.** 1 632 tests réussis, dont 27 nouveaux tests multifournisseurs. Dans Chrome avec un profil temporaire sans clé, sélection successive des quatre services, contrôle du champ masqué, refus local de la saisie vide Gemini et retour à Groq après actualisation. La persistance d’une clé valide et son exclusion des exports restent à vérifier en conditions réelles.
+
+## Lot D · Conversation
+
+Les tests Streamlit simulent les appels. Vérifier également sur la démo le clavier mobile, le retour en mode local au changement de fournisseur et la confirmation de l’aperçu public après exclusion. Les relances utilisent un lexique limité à la datation, aux restes, à la listériose, à la toxoplasmose, au tabac, à la fenêtre fertile et aux folates. Une relance reconnue sans sujet unique doit demander une précision localement. Les rendez-vous conservent leur autorisation dédiée.

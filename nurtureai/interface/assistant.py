@@ -1,3 +1,4 @@
+from nurtureai.assistant.conversation import resoudre
 from functools import partial
 from nurtureai.assistant.fournisseurs import LIBELLES, SERVICES, generer as appeler_service, ErreurService
 from nurtureai.interface.cle_fournisseur import fournisseur
@@ -58,7 +59,7 @@ def effacer_apercu_assistant():
     question = st.session_state.get("assistant_question_soumise")
     if question and resultat is not None:
         historique = st.session_state.setdefault("assistant_historique", [])
-        historique.append((question, resultat))
+        historique.append((resultat.get("question_contextualisee", question), resultat))
     st.session_state.pop("assistant_autorisation", None)
 
 
@@ -105,16 +106,23 @@ def executer_apercu_assistant(apercu, *, cle_api, modele_selectionne=MODELE):
     )
 
 
+def nouvelle_conversation():
+    for cle in ("assistant_apercu", "assistant_question_soumise", "assistant_resultat",
+                "assistant_historique", "assistant_envoi_termine", "assistant_exclusion",
+                "assistant_autorisation", "assistant_saisie_chat"):
+        st.session_state.pop(cle, None)
+
+
 def afficher_assistant():
     """Affiche le choix du modèle, la conversation et le champ de saisie du chat."""
     titre_page("Assistant documentaire", "assistant")
     st.caption(
         "Informations générales sur la conception et la grossesse. Cet assistant ne peut pas évaluer une situation médicale personnelle."
     )
-    st.caption(
-        "Saisissez une question fictive pour préparer un aperçu local. "
-        f"L’envoi à {LIBELLES[fournisseur()]} demande une confirmation distincte."
-    )
+    st.caption("En aperçu local, vous décidez après relecture. En direct, Entrée transmet la question "
+               "et son éventuel sujet reformulé, puis les passages publics et les affirmations à vérifier "
+               "au fournisseur choisi (jusqu’à quatre appels). Les extraits privés exigent votre accord. "
+               "Ne saisissez aucune information personnelle.")
 
     with st.container(key="reglages_assistant"):
         afficher_bibliotheque()
@@ -134,6 +142,14 @@ def afficher_assistant():
         )
         st.session_state["assistant_dernier_modele"] = modele
 
+    gauche, droite = st.columns([2, 1])
+    with gauche:
+        if "assistant_direct" not in st.session_state:
+            st.session_state["assistant_direct"] = st.session_state.get("assistant_mode_session", False)
+        direct = st.toggle("Envoi direct pour cette session", key="assistant_direct")
+        st.session_state["assistant_mode_session"] = direct
+        st.caption(f"{LIBELLES[fournisseur()]} · {'Envoi direct' if direct else 'Aperçu local'}")
+    droite.button("Nouvelle conversation", on_click=nouvelle_conversation, icon=":material/add_comment:")
     echange = st.container()
     with st.container():
         saisie = st.chat_input(
@@ -154,10 +170,11 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     """Affiche l’historique et traite la question courante jusqu’à la réponse.
 
     Une nouvelle saisie ou un changement de modèle renouvelle l’aperçu local.
-    Le traitement distant exige un clic explicite pour cet aperçu.
+    En direct, seule une nouvelle saisie sans extrait privé déclenche un appel.
     """
     if saisie is not None:
         effacer_apercu_assistant()
+        st.session_state.pop("assistant_exclusion", None)
         st.session_state["assistant_question_soumise"] = saisie.strip()
     historique = st.session_state.get("assistant_historique", [])
     for indice, (question_precedente, resultat_precedent) in enumerate(historique):
@@ -178,11 +195,23 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         st.warning(MESSAGE_URGENCE)
         return
 
-    renouveler_apercu = saisie is not None or modele_modifie
+    reformulation = resoudre(question, historique)
+    if not reformulation or len(reformulation) > 2000:
+        st.info("Pouvez-vous préciser le sujet de votre question ? Aucun envoi effectué.")
+        return
+    if question != reformulation:
+        st.caption(f"Question contextualisée · {reformulation}")
+        question = reformulation
+    precedent = st.session_state.get("assistant_apercu")
+    exclure = bool(precedent and precedent.get("id_envoi") and
+                   st.session_state.pop("assistant_exclusion", None) == precedent["id_envoi"])
+    if exclure:
+        st.session_state.pop("assistant_apercu", None)
+    renouveler_apercu = saisie is not None or modele_modifie or exclure
     if renouveler_apercu:
         try:
             corpus = charger_corpus(CHEMIN_CORPUS)
-            prives = passages_actifs(bibliotheque())
+            prives = () if exclure else passages_actifs(bibliotheque())
             resultats = (rechercher_avec_documents(question, corpus, prives)
                          if prives else rechercher_classement_filtre(question, corpus))
             messages = preparer_messages(
@@ -236,6 +265,12 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
     if ids_prives:
         st.warning(f"Votre accord autorise aussi l’envoi à {LIBELLES[fournisseur()]} des extraits privés ci-dessous. "
                    "Le nom du fichier, son emplacement et la provenance saisie restent dans la session.")
+        if "assistant_resultat" not in st.session_state and st.button(
+            "Exclure ces extraits", key="exclure_" + apercu["id_envoi"]
+        ):
+            st.session_state["assistant_exclusion"] = apercu["id_envoi"]
+
+            st.rerun()
         for identifiant in ids_prives:
             afficher_provenance(identifiant)
     with st.expander("Voir l’aperçu technique"):
@@ -270,25 +305,23 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
         st.caption(f"Classification · {apercu['modele_classification']} via {LIBELLES[fournisseur()]}.")
         st.caption(f"Génération documentaire · {apercu['modele']} via {LIBELLES[fournisseur()]}.")
 
-    st.caption(
-        f"Ce bouton autorise l’envoi à {LIBELLES[fournisseur()]} de cette question et, si elle est admissible, "
-        "des extraits du corpus affichés dans l’aperçu. Jusqu’à quatre appels, dont un contrôle "
-        "de la question, des affirmations générées et de leurs extraits justificatifs. "
-        "Si le format du contrôle est invalide ou incohérent, les mêmes données de contrôle "
-        "peuvent être envoyées une seconde fois selon le quota disponible."
-    )
     deja_traite = st.session_state.get("assistant_envoi_termine") == apercu["id_envoi"]
-    envoyer = st.button(
-        f"Autoriser et envoyer à {LIBELLES[fournisseur()]}",
-        key=f"assistant_envoyer_{apercu['id_envoi']}",
-        disabled=deja_traite,
-        type="primary",
-    )
+    direct = st.session_state.get("assistant_direct", False) and not ids_prives
+    envoyer = direct and saisie is not None
+    if not direct or (not envoyer and not deja_traite and "assistant_resultat" not in st.session_state):
+        st.caption("Votre accord porte uniquement sur cette question et les extraits affichés. "
+                   "Jusqu’à quatre appels, dont une reprise éventuelle du contrôle.")
+        envoyer = st.button(
+            f"Autoriser et envoyer à {LIBELLES[fournisseur()]}",
+            key=f"assistant_envoyer_{apercu['id_envoi']}",
+            disabled=deja_traite,
+            type="primary",
+        ) and not renouveler_apercu
 
     # Le clic est lié à l’aperçu déjà affiché, identifié par sa clé de bouton.
     if afficher_attente(SERVICES[fournisseur()].principal, modele):
         envoyer = False
-    if envoyer and not deja_traite and not renouveler_apercu:
+    if envoyer and not deja_traite:
         st.session_state.pop("assistant_resultat", None)
 
         try:
@@ -308,6 +341,8 @@ def afficher_echange_assistant(saisie: str | None, modele: str, *, modele_modifi
                     cle_api=cle,
                     modele_selectionne=modele,
                 )
+                if question != st.session_state.get("assistant_question_soumise"):
+                    resultat["question_contextualisee"] = question
                 if ids_prives:
                     resultat["contexte_prive"] = True
         except ErreurService as exc:

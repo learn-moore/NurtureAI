@@ -130,6 +130,7 @@ def fournisseur():
 def changer_fournisseur():
     for cle in list(st.session_state):
         if cle.startswith(("preparation_rdv_", "assistant_envoyer_")) or cle in {
+            "assistant_direct", "assistant_mode_session", "assistant_exclusion",
             "assistant_apercu", "assistant_question_soumise", "assistant_resultat",
             "assistant_historique", "assistant_autorisation", "assistant_envoi_termine",
             "assistant_modele", "assistant_dernier_modele", "assistant_saisie_chat",
